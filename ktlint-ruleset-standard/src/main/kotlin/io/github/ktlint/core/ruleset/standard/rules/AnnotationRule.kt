@@ -170,14 +170,16 @@ public class AnnotationRule :
 
     private fun ASTNode.wrapBeforeAnnotationEntries(expectedIndent: String) {
         require(elementType in ANNOTATION_CONTAINER)
+        val wrapAllEntries =
+            children
+                .filter { it.elementType == ANNOTATION_ENTRY }
+                .any { it.isAnnotationEntryWithValueArgumentListThatShouldBeWrapped() }
         children
             .filter { it.elementType == ANNOTATION_ENTRY }
-            .filter {
-                it.isAnnotationEntryWithValueArgumentListThatShouldBeWrapped() ||
-                    !it.isPrecededByOtherAnnotationEntryWithoutParametersOnTheSameLine()
-            }.forEachIndexed { index, annotationEntry ->
+            .forEachIndexed { index, annotationEntry ->
                 annotationEntry
                     .prevLeaf
+                    .takeIf { index == 0 || wrapAllEntries }
                     .takeUnless {
                         // Allow in ktlint_official code style:
                         //     class Foo(
@@ -318,14 +320,15 @@ public class AnnotationRule :
 
     private fun ASTNode.visitAnnotationEntry() {
         require(elementType == ANNOTATION_ENTRY)
-        if (isPrecededByOtherAnnotationEntryOnTheSameLine() && isPrecededByAnnotationOnAnotherLine()) {
+        if (isPrecededByOtherAnnotationEntryOnTheSameLine() &&
+            (isPrecededByAnnotationOnAnotherLine() || isFollowedByAnnotationOnAnotherLine())
+        ) {
             // Code below is disallowed
             //   @Foo1
             //   @Foo2 @Foo3
             //   fun foo() {}
             emit(startOffset, "All annotations should either be on a single line or all annotations should be on a separate line") {
-                firstChildLeafOrSelf
-                    .upsertWhitespaceBeforeMe(parent!!.getNewlineWithIndent())
+                firstChildLeafOrSelf.upsertWhitespaceBeforeMe(indentConfig.parentIndentOf(this))
             }
         }
     }
@@ -336,6 +339,11 @@ public class AnnotationRule :
             .takeWhile { it != firstAnnotation }
             .any { it.isWhiteSpaceWithNewline }
     }
+
+    private fun ASTNode.isFollowedByAnnotationOnAnotherLine(): Boolean =
+        siblings()
+            .dropWhile { !it.isWhiteSpaceWithNewline }
+            .any { it.elementType == ANNOTATION_ENTRY }
 
     private fun ASTNode.isNotReceiverTargetAnnotation() = getAnnotationUseSiteTarget() != AnnotationUseSiteTarget.RECEIVER
 
@@ -380,11 +388,6 @@ public class AnnotationRule :
             parent
                 ?.children
                 ?.lastOrNull { it.elementType == ANNOTATION_ENTRY }
-
-    private fun ASTNode.isPrecededByOtherAnnotationEntryWithoutParametersOnTheSameLine() =
-        siblings(forward = false)
-            .takeWhile { !it.isWhiteSpaceWithNewline && !it.isAnnotationEntryWithValueArgumentListThatShouldBeWrapped() }
-            .any { it.elementType == ANNOTATION_ENTRY && !it.isAnnotationEntryWithValueArgumentListThatShouldBeWrapped() }
 
     private fun ASTNode.isPrecededByOtherAnnotationEntryOnTheSameLine() =
         siblings(forward = false)
