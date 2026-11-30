@@ -49,64 +49,83 @@ public class AnnotationOrderRule :
     }
 
     private fun ASTNode.visitAnnotationContainer() {
-        children
-            .filter { it.elementType == ANNOTATION_ENTRY }
-            .toList()
+        nodesPerLineStartingWithAnnotationEntry()
             .takeIf { it.size > 1 }
-            ?.let { annotationEntries ->
-                annotationEntries
-                    .sortAnnotationEntries()
-                    .takeUnless { it.hasIdenticalSortingAs(annotationEntries) }
-                    ?.let { sortedAnnotationEntries ->
-                        reorderAnnotationEntries(annotationEntries, sortedAnnotationEntries)
+            ?.let { annotationLines ->
+                annotationLines
+                    .sortAnnotationLines()
+                    .takeUnless { it.hasIdenticalSortingAs(annotationLines) }
+                    ?.let { sortedAnnotationLines ->
+                        reorderAnnotationLines(annotationLines, sortedAnnotationLines)
                     }
             }
     }
 
-    private fun List<ASTNode>.sortAnnotationEntries(): List<ASTNode> =
+    private fun ASTNode.nodesPerLineStartingWithAnnotationEntry(): List<List<ASTNode>> {
+        val lines = mutableListOf<MutableList<ASTNode>>()
+        var node = children.firstOrNull()
+        while (node != null) {
+            val line = mutableListOf<ASTNode>()
+            while (node != null && !node.isWhiteSpaceWithNewline) {
+                line.add(node)
+                node = node.treeNext
+            }
+            if (node == null) {
+                // Grab all nodes on the same line as the last node of the annotation container
+                var current = treeNext
+                while (current != null) {
+                    line.add(current)
+                    if (current.isWhiteSpaceWithNewline) break
+                    current = current.treeNext
+                }
+            } else {
+                node.let { line.add(it) }
+            }
+            lines.add(line)
+            node = node?.treeNext
+        }
+        return lines
+    }
+
+    private fun List<List<ASTNode>>.sortAnnotationLines(): List<List<ASTNode>> =
         sortedWith(
             compareBy(
-                { pinnedIndex(it.annotationName()) },
-                { it.annotationName() ?: it.text },
-                { it.text },
+                // Annotations go first, lines not starting with annotation are kept in their original order
+                { if (it.first().elementType == ANNOTATION_ENTRY) 0 else indexOf(it) },
+                // When annotations are pinned, they go before the non-pinned annotations, and will be sorted by name
+                { pinnedIndex(it.first().annotationName()) },
+                { it.first().annotationName() ?: it.first().text },
+                { it.first().text },
             ),
         )
 
-    private fun List<ASTNode>.hasIdenticalSortingAs(annotationEntries: List<ASTNode>): Boolean =
-        annotationEntries.map { it.text } == map { it.text }
+    private fun List<List<ASTNode>>.hasIdenticalSortingAs(annotationLines: List<List<ASTNode>>): Boolean =
+        annotationLines.map { line -> line.map { it.text } } == map { line -> line.map { it.text } }
 
-    private fun ASTNode.reorderAnnotationEntries(
-        annotationEntries: List<ASTNode>,
-        sortedAnnotationEntries: List<ASTNode>,
+    private fun ASTNode.reorderAnnotationLines(
+        annotationLines: List<List<ASTNode>>,
+        sortedAnnotationLines: List<List<ASTNode>>,
     ) {
-        emit(annotationEntries.first().startOffset, "Annotations should be sorted alphabetically after annotation with preset order") {
-            if (annotationEntries.last().isFollowedByCommentOnSameLine()) {
+        emit(
+            annotationLines.first().first().startOffset,
+            "Annotations should be sorted alphabetically after annotation with preset order",
+        ) {
+            if (annotationLines.last().last().isFollowedByCommentOnSameLine()) {
                 // The Kotlin PSI parser places an EOL comment after the last annotation entry in the parent node rather than inside the
                 // annotation container (MODIFIER_LIST etc.). Normalize this by moving such content into the container so it can be treated
                 // uniformly during sorting.
                 moveEolCommentIntoAnnotationContainer()
             }
 
-            val trailingNodesAfterAnnotation = mutableMapOf<ASTNode, List<ASTNode>>()
-            val separators = mutableListOf<ASTNode?>()
-            for (entry in annotationEntries) {
-                val trailingNodes = mutableListOf<ASTNode>()
-                var currentNode = entry.treeNext
-                while (currentNode != null && !currentNode.isWhiteSpaceWithNewline) {
-                    trailingNodes.add(currentNode)
-                    currentNode = currentNode.treeNext
+            for (line in annotationLines) {
+                for (entry in line) {
+                    removeChild(entry)
                 }
-                trailingNodesAfterAnnotation[entry] = trailingNodes
-                separators.add(currentNode.takeIf { it.isWhiteSpaceWithNewline })
             }
-
-            annotationEntries.forEach { entry ->
-                trailingNodesAfterAnnotation[entry]!!.forEach { removeChild(it) }
-                removeChild(entry)
-            }
-            sortedAnnotationEntries.zip(separators).forEach { (sortedEntry, separator) ->
-                addChild(sortedEntry, separator)
-                trailingNodesAfterAnnotation[sortedEntry]!!.forEach { addChild(it, separator) }
+            for (line in sortedAnnotationLines) {
+                for (entry in line) {
+                    addChild(entry)
+                }
             }
         }
     }

@@ -282,4 +282,102 @@ class AnnotationOrderRuleTest {
             .hasLintViolation(1, 1, "Annotations should be sorted alphabetically after annotation with preset order")
             .isFormattedAs(formattedCode)
     }
+
+    @Nested
+    inner class `Given some annotations on the same line` {
+        @Test
+        fun `Given unsorted annotations with some annotations on same line then sort the annotations lines but do not wrap annotations`() {
+            val code =
+                """
+                @Beta @Gamma
+                @Alpha
+                private fun foo() {}
+                """.trimIndent()
+            val formattedCode =
+                """
+                @Alpha
+                @Beta @Gamma
+                private fun foo() {}
+                """.trimIndent()
+            annotationOrderRuleAssertThat(code)
+                .hasLintViolation(1, 1, "Annotations should be sorted alphabetically after annotation with preset order")
+                .isFormattedAs(formattedCode)
+        }
+
+        @Test
+        fun `Given unsorted annotations with EOL comment followed by another modifier then sort the annotations but keep the other modifiers unchanged`() {
+            val code =
+                """
+                @Beta @Gamma
+                @Alpha
+                private fun foo() {}
+                """.trimIndent()
+            val formattedCode =
+                """
+                @Alpha
+                @Beta
+                @Gamma
+                private fun foo() {}
+                """.trimIndent()
+            @Suppress("ktlint:standard:max-line-length", "ktlint:standard:argument-list-wrapping")
+            annotationOrderRuleAssertThat(code)
+                .addAdditionalRuleProvider { AnnotationRule() }
+                .hasLintViolationForAdditionalRule(1, 7, "All annotations should either be on a single line or all annotations should be on a separate line")
+                .hasLintViolation(1, 1, "Annotations should be sorted alphabetically after annotation with preset order")
+                .isFormattedAs(formattedCode)
+        }
+    }
+
+    @Test
+    fun `Given some unsorted annotations and non-annotation modifiers then move all annotations to the beginning in sorted order`() {
+        val code =
+            """
+            @Gamma
+            @Beta
+            suspend
+            private open
+            @Alpha
+            fun foo() {}
+            """.trimIndent()
+        val formattedCode =
+            """
+            @Alpha
+            @Beta
+            @Gamma
+            suspend
+            private open
+            fun foo() {}
+            """.trimIndent()
+        annotationOrderRuleAssertThat(code)
+            .hasLintViolation(1, 1, "Annotations should be sorted alphabetically after annotation with preset order")
+            .isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Given some unsorted annotations followed by a non-annotation modifier followed by an annotation then all annotations`() {
+        val code =
+            """
+            @Gamma // Gamma comment
+            @Beta // Beta comment
+            private
+            @Alpha // Alpha comment
+            fun foo() {}
+            """.trimIndent()
+        val formattedCode =
+            """
+            @Alpha // Alpha comment
+            @Beta // Beta comment
+            @Gamma // Gamma comment
+            private
+            fun foo() {}
+            """.trimIndent()
+        annotationOrderRuleAssertThat(code)
+            .addAdditionalRuleProvider { ModifierOrderRule() }
+            .withRerunFormatAfterAutocorrect(
+                "In first format round the Gamma and Beta annotations are sorted when entering the modifier list. The ModifierOrderRule " +
+                    "list runs later than the AnnotationOrderRule, and will reorder the Alpha annotation and the private modifier. In " +
+                    "the second format round the Alpha annotation is reordered.",
+            ).hasLintViolation(1, 1, "Annotations should be sorted alphabetically after annotation with preset order")
+            .isFormattedAs(formattedCode)
+    }
 }
