@@ -541,7 +541,7 @@ class AnnotationRuleTest {
     }
 
     @Test
-    fun `Given a line containing multiple annotations without parameters and another line with another annotation`() {
+    fun `Given a line containing an annotation followed by another line containing multiple annotations without parameters`() {
         val code =
             """
             @Foo1
@@ -562,32 +562,57 @@ class AnnotationRuleTest {
     }
 
     @Test
+    fun `Given a line containing multiple annotations without parameters and another line with another annotation`() {
+        val code =
+            """
+            @Foo1 @Foo2
+            @Foo3
+            fun foo() {}
+            """.trimIndent()
+        val formattedCode =
+            """
+            @Foo1
+            @Foo2
+            @Foo3
+            fun foo() {}
+            """.trimIndent()
+        annotationRuleAssertThat(code)
+            .asKotlinScript()
+            .hasLintViolation(1, 7, "All annotations should either be on a single line or all annotations should be on a separate line")
+            .isFormattedAs(formattedCode)
+    }
+
+    @Test
     fun `Given an annotated expression on same line as annotated construct and the annotation contains a parameter`() {
         val code =
             """
-            fun foo() = @Foo1 @Foo2 @Foo3("bar3") @Foo4 baz()
-            fun bar() = @Bar1 @Bar2 @Bar3("bar3") @Bar4 baz()
+            fun foo() = @Foo1 @Foo2 @Foo3("bar3") @Foo4 @Foo5 baz()
+            fun bar() = @Bar1 @Bar2 @Bar3("bar3") @Bar4 @Bar5 baz()
             """.trimIndent()
         val formattedCode =
             """
             fun foo() =
-                @Foo1 @Foo2
+                @Foo1
+                @Foo2
                 @Foo3("bar3")
                 @Foo4
+                @Foo5
                 baz()
             fun bar() =
-                @Bar1 @Bar2 @Bar3("bar3") @Bar4
+                @Bar1 @Bar2 @Bar3("bar3") @Bar4 @Bar5
                 baz()
             """.trimIndent()
         annotationRuleAssertThat(code)
             .withEditorConfigOverride(ANNOTATIONS_WITH_PARAMETERS_NOT_TO_BE_WRAPPED_PROPERTY to "Bar3")
             .hasLintViolations(
                 LintViolation(1, 12, "Expected newline before annotation"),
+                LintViolation(1, 18, "Expected newline before annotation"),
                 LintViolation(1, 24, "Expected newline before annotation"),
                 LintViolation(1, 38, "Expected newline before annotation"),
-                LintViolation(1, 44, "Expected newline after last annotation"),
+                LintViolation(1, 44, "Expected newline before annotation"),
+                LintViolation(1, 50, "Expected newline after last annotation"),
                 LintViolation(2, 12, "Expected newline before annotation"),
-                LintViolation(2, 44, "Expected newline after last annotation"),
+                LintViolation(2, 50, "Expected newline after last annotation"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -923,6 +948,7 @@ class AnnotationRuleTest {
                         LintViolation(1, 15, "Expected newline before annotation"),
                         LintViolation(1, 21, "Expected newline before annotation"),
                         LintViolation(1, 34, "Expected newline before annotation"),
+                        LintViolation(1, 40, "Expected newline before annotation"),
                         LintViolation(1, 46, "Expected newline after last annotation"),
                         LintViolation(4, 15, "Expected newline before annotation"),
                         LintViolation(4, 46, "Expected newline after last annotation"),
