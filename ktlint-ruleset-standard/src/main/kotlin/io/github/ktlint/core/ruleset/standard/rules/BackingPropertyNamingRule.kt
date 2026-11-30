@@ -5,13 +5,11 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.CLASS_BODY
 import io.github.ktlint.core.rule.engine.core.api.ElementType.COMPANION_KEYWORD
 import io.github.ktlint.core.rule.engine.core.api.ElementType.FUN
 import io.github.ktlint.core.rule.engine.core.api.ElementType.IDENTIFIER
-import io.github.ktlint.core.rule.engine.core.api.ElementType.INTERNAL_KEYWORD
 import io.github.ktlint.core.rule.engine.core.api.ElementType.MODIFIER_LIST
 import io.github.ktlint.core.rule.engine.core.api.ElementType.OBJECT_DECLARATION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.OVERRIDE_KEYWORD
 import io.github.ktlint.core.rule.engine.core.api.ElementType.PRIVATE_KEYWORD
 import io.github.ktlint.core.rule.engine.core.api.ElementType.PROPERTY
-import io.github.ktlint.core.rule.engine.core.api.ElementType.PROTECTED_KEYWORD
 import io.github.ktlint.core.rule.engine.core.api.ElementType.VALUE_PARAMETER
 import io.github.ktlint.core.rule.engine.core.api.ElementType.VALUE_PARAMETER_LIST
 import io.github.ktlint.core.rule.engine.core.api.RuleId
@@ -73,15 +71,15 @@ public class BackingPropertyNamingRule :
             emit(startOffset, "Backing property not allowed when 'private' modifier is missing")
         }
 
-        // A backing property can only exist when a correlated public property or function exists
+        // A backing property can only exist when a correlated non-private property or function exists
         val correlatedPropertyOrFunction = findCorrelatedPropertyOrFunction()
         if (correlatedPropertyOrFunction == null) {
             emit(startOffset, "Backing property is only allowed when a matching property or function exists")
         } else {
-            if (codeStyle == ANDROID_STUDIO || correlatedPropertyOrFunction.isPublic()) {
+            if (codeStyle == ANDROID_STUDIO || correlatedPropertyOrFunction.isNonPrivate()) {
                 return
             } else {
-                emit(startOffset, "Backing property is only allowed when the matching property or function is public")
+                emit(startOffset, "Backing property is only allowed when the matching property or function is not private")
             }
         }
     }
@@ -160,10 +158,7 @@ public class BackingPropertyNamingRule :
             .removePrefix("_")
             .replaceFirstChar { it.uppercase() }
 
-    private fun ASTNode.isPublic() =
-        !hasModifier(PRIVATE_KEYWORD) &&
-            !hasModifier(PROTECTED_KEYWORD) &&
-            !hasModifier(INTERNAL_KEYWORD)
+    private fun ASTNode.isNonPrivate() = !hasModifier(PRIVATE_KEYWORD)
 
     private companion object {
         val BACKING_PROPERTY_LOWER_CAMEL_CASE_REGEXP = "_[a-z][a-zA-Z0-9]*".regExIgnoringDiacriticsAndStrokesOnLetters()

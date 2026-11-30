@@ -1479,7 +1479,7 @@ Suppress or disable rule (1)
 
 ### Backing property naming
 
-Allows property names to start with `_` in case the property is a backing property. `ktlint_official` and `android_studio` code styles require the correlated property/function to be defined as `public`.
+Allows property names to start with `_` in case the property is a backing property. `ktlint_official` and `intellij_idea` code styles require the correlated property/function to be non-private (`public`, `internal`, or `protected`).
 
 === "[:material-heart:](#) Ktlint"
 
