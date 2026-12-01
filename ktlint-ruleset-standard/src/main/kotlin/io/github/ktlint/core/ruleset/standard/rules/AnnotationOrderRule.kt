@@ -162,14 +162,11 @@ public class AnnotationOrderRule :
                     moveEolCommentIntoAnnotationContainer()
                 }
 
-                for (line in annotationLines) {
-                    for (entry in line) {
-                        removeChild(entry)
-                    }
-                }
                 for (line in sortedAnnotationLines) {
                     for (entry in line) {
-                        addChild(entry)
+                        // Adding a node that already was present in the AST results in moving the node. As the anchor below is null the
+                        // node is added at the end.
+                        addChild(entry, null)
                     }
                 }
             }
