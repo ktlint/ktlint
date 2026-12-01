@@ -21,9 +21,6 @@ import io.github.ktlint.core.rule.engine.core.api.isCode
 import io.github.ktlint.core.rule.engine.core.api.isPartOfComment
 import io.github.ktlint.core.rule.engine.core.api.isWhiteSpace
 import io.github.ktlint.core.rule.engine.core.api.isWhiteSpaceWithNewline
-import io.github.ktlint.core.rule.engine.core.api.isWhiteSpaceWithoutNewline
-import io.github.ktlint.core.rule.engine.core.api.lastChildLeafOrSelf
-import io.github.ktlint.core.rule.engine.core.api.nextLeaf
 import io.github.ktlint.core.rule.engine.core.api.nextSibling
 import io.github.ktlint.core.rule.engine.core.api.parent
 import io.github.ktlint.core.ruleset.standard.StandardRule
@@ -64,9 +61,7 @@ public class AnnotationOrderRule :
                     .sortAnnotationLines()
                     .sortAnnotationsWithinLines()
                     .takeUnless { it.hasIdenticalSortingAs(annotationLines) }
-                    ?.let { sortedAnnotationLines ->
-                        reorderAnnotationLines(annotationLines, sortedAnnotationLines)
-                    }
+                    ?.let { sortedAnnotationLines -> reorderAnnotationLines(annotationLines, sortedAnnotationLines) }
             }
     }
 
@@ -80,7 +75,10 @@ public class AnnotationOrderRule :
                 node = node.treeNext
             }
             if (node == null) {
-                // Grab all nodes on the same line as the last node of the annotation container
+                // The Kotlin PSI parser places whitespace and comment elements after the last code element in the annotation container
+                // outside of that annotation container. If the last element if the annotation container is an annotation that needs to be
+                // reordered then the whitespace and comments on the same line as that annotation have to be moved together with that
+                // annotation.
                 var current = treeNext
                 while (current != null && !current.isCode) {
                     line.add(current)
@@ -89,9 +87,9 @@ public class AnnotationOrderRule :
                 }
             } else {
                 node.let { line.add(it) }
+                node = node.treeNext
             }
             lines.add(line)
-            node = node?.treeNext
         }
         return lines
     }
@@ -158,13 +156,6 @@ public class AnnotationOrderRule :
                 annotationLines.first().first().startOffset,
                 "Annotations should be sorted alphabetically after annotation with preset order",
             ) {
-                if (annotationLines.last().last().isFollowedByCommentOnSameLine()) {
-                    // The Kotlin PSI parser places an EOL comment after the last annotation entry in the parent node rather than inside the
-                    // annotation container (MODIFIER_LIST etc.). Normalize this by moving such content into the container so it can be treated
-                    // uniformly during sorting.
-                    moveEolCommentIntoAnnotationContainer()
-                }
-
                 for (line in sortedAnnotationLines) {
                     for (entry in line) {
                         if (entry.parent?.elementType in ANNOTATION_CONTAINER ||
@@ -179,10 +170,13 @@ public class AnnotationOrderRule :
                         }
                     }
                 }
-
-                // The Kotlin PSI parser would place a comment after the last annotation entry in the parent node rather than inside the
-                // annotation container (MODIFIER_LIST etc.). Make the AST compatible with Kotlin PSI parser by moving out the trailing
-                // whitespaces and comments
+                // The Kotlin PSI parser places whitespace and comment elements after the last code element in the annotation container
+                // outside of that annotation container. When collecting the groups of ASTNodes per line in the annotation container, those
+                // whitespace and comments after the last element in the annotation container are added inside the annotation container. In
+                // this way the whitespace and comment could be moved together with the last annotation.
+                // If due to reordering the annotations (and accompanying whitespace and comment elements) in the annotation container the
+                // annotation container ends up with trailing whitespace and comment elements, then move them out of the annotation
+                // container to keep the AST compatible with the Kotlin PSI parser.
                 children
                     .toList()
                     .takeLastWhile { it.isWhiteSpace || it.isPartOfComment }
@@ -203,26 +197,6 @@ public class AnnotationOrderRule :
 
     private fun hasLineWithMultipleAnnotationsAndAtLeastOneComment(annotationLines: List<List<ASTNode>>): Boolean =
         annotationLines.any { line -> line.hasMultipleAnnotations() && line.any { it.isPartOfComment } }
-
-    private fun ASTNode.isFollowedByCommentOnSameLine() =
-        lastChildLeafOrSelf
-            .nextLeaf { !it.isWhiteSpaceWithoutNewline }
-            ?.isPartOfComment
-            ?: false
-
-    private fun ASTNode.moveEolCommentIntoAnnotationContainer() {
-        val parentTrailing = mutableListOf<ASTNode>()
-        var current = treeNext
-        while (current != null) {
-            if (current.isWhiteSpaceWithNewline) break
-            parentTrailing.add(current)
-            current = current.treeNext
-        }
-        parentTrailing.forEach { sibling ->
-            treeParent.removeChild(sibling)
-            addChild(sibling, null)
-        }
-    }
 
     private fun pinnedIndex(name: String?): Int {
         if (customAnnotationOrder.isEmpty() || name == null) return Int.MAX_VALUE
