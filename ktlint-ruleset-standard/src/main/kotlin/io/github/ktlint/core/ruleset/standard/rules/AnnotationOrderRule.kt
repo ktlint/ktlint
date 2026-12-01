@@ -30,6 +30,9 @@ import org.jetbrains.kotlin.psi.psiUtil.siblings
 /**
  * Annotations above a target are sorted alphabetically, with optional pinned ordering configured via [KTLINT_ANNOTATION_ORDERING_PROPERTY].
  * Annotations listed in that property come first in the specified order; remaining annotations are sorted alphabetically after them.
+ *
+ * In case the [AnnotationRule] is configured to allow multiple annotations on the same line, then those annotations on such lines are
+ * sorted in analog manner.
  */
 @SinceKtlint("2.0", EXPERIMENTAL)
 public class AnnotationOrderRule :
@@ -52,10 +55,11 @@ public class AnnotationOrderRule :
 
     private fun ASTNode.visitAnnotationContainer() {
         nodesPerLineStartingWithAnnotationEntry()
-            .takeIf { it.size > 1 }
+            .takeIf { lines -> lines.needToBeSorted() }
             ?.let { annotationLines ->
                 annotationLines
                     .sortAnnotationLines()
+                    .sortAnnotationsWithinLines()
                     .takeUnless { it.hasIdenticalSortingAs(annotationLines) }
                     ?.let { sortedAnnotationLines ->
                         reorderAnnotationLines(annotationLines, sortedAnnotationLines)
@@ -89,6 +93,10 @@ public class AnnotationOrderRule :
         return lines
     }
 
+    private fun List<List<ASTNode>>.needToBeSorted(): Boolean = size > 1 || any { line -> line.hasMultipleAnnotations() }
+
+    private fun List<ASTNode>.hasMultipleAnnotations(): Boolean = count { it.elementType == ANNOTATION_ENTRY } > 1
+
     private fun List<List<ASTNode>>.sortAnnotationLines(): List<List<ASTNode>> =
         sortedWith(
             compareBy(
@@ -101,6 +109,28 @@ public class AnnotationOrderRule :
             ),
         )
 
+    private fun List<List<ASTNode>>.sortAnnotationsWithinLines(): List<List<ASTNode>> =
+        map { line ->
+            val annotationIndices = line.indices.filter { line[it].elementType == ANNOTATION_ENTRY }
+            if (annotationIndices.size <= 1) {
+                line
+            } else {
+                val sortedAnnotations =
+                    annotationIndices
+                        .map { line[it] }
+                        .sortedWith(
+                            compareBy(
+                                { pinnedIndex(it.annotationName()) },
+                                { it.annotationName() ?: it.text },
+                                { it.text },
+                            ),
+                        )
+                line.toMutableList().also { result ->
+                    annotationIndices.forEachIndexed { i, pos -> result[pos] = sortedAnnotations[i] }
+                }
+            }
+        }
+
     private fun List<List<ASTNode>>.hasIdenticalSortingAs(annotationLines: List<List<ASTNode>>): Boolean =
         annotationLines.map { line -> line.map { it.text } } == map { line -> line.map { it.text } }
 
@@ -109,12 +139,13 @@ public class AnnotationOrderRule :
         sortedAnnotationLines: List<List<ASTNode>>,
     ) {
         require(elementType in ANNOTATION_CONTAINER)
-        if (annotationLines.last().any { it.elementType == ANNOTATION_ENTRY } &&
-            siblings().takeWhile { !it.isWhiteSpaceWithNewline }.any { it.isCode }
-        ) {
+        if (shouldNotAutocorrectOrdering(annotationLines)) {
             // Do not try to autocorrect situations like below:
             //    @Beta
             //    @Alpha fun foo()  {}
+            // or
+            //    @Beta @Alpha // Alpha comment
+            //    fun foo()  {}
             emit(
                 annotationLines.first().first().startOffset,
                 "Annotations should be sorted alphabetically after annotation with preset order",
@@ -144,6 +175,18 @@ public class AnnotationOrderRule :
             }
         }
     }
+
+    private fun ASTNode.shouldNotAutocorrectOrdering(annotationLines: List<List<ASTNode>>): Boolean =
+        lastAnnotationFollowedByCodeASTNodeOnSameLine(annotationLines) ||
+            hasLineWithMultipleAnnotationsAndAtLeastOneComment(annotationLines)
+
+    private fun ASTNode.lastAnnotationFollowedByCodeASTNodeOnSameLine(annotationLines: List<List<ASTNode>>): Boolean =
+        annotationLines.size > 1 &&
+            annotationLines.last().any { it.elementType == ANNOTATION_ENTRY } &&
+            siblings().takeWhile { !it.isWhiteSpaceWithNewline }.any { it.isCode }
+
+    private fun hasLineWithMultipleAnnotationsAndAtLeastOneComment(annotationLines: List<List<ASTNode>>): Boolean =
+        annotationLines.any { line -> line.hasMultipleAnnotations() && line.any { it.isPartOfComment } }
 
     private fun ASTNode.isFollowedByCommentOnSameLine() =
         lastChildLeafOrSelf

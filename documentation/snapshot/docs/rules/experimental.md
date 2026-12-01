@@ -12,6 +12,8 @@ Also see [enable/disable specific rules](configuration-ktlint.md#disable-rules).
 
 Annotations above a target are sorted alphabetically. Optionally, specific annotations can be pinned to a fixed position using the `.editorconfig` property `ktlint_annotation_ordering`. Pinned annotations appear first in the specified order; all remaining annotations follow in alphabetical order.
 
+If the `annotation` rule is configured to allow multiple annotations to be placed on the same line, those annotation are sorted in a similar way.
+
 === "[:material-heart:](#) Ktlint"
 
     ```kotlin
@@ -24,6 +26,9 @@ Annotations above a target are sorted alphabetically. Optionally, specific annot
     @Deprecated("Use bar instead")
     @Alpha
     fun foo() {}
+    
+    // With `annotation` rule configured to allow multiple annotations on the same line
+    @Alpha @Beta fun foo()
     ```
 
 === "[:material-heart-off-outline:](#) Disallowed"
@@ -38,6 +43,9 @@ Annotations above a target are sorted alphabetically. Optionally, specific annot
     @Suppress("FOO")
     @Alpha
     fun foo() {}
+
+    // With `annotation` rule configured to allow multiple annotations on the same line
+    @Beta @Alpha fun foo()
     ```
 
 | Configuration setting                                                                                                                                                                                                                              | ktlint_official | intellij_idea | android_studio |

@@ -1,6 +1,7 @@
 package io.github.ktlint.core.ruleset.standard.rules
 
 import io.github.ktlint.core.test.KtLintAssertThat.Companion.assertThatRule
+import io.github.ktlint.core.test.LintViolation
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 
@@ -390,5 +391,50 @@ class AnnotationOrderRuleTest {
             """.trimIndent()
         annotationOrderRuleAssertThat(code)
             .hasLintViolationWithoutAutoCorrect(1, 1, "Annotations should be sorted alphabetically after annotation with preset order")
+    }
+
+    @Test
+    fun `Given some unsorted annotations on the same line`() {
+        val code =
+            """
+            @Beta @Alpha
+            fun foo1() {}
+
+            @Gamma // Gamma comment
+            @Beta @Alpha
+            fun foo2() {}
+
+            @Beta @Alpha fun foo3() {}
+            """.trimIndent()
+        val formattedCode =
+            """
+            @Alpha @Beta
+            fun foo1() {}
+
+            @Alpha @Beta
+            @Gamma // Gamma comment
+            fun foo2() {}
+
+            @Alpha @Beta fun foo3() {}
+            """.trimIndent()
+        annotationOrderRuleAssertThat(code)
+            .hasLintViolations(
+                LintViolation(1, 1, "Annotations should be sorted alphabetically after annotation with preset order"),
+                LintViolation(4, 1, "Annotations should be sorted alphabetically after annotation with preset order"),
+                LintViolation(8, 1, "Annotations should be sorted alphabetically after annotation with preset order"),
+            ).isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Given some unsorted annotations on the same line followed by an EOL comment`() {
+        val code =
+            """
+            @Beta @Alpha // Alpha comment
+            fun foo1() {}
+            """.trimIndent()
+        annotationOrderRuleAssertThat(code)
+            .hasLintViolationsWithoutAutoCorrect(
+                LintViolation(1, 1, "Annotations should be sorted alphabetically after annotation with preset order"),
+            )
     }
 }
