@@ -17,6 +17,7 @@ import io.github.ktlint.core.rule.engine.core.api.SinceKtlint.Status.EXPERIMENTA
 import io.github.ktlint.core.rule.engine.core.api.children
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.EditorConfig
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.EditorConfigProperty
+import io.github.ktlint.core.rule.engine.core.api.isCode
 import io.github.ktlint.core.rule.engine.core.api.isPartOfComment
 import io.github.ktlint.core.rule.engine.core.api.isWhiteSpaceWithNewline
 import io.github.ktlint.core.rule.engine.core.api.isWhiteSpaceWithoutNewline
@@ -24,6 +25,7 @@ import io.github.ktlint.core.rule.engine.core.api.lastChildLeafOrSelf
 import io.github.ktlint.core.rule.engine.core.api.nextLeaf
 import io.github.ktlint.core.ruleset.standard.StandardRule
 import org.ec4j.core.model.PropertyType
+import org.jetbrains.kotlin.psi.psiUtil.siblings
 
 /**
  * Annotations above a target are sorted alphabetically, with optional pinned ordering configured via [KTLINT_ANNOTATION_ORDERING_PROPERTY].
@@ -73,7 +75,7 @@ public class AnnotationOrderRule :
             if (node == null) {
                 // Grab all nodes on the same line as the last node of the annotation container
                 var current = treeNext
-                while (current != null) {
+                while (current != null && !current.isCode) {
                     line.add(current)
                     if (current.isWhiteSpaceWithNewline) break
                     current = current.treeNext
@@ -106,25 +108,38 @@ public class AnnotationOrderRule :
         annotationLines: List<List<ASTNode>>,
         sortedAnnotationLines: List<List<ASTNode>>,
     ) {
-        emit(
-            annotationLines.first().first().startOffset,
-            "Annotations should be sorted alphabetically after annotation with preset order",
+        require(elementType in ANNOTATION_CONTAINER)
+        if (annotationLines.last().any { it.elementType == ANNOTATION_ENTRY } &&
+            siblings().takeWhile { !it.isWhiteSpaceWithNewline }.any { it.isCode }
         ) {
-            if (annotationLines.last().last().isFollowedByCommentOnSameLine()) {
-                // The Kotlin PSI parser places an EOL comment after the last annotation entry in the parent node rather than inside the
-                // annotation container (MODIFIER_LIST etc.). Normalize this by moving such content into the container so it can be treated
-                // uniformly during sorting.
-                moveEolCommentIntoAnnotationContainer()
-            }
-
-            for (line in annotationLines) {
-                for (entry in line) {
-                    removeChild(entry)
+            // Do not try to autocorrect situations like below:
+            //    @Beta
+            //    @Alpha fun foo()  {}
+            emit(
+                annotationLines.first().first().startOffset,
+                "Annotations should be sorted alphabetically after annotation with preset order",
+            )
+        } else {
+            emit(
+                annotationLines.first().first().startOffset,
+                "Annotations should be sorted alphabetically after annotation with preset order",
+            ) {
+                if (annotationLines.last().last().isFollowedByCommentOnSameLine()) {
+                    // The Kotlin PSI parser places an EOL comment after the last annotation entry in the parent node rather than inside the
+                    // annotation container (MODIFIER_LIST etc.). Normalize this by moving such content into the container so it can be treated
+                    // uniformly during sorting.
+                    moveEolCommentIntoAnnotationContainer()
                 }
-            }
-            for (line in sortedAnnotationLines) {
-                for (entry in line) {
-                    addChild(entry)
+
+                for (line in annotationLines) {
+                    for (entry in line) {
+                        removeChild(entry)
+                    }
+                }
+                for (line in sortedAnnotationLines) {
+                    for (entry in line) {
+                        addChild(entry)
+                    }
                 }
             }
         }

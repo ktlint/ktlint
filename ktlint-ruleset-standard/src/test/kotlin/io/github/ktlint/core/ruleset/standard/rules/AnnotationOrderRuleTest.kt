@@ -305,7 +305,7 @@ class AnnotationOrderRuleTest {
         }
 
         @Test
-        fun `Given unsorted annotations with EOL comment followed by another modifier then sort the annotations but keep the other modifiers unchanged`() {
+        fun `Given unsorted annotations followed by a non-annotation modifier then sort the annotations but keep the other modifiers unchanged`() {
             val code =
                 """
                 @Beta @Gamma
@@ -379,5 +379,16 @@ class AnnotationOrderRuleTest {
                     "the second format round the Alpha annotation is reordered.",
             ).hasLintViolation(1, 1, "Annotations should be sorted alphabetically after annotation with preset order")
             .isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Given some unsorted annotations and the last annotation which is to be reordered is on same line as a non-annotation entry then report violation but do not autocorrect`() {
+        val code =
+            """
+            @Beta
+            @Alpha fun foo() {}
+            """.trimIndent()
+        annotationOrderRuleAssertThat(code)
+            .hasLintViolationWithoutAutoCorrect(1, 1, "Annotations should be sorted alphabetically after annotation with preset order")
     }
 }
