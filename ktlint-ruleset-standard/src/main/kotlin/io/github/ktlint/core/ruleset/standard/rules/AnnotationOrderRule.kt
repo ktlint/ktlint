@@ -19,10 +19,12 @@ import io.github.ktlint.core.rule.engine.core.api.editorconfig.EditorConfig
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.EditorConfigProperty
 import io.github.ktlint.core.rule.engine.core.api.isCode
 import io.github.ktlint.core.rule.engine.core.api.isPartOfComment
+import io.github.ktlint.core.rule.engine.core.api.isWhiteSpace
 import io.github.ktlint.core.rule.engine.core.api.isWhiteSpaceWithNewline
 import io.github.ktlint.core.rule.engine.core.api.isWhiteSpaceWithoutNewline
 import io.github.ktlint.core.rule.engine.core.api.lastChildLeafOrSelf
 import io.github.ktlint.core.rule.engine.core.api.nextLeaf
+import io.github.ktlint.core.rule.engine.core.api.parent
 import io.github.ktlint.core.ruleset.standard.StandardRule
 import org.ec4j.core.model.PropertyType
 import org.jetbrains.kotlin.psi.psiUtil.siblings
@@ -164,9 +166,16 @@ public class AnnotationOrderRule :
 
                 for (line in sortedAnnotationLines) {
                     for (entry in line) {
-                        // Adding a node that already was present in the AST results in moving the node. As the anchor below is null the
-                        // node is added at the end.
-                        addChild(entry, null)
+                        if (entry.parent?.elementType in ANNOTATION_CONTAINER ||
+                            entry.isWhiteSpace ||
+                            entry.isPartOfComment
+                        ) {
+                            // Only move around elements which were already inside the annotation container, and or the whitespace and
+                            // comment after the annotation container which have to be moved together with the last annotation.
+                            // Adding a node that already was present in the AST results in moving the node. As the anchor below is null the
+                            // node is added at the end.
+                            addChild(entry, null)
+                        }
                     }
                 }
             }
