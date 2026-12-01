@@ -110,6 +110,20 @@ public class AnnotationOrderRule :
             ),
         )
 
+    private fun pinnedIndex(name: String?): Int {
+        if (customAnnotationOrder.isEmpty() || name == null) return Int.MAX_VALUE
+        val index = customAnnotationOrder.indexOf(name)
+        return if (index >= 0) index else Int.MAX_VALUE
+    }
+
+    private fun ASTNode.annotationName(): String? =
+        findChildByType(CONSTRUCTOR_CALLEE)
+            ?.findChildByType(TYPE_REFERENCE)
+            ?.findChildByType(USER_TYPE)
+            ?.findChildByType(REFERENCE_EXPRESSION)
+            ?.findChildByType(IDENTIFIER)
+            ?.text
+
     private fun List<List<ASTNode>>.sortAnnotationsWithinLines(): List<List<ASTNode>> =
         map { line ->
             val annotationIndices = line.indices.filter { line[it].elementType == ANNOTATION_ENTRY }
@@ -197,20 +211,6 @@ public class AnnotationOrderRule :
 
     private fun hasLineWithMultipleAnnotationsAndAtLeastOneComment(annotationLines: List<List<ASTNode>>): Boolean =
         annotationLines.any { line -> line.hasMultipleAnnotations() && line.any { it.isPartOfComment } }
-
-    private fun pinnedIndex(name: String?): Int {
-        if (customAnnotationOrder.isEmpty() || name == null) return Int.MAX_VALUE
-        val index = customAnnotationOrder.indexOf(name)
-        return if (index >= 0) index else Int.MAX_VALUE
-    }
-
-    private fun ASTNode.annotationName(): String? =
-        findChildByType(CONSTRUCTOR_CALLEE)
-            ?.findChildByType(TYPE_REFERENCE)
-            ?.findChildByType(USER_TYPE)
-            ?.findChildByType(REFERENCE_EXPRESSION)
-            ?.findChildByType(IDENTIFIER)
-            ?.text
 
     private companion object {
         val ANNOTATION_CONTAINER = listOf(ANNOTATED_EXPRESSION, FILE_ANNOTATION_LIST, MODIFIER_LIST)
