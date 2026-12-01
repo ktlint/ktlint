@@ -99,23 +99,25 @@ public class AnnotationOrderRule :
 
     private fun List<ASTNode>.hasMultipleAnnotations(): Boolean = count { it.elementType == ANNOTATION_ENTRY } > 1
 
-    private fun List<List<ASTNode>>.sortAnnotationLines(): List<List<ASTNode>> =
-        sortedWith(
-            compareBy(
-                // Annotations go first, followed by bracketed annotations. Lines not starting with annotation are kept in their original
-                // order.
-                {
-                    when (it.first().elementType) {
-                        ANNOTATION_ENTRY -> -2
-                        ANNOTATION -> -1
-                        else -> indexOf(it)
-                    }
-                },
-                // When annotations are pinned, they go before the non-pinned annotations, and will be sorted by name
-                { pinnedIndex(it.first().annotationName()) },
-                { it.first().annotationName() ?: it.first().text },
-                { it.first().text },
-            ),
+    private fun List<List<ASTNode>>.sortAnnotationLines(): List<List<ASTNode>> = sortedWith(annotationLinesComparator())
+
+    private fun List<List<ASTNode>>.annotationLinesComparator(): Comparator<List<ASTNode>> =
+        compareBy<List<ASTNode>> {
+            // Annotations go first, followed by bracketed annotations. Lines not starting with annotation are kept in their original
+            // order.
+            when (it.first().elementType) {
+                ANNOTATION_ENTRY -> -2
+                ANNOTATION -> -1
+                else -> indexOf(it)
+            }
+        }.thenComparator { a, b -> annotationComparator().compare(a.first(), b.first()) }
+
+    private fun annotationComparator(): Comparator<ASTNode> =
+        compareBy(
+            // When annotations are pinned, they go before the non-pinned annotations, and will be sorted by name
+            { pinnedIndex(it.annotationName()) },
+            { it.annotationName() ?: it.text },
+            { it.text },
         )
 
     private fun pinnedIndex(name: String?): Int {
@@ -141,27 +143,42 @@ public class AnnotationOrderRule :
                 val sortedAnnotations =
                     annotationIndices
                         .map { line[it] }
-                        .sortedWith(
-                            compareBy(
-                                { pinnedIndex(it.annotationName()) },
-                                { it.annotationName() ?: it.text },
-                                { it.text },
-                            ),
-                        )
+                        .sortedWith(annotationComparator())
                 line.toMutableList().also { result ->
                     annotationIndices.forEachIndexed { i, pos -> result[pos] = sortedAnnotations[i] }
                 }
             }
         }
 
+    private fun ASTNode.hasUnsortedBracketEntries(): Boolean {
+        require(elementType == ANNOTATION)
+        return children
+            .filter { it.elementType == ANNOTATION_ENTRY }
+            .toList()
+            .takeIf { it.size > 1 }
+            ?.let { entries ->
+                val sorted = entries.sortedWith(annotationComparator())
+                !isIdenticallySorted(entries, sorted) { it.text }
+            }
+            ?: false
+    }
+
+    private fun <T, R> isIdenticallySorted(
+        leftHandSide: List<T>,
+        rightHandSide: List<T>,
+        transform: (T) -> R,
+    ): Boolean = leftHandSide.map { transform(it) } == rightHandSide.map { transform(it) }
+
     private fun List<List<ASTNode>>.hasIdenticalSortingAs(annotationLines: List<List<ASTNode>>): Boolean =
-        annotationLines.map { line -> line.map { it.text } } == map { line -> line.map { it.text } }
+        isIdenticallySorted(annotationLines, this) { line -> line.map { it.text } } &&
+            annotationLines.none { line -> line.any { it.elementType == ANNOTATION && it.hasUnsortedBracketEntries() } }
 
     private fun ASTNode.reorderAnnotationLines(
         annotationLines: List<List<ASTNode>>,
         sortedAnnotationLines: List<List<ASTNode>>,
     ) {
         require(elementType in ANNOTATION_CONTAINER)
+        val violationOffset = annotationLines.firstViolationOffset()
         if (shouldNotAutocorrectOrdering(annotationLines)) {
             // Do not try to autocorrect situations like below:
             //    @Beta
@@ -169,15 +186,9 @@ public class AnnotationOrderRule :
             // or
             //    @Beta @Alpha // Alpha comment
             //    fun foo()  {}
-            emit(
-                annotationLines.first().first().startOffset,
-                "Annotations should be sorted alphabetically after annotation with preset order",
-            )
+            emit(violationOffset, "Annotations should be sorted alphabetically after annotation with preset order")
         } else {
-            emit(
-                annotationLines.first().first().startOffset,
-                "Annotations should be sorted alphabetically after annotation with preset order",
-            ) {
+            emit(violationOffset, "Annotations should be sorted alphabetically after annotation with preset order") {
                 for (line in sortedAnnotationLines) {
                     for (entry in line) {
                         if (entry.parent?.elementType in ANNOTATION_CONTAINER ||
@@ -192,6 +203,23 @@ public class AnnotationOrderRule :
                         }
                     }
                 }
+                // Sort annotation entries within any ANNOTATION (bracketed) nodes. The anchors (next siblings of each entry) are saved
+                // before removal so entries can be reinserted at the same whitespace-separated positions in sorted order.
+                children
+                    .filter { it.elementType == ANNOTATION }
+                    .forEach { annotation ->
+                        val entries = annotation.children.filter { it.elementType == ANNOTATION_ENTRY }.toList()
+                        if (entries.size > 1) {
+                            val sortedEntries = entries.sortedWith(annotationComparator())
+                            if (!isIdenticallySorted(entries, sortedEntries) { it.text }) {
+                                val anchors = entries.map { it.treeNext }
+                                sortedEntries.zip(anchors).forEach { (entry, anchor) ->
+                                    // Note: addChild with an existing AstNode reposition that node to the new anchor
+                                    annotation.addChild(entry, anchor)
+                                }
+                            }
+                        }
+                    }
                 // The Kotlin PSI parser places whitespace and comment elements after the last code element in the annotation container
                 // outside of that annotation container. When collecting the groups of ASTNodes per line in the annotation container, those
                 // whitespace and comments after the last element in the annotation container are added inside the annotation container. In
@@ -203,9 +231,20 @@ public class AnnotationOrderRule :
                     .toList()
                     .takeLastWhile { it.isWhiteSpace || it.isPartOfComment }
                     .reversed()
-                    .forEach { parent!!.addChild(it, nextSibling) }
+                    .forEach {
+                        // Note: addChild with an existing AstNode reposition that node to the new anchor
+                        parent!!.addChild(it, nextSibling)
+                    }
             }
         }
+    }
+
+    private fun List<List<ASTNode>>.firstViolationOffset(): Int {
+        val firstElement = first().first()
+        if (firstElement.elementType == ANNOTATION && firstElement.hasUnsortedBracketEntries()) {
+            return firstElement.children.first { it.elementType == ANNOTATION_ENTRY }.startOffset
+        }
+        return firstElement.startOffset
     }
 
     private fun ASTNode.shouldNotAutocorrectOrdering(annotationLines: List<List<ASTNode>>): Boolean =

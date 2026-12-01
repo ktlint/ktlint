@@ -464,4 +464,50 @@ class AnnotationOrderRuleTest {
             .hasLintViolation(1, 1, "Annotations should be sorted alphabetically after annotation with preset order")
             .isFormattedAs(formattedCode)
     }
+
+    @Test
+    fun `Given a single line unsorted bracketed annotation followed by a line containing single annotation then move bracketed annotations after the normal annotations and sort inside the bracketed annotation`() {
+        val code =
+            """
+            @[Gamma Alpha Beta]
+            @Delta
+            fun foo() {}
+            """.trimIndent()
+        val formattedCode =
+            """
+            @Delta
+            @[Alpha Beta Gamma]
+            fun foo() {}
+            """.trimIndent()
+        annotationOrderRuleAssertThat(code)
+            .hasLintViolation(1, 3, "Annotations should be sorted alphabetically after annotation with preset order")
+            .isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Given a multiline unsorted bracketed annotation followed by a line containing single annotation then move bracketed annotations after the normal annotations and sort inside the bracketed annotation`() {
+        val code =
+            """
+            @[
+                Gamma
+                Alpha
+                Beta
+            ]
+            @Delta
+            fun foo() {}
+            """.trimIndent()
+        val formattedCode =
+            """
+            @Delta
+            @[
+                Alpha
+                Beta
+                Gamma
+            ]
+            fun foo() {}
+            """.trimIndent()
+        annotationOrderRuleAssertThat(code)
+            .hasLintViolation(2, 5, "Annotations should be sorted alphabetically after annotation with preset order")
+            .isFormattedAs(formattedCode)
+    }
 }
