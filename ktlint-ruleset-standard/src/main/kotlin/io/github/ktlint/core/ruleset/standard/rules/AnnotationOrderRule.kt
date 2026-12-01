@@ -57,7 +57,7 @@ public class AnnotationOrderRule :
     }
 
     private fun ASTNode.visitAnnotationContainer() {
-        nodesPerLineStartingWithAnnotationEntry()
+        groupNodesByLine()
             .takeIf { lines -> lines.needToBeSorted() }
             ?.let { annotationLines ->
                 annotationLines
@@ -70,7 +70,7 @@ public class AnnotationOrderRule :
             }
     }
 
-    private fun ASTNode.nodesPerLineStartingWithAnnotationEntry(): List<List<ASTNode>> {
+    private fun ASTNode.groupNodesByLine(): List<List<ASTNode>> {
         val lines = mutableListOf<MutableList<ASTNode>>()
         var node = children.firstOrNull()
         while (node != null) {
