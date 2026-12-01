@@ -437,4 +437,31 @@ class AnnotationOrderRuleTest {
                 LintViolation(1, 1, "Annotations should be sorted alphabetically after annotation with preset order"),
             )
     }
+
+    @Test
+    fun `Given unsorted annotations mixed with bracketed annotation then sort the line with bracket annotation at the end`() {
+        val code =
+            """
+            @[Alpha Gamma]
+            @Beta
+            fun foo1() {}
+
+            @Beta
+            @[Alpha Gamma]
+            fun foo2() {}
+            """.trimIndent()
+        val formattedCode =
+            """
+            @Beta
+            @[Alpha Gamma]
+            fun foo1() {}
+
+            @Beta
+            @[Alpha Gamma]
+            fun foo2() {}
+            """.trimIndent()
+        annotationOrderRuleAssertThat(code)
+            .hasLintViolation(1, 1, "Annotations should be sorted alphabetically after annotation with preset order")
+            .isFormattedAs(formattedCode)
+    }
 }

@@ -2,6 +2,7 @@ package io.github.ktlint.core.ruleset.standard.rules
 
 import com.intellij.lang.ASTNode
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ANNOTATED_EXPRESSION
+import io.github.ktlint.core.rule.engine.core.api.ElementType.ANNOTATION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ANNOTATION_ENTRY
 import io.github.ktlint.core.rule.engine.core.api.ElementType.CONSTRUCTOR_CALLEE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.FILE_ANNOTATION_LIST
@@ -101,8 +102,15 @@ public class AnnotationOrderRule :
     private fun List<List<ASTNode>>.sortAnnotationLines(): List<List<ASTNode>> =
         sortedWith(
             compareBy(
-                // Annotations go first, lines not starting with annotation are kept in their original order
-                { if (it.first().elementType == ANNOTATION_ENTRY) 0 else indexOf(it) },
+                // Annotations go first, followed by bracketed annotations. Lines not starting with annotation are kept in their original
+                // order.
+                {
+                    when (it.first().elementType) {
+                        ANNOTATION_ENTRY -> -2
+                        ANNOTATION -> -1
+                        else -> indexOf(it)
+                    }
+                },
                 // When annotations are pinned, they go before the non-pinned annotations, and will be sorted by name
                 { pinnedIndex(it.first().annotationName()) },
                 { it.first().annotationName() ?: it.first().text },
