@@ -24,6 +24,7 @@ import io.github.ktlint.core.rule.engine.core.api.isWhiteSpaceWithNewline
 import io.github.ktlint.core.rule.engine.core.api.isWhiteSpaceWithoutNewline
 import io.github.ktlint.core.rule.engine.core.api.lastChildLeafOrSelf
 import io.github.ktlint.core.rule.engine.core.api.nextLeaf
+import io.github.ktlint.core.rule.engine.core.api.nextSibling
 import io.github.ktlint.core.rule.engine.core.api.parent
 import io.github.ktlint.core.ruleset.standard.StandardRule
 import org.ec4j.core.model.PropertyType
@@ -178,6 +179,15 @@ public class AnnotationOrderRule :
                         }
                     }
                 }
+
+                // The Kotlin PSI parser would place a comment after the last annotation entry in the parent node rather than inside the
+                // annotation container (MODIFIER_LIST etc.). Make the AST compatible with Kotlin PSI parser by moving out the trailing
+                // whitespaces and comments
+                children
+                    .toList()
+                    .takeLastWhile { it.isWhiteSpace || it.isPartOfComment }
+                    .reversed()
+                    .forEach { parent!!.addChild(it, nextSibling) }
             }
         }
     }
