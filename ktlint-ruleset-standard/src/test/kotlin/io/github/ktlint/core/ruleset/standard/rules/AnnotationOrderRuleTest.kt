@@ -510,4 +510,33 @@ class AnnotationOrderRuleTest {
             .hasLintViolation(2, 5, "Annotations should be sorted alphabetically after annotation with preset order")
             .isFormattedAs(formattedCode)
     }
+
+    @Test
+    fun `Given unsorted annotation with use-site targets and annotations without use-site target`() {
+        val code =
+            """
+            @[Gamma Alpha Beta]
+            @set:Delta
+            @Fox
+            @get:[Psi Omega]
+            var foo1: String
+
+            @[Gamma Alpha Beta] @set:Delta @Fox @get:[Psi Omega] var foo1: String
+            """.trimIndent()
+        val formattedCode =
+            """
+            @Fox
+            @[Alpha Beta Gamma]
+            @get:[Omega Psi]
+            @set:Delta
+            var foo1: String
+
+            @Fox @[Alpha Beta Gamma] @get:[Omega Psi] @set:Delta var foo1: String
+            """.trimIndent()
+        annotationOrderRuleAssertThat(code)
+            .hasLintViolations(
+                LintViolation(1, 3, "Annotations should be sorted alphabetically after annotation with preset order"),
+                LintViolation(7, 3, "Annotations should be sorted alphabetically after annotation with preset order"),
+            ).isFormattedAs(formattedCode)
+    }
 }

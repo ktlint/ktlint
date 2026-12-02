@@ -10,7 +10,13 @@ Also see [enable/disable specific rules](configuration-ktlint.md#disable-rules).
 
 ## Annotation ordering
 
-Annotations above a target are sorted alphabetically. Optionally, specific annotations can be pinned to a fixed position using the `.editorconfig` property `ktlint_annotation_ordering`. Pinned annotations appear first in the specified order; all remaining annotations follow in alphabetical order.
+Kotlin has a variety of annotation notation. Normally those would not be mixed together. But if they do, KtLint distinct them in the following groups (in order of most important to least important):
+
+1. Annotations without use-site target (e.g. `@Alpha`)
+2. Grouped annotations without use-site target  (e.g. `@[Beta Epsilon]`)
+3. Annotations with use-site target (e.g. `get:[Gamma Kappa]` or `set:[Lambda]`)
+
+Within each group the annotations are sorted alphabetically. Optionally, specific annotations can be pinned to a fixed position using the `.editorconfig` property `ktlint_annotation_ordering`. Pinned annotations appear first in the specified order; all remaining annotations follow in alphabetical order.
 
 If the `annotation` rule is configured to allow multiple annotations to be placed on the same line, those annotation are sorted in a similar way.
 
@@ -18,8 +24,11 @@ If the `annotation` rule is configured to allow multiple annotations to be place
 
     ```kotlin
     @Alpha
-    @Beta
-    fun foo() {}
+    @Delta
+    @[Beta Epsilon]
+    @get:[Gamma Kappa]
+    @set:Lambda
+    val foo: String
     
     // With ktlint_annotation_ordering=Suppress,Deprecated
     @Suppress("FOO")
@@ -29,14 +38,18 @@ If the `annotation` rule is configured to allow multiple annotations to be place
     
     // With `annotation` rule configured to allow multiple annotations on the same line
     @Alpha @Beta fun foo()
+    @Alpha @Delta @[Beta Epsilon] @get:[Gamma Kappa] @set:Lambda val foo: String
     ```
 
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
-    @Beta
+    @set:Lambda
+    @get:[Kappa Gamma]
+    @Delta
+    @[Epsilon Beta]
     @Alpha
-    fun foo() {}
+    val foo: String
 
     // With ktlint_annotation_ordering=Suppress,Deprecated
     @Deprecated("Use bar instead")
@@ -46,6 +59,7 @@ If the `annotation` rule is configured to allow multiple annotations to be place
 
     // With `annotation` rule configured to allow multiple annotations on the same line
     @Beta @Alpha fun foo()
+    @set:Lambda @get:[Kappa Gamma] @Delta @[Epsilon Beta] @Alpha val foo: String
     ```
 
 | Configuration setting                                                                                                                                                                                                                              | ktlint_official | intellij_idea | android_studio |

@@ -4,6 +4,7 @@ import com.intellij.lang.ASTNode
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ANNOTATED_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ANNOTATION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ANNOTATION_ENTRY
+import io.github.ktlint.core.rule.engine.core.api.ElementType.ANNOTATION_TARGET
 import io.github.ktlint.core.rule.engine.core.api.ElementType.CONSTRUCTOR_CALLEE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.FILE_ANNOTATION_LIST
 import io.github.ktlint.core.rule.engine.core.api.ElementType.IDENTIFIER
@@ -97,24 +98,55 @@ public class AnnotationOrderRule :
 
     private fun List<List<ASTNode>>.needToBeSorted(): Boolean = size > 1 || any { line -> line.hasMultipleAnnotations() }
 
-    private fun List<ASTNode>.hasMultipleAnnotations(): Boolean = count { it.elementType == ANNOTATION_ENTRY } > 1
+    private fun List<ASTNode>.hasMultipleAnnotations(): Boolean = count { it.elementType == ANNOTATION_ENTRY || it.elementType == ANNOTATION } > 1
 
     private fun List<List<ASTNode>>.sortAnnotationLines(): List<List<ASTNode>> = sortedWith(annotationLinesComparator())
 
     private fun List<List<ASTNode>>.annotationLinesComparator(): Comparator<List<ASTNode>> =
-        compareBy<List<ASTNode>> {
-            // Annotations go first, followed by bracketed annotations. Lines not starting with annotation are kept in their original
-            // order.
-            when (it.first().elementType) {
-                ANNOTATION_ENTRY -> -2
-                ANNOTATION -> -1
-                else -> indexOf(it)
+        compareBy<List<ASTNode>> { line ->
+            // Group the annotations based on the first annotation found on the line. Annotation groups are identified with a negative group
+            // number. Lines that do not start with an annotation have a group number greater or equal than zero as the relative position of
+            // those lines may not be changed. Lines are primarily sorted based on the group number.
+            val first = line.first()
+            when {
+                first.isAnnotationEntryWithoutUseSiteTarget() -> -3
+                first.isBracketedAnnotationWithoutUseSiteTarget() -> -2
+                first.isAnnotationWithUseSiteTarget() -> -1
+                else -> indexOf(line)
             }
         }.thenComparator { a, b -> annotationComparator().compare(a.first(), b.first()) }
 
+    private fun ASTNode.isAnnotationEntryWithoutUseSiteTarget(): Boolean =
+        // @Foo -> true
+        // @field:Foo -> false
+        // @[Foo Bar] -> false
+        // @field[Foo Bar] -> false
+        elementType == ANNOTATION_ENTRY && findChildByType(ANNOTATION_TARGET) == null
+
+    private fun ASTNode.isAnnotationWithUseSiteTarget(): Boolean =
+        // @field:Foo -> true
+        // @field[Foo Bar] -> true
+        // @Foo -> false
+        (elementType == ANNOTATION_ENTRY || elementType == ANNOTATION) && findChildByType(ANNOTATION_TARGET) != null
+
+    private fun ASTNode.isBracketedAnnotationWithoutUseSiteTarget(): Boolean =
+        // @[Foo Bar] -> true
+        // @field:[Foo Bar] -> false
+        elementType == ANNOTATION && findChildByType(ANNOTATION_TARGET) == null
+
     private fun annotationComparator(): Comparator<ASTNode> =
         compareBy(
-            // When annotations are pinned, they go before the non-pinned annotations, and will be sorted by name
+            // Sort by group: annotation entries without use-site target first, then bracketed annotations without target, then targeted
+            {
+                when {
+                    it.isAnnotationEntryWithoutUseSiteTarget() -> 0
+                    it.isBracketedAnnotationWithoutUseSiteTarget() -> 1
+                    else -> 2  // has use-site target
+                }
+            },
+            // Within the targeted group, sort alphabetically by target (e.g. "get:" before "set:")
+            { it.findChildByType(ANNOTATION_TARGET)?.text },
+            // Within the non-targeted groups, honour the pinned ordering first, then sort alphabetically by name
             { pinnedIndex(it.annotationName()) },
             { it.annotationName() ?: it.text },
             { it.text },
@@ -136,7 +168,7 @@ public class AnnotationOrderRule :
 
     private fun List<List<ASTNode>>.sortAnnotationsWithinLines(): List<List<ASTNode>> =
         map { line ->
-            val annotationIndices = line.indices.filter { line[it].elementType == ANNOTATION_ENTRY }
+            val annotationIndices = line.indices.filter { line[it].elementType == ANNOTATION_ENTRY || line[it].elementType == ANNOTATION }
             if (annotationIndices.size <= 1) {
                 line
             } else {
