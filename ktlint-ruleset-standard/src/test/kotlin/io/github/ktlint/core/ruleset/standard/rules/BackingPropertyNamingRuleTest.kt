@@ -1,6 +1,7 @@
 package io.github.ktlint.core.ruleset.standard.rules
 
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.CODE_STYLE_PROPERTY
+import io.github.ktlint.core.rule.engine.core.api.editorconfig.CodeStyleValue
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.CodeStyleValue.ANDROID_STUDIO
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.CodeStyleValue.INTELLIJ_IDEA
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.CodeStyleValue.KTLINT_OFFICIAL
@@ -11,6 +12,8 @@ import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
+import org.junit.jupiter.params.provider.EnumSource
+import org.junit.jupiter.params.provider.EnumSource.Mode.EXCLUDE
 import org.junit.jupiter.params.provider.ValueSource
 
 class BackingPropertyNamingRuleTest {
@@ -71,12 +74,12 @@ class BackingPropertyNamingRuleTest {
             @ParameterizedTest(name = "Modifier: {0}")
             @ValueSource(
                 strings = [
-                    "private",
+                    "public",
                     "protected",
                     "internal",
                 ],
             )
-            fun `Given ktlint_official code style, and the correlated property is non-public then emit`(modifier: String) {
+            fun `Given ktlint_official code style, and the correlated property is non-private then do not emit`(modifier: String) {
                 val code =
                     """
                     class Foo {
@@ -86,21 +89,20 @@ class BackingPropertyNamingRuleTest {
                             get() = _elementList
                     }
                     """.trimIndent()
-                @Suppress("ktlint:standard:max-line-length")
                 backingPropertyNamingRuleAssertThat(code)
                     .withEditorConfigOverride(CODE_STYLE_PROPERTY to KTLINT_OFFICIAL)
-                    .hasLintViolationWithoutAutoCorrect(2, 17, "Backing property is only allowed when the matching property or function is public")
+                    .hasNoLintViolations()
             }
 
             @ParameterizedTest(name = "Modifier: {0}")
             @ValueSource(
                 strings = [
-                    "private",
+                    "public",
                     "protected",
                     "internal",
                 ],
             )
-            fun `Given intellij_idea code style, and the correlated property is non-public then emit`(modifier: String) {
+            fun `Given intellij_idea code style, and the correlated property is non-private then do not emit`(modifier: String) {
                 val code =
                     """
                     class Foo {
@@ -110,10 +112,27 @@ class BackingPropertyNamingRuleTest {
                             get() = _elementList
                     }
                     """.trimIndent()
-                @Suppress("ktlint:standard:max-line-length")
                 backingPropertyNamingRuleAssertThat(code)
                     .withEditorConfigOverride(CODE_STYLE_PROPERTY to INTELLIJ_IDEA)
-                    .hasLintViolationWithoutAutoCorrect(2, 17, "Backing property is only allowed when the matching property or function is public")
+                    .hasNoLintViolations()
+            }
+
+            @ParameterizedTest(name = "Code style: {0}")
+            @EnumSource(CodeStyleValue::class, mode = EXCLUDE, names = ["ANDROID_STUDIO"])
+            fun `Given non-android_studio code style, and the correlated property is private then emit`(codeStyleValue: CodeStyleValue) {
+                val code =
+                    """
+                    class Foo {
+                        private val _elementList = mutableListOf<Element>()
+
+                        private val elementList: List<Element>
+                            get() = _elementList
+                    }
+                    """.trimIndent()
+                @Suppress("ktlint:standard:max-line-length")
+                backingPropertyNamingRuleAssertThat(code)
+                    .withEditorConfigOverride(CODE_STYLE_PROPERTY to codeStyleValue)
+                    .hasLintViolationWithoutAutoCorrect(2, 17, "Backing property is only allowed when the matching property or function is not private")
             }
 
             @ParameterizedTest(name = "Modifier: {0}")
@@ -193,12 +212,12 @@ class BackingPropertyNamingRuleTest {
             @ParameterizedTest(name = "Modifier: {0}")
             @ValueSource(
                 strings = [
-                    "private",
+                    "public",
                     "protected",
                     "internal",
                 ],
             )
-            fun `Given ktlint_official code style, and the correlated function is non-public then emit`(modifier: String) {
+            fun `Given ktlint_official code style, and the correlated function is non-private then do not emit`(modifier: String) {
                 val code =
                     """
                     class Foo {
@@ -207,21 +226,20 @@ class BackingPropertyNamingRuleTest {
                         $modifier fun getElementList(): List<Element> = _elementList
                     }
                     """.trimIndent()
-                @Suppress("ktlint:standard:max-line-length")
                 backingPropertyNamingRuleAssertThat(code)
                     .withEditorConfigOverride(CODE_STYLE_PROPERTY to KTLINT_OFFICIAL)
-                    .hasLintViolationWithoutAutoCorrect(2, 17, "Backing property is only allowed when the matching property or function is public")
+                    .hasNoLintViolations()
             }
 
             @ParameterizedTest(name = "Modifier: {0}")
             @ValueSource(
                 strings = [
-                    "private",
+                    "public",
                     "protected",
                     "internal",
                 ],
             )
-            fun `Given intellij_idea code style, and the correlated function is non-public then emit`(modifier: String) {
+            fun `Given intellij_idea code style, and the correlated function is non-private then do not emit`(modifier: String) {
                 val code =
                     """
                     class Foo {
@@ -230,10 +248,26 @@ class BackingPropertyNamingRuleTest {
                         $modifier fun getElementList(): List<Element> = _elementList
                     }
                     """.trimIndent()
-                @Suppress("ktlint:standard:max-line-length")
                 backingPropertyNamingRuleAssertThat(code)
                     .withEditorConfigOverride(CODE_STYLE_PROPERTY to INTELLIJ_IDEA)
-                    .hasLintViolationWithoutAutoCorrect(2, 17, "Backing property is only allowed when the matching property or function is public")
+                    .hasNoLintViolations()
+            }
+
+            @ParameterizedTest(name = "Code style: {0}")
+            @EnumSource(CodeStyleValue::class, mode = EXCLUDE, names = ["ANDROID_STUDIO"])
+            fun `Given non-android_studio code style, and the correlated function is private then emit`(codeStyleValue: CodeStyleValue) {
+                val code =
+                    """
+                    class Foo {
+                        private val _elementList = mutableListOf<Element>()
+
+                        private fun getElementList(): List<Element> = _elementList
+                    }
+                    """.trimIndent()
+                @Suppress("ktlint:standard:max-line-length")
+                backingPropertyNamingRuleAssertThat(code)
+                    .withEditorConfigOverride(CODE_STYLE_PROPERTY to codeStyleValue)
+                    .hasLintViolationWithoutAutoCorrect(2, 17, "Backing property is only allowed when the matching property or function is not private")
             }
 
             @ParameterizedTest(name = "Modifier: {0}")
@@ -336,12 +370,12 @@ class BackingPropertyNamingRuleTest {
             @ParameterizedTest(name = "Modifier: {0}")
             @ValueSource(
                 strings = [
-                    "private",
+                    "public",
                     "protected",
                     "internal",
                 ],
             )
-            fun `Given ktlint_official code style, and the correlated property is non-public then emit`(modifier: String) {
+            fun `Given ktlint_official code style, and the correlated property is non-private then do not emit`(modifier: String) {
                 val code =
                     """
                     class Foo {
@@ -353,21 +387,20 @@ class BackingPropertyNamingRuleTest {
                         }
                     }
                     """.trimIndent()
-                @Suppress("ktlint:standard:max-line-length")
                 backingPropertyNamingRuleAssertThat(code)
                     .withEditorConfigOverride(CODE_STYLE_PROPERTY to KTLINT_OFFICIAL)
-                    .hasLintViolationWithoutAutoCorrect(6, 21, "Backing property is only allowed when the matching property or function is public")
+                    .hasNoLintViolations()
             }
 
             @ParameterizedTest(name = "Modifier: {0}")
             @ValueSource(
                 strings = [
-                    "private",
+                    "public",
                     "protected",
                     "internal",
                 ],
             )
-            fun `Given intellij_idea code style, and the correlated property is non-public then emit`(modifier: String) {
+            fun `Given intellij_idea code style, and the correlated property is non-private then do not emit`(modifier: String) {
                 val code =
                     """
                     class Foo {
@@ -379,10 +412,29 @@ class BackingPropertyNamingRuleTest {
                         }
                     }
                     """.trimIndent()
-                @Suppress("ktlint:standard:max-line-length")
                 backingPropertyNamingRuleAssertThat(code)
                     .withEditorConfigOverride(CODE_STYLE_PROPERTY to INTELLIJ_IDEA)
-                    .hasLintViolationWithoutAutoCorrect(6, 21, "Backing property is only allowed when the matching property or function is public")
+                    .hasNoLintViolations()
+            }
+
+            @ParameterizedTest(name = "Code style: {0}")
+            @EnumSource(CodeStyleValue::class, mode = EXCLUDE, names = ["ANDROID_STUDIO"])
+            fun `Given non-android_studio code style, and the correlated property is private then emit`(codeStyleValue: CodeStyleValue) {
+                val code =
+                    """
+                    class Foo {
+                        private val elementList: List<Element>
+                            get() = _elementList
+
+                        companion object {
+                            private val _elementList = mutableListOf<Element>()
+                        }
+                    }
+                    """.trimIndent()
+                @Suppress("ktlint:standard:max-line-length")
+                backingPropertyNamingRuleAssertThat(code)
+                    .withEditorConfigOverride(CODE_STYLE_PROPERTY to codeStyleValue)
+                    .hasLintViolationWithoutAutoCorrect(6, 21, "Backing property is only allowed when the matching property or function is not private")
             }
 
             @ParameterizedTest(name = "Modifier: {0}")
@@ -470,12 +522,12 @@ class BackingPropertyNamingRuleTest {
             @ParameterizedTest(name = "Modifier: {0}")
             @ValueSource(
                 strings = [
-                    "private",
+                    "public",
                     "protected",
                     "internal",
                 ],
             )
-            fun `Given ktlint_official code style, and the correlated function is non-public then emit`(modifier: String) {
+            fun `Given ktlint_official code style, and the correlated function is non-private then do not emit`(modifier: String) {
                 val code =
                     """
                     class Foo {
@@ -486,21 +538,20 @@ class BackingPropertyNamingRuleTest {
                         }
                     }
                     """.trimIndent()
-                @Suppress("ktlint:standard:max-line-length")
                 backingPropertyNamingRuleAssertThat(code)
                     .withEditorConfigOverride(CODE_STYLE_PROPERTY to KTLINT_OFFICIAL)
-                    .hasLintViolationWithoutAutoCorrect(5, 21, "Backing property is only allowed when the matching property or function is public")
+                    .hasNoLintViolations()
             }
 
             @ParameterizedTest(name = "Modifier: {0}")
             @ValueSource(
                 strings = [
-                    "private",
+                    "public",
                     "protected",
                     "internal",
                 ],
             )
-            fun `Given intellij_idea code style, and the correlated function is non-public then emit`(modifier: String) {
+            fun `Given intellij_idea code style, and the correlated function is non-private then do not emit`(modifier: String) {
                 val code =
                     """
                     class Foo {
@@ -511,10 +562,28 @@ class BackingPropertyNamingRuleTest {
                         }
                     }
                     """.trimIndent()
-                @Suppress("ktlint:standard:max-line-length")
                 backingPropertyNamingRuleAssertThat(code)
                     .withEditorConfigOverride(CODE_STYLE_PROPERTY to INTELLIJ_IDEA)
-                    .hasLintViolationWithoutAutoCorrect(5, 21, "Backing property is only allowed when the matching property or function is public")
+                    .hasNoLintViolations()
+            }
+
+            @ParameterizedTest(name = "Code style: {0}")
+            @EnumSource(CodeStyleValue::class, mode = EXCLUDE, names = ["ANDROID_STUDIO"])
+            fun `Given non-android_studio code style, and the correlated function is private then emit`(codeStyleValue: CodeStyleValue) {
+                val code =
+                    """
+                    class Foo {
+                        private fun getElementList(): List<Element> = _elementList
+
+                        companion object {
+                            private val _elementList = mutableListOf<Element>()
+                        }
+                    }
+                    """.trimIndent()
+                @Suppress("ktlint:standard:max-line-length")
+                backingPropertyNamingRuleAssertThat(code)
+                    .withEditorConfigOverride(CODE_STYLE_PROPERTY to codeStyleValue)
+                    .hasLintViolationWithoutAutoCorrect(5, 21, "Backing property is only allowed when the matching property or function is not private")
             }
 
             @ParameterizedTest(name = "Modifier: {0}")
@@ -621,12 +690,12 @@ class BackingPropertyNamingRuleTest {
             @ParameterizedTest(name = "Modifier: {0}")
             @ValueSource(
                 strings = [
-                    "private",
+                    "public",
                     "protected",
                     "internal",
                 ],
             )
-            fun `Given ktlint_official code style, and the correlated property is non-public then emit`(modifier: String) {
+            fun `Given ktlint_official code style, and the correlated property is non-private then do not emit`(modifier: String) {
                 val code =
                     """
                     class Foo {
@@ -638,21 +707,20 @@ class BackingPropertyNamingRuleTest {
                         }
                     }
                     """.trimIndent()
-                @Suppress("ktlint:standard:max-line-length")
                 backingPropertyNamingRuleAssertThat(code)
                     .withEditorConfigOverride(CODE_STYLE_PROPERTY to KTLINT_OFFICIAL)
-                    .hasLintViolationWithoutAutoCorrect(6, 13, "Backing property is only allowed when the matching property or function is public")
+                    .hasNoLintViolations()
             }
 
             @ParameterizedTest(name = "Modifier: {0}")
             @ValueSource(
                 strings = [
-                    "private",
+                    "public",
                     "protected",
                     "internal",
                 ],
             )
-            fun `Given intellij_idea code style, and the correlated property is non-public then emit`(modifier: String) {
+            fun `Given intellij_idea code style, and the correlated property is non-private then do not emit`(modifier: String) {
                 val code =
                     """
                     class Foo {
@@ -664,10 +732,29 @@ class BackingPropertyNamingRuleTest {
                         }
                     }
                     """.trimIndent()
-                @Suppress("ktlint:standard:max-line-length")
                 backingPropertyNamingRuleAssertThat(code)
                     .withEditorConfigOverride(CODE_STYLE_PROPERTY to INTELLIJ_IDEA)
-                    .hasLintViolationWithoutAutoCorrect(6, 13, "Backing property is only allowed when the matching property or function is public")
+                    .hasNoLintViolations()
+            }
+
+            @ParameterizedTest(name = "Code style: {0}")
+            @EnumSource(CodeStyleValue::class, mode = EXCLUDE, names = ["ANDROID_STUDIO"])
+            fun `Given non-android_studio code style, and the correlated property is private then emit`(codeStyleValue: CodeStyleValue) {
+                val code =
+                    """
+                    class Foo {
+                        private val elementList: List<Element>
+                            get() = _elementList
+
+                        private companion object {
+                            val _elementList = mutableListOf<Element>()
+                        }
+                    }
+                    """.trimIndent()
+                @Suppress("ktlint:standard:max-line-length")
+                backingPropertyNamingRuleAssertThat(code)
+                    .withEditorConfigOverride(CODE_STYLE_PROPERTY to codeStyleValue)
+                    .hasLintViolationWithoutAutoCorrect(6, 13, "Backing property is only allowed when the matching property or function is not private")
             }
 
             @ParameterizedTest(name = "Modifier: {0}")
@@ -755,12 +842,12 @@ class BackingPropertyNamingRuleTest {
             @ParameterizedTest(name = "Modifier: {0}")
             @ValueSource(
                 strings = [
-                    "private",
+                    "public",
                     "protected",
                     "internal",
                 ],
             )
-            fun `Given ktlint_official code style, and the correlated function is non-public then emit`(modifier: String) {
+            fun `Given ktlint_official code style, and the correlated function is non-private then do not emit`(modifier: String) {
                 val code =
                     """
                     class Foo {
@@ -771,21 +858,20 @@ class BackingPropertyNamingRuleTest {
                         }
                     }
                     """.trimIndent()
-                @Suppress("ktlint:standard:max-line-length")
                 backingPropertyNamingRuleAssertThat(code)
                     .withEditorConfigOverride(CODE_STYLE_PROPERTY to KTLINT_OFFICIAL)
-                    .hasLintViolationWithoutAutoCorrect(5, 13, "Backing property is only allowed when the matching property or function is public")
+                    .hasNoLintViolations()
             }
 
             @ParameterizedTest(name = "Modifier: {0}")
             @ValueSource(
                 strings = [
-                    "private",
+                    "public",
                     "protected",
                     "internal",
                 ],
             )
-            fun `Given intellij_idea code style, and the correlated function is non-public then emit`(modifier: String) {
+            fun `Given intellij_idea code style, and the correlated function is non-private then do not emit`(modifier: String) {
                 val code =
                     """
                     class Foo {
@@ -796,10 +882,28 @@ class BackingPropertyNamingRuleTest {
                         }
                     }
                     """.trimIndent()
-                @Suppress("ktlint:standard:max-line-length")
                 backingPropertyNamingRuleAssertThat(code)
                     .withEditorConfigOverride(CODE_STYLE_PROPERTY to INTELLIJ_IDEA)
-                    .hasLintViolationWithoutAutoCorrect(5, 13, "Backing property is only allowed when the matching property or function is public")
+                    .hasNoLintViolations()
+            }
+
+            @ParameterizedTest(name = "Code style: {0}")
+            @EnumSource(CodeStyleValue::class, mode = EXCLUDE, names = ["ANDROID_STUDIO"])
+            fun `Given non-android_studio code style, and the correlated function is private then emit`(codeStyleValue: CodeStyleValue) {
+                val code =
+                    """
+                    class Foo {
+                        private fun getElementList(): List<Element> = _elementList
+
+                        private companion object {
+                            val _elementList = mutableListOf<Element>()
+                        }
+                    }
+                    """.trimIndent()
+                @Suppress("ktlint:standard:max-line-length")
+                backingPropertyNamingRuleAssertThat(code)
+                    .withEditorConfigOverride(CODE_STYLE_PROPERTY to codeStyleValue)
+                    .hasLintViolationWithoutAutoCorrect(5, 13, "Backing property is only allowed when the matching property or function is not private")
             }
 
             @ParameterizedTest(name = "Modifier: {0}")
@@ -899,10 +1003,10 @@ class BackingPropertyNamingRuleTest {
                     get() = _elementList2
             }
             class Bar3 {
-                // Invalid backing property as 'elementList' is not a public property
+                // Invalid backing property as 'elementList' is a private property
                 // Note: code below is allowed in `android_studio` code style!
                 private val _elementList = mutableListOf<Element>()
-                internal val elementList: List<Element>
+                private val elementList: List<Element>
                     get() = _elementList2
             }
             """.trimIndent()
@@ -911,7 +1015,7 @@ class BackingPropertyNamingRuleTest {
             .hasLintViolations(
                 LintViolation(3, 17, "Backing property is only allowed when a matching property or function exists", canBeAutoCorrected = false),
                 LintViolation(7, 9, "Backing property not allowed when 'private' modifier is missing", canBeAutoCorrected = false),
-                LintViolation(14, 17, "Backing property is only allowed when the matching property or function is public", canBeAutoCorrected = false),
+                LintViolation(14, 17, "Backing property is only allowed when the matching property or function is not private", canBeAutoCorrected = false),
             )
     }
 
