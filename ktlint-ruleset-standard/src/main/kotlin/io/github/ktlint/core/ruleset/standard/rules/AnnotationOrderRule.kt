@@ -351,10 +351,10 @@ public class AnnotationOrderRule :
         return asSequence()
             .flatten()
             .firstNotNullOfOrNull { it.findFirstUnsortedAnnotationEntryInAnnotation() }
-            ?.let { firstOutOfOrder ->
+            ?.let { firstUnsortedAnnotationEntry ->
                 Pair(
-                    firstOutOfOrder.startOffset,
-                    "Annotation `${firstOutOfOrder.annotationName() ?: firstOutOfOrder.text}` should be sorted alphabetically after annotation with preset order",
+                    firstUnsortedAnnotationEntry.startOffset,
+                    "Annotation `${firstUnsortedAnnotationEntry.annotationName() ?: firstUnsortedAnnotationEntry.text}` should be sorted alphabetically after annotation with preset order",
                 )
             } ?: Pair(first().first().startOffset, ANNOTATIONS_SHOULD_BE_SORTED_MESSAGE)
     }
