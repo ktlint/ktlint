@@ -318,7 +318,6 @@ public class AnnotationOrderRule :
                         }
 
                         ANNOTATION_WITH_USE_SITE_TARGET if sortedAnnotationGroup == ANNOTATION_ENTRY_NO_USE_SITE_TARGET -> {
-                            // Foute tekst? Of toevoegen van test die deze violation veroorzaakt
                             "Annotation with use-site target '${currentFirstAnnotation.text}' should be sorted after all annotations without use-site target"
                         }
 

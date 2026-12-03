@@ -517,6 +517,34 @@ class AnnotationOrderRuleTest {
     }
 
     @Test
+    fun `Given an annotation with use-site target before an annotation without use-site target`() {
+        val code =
+            """
+            @Alpha
+            @set:Beta
+            @Delta
+            var foo1: String
+
+            @Alpha @set:Beta @Delta var foo1: String
+            """.trimIndent()
+        val formattedCode =
+            """
+            @Alpha
+            @Delta
+            @set:Beta
+            var foo1: String
+
+            @Alpha @Delta @set:Beta var foo1: String
+            """.trimIndent()
+        @Suppress("ktlint:standard:max-line-length", "ktlint:standard:argument-list-wrapping")
+        annotationOrderRuleAssertThat(code)
+            .hasLintViolations(
+                LintViolation(2, 1, "Annotation with use-site target '@set:Beta' should be sorted after all annotations without use-site target"),
+                LintViolation(6, 8, "Annotation with use-site target '@set:Beta' should be sorted after all annotations without use-site target"),
+            ).isFormattedAs(formattedCode)
+    }
+
+    @Test
     fun `Given an annotation with use-site target before a grouped annotation`() {
         val code =
             """
