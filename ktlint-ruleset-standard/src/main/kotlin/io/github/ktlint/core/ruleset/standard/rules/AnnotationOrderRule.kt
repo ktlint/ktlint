@@ -110,10 +110,10 @@ public class AnnotationOrderRule :
 
     private fun ASTNode.isGroupedAnnotationWithUnsortedAnnotationEntries() =
         takeIf { it.elementType == ANNOTATION }
-            ?.let { it.findFirstUnsortedAnnotationEntryInAnnotation() != null }
+            ?.let { it.findFirstUnsortedAnnotationEntryInAnnotation()?.first != null }
             ?: false
 
-    private fun ASTNode.findFirstUnsortedAnnotationEntryInAnnotation(): ASTNode? =
+    private fun ASTNode.findFirstUnsortedAnnotationEntryInAnnotation(): Pair<ASTNode, ASTNode>? =
         takeIf { it.elementType == ANNOTATION }
             ?.children
             ?.filter { it.elementType == ANNOTATION_ENTRY }
@@ -121,7 +121,7 @@ public class AnnotationOrderRule :
             ?.takeIf { it.size > 1 }
             ?.let { entries ->
                 val sorted = entries.sortedWith(annotationComparator())
-                entries.zip(sorted).firstOrNull { (first, second) -> first.text != second.text }?.first
+                entries.zip(sorted).firstOrNull { (first, second) -> first.text != second.text }
             }
 
     private fun List<List<ASTNode>>.sortAnnotationLines(): List<List<ASTNode>> = sortedWith(annotationLinesComparator())
@@ -343,12 +343,7 @@ public class AnnotationOrderRule :
                         Pair(
                             currentFirstAnnotation.startOffset,
                             "Annotation '${currentFirstAnnotation.text}' should be sorted after '${sortedFirstAnnotation.text}'" +
-                                customAnnotationOrder
-                                    .takeIf {
-                                        currentFirstAnnotation.isInCustomAnnotationOrder() ||
-                                            sortedFirstAnnotation.isInCustomAnnotationOrder()
-                                    }?.let { " according to the configured annotation order '${customAnnotationOrder.joinToString()}, *'" }
-                                    .orEmpty(),
+                                customAnnotationOrderAppendix(currentFirstAnnotation, sortedFirstAnnotation),
                         )
                     }
 
@@ -396,15 +391,24 @@ public class AnnotationOrderRule :
             .firstNotNullOf { node ->
                 node
                     .findFirstUnsortedAnnotationEntryInAnnotation()
-                    ?.let { Pair(node, it) }
-            }.let { (firstAnnotationWithUnsortedAnnotationEntry, firstUnsortedAnnotationEntry) ->
+                    ?.let { Triple(node, it.first, it.second) }
+            }.let { (firstAnnotationWithUnsortedAnnotationEntry, firstUnsortedAnnotationEntry, firstSortedAnnotationEntry) ->
                 Pair(
                     firstUnsortedAnnotationEntry.startOffset,
                     "Annotation '${firstUnsortedAnnotationEntry.annotationName()!!}' in the annotation group " +
-                        "'${firstAnnotationWithUnsortedAnnotationEntry.shortenedText()}' should be sorted alphabetically " +
-                        "after annotation with preset order",
+                        "'${firstAnnotationWithUnsortedAnnotationEntry.shortenedText()}' should be sorted alphabetically" +
+                        customAnnotationOrderAppendix(firstUnsortedAnnotationEntry, firstSortedAnnotationEntry),
                 )
             }
+
+    private fun customAnnotationOrderAppendix(
+        currentFirstAnnotation: ASTNode,
+        sortedFirstAnnotation: ASTNode,
+    ): String =
+        customAnnotationOrder
+            .takeIf { currentFirstAnnotation.isInCustomAnnotationOrder() || sortedFirstAnnotation.isInCustomAnnotationOrder() }
+            ?.let { " according to the configured annotation order '${customAnnotationOrder.joinToString()}, *'" }
+            .orEmpty()
 
     private fun ASTNode.isInCustomAnnotationOrder(): Boolean = customAnnotationOrderIndex() < Int.MAX_VALUE
 
