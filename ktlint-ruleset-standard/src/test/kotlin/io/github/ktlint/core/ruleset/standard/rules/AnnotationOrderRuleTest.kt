@@ -484,12 +484,10 @@ class AnnotationOrderRuleTest {
             @[Alpha Beta Gamma]
             fun foo() {}
             """.trimIndent()
+        @Suppress("ktlint:standard:max-line-length", "ktlint:standard:argument-list-wrapping")
         annotationOrderRuleAssertThat(code)
-            .hasLintViolation(
-                1,
-                1,
-                "Grouped annotation '@[Gamma Alpha Beta]' should be sorted after all annotations without use-site target",
-            ).isFormattedAs(formattedCode)
+            .hasLintViolation(1, 1, "Grouped annotation '@[Gamma Alp...]' should be sorted after all annotations without use-site target")
+            .isFormattedAs(formattedCode)
     }
 
     @Test
@@ -516,7 +514,7 @@ class AnnotationOrderRuleTest {
             """.trimIndent()
         @Suppress("ktlint:standard:max-line-length", "ktlint:standard:argument-list-wrapping")
         annotationOrderRuleAssertThat(code)
-            .hasLintViolation(1, 1, "Grouped annotation '@[\n    Gamma\n    Alpha\n    Beta\n]' should be sorted after all annotations without use-site target")
+            .hasLintViolation(1, 1, "Grouped annotation '@[Gamma Alp...]' should be sorted after all annotations without use-site target")
             .isFormattedAs(formattedCode)
     }
 
@@ -651,8 +649,8 @@ class AnnotationOrderRuleTest {
         @Suppress("ktlint:standard:max-line-length", "ktlint:standard:argument-list-wrapping")
         annotationOrderRuleAssertThat(code)
             .hasLintViolations(
-                LintViolation(2, 1, "Grouped annotation '@[Gamma Alpha Beta]' should be sorted after all annotations without use-site target"),
-                LintViolation(8, 10, "Grouped annotation '@[Gamma Alpha Beta]' should be sorted after all annotations without use-site target"),
+                LintViolation(2, 1, "Grouped annotation '@[Gamma Alp...]' should be sorted after all annotations without use-site target"),
+                LintViolation(8, 10, "Grouped annotation '@[Gamma Alp...]' should be sorted after all annotations without use-site target"),
             ).isFormattedAs(formattedCode)
     }
 }

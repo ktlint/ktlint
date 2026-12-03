@@ -310,15 +310,15 @@ public class AnnotationOrderRule :
                 val violationMessage =
                     when (currentAnnotationGroup) {
                         GROUPED_ANNOTATION_NO_USE_SITE_TARGET if sortedAnnotationGroup == ANNOTATION_ENTRY_NO_USE_SITE_TARGET -> {
-                            "Grouped annotation '${currentFirstAnnotation.text}' should be sorted after all annotations without use-site target"
+                            "Grouped annotation '${currentFirstAnnotation.shortenedText()}' should be sorted after all annotations without use-site target"
                         }
 
                         ANNOTATION_WITH_USE_SITE_TARGET if sortedAnnotationGroup == ANNOTATION_ENTRY_NO_USE_SITE_TARGET -> {
-                            "Annotation with use-site target '${currentFirstAnnotation.text}' should be sorted after all annotations without use-site target"
+                            "Annotation with use-site target '${currentFirstAnnotation.shortenedText()}' should be sorted after all annotations without use-site target"
                         }
 
                         ANNOTATION_WITH_USE_SITE_TARGET if sortedAnnotationGroup == GROUPED_ANNOTATION_NO_USE_SITE_TARGET -> {
-                            "Annotation with use-site target '${currentFirstAnnotation.text}' should be sorted after all grouped annotations without use-site target"
+                            "Annotation with use-site target '${currentFirstAnnotation.shortenedText()}' should be sorted after all grouped annotations without use-site target"
                         }
 
                         else -> {
@@ -353,6 +353,19 @@ public class AnnotationOrderRule :
             } ?: Pair(first().first().startOffset, ANNOTATIONS_SHOULD_BE_SORTED_MESSAGE)
     }
 
+    private fun ASTNode.shortenedText() =
+        text
+            .replace(WHITESPACE_REGEX, " ")
+            .replace("[ ", "[")
+            .replace(" ]", "]")
+            .let {
+                if (it.length > MAX_LENGTH_SHORTENED_TEXT) {
+                    it.substring(0, MAX_LENGTH_SHORTENED_TEXT - CUT_OFF.length) + CUT_OFF
+                } else {
+                    it
+                }
+            }
+
     private fun ASTNode.annotationGroup(): AnnotationGroup =
         when {
             isAnnotationEntryWithoutUseSiteTarget() -> ANNOTATION_ENTRY_NO_USE_SITE_TARGET
@@ -383,6 +396,9 @@ public class AnnotationOrderRule :
     private companion object {
         val ANNOTATION_CONTAINER = listOf(ANNOTATED_EXPRESSION, FILE_ANNOTATION_LIST, MODIFIER_LIST)
         const val ANNOTATIONS_SHOULD_BE_SORTED_MESSAGE = "Annotations should be sorted alphabetically after annotation with preset order"
+        private val WHITESPACE_REGEX = Regex("\\s+")
+        private const val CUT_OFF = "...]"
+        private const val MAX_LENGTH_SHORTENED_TEXT = 15
     }
 }
 
