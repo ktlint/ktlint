@@ -112,46 +112,24 @@ public class AnnotationOrderRule :
 
     private fun List<List<ASTNode>>.annotationLinesComparator(): Comparator<List<ASTNode>> =
         compareBy<List<ASTNode>> { line ->
-            // Group the annotations based on the first annotation found on the line. Annotation groups are identified with a negative group
-            // number. Lines that do not start with an annotation have a group number greater or equal than zero as the relative position of
-            // those lines may not be changed. Lines are primarily sorted based on the group number.
-            val first = line.first()
-            when {
-                first.isAnnotationEntryWithoutUseSiteTarget() -> -3
-                first.isGroupedAnnotationWithoutUseSiteTarget() -> -2
-                first.isAnnotationWithUseSiteTarget() -> -1
-                else -> indexOf(line)
-            }
+            // Group the annotations based on the first annotation found on the line.
+            line
+                .first()
+                .annotationGroup()
+                .let { annotationGroup ->
+                    if (annotationGroup == NO_ANNOTATION) {
+                        // Line not starting with an annotation should be kept in same relative order. Prevent overlap with any existing
+                        // groupId
+                        AnnotationGroup.entries.maxOf { it.groupIndex } + indexOf(line)
+                    } else {
+                        annotationGroup.groupIndex
+                    }
+                }
         }.thenComparator { a, b -> annotationComparator().compare(a.first(), b.first()) }
-
-    private fun ASTNode.isAnnotationEntryWithoutUseSiteTarget(): Boolean =
-        // @Foo -> true
-        // @field:Foo -> false
-        // @[Foo Bar] -> false
-        // @field[Foo Bar] -> false
-        elementType == ANNOTATION_ENTRY && findChildByType(ANNOTATION_TARGET) == null
-
-    private fun ASTNode.isAnnotationWithUseSiteTarget(): Boolean =
-        // @field:Foo -> true
-        // @field[Foo Bar] -> true
-        // @Foo -> false
-        (elementType == ANNOTATION_ENTRY || elementType == ANNOTATION) && findChildByType(ANNOTATION_TARGET) != null
-
-    private fun ASTNode.isGroupedAnnotationWithoutUseSiteTarget(): Boolean =
-        // @[Foo Bar] -> true
-        // @field:[Foo Bar] -> false
-        elementType == ANNOTATION && findChildByType(ANNOTATION_TARGET) == null
 
     private fun annotationComparator(): Comparator<ASTNode> =
         compareBy(
-            // Sort by group: annotation entries without use-site target first, then bracketed annotations without target, then targeted
-            {
-                when {
-                    it.isAnnotationEntryWithoutUseSiteTarget() -> 0
-                    it.isGroupedAnnotationWithoutUseSiteTarget() -> 1
-                    else -> 2 // has use-site target
-                }
-            },
+            { it.annotationGroup().groupIndex },
             // Within the targeted group, sort alphabetically by target (e.g. "get:" before "set:")
             { it.findChildByType(ANNOTATION_TARGET)?.text },
             // Within the non-targeted groups, honour the pinned ordering first, then sort alphabetically by name
@@ -402,10 +380,30 @@ public class AnnotationOrderRule :
 
     private fun ASTNode.annotationGroup(): AnnotationGroup =
         when {
-            isAnnotationEntryWithoutUseSiteTarget() -> ANNOTATION_ENTRY_NO_USE_SITE_TARGET
-            isGroupedAnnotationWithoutUseSiteTarget() -> GROUPED_ANNOTATION_NO_USE_SITE_TARGET
-            isAnnotationWithUseSiteTarget() -> ANNOTATION_WITH_USE_SITE_TARGET
-            else -> NO_ANNOTATION
+            elementType == ANNOTATION_ENTRY && findChildByType(ANNOTATION_TARGET) == null -> {
+                // @Foo -> true
+                // @field:Foo -> false
+                // @[Foo Bar] -> false
+                // @field:[Foo Bar] -> false
+                ANNOTATION_ENTRY_NO_USE_SITE_TARGET
+            }
+
+            elementType == ANNOTATION && findChildByType(ANNOTATION_TARGET) == null -> {
+                // @[Foo Bar] -> true
+                // @field:[Foo Bar] -> false
+                GROUPED_ANNOTATION_NO_USE_SITE_TARGET
+            }
+
+            (elementType == ANNOTATION_ENTRY || elementType == ANNOTATION) && findChildByType(ANNOTATION_TARGET) != null -> {
+                // @field:Foo -> true
+                // @field[Foo Bar] -> true
+                // @Foo -> false
+                ANNOTATION_WITH_USE_SITE_TARGET
+            }
+
+            else -> {
+                NO_ANNOTATION
+            }
         }
 
     private fun ASTNode.shouldNotAutocorrectOrdering(annotationLines: List<List<ASTNode>>): Boolean =
@@ -422,11 +420,13 @@ public class AnnotationOrderRule :
 
     private fun ASTNode.isInCustomAnnotationOrder(): Boolean = customAnnotationOrderIndex() < Int.MAX_VALUE
 
-    private enum class AnnotationGroup {
-        ANNOTATION_ENTRY_NO_USE_SITE_TARGET,
-        GROUPED_ANNOTATION_NO_USE_SITE_TARGET,
-        ANNOTATION_WITH_USE_SITE_TARGET,
-        NO_ANNOTATION,
+    private enum class AnnotationGroup(
+        val groupIndex: Int,
+    ) {
+        ANNOTATION_ENTRY_NO_USE_SITE_TARGET(1),
+        GROUPED_ANNOTATION_NO_USE_SITE_TARGET(2),
+        ANNOTATION_WITH_USE_SITE_TARGET(3),
+        NO_ANNOTATION(4),
     }
 
     private companion object {
