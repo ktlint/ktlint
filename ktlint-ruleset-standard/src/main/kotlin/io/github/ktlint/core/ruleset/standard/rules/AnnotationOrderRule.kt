@@ -49,6 +49,17 @@ public class AnnotationOrderRule :
     RuleV2.Experimental {
     private var customAnnotationOrder: List<String> = emptyList()
 
+    private val annotationComparator: Comparator<ASTNode> =
+        compareBy(
+            { it.annotationGroup().groupIndex },
+            // Within the targeted group, sort alphabetically by target (e.g. "get:" before "set:")
+            { it.findChildByType(ANNOTATION_TARGET)?.text },
+            // Within the non-targeted groups, honour the pinned ordering first, then sort alphabetically by name
+            { it.customAnnotationOrderIndex() },
+            { it.annotationName() ?: it.text },
+            { it.text },
+        )
+
     override fun beforeFirstNode(editorConfig: EditorConfig) {
         customAnnotationOrder = editorConfig[KTLINT_ANNOTATION_ORDERING_PROPERTY]
     }
@@ -120,7 +131,7 @@ public class AnnotationOrderRule :
             ?.toList()
             ?.takeIf { it.size > 1 }
             ?.let { entries ->
-                val sorted = entries.sortedWith(annotationComparator())
+                val sorted = entries.sortedWith(annotationComparator)
                 entries.zip(sorted).firstOrNull { (first, second) -> first.text != second.text }
             }
 
@@ -141,7 +152,7 @@ public class AnnotationOrderRule :
                         annotationGroup.groupIndex
                     }
                 }
-        }.thenComparator { a, b -> annotationComparator().compare(a.first(), b.first()) }
+        }.thenComparator { a, b -> annotationComparator.compare(a.first(), b.first()) }
 
     private fun ASTNode.annotationGroup(): AnnotationGroup =
         when {
@@ -171,17 +182,6 @@ public class AnnotationOrderRule :
             }
         }
 
-    private fun annotationComparator(): Comparator<ASTNode> =
-        compareBy(
-            { it.annotationGroup().groupIndex },
-            // Within the targeted group, sort alphabetically by target (e.g. "get:" before "set:")
-            { it.findChildByType(ANNOTATION_TARGET)?.text },
-            // Within the non-targeted groups, honour the pinned ordering first, then sort alphabetically by name
-            { it.customAnnotationOrderIndex() },
-            { it.annotationName() ?: it.text },
-            { it.text },
-        )
-
     private fun ASTNode.customAnnotationOrderIndex(): Int {
         val annotationName = annotationName()
         if (customAnnotationOrder.isEmpty() || annotationName == null) return Int.MAX_VALUE
@@ -206,7 +206,7 @@ public class AnnotationOrderRule :
                 val sortedAnnotations =
                     annotationIndices
                         .map { line[it] }
-                        .sortedWith(annotationComparator())
+                        .sortedWith(annotationComparator)
                 line
                     .toMutableList()
                     .also { result -> annotationIndices.forEachIndexed { i, pos -> result[pos] = sortedAnnotations[i] } }
@@ -262,7 +262,7 @@ public class AnnotationOrderRule :
                     .forEach { annotation ->
                         val entries = annotation.children.filter { it.elementType == ANNOTATION_ENTRY }.toList()
                         if (entries.size > 1) {
-                            val sortedEntries = entries.sortedWith(annotationComparator())
+                            val sortedEntries = entries.sortedWith(annotationComparator)
                             if (!isIdenticallySorted(entries, sortedEntries) { it.text }) {
                                 val anchors = entries.map { it.treeNext }
                                 sortedEntries.zip(anchors).forEach { (entry, anchor) ->
