@@ -313,11 +313,6 @@ public class AnnotationOrderRule :
                 }
                 val violationMessage =
                     when (currentAnnotationGroup) {
-                        ANNOTATION_ENTRY_NO_USE_SITE_TARGET if sortedAnnotationGroup == GROUPED_ANNOTATION_NO_USE_SITE_TARGET -> {
-                            // Foute tekst? Of toevoegen van test die deze violation veroorzaakt
-                            "Grouped annotation '${currentFirstAnnotation.text}' should be sorted after all annotations without use-site target XXX"
-                        }
-
                         GROUPED_ANNOTATION_NO_USE_SITE_TARGET if sortedAnnotationGroup == ANNOTATION_ENTRY_NO_USE_SITE_TARGET -> {
                             "Grouped annotation '${currentFirstAnnotation.text}' should be sorted after all annotations without use-site target"
                         }
