@@ -545,6 +545,54 @@ class AnnotationOrderRuleTest {
     }
 
     @Test
+    fun `Given a grouped annotation without use-site target and annotations incorrectly sorted`() {
+        val code =
+            """
+            @[Beta Alpha]
+            var foo1: String
+
+            @[Beta Alpha] var foo2: String
+            """.trimIndent()
+        val formattedCode =
+            """
+            @[Alpha Beta]
+            var foo1: String
+
+            @[Alpha Beta] var foo2: String
+            """.trimIndent()
+        @Suppress("ktlint:standard:max-line-length", "ktlint:standard:argument-list-wrapping")
+        annotationOrderRuleAssertThat(code)
+            .hasLintViolations(
+                LintViolation(1, 3, "Annotation `Beta` should be sorted alphabetically after annotation with preset order"),
+                LintViolation(4, 3, "Annotation `Beta` should be sorted alphabetically after annotation with preset order"),
+            ).isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Given a grouped annotation with use-site target and annotations incorrectly sorted`() {
+        val code =
+            """
+            @set:[Beta Alpha]
+            var foo1: String
+
+            @set:[Beta Alpha] var foo2: String
+            """.trimIndent()
+        val formattedCode =
+            """
+            @set:[Alpha Beta]
+            var foo1: String
+
+            @set:[Alpha Beta] var foo2: String
+            """.trimIndent()
+        @Suppress("ktlint:standard:max-line-length", "ktlint:standard:argument-list-wrapping")
+        annotationOrderRuleAssertThat(code)
+            .hasLintViolations(
+                LintViolation(1, 7, "Annotation `Beta` should be sorted alphabetically after annotation with preset order"),
+                LintViolation(4, 7, "Annotation `Beta` should be sorted alphabetically after annotation with preset order"),
+            ).isFormattedAs(formattedCode)
+    }
+
+    @Test
     fun `Given unsorted annotation with use-site targets and annotations without use-site target`() {
         val code =
             """

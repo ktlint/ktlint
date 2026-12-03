@@ -100,7 +100,10 @@ public class AnnotationOrderRule :
         return lines
     }
 
-    private fun List<List<ASTNode>>.needToBeSorted(): Boolean = size > 1 || any { line -> line.hasMultipleAnnotations() }
+    private fun List<List<ASTNode>>.needToBeSorted(): Boolean =
+        size > 1 ||
+            any { line -> line.hasMultipleAnnotations() } ||
+            any { line -> line.any { it.elementType == ANNOTATION && it.isGroupedAnnotationWithUnsortedAnnotationEntries() } }
 
     private fun List<ASTNode>.hasMultipleAnnotations(): Boolean =
         count { it.elementType == ANNOTATION_ENTRY || it.elementType == ANNOTATION } > 1
@@ -187,7 +190,7 @@ public class AnnotationOrderRule :
             }
         }
 
-    private fun ASTNode.hasUnsortedBracketEntries(): Boolean {
+    private fun ASTNode.isGroupedAnnotationWithUnsortedAnnotationEntries(): Boolean {
         require(elementType == ANNOTATION)
         return children
             .filter { it.elementType == ANNOTATION_ENTRY }
@@ -208,14 +211,16 @@ public class AnnotationOrderRule :
 
     private fun List<List<ASTNode>>.hasIdenticalSortingAs(annotationLines: List<List<ASTNode>>): Boolean =
         isIdenticallySorted(annotationLines, this) { line -> line.map { it.text } } &&
-            annotationLines.none { line -> line.any { it.elementType == ANNOTATION && it.hasUnsortedBracketEntries() } }
+            annotationLines.none { line ->
+                line.any { it.elementType == ANNOTATION && it.isGroupedAnnotationWithUnsortedAnnotationEntries() }
+            }
 
     private fun ASTNode.reorderAnnotationLines(
         annotationLines: List<List<ASTNode>>,
         sortedAnnotationLines: List<List<ASTNode>>,
     ) {
         require(elementType in ANNOTATION_CONTAINER)
-        val (violationOffset, violationMessage) = annotationLines.violationInfo(sortedAnnotationLines)
+        val (violationOffset, violationMessage) = annotationLines.violationOffsetAndMessage(sortedAnnotationLines)
         if (shouldNotAutocorrectOrdering(annotationLines)) {
             // Do not try to autocorrect situations like below:
             //    @Beta
@@ -276,7 +281,7 @@ public class AnnotationOrderRule :
         }
     }
 
-    private fun List<List<ASTNode>>.violationInfo(sortedAnnotationLines: List<List<ASTNode>>): Pair<Int, String> {
+    private fun List<List<ASTNode>>.violationOffsetAndMessage(sortedAnnotationLines: List<List<ASTNode>>): Pair<Int, String> {
         val currentAnnotationOrder =
             flatMap { line -> line.map { it } }.filter {
                 it.elementType == ANNOTATION_ENTRY ||
@@ -298,7 +303,9 @@ public class AnnotationOrderRule :
             val sortedAnnotationGroup = sortedFirstAnnotation.annotationGroup()
             if (currentAnnotationGroup != sortedAnnotationGroup) {
                 // Group ordering issue: if the out-of-place annotation is a bracket with unsorted entries, point inside the bracket
-                if (currentFirstAnnotation.elementType == ANNOTATION && currentFirstAnnotation.hasUnsortedBracketEntries()) {
+                if (currentFirstAnnotation.elementType == ANNOTATION &&
+                    currentFirstAnnotation.isGroupedAnnotationWithUnsortedAnnotationEntries()
+                ) {
                     return Pair(
                         currentFirstAnnotation.children.first { it.elementType == ANNOTATION_ENTRY }.startOffset,
                         ANNOTATIONS_SHOULD_BE_SORTED_MESSAGE,
@@ -306,9 +313,8 @@ public class AnnotationOrderRule :
                 }
                 val violationMessage =
                     when (currentAnnotationGroup) {
-                        ANNOTATION_ENTRY_NO_USE_SITE_TARGET if sortedAnnotationGroup ==
-                            GROUPED_ANNOTATION_NO_USE_SITE_TARGET -> {
-                            // Foute tekst?
+                        ANNOTATION_ENTRY_NO_USE_SITE_TARGET if sortedAnnotationGroup == GROUPED_ANNOTATION_NO_USE_SITE_TARGET -> {
+                            // Foute tekst? Of toevoegen van test die deze violation veroorzaakt
                             "Grouped annotation '${currentFirstAnnotation.text}' should be sorted after all annotations without use-site target XXX"
                         }
 
@@ -317,6 +323,7 @@ public class AnnotationOrderRule :
                         }
 
                         ANNOTATION_WITH_USE_SITE_TARGET if sortedAnnotationGroup == ANNOTATION_ENTRY_NO_USE_SITE_TARGET -> {
+                            // Foute tekst? Of toevoegen van test die deze violation veroorzaakt
                             "Annotation with use-site target '${currentFirstAnnotation.text}' should be sorted after all annotations without use-site target"
                         }
 
@@ -334,7 +341,7 @@ public class AnnotationOrderRule :
             }
 
             if (currentFirstAnnotation.elementType == ANNOTATION &&
-                currentFirstAnnotation.hasUnsortedBracketEntries()
+                currentFirstAnnotation.isGroupedAnnotationWithUnsortedAnnotationEntries()
             ) {
                 return Pair(
                     currentFirstAnnotation.children.first { it.elementType == ANNOTATION_ENTRY }.startOffset,
@@ -345,19 +352,24 @@ public class AnnotationOrderRule :
             return Pair((currentFirstAnnotation).startOffset, ANNOTATIONS_SHOULD_BE_SORTED_MESSAGE)
         }
 
-        // Lines are in the correct order; only bracket entries are unsorted — find the first such bracket
-        val firstUnsortedBracket =
-            asSequence()
-                .flatten()
-                .firstOrNull { it.elementType == ANNOTATION && it.hasUnsortedBracketEntries() }
-        return if (firstUnsortedBracket != null) {
-            Pair(
-                firstUnsortedBracket.children.first { it.elementType == ANNOTATION_ENTRY }.startOffset,
-                ANNOTATIONS_SHOULD_BE_SORTED_MESSAGE,
-            )
-        } else {
-            Pair(first().first().startOffset, ANNOTATIONS_SHOULD_BE_SORTED_MESSAGE)
-        }
+        // Lines are in the correct order. Only grouped annotations may yet be unsorted. Find first annotation entry inside the first
+        // grouped annotation that is not correctly sorted.
+        return asSequence()
+            .flatten()
+            .firstOrNull { it.elementType == ANNOTATION && it.isGroupedAnnotationWithUnsortedAnnotationEntries() }
+            ?.let { firstUnsortedAnnotationEntryInGroupedAnnotation ->
+                val entries =
+                    firstUnsortedAnnotationEntryInGroupedAnnotation
+                        .children
+                        .filter { it.elementType == ANNOTATION_ENTRY }
+                        .toList()
+                val sorted = entries.sortedWith(annotationComparator())
+                val firstOutOfOrder = entries.zip(sorted).first { (a, b) -> a.text != b.text }.first
+                Pair(
+                    firstOutOfOrder.startOffset,
+                    "Annotation `${firstOutOfOrder.annotationName() ?: firstOutOfOrder.text}` should be sorted alphabetically after annotation with preset order",
+                )
+            } ?: Pair(first().first().startOffset, ANNOTATIONS_SHOULD_BE_SORTED_MESSAGE)
     }
 
     private fun ASTNode.annotationGroup(): AnnotationGroup =
