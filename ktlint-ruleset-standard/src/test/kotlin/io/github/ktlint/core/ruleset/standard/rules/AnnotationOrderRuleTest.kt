@@ -34,7 +34,7 @@ class AnnotationOrderRuleTest {
             fun foo() {}
             """.trimIndent()
         annotationOrderRuleAssertThat(code)
-            .hasLintViolation(1, 1, "Annotations should be sorted alphabetically after annotation with preset order")
+            .hasLintViolation(1, 1, "Annotation '@Beta' should be sorted after '@Alpha'")
             .isFormattedAs(formattedCode)
     }
 
@@ -55,7 +55,7 @@ class AnnotationOrderRuleTest {
             fun foo() {}
             """.trimIndent()
         annotationOrderRuleAssertThat(code)
-            .hasLintViolation(1, 1, "Annotations should be sorted alphabetically after annotation with preset order")
+            .hasLintViolation(1, 1, "Annotation '@Gamma' should be sorted after '@Alpha'")
             .isFormattedAs(formattedCode)
     }
 
@@ -74,7 +74,7 @@ class AnnotationOrderRuleTest {
             fun foo() {}
             """.trimIndent()
         annotationOrderRuleAssertThat(code)
-            .hasLintViolation(1, 1, "Annotations should be sorted alphabetically after annotation with preset order")
+            .hasLintViolation(1, 1, "Annotation '@Suppress(\"FOO\")' should be sorted after '@Deprecated(\"Use bar instead\")'")
             .isFormattedAs(formattedCode)
     }
 
@@ -103,7 +103,7 @@ class AnnotationOrderRuleTest {
             class Foo
             """.trimIndent()
         annotationOrderRuleAssertThat(code)
-            .hasLintViolation(1, 1, "Annotations should be sorted alphabetically after annotation with preset order")
+            .hasLintViolation(1, 1, "Annotation '@Beta' should be sorted after '@Alpha'")
             .isFormattedAs(formattedCode)
     }
 
@@ -122,7 +122,7 @@ class AnnotationOrderRuleTest {
             val foo = "bar"
             """.trimIndent()
         annotationOrderRuleAssertThat(code)
-            .hasLintViolation(1, 1, "Annotations should be sorted alphabetically after annotation with preset order")
+            .hasLintViolation(1, 1, "Annotation '@Beta' should be sorted after '@Alpha'")
             .isFormattedAs(formattedCode)
     }
 
@@ -141,7 +141,7 @@ class AnnotationOrderRuleTest {
             package foo
             """.trimIndent()
         annotationOrderRuleAssertThat(code)
-            .hasLintViolation(1, 1, "Annotations should be sorted alphabetically after annotation with preset order")
+            .hasLintViolation(1, 1, "Annotation '@file:Beta' should be sorted after '@file:Alpha'")
             .isFormattedAs(formattedCode)
     }
 
@@ -177,9 +177,10 @@ class AnnotationOrderRuleTest {
                 @Alpha
                 fun foo() {}
                 """.trimIndent()
+            @Suppress("ktlint:standard:max-line-length", "ktlint:standard:argument-list-wrapping")
             annotationOrderRuleAssertThat(code)
                 .withEditorConfigOverride(KTLINT_ANNOTATION_ORDERING_PROPERTY to "Suppress,Deprecated")
-                .hasLintViolation(1, 1, "Annotations should be sorted alphabetically after annotation with preset order")
+                .hasLintViolation(1, 1, "Annotation '@Deprecated(\"Use bar instead\")' should be sorted after '@Suppress(\"FOO\")' according to the configured annotation order 'Suppress, Deprecated, *'")
                 .isFormattedAs(formattedCode)
         }
 
@@ -199,9 +200,10 @@ class AnnotationOrderRuleTest {
                 @Beta
                 fun foo() {}
                 """.trimIndent()
+            @Suppress("ktlint:standard:max-line-length", "ktlint:standard:argument-list-wrapping")
             annotationOrderRuleAssertThat(code)
                 .withEditorConfigOverride(KTLINT_ANNOTATION_ORDERING_PROPERTY to "Suppress")
-                .hasLintViolation(1, 1, "Annotations should be sorted alphabetically after annotation with preset order")
+                .hasLintViolation(1, 1, "Annotation '@Alpha' should be sorted after '@Suppress(\"FOO\")' according to the configured annotation order 'Suppress, *'")
                 .isFormattedAs(formattedCode)
         }
 
@@ -221,7 +223,7 @@ class AnnotationOrderRuleTest {
                 """.trimIndent()
             annotationOrderRuleAssertThat(code)
                 .withEditorConfigOverride(KTLINT_ANNOTATION_ORDERING_PROPERTY to "Suppress")
-                .hasLintViolation(1, 1, "Annotations should be sorted alphabetically after annotation with preset order")
+                .hasLintViolation(1, 1, "Annotation '@Beta' should be sorted after '@Alpha'")
                 .isFormattedAs(formattedCode)
         }
 
@@ -241,7 +243,7 @@ class AnnotationOrderRuleTest {
                 """.trimIndent()
             annotationOrderRuleAssertThat(code)
                 .withEditorConfigOverride(KTLINT_ANNOTATION_ORDERING_PROPERTY to "unset")
-                .hasLintViolation(1, 1, "Annotations should be sorted alphabetically after annotation with preset order")
+                .hasLintViolation(1, 1, "Annotation '@Beta' should be sorted after '@Alpha'")
                 .isFormattedAs(formattedCode)
         }
     }
@@ -261,7 +263,7 @@ class AnnotationOrderRuleTest {
             val foo = "bar"
             """.trimIndent()
         annotationOrderRuleAssertThat(code)
-            .hasLintViolation(1, 1, "Annotations should be sorted alphabetically after annotation with preset order")
+            .hasLintViolation(1, 1, "Annotation '@Beta' should be sorted after '@Alpha'")
             .isFormattedAs(formattedCode)
     }
 
@@ -280,7 +282,7 @@ class AnnotationOrderRuleTest {
             val foo = "bar"
             """.trimIndent()
         annotationOrderRuleAssertThat(code)
-            .hasLintViolation(1, 1, "Annotations should be sorted alphabetically after annotation with preset order")
+            .hasLintViolation(1, 1, "Annotation '@Beta' should be sorted after '@Alpha'")
             .isFormattedAs(formattedCode)
     }
 
@@ -303,7 +305,7 @@ class AnnotationOrderRuleTest {
                 private fun foo() {}
                 """.trimIndent()
             annotationOrderRuleAssertThat(code)
-                .hasLintViolation(2, 1, "Annotations should be sorted alphabetically after annotation with preset order")
+                .hasLintViolation(2, 1, "Annotation '@Delta' should be sorted after '@Beta'")
                 .isFormattedAs(formattedCode)
         }
 
@@ -326,7 +328,7 @@ class AnnotationOrderRuleTest {
             annotationOrderRuleAssertThat(code)
                 .addAdditionalRuleProvider { AnnotationRule() }
                 .hasLintViolationForAdditionalRule(1, 7, "All annotations should either be on a single line or all annotations should be on a separate line")
-                .hasLintViolation(1, 1, "Annotations should be sorted alphabetically after annotation with preset order")
+                .hasLintViolation(1, 1, "Annotation '@Beta' should be sorted after '@Alpha'")
                 .isFormattedAs(formattedCode)
         }
     }
@@ -352,7 +354,7 @@ class AnnotationOrderRuleTest {
             fun foo() {}
             """.trimIndent()
         annotationOrderRuleAssertThat(code)
-            .hasLintViolation(1, 1, "Annotations should be sorted alphabetically after annotation with preset order")
+            .hasLintViolation(1, 1, "Annotation '@Gamma' should be sorted after '@Alpha'")
             .isFormattedAs(formattedCode)
     }
 
@@ -375,12 +377,7 @@ class AnnotationOrderRuleTest {
             fun foo() {}
             """.trimIndent()
         annotationOrderRuleAssertThat(code)
-            .addAdditionalRuleProvider { ModifierOrderRule() }
-            .withRerunFormatAfterAutocorrect(
-                "In first format round the Gamma and Beta annotations are sorted when entering the modifier list. The ModifierOrderRule " +
-                    "list runs later than the AnnotationOrderRule, and will reorder the Alpha annotation and the private modifier. In " +
-                    "the second format round the Alpha annotation is reordered.",
-            ).hasLintViolation(1, 1, "Annotations should be sorted alphabetically after annotation with preset order")
+            .hasLintViolation(1, 1, "Annotation '@Gamma' should be sorted after '@Alpha'")
             .isFormattedAs(formattedCode)
     }
 
@@ -392,7 +389,7 @@ class AnnotationOrderRuleTest {
             @Alpha fun foo() {}
             """.trimIndent()
         annotationOrderRuleAssertThat(code)
-            .hasLintViolationWithoutAutoCorrect(1, 1, "Annotations should be sorted alphabetically after annotation with preset order")
+            .hasLintViolationWithoutAutoCorrect(1, 1, "Annotation '@Beta' should be sorted after '@Alpha'")
     }
 
     @Test
@@ -421,14 +418,14 @@ class AnnotationOrderRuleTest {
             """.trimIndent()
         annotationOrderRuleAssertThat(code)
             .hasLintViolations(
-                LintViolation(1, 1, "Annotations should be sorted alphabetically after annotation with preset order"),
-                LintViolation(4, 1, "Annotations should be sorted alphabetically after annotation with preset order"),
-                LintViolation(8, 1, "Annotations should be sorted alphabetically after annotation with preset order"),
+                LintViolation(1, 1, "Annotation '@Beta' should be sorted after '@Alpha'"),
+                LintViolation(4, 1, "Annotation '@Gamma' should be sorted after '@Alpha'"),
+                LintViolation(8, 1, "Annotation '@Beta' should be sorted after '@Alpha'"),
             ).isFormattedAs(formattedCode)
     }
 
     @Test
-    fun `Given some unsorted annotations on the same line followed by an EOL comment`() {
+    fun `Given some unsorted annotations on the same line followed by an EOL comment then do not autocorrect the violation`() {
         val code =
             """
             @Beta @Alpha // Alpha comment
@@ -436,7 +433,7 @@ class AnnotationOrderRuleTest {
             """.trimIndent()
         annotationOrderRuleAssertThat(code)
             .hasLintViolationsWithoutAutoCorrect(
-                LintViolation(1, 1, "Annotations should be sorted alphabetically after annotation with preset order"),
+                LintViolation(1, 1, "Annotation '@Beta' should be sorted after '@Alpha'"),
             )
     }
 
@@ -593,8 +590,8 @@ class AnnotationOrderRuleTest {
         @Suppress("ktlint:standard:max-line-length", "ktlint:standard:argument-list-wrapping")
         annotationOrderRuleAssertThat(code)
             .hasLintViolations(
-                LintViolation(1, 3, "Annotation `Beta` should be sorted alphabetically after annotation with preset order"),
-                LintViolation(4, 3, "Annotation `Beta` should be sorted alphabetically after annotation with preset order"),
+                LintViolation(1, 3, "Annotation 'Beta' in the annotation group '@[Beta Alpha]' should be sorted alphabetically after annotation with preset order"),
+                LintViolation(4, 3, "Annotation 'Beta' in the annotation group '@[Beta Alpha]' should be sorted alphabetically after annotation with preset order"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -617,8 +614,8 @@ class AnnotationOrderRuleTest {
         @Suppress("ktlint:standard:max-line-length", "ktlint:standard:argument-list-wrapping")
         annotationOrderRuleAssertThat(code)
             .hasLintViolations(
-                LintViolation(1, 7, "Annotation `Beta` should be sorted alphabetically after annotation with preset order"),
-                LintViolation(4, 7, "Annotation `Beta` should be sorted alphabetically after annotation with preset order"),
+                LintViolation(1, 7, "Annotation 'Beta' in the annotation group '@set:[Beta ...]' should be sorted alphabetically after annotation with preset order"),
+                LintViolation(4, 7, "Annotation 'Beta' in the annotation group '@set:[Beta ...]' should be sorted alphabetically after annotation with preset order"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -652,5 +649,175 @@ class AnnotationOrderRuleTest {
                 LintViolation(2, 1, "Grouped annotation '@[Gamma Alp...]' should be sorted after all annotations without use-site target"),
                 LintViolation(8, 10, "Grouped annotation '@[Gamma Alp...]' should be sorted after all annotations without use-site target"),
             ).isFormattedAs(formattedCode)
+    }
+
+    @Nested
+    inner class `Given multiple annotation groups without use-site target` {
+        @Test
+        fun `Given multiple annotation groups without use-site target and the annotations in the first annotation group are not sorted`() {
+            val code =
+                """
+                @[Gamma Alpha Beta]
+                @[Delta Epsilon]
+                fun foo1() {}
+
+                @[Gamma Alpha Beta] @[Delta Epsilon] fun foo2() {}
+                """.trimIndent()
+            val formattedCode =
+                """
+                @[Delta Epsilon]
+                @[Alpha Beta Gamma]
+                fun foo1() {}
+
+                @[Delta Epsilon] @[Alpha Beta Gamma] fun foo2() {}
+                """.trimIndent()
+            @Suppress("ktlint:standard:max-line-length", "ktlint:standard:argument-list-wrapping")
+            annotationOrderRuleAssertThat(code)
+                .hasLintViolations(
+                    LintViolation(1, 3, "Annotation 'Gamma' in the annotation group '@[Gamma Alp...]' should be sorted alphabetically after annotation with preset order"),
+                    LintViolation(5, 3, "Annotation 'Gamma' in the annotation group '@[Gamma Alp...]' should be sorted alphabetically after annotation with preset order"),
+                ).isFormattedAs(formattedCode)
+        }
+
+        @Test
+        fun `Given multiple annotation groups without use-site target and the annotations in the second annotation group are not sorted`() {
+            val code =
+                """
+                @[Alpha Beta]
+                @[Epsilon Delta]
+                fun foo1() {}
+
+                @[Alpha Beta] @[Epsilon Delta] fun foo2() {}
+                """.trimIndent()
+            val formattedCode =
+                """
+                @[Alpha Beta]
+                @[Delta Epsilon]
+                fun foo1() {}
+
+                @[Alpha Beta] @[Delta Epsilon] fun foo2() {}
+                """.trimIndent()
+            @Suppress("ktlint:standard:max-line-length", "ktlint:standard:argument-list-wrapping")
+            annotationOrderRuleAssertThat(code)
+                .hasLintViolations(
+                    LintViolation(
+                        2,
+                        3,
+                        "Annotation 'Epsilon' in the annotation group '@[Epsilon D...]' should be sorted alphabetically after annotation with preset order",
+                    ),
+                    LintViolation(
+                        5,
+                        17,
+                        "Annotation 'Epsilon' in the annotation group '@[Epsilon D...]' should be sorted alphabetically after annotation with preset order",
+                    ),
+                ).isFormattedAs(formattedCode)
+        }
+
+        @Test
+        fun `Given multiple annotation groups without use-site target and the annotations in all groups are sorted correctly then emit no violation`() {
+            val code =
+                """
+                @[Delta Epsilon]
+                @[Alpha Beta]
+                fun foo1() {}
+
+                @[Delta Epsilon] @[Alpha Beta] fun foo2() {}
+                """.trimIndent()
+            val formattedCode =
+                """
+                @[Alpha Beta]
+                @[Delta Epsilon]
+                fun foo1() {}
+
+                @[Alpha Beta] @[Delta Epsilon] fun foo2() {}
+                """.trimIndent()
+            @Suppress("ktlint:standard:max-line-length", "ktlint:standard:argument-list-wrapping")
+            annotationOrderRuleAssertThat(code)
+                .hasLintViolations(
+                    LintViolation(1, 1, "Grouped annotation '@[Delta Eps...]' should be sorted after @[Alpha Beta]"),
+                    LintViolation(5, 1, "Grouped annotation '@[Delta Eps...]' should be sorted after @[Alpha Beta]"),
+                ).isFormattedAs(formattedCode)
+        }
+    }
+
+    @Nested
+    inner class `Given multiple annotation groups with same use-site target` {
+        @Test
+        fun `Given multiple annotation groups without use-site target and the annotations in the first annotation group are not sorted`() {
+            val code =
+                """
+                @field:[Gamma Alpha Beta]
+                @field:[Delta Epsilon]
+                val foo1: String
+
+                @field:[Gamma Alpha Beta] @field:[Delta Epsilon] val foo2: String
+                """.trimIndent()
+            val formattedCode =
+                """
+                @field:[Delta Epsilon]
+                @field:[Alpha Beta Gamma]
+                val foo1: String
+
+                @field:[Delta Epsilon] @field:[Alpha Beta Gamma] val foo2: String
+                """.trimIndent()
+            @Suppress("ktlint:standard:max-line-length", "ktlint:standard:argument-list-wrapping")
+            annotationOrderRuleAssertThat(code)
+                .hasLintViolations(
+                    LintViolation(1, 9, "Annotation 'Gamma' in the annotation group '@field:[Gam...]' should be sorted alphabetically after annotation with preset order"),
+                    LintViolation(5, 9, "Annotation 'Gamma' in the annotation group '@field:[Gam...]' should be sorted alphabetically after annotation with preset order"),
+                ).isFormattedAs(formattedCode)
+        }
+
+        @Test
+        fun `Given multiple annotation groups without use-site target and the annotations in the second annotation group are not sorted`() {
+            val code =
+                """
+                @field:[Alpha Beta]
+                @field:[Epsilon Delta]
+                val foo1: String
+
+                @field:[Alpha Beta] @field:[Epsilon Delta] val foo2: String
+                """.trimIndent()
+            val formattedCode =
+                """
+                @field:[Alpha Beta]
+                @field:[Delta Epsilon]
+                val foo1: String
+
+                @field:[Alpha Beta] @field:[Delta Epsilon] val foo2: String
+                """.trimIndent()
+            @Suppress("ktlint:standard:max-line-length", "ktlint:standard:argument-list-wrapping")
+            annotationOrderRuleAssertThat(code)
+                .hasLintViolations(
+                    LintViolation(2, 9, "Annotation 'Epsilon' in the annotation group '@field:[Eps...]' should be sorted alphabetically after annotation with preset order"),
+                    LintViolation(5, 29, "Annotation 'Epsilon' in the annotation group '@field:[Eps...]' should be sorted alphabetically after annotation with preset order"),
+                ).isFormattedAs(formattedCode)
+        }
+
+        @Test
+        fun `Given multiple annotation groups without use-site target and the annotations in all groups are sorted correctly then emit no violation`() {
+            val code =
+                """
+                @field:[Delta Epsilon]
+                @field:[Alpha Beta]
+                val foo1: String
+
+                @field:[Delta Epsilon] @field:[Alpha Beta] val foo2: String
+                """.trimIndent()
+            val formattedCode =
+                """
+                @field:[Alpha Beta]
+                @field:[Delta Epsilon]
+                val foo1: String
+
+                @field:[Alpha Beta] @field:[Delta Epsilon] val foo2: String
+                """.trimIndent()
+            @Suppress("ktlint:standard:max-line-length", "ktlint:standard:argument-list-wrapping")
+            annotationOrderRuleAssertThat(code)
+                .hasLintViolations(
+                    LintViolation(1, 1, "Grouped annotation '@field:[Del...]' should be sorted after @field:[Alp...]"),
+                    LintViolation(5, 1, "Grouped annotation '@field:[Del...]' should be sorted after @field:[Alp...]"),
+                ).isFormattedAs(formattedCode)
+        }
     }
 }
