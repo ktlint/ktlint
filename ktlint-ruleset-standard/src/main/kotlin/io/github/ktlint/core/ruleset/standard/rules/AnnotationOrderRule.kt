@@ -108,6 +108,22 @@ public class AnnotationOrderRule :
     private fun List<ASTNode>.hasMultipleAnnotations(): Boolean =
         count { it.elementType == ANNOTATION_ENTRY || it.elementType == ANNOTATION } > 1
 
+    private fun ASTNode.isGroupedAnnotationWithUnsortedAnnotationEntries() =
+        takeIf { it.elementType == ANNOTATION }
+            ?.let { it.findFirstUnsortedAnnotationEntryInAnnotation() != null }
+            ?: false
+
+    private fun ASTNode.findFirstUnsortedAnnotationEntryInAnnotation(): ASTNode? =
+        takeIf { it.elementType == ANNOTATION }
+            ?.children
+            ?.filter { it.elementType == ANNOTATION_ENTRY }
+            ?.toList()
+            ?.takeIf { it.size > 1 }
+            ?.let { entries ->
+                val sorted = entries.sortedWith(annotationComparator())
+                entries.zip(sorted).firstOrNull { (first, second) -> first.text != second.text }?.first
+            }
+
     private fun List<List<ASTNode>>.sortAnnotationLines(): List<List<ASTNode>> = sortedWith(annotationLinesComparator())
 
     private fun List<List<ASTNode>>.annotationLinesComparator(): Comparator<List<ASTNode>> =
@@ -126,6 +142,34 @@ public class AnnotationOrderRule :
                     }
                 }
         }.thenComparator { a, b -> annotationComparator().compare(a.first(), b.first()) }
+
+    private fun ASTNode.annotationGroup(): AnnotationGroup =
+        when {
+            elementType == ANNOTATION_ENTRY && findChildByType(ANNOTATION_TARGET) == null -> {
+                // @Foo -> true
+                // @field:Foo -> false
+                // @[Foo Bar] -> false
+                // @field:[Foo Bar] -> false
+                ANNOTATION_ENTRY_NO_USE_SITE_TARGET
+            }
+
+            elementType == ANNOTATION && findChildByType(ANNOTATION_TARGET) == null -> {
+                // @[Foo Bar] -> true
+                // @field:[Foo Bar] -> false
+                GROUPED_ANNOTATION_NO_USE_SITE_TARGET
+            }
+
+            (elementType == ANNOTATION_ENTRY || elementType == ANNOTATION) && findChildByType(ANNOTATION_TARGET) != null -> {
+                // @field:Foo -> true
+                // @field[Foo Bar] -> true
+                // @Foo -> false
+                ANNOTATION_WITH_USE_SITE_TARGET
+            }
+
+            else -> {
+                NO_ANNOTATION
+            }
+        }
 
     private fun annotationComparator(): Comparator<ASTNode> =
         compareBy(
@@ -163,26 +207,16 @@ public class AnnotationOrderRule :
                     annotationIndices
                         .map { line[it] }
                         .sortedWith(annotationComparator())
-                line.toMutableList().also { result ->
-                    annotationIndices.forEachIndexed { i, pos -> result[pos] = sortedAnnotations[i] }
-                }
+                line
+                    .toMutableList()
+                    .also { result -> annotationIndices.forEachIndexed { i, pos -> result[pos] = sortedAnnotations[i] } }
             }
         }
 
-    private fun ASTNode.isGroupedAnnotationWithUnsortedAnnotationEntries() =
-        takeIf { it.elementType == ANNOTATION }
-            ?.let { it.findFirstUnsortedAnnotationEntryInAnnotation() != null }
-            ?: false
-
-    private fun ASTNode.findFirstUnsortedAnnotationEntryInAnnotation(): ASTNode? =
-        takeIf { it.elementType == ANNOTATION }
-            ?.children
-            ?.filter { it.elementType == ANNOTATION_ENTRY }
-            ?.toList()
-            ?.takeIf { it.size > 1 }
-            ?.let { entries ->
-                val sorted = entries.sortedWith(annotationComparator())
-                entries.zip(sorted).firstOrNull { (first, second) -> first.text != second.text }?.first
+    private fun List<List<ASTNode>>.hasIdenticalSortingAs(annotationLines: List<List<ASTNode>>): Boolean =
+        isIdenticallySorted(annotationLines, this) { line -> line.map { it.text } } &&
+            annotationLines.none { line ->
+                line.any { it.isGroupedAnnotationWithUnsortedAnnotationEntries() }
             }
 
     private fun <T, R> isIdenticallySorted(
@@ -190,12 +224,6 @@ public class AnnotationOrderRule :
         rightHandSide: List<T>,
         transform: (T) -> R,
     ): Boolean = leftHandSide.map { transform(it) } == rightHandSide.map { transform(it) }
-
-    private fun List<List<ASTNode>>.hasIdenticalSortingAs(annotationLines: List<List<ASTNode>>): Boolean =
-        isIdenticallySorted(annotationLines, this) { line -> line.map { it.text } } &&
-            annotationLines.none { line ->
-                line.any { it.isGroupedAnnotationWithUnsortedAnnotationEntries() }
-            }
 
     private fun ASTNode.reorderAnnotationLines(
         annotationLines: List<List<ASTNode>>,
@@ -347,6 +375,19 @@ public class AnnotationOrderRule :
     private fun List<List<ASTNode>>.filterAnnotationAndAnnotationEntries(): List<ASTNode> =
         flatMap { line -> line.filter { it.elementType == ANNOTATION || it.elementType == ANNOTATION_ENTRY } }
 
+    private fun ASTNode.shortenedText() =
+        text
+            .replace(WHITESPACE_REGEX, " ")
+            .replace("[ ", "[")
+            .replace(" ]", "]")
+            .let {
+                if (it.length > MAX_LENGTH_SHORTENED_TEXT) {
+                    it.substring(0, MAX_LENGTH_SHORTENED_TEXT - CUT_OFF.length) + CUT_OFF
+                } else {
+                    it
+                }
+            }
+
     private fun List<List<ASTNode>>.violationOffsetAndMessageForGroupedAnnotationWithIncorrectSortOrder(): Pair<Int, String> =
         // When lines are in the correct order but an annotation group with an incorrect sort order is found. Report a violation for the
         // first annotation entry inside the first grouped annotation that is not correctly sorted.
@@ -365,46 +406,7 @@ public class AnnotationOrderRule :
                 )
             }
 
-    private fun ASTNode.shortenedText() =
-        text
-            .replace(WHITESPACE_REGEX, " ")
-            .replace("[ ", "[")
-            .replace(" ]", "]")
-            .let {
-                if (it.length > MAX_LENGTH_SHORTENED_TEXT) {
-                    it.substring(0, MAX_LENGTH_SHORTENED_TEXT - CUT_OFF.length) + CUT_OFF
-                } else {
-                    it
-                }
-            }
-
-    private fun ASTNode.annotationGroup(): AnnotationGroup =
-        when {
-            elementType == ANNOTATION_ENTRY && findChildByType(ANNOTATION_TARGET) == null -> {
-                // @Foo -> true
-                // @field:Foo -> false
-                // @[Foo Bar] -> false
-                // @field:[Foo Bar] -> false
-                ANNOTATION_ENTRY_NO_USE_SITE_TARGET
-            }
-
-            elementType == ANNOTATION && findChildByType(ANNOTATION_TARGET) == null -> {
-                // @[Foo Bar] -> true
-                // @field:[Foo Bar] -> false
-                GROUPED_ANNOTATION_NO_USE_SITE_TARGET
-            }
-
-            (elementType == ANNOTATION_ENTRY || elementType == ANNOTATION) && findChildByType(ANNOTATION_TARGET) != null -> {
-                // @field:Foo -> true
-                // @field[Foo Bar] -> true
-                // @Foo -> false
-                ANNOTATION_WITH_USE_SITE_TARGET
-            }
-
-            else -> {
-                NO_ANNOTATION
-            }
-        }
+    private fun ASTNode.isInCustomAnnotationOrder(): Boolean = customAnnotationOrderIndex() < Int.MAX_VALUE
 
     private fun ASTNode.shouldNotAutocorrectOrdering(annotationLines: List<List<ASTNode>>): Boolean =
         lastAnnotationFollowedByCodeASTNodeOnSameLine(annotationLines) ||
@@ -417,8 +419,6 @@ public class AnnotationOrderRule :
 
     private fun hasLineWithMultipleAnnotationsAndAtLeastOneComment(annotationLines: List<List<ASTNode>>): Boolean =
         annotationLines.any { line -> line.hasMultipleAnnotations() && line.any { it.isPartOfComment } }
-
-    private fun ASTNode.isInCustomAnnotationOrder(): Boolean = customAnnotationOrderIndex() < Int.MAX_VALUE
 
     private enum class AnnotationGroup(
         val groupIndex: Int,
