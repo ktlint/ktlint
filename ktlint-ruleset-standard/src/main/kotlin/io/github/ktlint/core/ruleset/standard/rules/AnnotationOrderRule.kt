@@ -231,7 +231,7 @@ public class AnnotationOrderRule :
     ) {
         require(elementType in ANNOTATION_CONTAINER)
         val (violationOffset, violationMessage) = violationOffsetAndMessage(annotationLines, sortedAnnotationLines)
-        if (shouldNotAutocorrectOrdering(annotationLines)) {
+        if (shouldNotAutocorrectOrdering(annotationLines, this)) {
             // Do not try to autocorrect situations like below:
             //    @Beta
             //    @Alpha fun foo()  {}
@@ -412,14 +412,22 @@ public class AnnotationOrderRule :
 
     private fun ASTNode.isInCustomAnnotationOrder(): Boolean = customAnnotationOrderIndex() < Int.MAX_VALUE
 
-    private fun ASTNode.shouldNotAutocorrectOrdering(annotationLines: List<List<ASTNode>>): Boolean =
-        lastAnnotationFollowedByCodeASTNodeOnSameLine(annotationLines) ||
+    private fun shouldNotAutocorrectOrdering(
+        annotationLines: List<List<ASTNode>>,
+        annotationContainerNode: ASTNode,
+    ): Boolean =
+        lastAnnotationFollowedByCodeASTNodeOnSameLine(annotationLines, annotationContainerNode.siblingsOnSameLine()) ||
             hasLineWithMultipleAnnotationsAndAtLeastOneComment(annotationLines)
 
-    private fun ASTNode.lastAnnotationFollowedByCodeASTNodeOnSameLine(annotationLines: List<List<ASTNode>>): Boolean =
+    private fun lastAnnotationFollowedByCodeASTNodeOnSameLine(
+        annotationLines: List<List<ASTNode>>,
+        siblingsOnSameLine: Sequence<ASTNode>,
+    ): Boolean =
         annotationLines.size > 1 &&
             annotationLines.last().any { it.elementType == ANNOTATION_ENTRY } &&
-            siblings().takeWhile { !it.isWhiteSpaceWithNewline }.any { it.isCode }
+            siblingsOnSameLine.any { it.isCode }
+
+    private fun ASTNode.siblingsOnSameLine() = siblings().takeWhile { !it.isWhiteSpaceWithNewline }
 
     private fun hasLineWithMultipleAnnotationsAndAtLeastOneComment(annotationLines: List<List<ASTNode>>): Boolean =
         annotationLines.any { line -> line.hasMultipleAnnotations() && line.any { it.isPartOfComment } }
