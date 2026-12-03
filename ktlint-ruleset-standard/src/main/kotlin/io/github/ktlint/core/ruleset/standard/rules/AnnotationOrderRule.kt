@@ -286,85 +286,83 @@ public class AnnotationOrderRule :
     }
 
     private fun List<List<ASTNode>>.violationOffsetAndMessage(sortedAnnotationLines: List<List<ASTNode>>): Pair<Int, String> {
-        val currentAnnotationOrder =
-            flatMap { line -> line.map { it } }.filter {
-                it.elementType == ANNOTATION_ENTRY ||
-                    it.elementType == ANNOTATION
-            }
-        val sortedAnnotationOrder =
-            sortedAnnotationLines.flatMap { line -> line.map { it } }.filter {
-                it.elementType == ANNOTATION_ENTRY ||
-                    it.elementType == ANNOTATION
-            }
+        val currentAnnotationOrder = annotationOrder()
+        val sortedAnnotationOrder = sortedAnnotationLines.annotationOrder()
         val (currentFirstAnnotation, sortedFirstAnnotation) =
             currentAnnotationOrder
                 .zip(sortedAnnotationOrder)
                 .firstOrNull { (first, second) -> first.text != second.text }
                 ?: Pair(null, null)
 
-        if (currentFirstAnnotation != null && sortedFirstAnnotation != null) {
+        return if (currentFirstAnnotation != null && sortedFirstAnnotation != null) {
             val currentAnnotationGroup = currentFirstAnnotation.annotationGroup()
             val sortedAnnotationGroup = sortedFirstAnnotation.annotationGroup()
-            val violationMessage =
-                when {
-                    currentAnnotationGroup != sortedAnnotationGroup -> {
-                        // Group ordering issue: if the out-of-place annotation is a bracket with unsorted entries, point inside the bracket
-                        when (currentAnnotationGroup) {
-                            GROUPED_ANNOTATION_NO_USE_SITE_TARGET if sortedAnnotationGroup == ANNOTATION_ENTRY_NO_USE_SITE_TARGET -> {
-                                "Grouped annotation '${currentFirstAnnotation.shortenedText()}' should be sorted after all annotations without use-site target"
-                            }
+            when {
+                currentAnnotationGroup == GROUPED_ANNOTATION_NO_USE_SITE_TARGET &&
+                    sortedAnnotationGroup == ANNOTATION_ENTRY_NO_USE_SITE_TARGET -> {
+                    Pair(
+                        currentFirstAnnotation.startOffset,
+                        "Grouped annotation '${currentFirstAnnotation.shortenedText()}' should be sorted after all annotations without use-site target",
+                    )
+                }
 
-                            ANNOTATION_WITH_USE_SITE_TARGET if sortedAnnotationGroup == ANNOTATION_ENTRY_NO_USE_SITE_TARGET -> {
-                                "Annotation with use-site target '${currentFirstAnnotation.shortenedText()}' should be sorted after all annotations without use-site target"
-                            }
+                currentAnnotationGroup == ANNOTATION_WITH_USE_SITE_TARGET &&
+                    sortedAnnotationGroup == ANNOTATION_ENTRY_NO_USE_SITE_TARGET -> {
+                    Pair(
+                        currentFirstAnnotation.startOffset,
+                        "Annotation with use-site target '${currentFirstAnnotation.shortenedText()}' should be sorted after all annotations without use-site target",
+                    )
+                }
 
-                            ANNOTATION_WITH_USE_SITE_TARGET if sortedAnnotationGroup == GROUPED_ANNOTATION_NO_USE_SITE_TARGET -> {
-                                "Annotation with use-site target '${currentFirstAnnotation.shortenedText()}' should be sorted after all grouped annotations without use-site target"
-                            }
+                currentAnnotationGroup == ANNOTATION_WITH_USE_SITE_TARGET &&
+                    sortedAnnotationGroup == GROUPED_ANNOTATION_NO_USE_SITE_TARGET -> {
+                    Pair(
+                        currentFirstAnnotation.startOffset,
+                        "Annotation with use-site target '${currentFirstAnnotation.shortenedText()}' should be sorted after all grouped annotations without use-site target",
+                    )
+                }
 
-                            else -> {
-                                error(
-                                    "Unexpected combination of current annotation group $currentAnnotationGroup and sorted annotation group $sortedAnnotationGroup",
-                                )
-                            }
-                        }
+                currentFirstAnnotation.elementType == ANNOTATION &&
+                    sortedFirstAnnotation.elementType == ANNOTATION -> {
+                    if (!currentFirstAnnotation.isGroupedAnnotationWithUnsortedAnnotationEntries() &&
+                        !sortedFirstAnnotation.isGroupedAnnotationWithUnsortedAnnotationEntries()
+                    ) {
+                        Pair(
+                            currentFirstAnnotation.startOffset,
+                            "Grouped annotation '${currentFirstAnnotation.shortenedText()}' should be sorted after ${sortedFirstAnnotation.shortenedText()}",
+                        )
+                    } else {
+                        violationOffsetAndMessageForGroupedAnnotationWithIncorrectSortOrder()
                     }
+                }
 
-                    currentFirstAnnotation.elementType == ANNOTATION &&
-                        sortedFirstAnnotation.elementType == ANNOTATION -> {
-                        if (!currentFirstAnnotation.isGroupedAnnotationWithUnsortedAnnotationEntries() &&
-                            !sortedFirstAnnotation.isGroupedAnnotationWithUnsortedAnnotationEntries()
-                        ) {
-                            "Grouped annotation '${currentFirstAnnotation.shortenedText()}' should be sorted after ${sortedFirstAnnotation.shortenedText()}"
-                        } else {
-                            // Fall through of outer when
-                            null
-                        }
-                    }
-
-                    currentFirstAnnotation.elementType == ANNOTATION_ENTRY && sortedFirstAnnotation.elementType == ANNOTATION_ENTRY -> {
+                currentFirstAnnotation.elementType == ANNOTATION_ENTRY && sortedFirstAnnotation.elementType == ANNOTATION_ENTRY -> {
+                    Pair(
+                        currentFirstAnnotation.startOffset,
                         "Annotation '${currentFirstAnnotation.text}' should be sorted after '${sortedFirstAnnotation.text}'" +
                             customAnnotationOrder
                                 .takeIf {
                                     currentFirstAnnotation.isInCustomAnnotationOrder() || sortedFirstAnnotation.isInCustomAnnotationOrder()
                                 }?.let { " according to the configured annotation order '${customAnnotationOrder.joinToString()}, *'" }
-                                .orEmpty()
-                    }
-
-                    else -> {
-                        error(
-                            "Unexpected combination of current annotation group $currentAnnotationGroup and sorted annotation group $sortedAnnotationGroup",
-                        )
-                    }
+                                .orEmpty(),
+                    )
                 }
-            if (violationMessage != null) {
-                return Pair(currentFirstAnnotation.startOffset, violationMessage)
-            }
-        }
 
-        // Lines are in the correct order but an annotation group with an incorrect sort order is found. Report a violation for the first
-        // annotation entry inside the first grouped annotation that is not correctly sorted.
-        return asSequence()
+                else -> {
+                    error(
+                        "Unexpected combination of current annotation group $currentAnnotationGroup and sorted annotation group $sortedAnnotationGroup",
+                    )
+                }
+            }
+        } else {
+            violationOffsetAndMessageForGroupedAnnotationWithIncorrectSortOrder()
+        }
+    }
+
+    private fun List<List<ASTNode>>.violationOffsetAndMessageForGroupedAnnotationWithIncorrectSortOrder(): Pair<Int, String> =
+        // When lines are in the correct order but an annotation group with an incorrect sort order is found. Report a violation for the
+        // first annotation entry inside the first grouped annotation that is not correctly sorted.
+        asSequence()
             .flatten()
             .firstNotNullOf { node ->
                 node
@@ -378,7 +376,18 @@ public class AnnotationOrderRule :
                         "after annotation with preset order",
                 )
             }
-    }
+
+    private fun List<List<ASTNode>>.annotationOrder(): List<ASTNode> =
+        flatMap { line ->
+            line
+                .flatMap {
+                    when (it.elementType) {
+                        ANNOTATION -> listOf(it) + it.children.filter { it.elementType == ANNOTATION_ENTRY }.toList()
+                        ANNOTATION_ENTRY -> listOf(it)
+                        else -> emptyList()
+                    }
+                }
+        }
 
     private fun ASTNode.shortenedText() =
         text
