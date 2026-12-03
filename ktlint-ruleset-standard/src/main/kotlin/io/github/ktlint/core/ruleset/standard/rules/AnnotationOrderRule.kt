@@ -103,7 +103,7 @@ public class AnnotationOrderRule :
     private fun List<List<ASTNode>>.needToBeSorted(): Boolean =
         size > 1 ||
             any { line -> line.hasMultipleAnnotations() } ||
-            any { line -> line.any { it.elementType == ANNOTATION && it.isGroupedAnnotationWithUnsortedAnnotationEntries() } }
+            any { line -> line.any { it.isGroupedAnnotationWithUnsortedAnnotationEntries() } }
 
     private fun List<ASTNode>.hasMultipleAnnotations(): Boolean =
         count { it.elementType == ANNOTATION_ENTRY || it.elementType == ANNOTATION } > 1
@@ -190,7 +190,12 @@ public class AnnotationOrderRule :
             }
         }
 
-    private fun ASTNode.isGroupedAnnotationWithUnsortedAnnotationEntries(): Boolean {
+    private fun ASTNode.isGroupedAnnotationWithUnsortedAnnotationEntries() =
+        takeIf { it.elementType == ANNOTATION }
+            ?.let { it.findFirstUnsortedAnnotationEntryInAnnotation() != null }
+            ?: false
+
+    private fun ASTNode.findFirstUnsortedAnnotationEntryInAnnotation(): ASTNode? {
         require(elementType == ANNOTATION)
         return children
             .filter { it.elementType == ANNOTATION_ENTRY }
@@ -198,9 +203,8 @@ public class AnnotationOrderRule :
             .takeIf { it.size > 1 }
             ?.let { entries ->
                 val sorted = entries.sortedWith(annotationComparator())
-                !isIdenticallySorted(entries, sorted) { it.text }
+                entries.zip(sorted).firstOrNull { (first, second) -> first.text != second.text }?.first
             }
-            ?: false
     }
 
     private fun <T, R> isIdenticallySorted(
@@ -212,7 +216,7 @@ public class AnnotationOrderRule :
     private fun List<List<ASTNode>>.hasIdenticalSortingAs(annotationLines: List<List<ASTNode>>): Boolean =
         isIdenticallySorted(annotationLines, this) { line -> line.map { it.text } } &&
             annotationLines.none { line ->
-                line.any { it.elementType == ANNOTATION && it.isGroupedAnnotationWithUnsortedAnnotationEntries() }
+                line.any { it.isGroupedAnnotationWithUnsortedAnnotationEntries() }
             }
 
     private fun ASTNode.reorderAnnotationLines(
@@ -303,9 +307,7 @@ public class AnnotationOrderRule :
             val sortedAnnotationGroup = sortedFirstAnnotation.annotationGroup()
             if (currentAnnotationGroup != sortedAnnotationGroup) {
                 // Group ordering issue: if the out-of-place annotation is a bracket with unsorted entries, point inside the bracket
-                if (currentFirstAnnotation.elementType == ANNOTATION &&
-                    currentFirstAnnotation.isGroupedAnnotationWithUnsortedAnnotationEntries()
-                ) {
+                if (currentFirstAnnotation.isGroupedAnnotationWithUnsortedAnnotationEntries()) {
                     return Pair(
                         currentFirstAnnotation.children.first { it.elementType == ANNOTATION_ENTRY }.startOffset,
                         ANNOTATIONS_SHOULD_BE_SORTED_MESSAGE,
@@ -334,9 +336,7 @@ public class AnnotationOrderRule :
                 return Pair(currentFirstAnnotation.startOffset, violationMessage)
             }
 
-            if (currentFirstAnnotation.elementType == ANNOTATION &&
-                currentFirstAnnotation.isGroupedAnnotationWithUnsortedAnnotationEntries()
-            ) {
+            if (currentFirstAnnotation.isGroupedAnnotationWithUnsortedAnnotationEntries()) {
                 return Pair(
                     currentFirstAnnotation.children.first { it.elementType == ANNOTATION_ENTRY }.startOffset,
                     ANNOTATIONS_SHOULD_BE_SORTED_MESSAGE,
@@ -350,15 +350,8 @@ public class AnnotationOrderRule :
         // grouped annotation that is not correctly sorted.
         return asSequence()
             .flatten()
-            .firstOrNull { it.elementType == ANNOTATION && it.isGroupedAnnotationWithUnsortedAnnotationEntries() }
-            ?.let { firstUnsortedAnnotationEntryInGroupedAnnotation ->
-                val entries =
-                    firstUnsortedAnnotationEntryInGroupedAnnotation
-                        .children
-                        .filter { it.elementType == ANNOTATION_ENTRY }
-                        .toList()
-                val sorted = entries.sortedWith(annotationComparator())
-                val firstOutOfOrder = entries.zip(sorted).first { (a, b) -> a.text != b.text }.first
+            .firstNotNullOfOrNull { it.findFirstUnsortedAnnotationEntryInAnnotation() }
+            ?.let { firstOutOfOrder ->
                 Pair(
                     firstOutOfOrder.startOffset,
                     "Annotation `${firstOutOfOrder.annotationName() ?: firstOutOfOrder.text}` should be sorted alphabetically after annotation with preset order",
