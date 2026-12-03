@@ -431,7 +431,6 @@ public class AnnotationOrderRule :
 
     private companion object {
         val ANNOTATION_CONTAINER = listOf(ANNOTATED_EXPRESSION, FILE_ANNOTATION_LIST, MODIFIER_LIST)
-        const val ANNOTATIONS_SHOULD_BE_SORTED_MESSAGE = "Annotations should be sorted alphabetically after annotation with preset order"
         private val WHITESPACE_REGEX = Regex("\\s+")
         private const val CUT_OFF = "...]"
         private const val MAX_LENGTH_SHORTENED_TEXT = 15
