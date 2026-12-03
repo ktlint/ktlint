@@ -1,6 +1,7 @@
 package io.github.ktlint.core.ruleset.standard.rules
 
 import io.github.ktlint.core.test.KtLintAssertThat.Companion.assertThatRule
+import io.github.ktlint.core.test.KtlintDocumentationTest
 import io.github.ktlint.core.test.LintViolation
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
@@ -838,5 +839,51 @@ class AnnotationOrderRuleTest {
                     LintViolation(5, 1, "Grouped annotation '@field:[Del...]' should be sorted after @field:[Alp...]"),
                 ).isFormattedAs(formattedCode)
         }
+    }
+
+    @KtlintDocumentationTest
+    fun `Given multiple annotation groups without use-site target and the annotations in all groups are sorted correctly then emit no violation`() {
+        val code =
+            """
+            @set:Lambda
+            @get:[Kappa Gamma]
+            @Delta
+            @[Epsilon Beta]
+            @Alpha
+            val foo: String
+
+            // With ktlint_annotation_ordering=Suppress,Deprecated
+            @Deprecated("Use bar instead")
+            @Suppress("FOO")
+            @Alpha
+            fun foo() {}
+
+            // With `annotation` rule configured to allow multiple annotations on the same line
+            @Beta @Alpha fun foo()
+            @set:Lambda @get:[Kappa Gamma] @Delta @[Epsilon Beta] @Alpha val foo: String
+            """.trimIndent()
+        val formattedCode =
+            """
+            @Alpha
+            @Delta
+            @[Beta Epsilon]
+            @get:[Gamma Kappa]
+            @set:Lambda
+            val foo: String
+
+            // With ktlint_annotation_ordering=Suppress,Deprecated
+            @Suppress("FOO")
+            @Deprecated("Use bar instead")
+            @Alpha
+            fun foo() {}
+
+            // With `annotation` rule configured to allow multiple annotations on the same line
+            @Alpha @Beta fun foo()
+            @Alpha @Delta @[Beta Epsilon] @get:[Gamma Kappa] @set:Lambda val foo: String
+            """.trimIndent()
+        @Suppress("ktlint:standard:max-line-length", "ktlint:standard:argument-list-wrapping")
+        annotationOrderRuleAssertThat(code)
+            .withEditorConfigOverride(KTLINT_ANNOTATION_ORDERING_PROPERTY to "Suppress,Deprecated")
+            .isFormattedAs(formattedCode)
     }
 }
