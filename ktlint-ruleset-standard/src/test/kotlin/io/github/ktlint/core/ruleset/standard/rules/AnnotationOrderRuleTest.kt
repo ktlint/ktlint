@@ -290,18 +290,20 @@ class AnnotationOrderRuleTest {
         fun `Given unsorted annotations with some annotations on same line then sort the annotations lines but do not wrap annotations`() {
             val code =
                 """
-                @Beta @Gamma
                 @Alpha
+                @Delta @Gamma
+                @Beta
                 private fun foo() {}
                 """.trimIndent()
             val formattedCode =
                 """
                 @Alpha
-                @Beta @Gamma
+                @Beta
+                @Delta @Gamma
                 private fun foo() {}
                 """.trimIndent()
             annotationOrderRuleAssertThat(code)
-                .hasLintViolation(1, 1, "Annotations should be sorted alphabetically after annotation with preset order")
+                .hasLintViolation(2, 1, "Annotations should be sorted alphabetically after annotation with preset order")
                 .isFormattedAs(formattedCode)
         }
 
@@ -442,8 +444,9 @@ class AnnotationOrderRuleTest {
     fun `Given unsorted annotations mixed with bracketed annotation then sort the line with bracket annotation at the end`() {
         val code =
             """
-            @[Alpha Gamma]
-            @Beta
+            @Alpha
+            @[Beta Gamma]
+            @Delta
             fun foo1() {}
 
             @Beta
@@ -452,16 +455,18 @@ class AnnotationOrderRuleTest {
             """.trimIndent()
         val formattedCode =
             """
-            @Beta
-            @[Alpha Gamma]
+            @Alpha
+            @Delta
+            @[Beta Gamma]
             fun foo1() {}
 
             @Beta
             @[Alpha Gamma]
             fun foo2() {}
             """.trimIndent()
+        @Suppress("ktlint:standard:max-line-length", "ktlint:standard:argument-list-wrapping")
         annotationOrderRuleAssertThat(code)
-            .hasLintViolation(1, 1, "Annotations should be sorted alphabetically after annotation with preset order")
+            .hasLintViolation(2, 1, "Grouped annotation '@[Beta Gamma]' should be sorted after all annotations without use-site target")
             .isFormattedAs(formattedCode)
     }
 
@@ -512,6 +517,34 @@ class AnnotationOrderRuleTest {
     }
 
     @Test
+    fun `Given an annotation with use-site target before a grouped annotation`() {
+        val code =
+            """
+            @Alpha
+            @set:Beta
+            @[Delta Gamma]
+            var foo1: String
+
+            @Alpha @set:Beta @[Delta Gamma] var foo1: String
+            """.trimIndent()
+        val formattedCode =
+            """
+            @Alpha
+            @[Delta Gamma]
+            @set:Beta
+            var foo1: String
+
+            @Alpha @[Delta Gamma] @set:Beta var foo1: String
+            """.trimIndent()
+        @Suppress("ktlint:standard:max-line-length", "ktlint:standard:argument-list-wrapping")
+        annotationOrderRuleAssertThat(code)
+            .hasLintViolations(
+                LintViolation(2, 1, "Annotation with use-site target '@set:Beta' should be sorted after all grouped annotations without use-site target"),
+                LintViolation(6, 8, "Annotation with use-site target '@set:Beta' should be sorted after all grouped annotations without use-site target"),
+            ).isFormattedAs(formattedCode)
+    }
+
+    @Test
     fun `Given unsorted annotation with use-site targets and annotations without use-site target`() {
         val code =
             """
@@ -521,7 +554,7 @@ class AnnotationOrderRuleTest {
             @get:[Psi Omega]
             var foo1: String
 
-            @[Gamma Alpha Beta] @set:Delta @Fox @get:[Psi Omega] var foo1: String
+            @[Gamma Alpha Beta] @set:Delta @Fox @get:[Psi Omega] var foo2: String
             """.trimIndent()
         val formattedCode =
             """
@@ -531,7 +564,7 @@ class AnnotationOrderRuleTest {
             @set:Delta
             var foo1: String
 
-            @Fox @[Alpha Beta Gamma] @get:[Omega Psi] @set:Delta var foo1: String
+            @Fox @[Alpha Beta Gamma] @get:[Omega Psi] @set:Delta var foo2: String
             """.trimIndent()
         annotationOrderRuleAssertThat(code)
             .hasLintViolations(
