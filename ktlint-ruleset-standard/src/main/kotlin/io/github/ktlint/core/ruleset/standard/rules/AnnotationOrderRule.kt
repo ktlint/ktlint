@@ -307,12 +307,6 @@ public class AnnotationOrderRule :
             val sortedAnnotationGroup = sortedFirstAnnotation.annotationGroup()
             if (currentAnnotationGroup != sortedAnnotationGroup) {
                 // Group ordering issue: if the out-of-place annotation is a bracket with unsorted entries, point inside the bracket
-                if (currentFirstAnnotation.isGroupedAnnotationWithUnsortedAnnotationEntries()) {
-                    return Pair(
-                        currentFirstAnnotation.children.first { it.elementType == ANNOTATION_ENTRY }.startOffset,
-                        ANNOTATIONS_SHOULD_BE_SORTED_MESSAGE,
-                    )
-                }
                 val violationMessage =
                     when (currentAnnotationGroup) {
                         GROUPED_ANNOTATION_NO_USE_SITE_TARGET if sortedAnnotationGroup == ANNOTATION_ENTRY_NO_USE_SITE_TARGET -> {
