@@ -238,6 +238,19 @@ internal object DocumentationExampleExtractor {
                     // The DISALLOWED property is exactly at max_line_length (47 chars = limit), and the
                     // rule uses a strict `>` check, so 47 > 47 = false → no violation.
                     "standard:property-wrapping" to "Disallowed",
+                    // Both examples list multiple package declarations in one code block to illustrate
+                    // different naming patterns. Multiple package declarations in a single snippet is not
+                    // valid Kotlin syntax (a file may only have one package declaration).
+                    "standard:package-name" to "Ktlint",
+                    "standard:package-name" to "Disallowed",
+                    // Both examples use `val foo = Foo(...)` as a primary constructor parameter without
+                    // a type annotation, which is not valid Kotlin syntax (`val foo: Type = Foo(...)` is).
+                    "standard:trailing-comma-on-declaration-site" to "Ktlint",
+                    "standard:trailing-comma-on-declaration-site" to "Disallowed",
+                    // Both examples use `bar = "bar"` in a primary constructor parameter without a type
+                    // annotation, which is not valid Kotlin syntax (`bar: String = "bar"` is).
+                    "standard:value-parameter-comment" to "Ktlint",
+                    "standard:value-parameter-comment" to "Disallowed",
                 )
 
             private fun isKnownDocumentationIssue(
