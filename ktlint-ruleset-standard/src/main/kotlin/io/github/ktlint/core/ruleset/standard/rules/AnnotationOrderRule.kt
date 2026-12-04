@@ -487,7 +487,7 @@ public val KTLINT_ANNOTATION_ORDERING_PROPERTY: EditorConfigProperty<List<String
         propertyMapper = { property, _ ->
             when {
                 property == null || property.isUnset -> emptyList()
-                else -> null
+                else -> property.getValueAs()
             }
         },
         propertyWriter = { it.joinToString(",") },
