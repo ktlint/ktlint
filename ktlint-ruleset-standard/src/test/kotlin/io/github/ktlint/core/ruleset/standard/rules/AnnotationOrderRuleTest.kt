@@ -859,6 +859,21 @@ class AnnotationOrderRuleTest {
         }
     }
 
+    @Test
+    fun `Given a class with multiple unsorted annotations on a constructor parameter`() {
+        val code =
+            """
+            class Foo(@Beta @Alpha val x: Int)
+            """.trimIndent()
+        val formattedCode =
+            """
+            class Foo(@Alpha @Beta val x: Int)
+            """.trimIndent()
+        annotationOrderRuleAssertThat(code)
+            .hasLintViolation(1, 11, "Annotation '@Beta' should be sorted after '@Alpha'")
+            .isFormattedAs(formattedCode)
+    }
+
     @KtlintDocumentationTest
     fun `Given multiple annotation groups without use-site target and the annotations in all groups are sorted correctly then emit no violation`() {
         val code =
