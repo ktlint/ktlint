@@ -56,8 +56,7 @@ public class AnnotationOrderRule :
             { it.findChildByType(ANNOTATION_TARGET)?.text },
             // Within the non-targeted groups, honour the pinned ordering first, then sort alphabetically by name
             { it.customAnnotationOrderIndex() },
-            { it.annotationName() ?: it.text },
-            { it.text },
+            { it.annotationDescription() },
         )
 
     override fun beforeFirstNode(editorConfig: EditorConfig) {
@@ -183,19 +182,26 @@ public class AnnotationOrderRule :
         }
 
     private fun ASTNode.customAnnotationOrderIndex(): Int {
-        val annotationName = annotationName()
-        if (customAnnotationOrder.isEmpty() || annotationName == null) return Int.MAX_VALUE
-        val index = customAnnotationOrder.indexOf(annotationName)
-        return if (index >= 0) index else Int.MAX_VALUE
+        val annotationName = annotationDescription()
+        return customAnnotationOrder
+            .indexOf(annotationName)
+            .takeIf { it >= 0 }
+            ?: Int.MAX_VALUE
     }
 
-    private fun ASTNode.annotationName(): String? =
-        findChildByType(CONSTRUCTOR_CALLEE)
-            ?.findChildByType(TYPE_REFERENCE)
-            ?.findChildByType(USER_TYPE)
-            ?.findChildByType(REFERENCE_EXPRESSION)
-            ?.findChildByType(IDENTIFIER)
-            ?.text
+    private fun ASTNode.annotationDescription(): String =
+        if (elementType == ANNOTATION_ENTRY) {
+            findChildByType(CONSTRUCTOR_CALLEE)
+                ?.findChildByType(TYPE_REFERENCE)
+                ?.findChildByType(USER_TYPE)
+                ?.findChildByType(REFERENCE_EXPRESSION)
+                ?.findChildByType(IDENTIFIER)
+                ?.text
+                ?: error("Cannot determine name of annotation '$text'")
+        } else {
+            require(elementType == ANNOTATION)
+            text
+        }
 
     private fun List<List<ASTNode>>.sortAnnotationsWithinLines(): List<List<ASTNode>> =
         map { line ->
@@ -395,7 +401,7 @@ public class AnnotationOrderRule :
             }.let { (firstAnnotationWithUnsortedAnnotationEntry, firstUnsortedAnnotationEntry, firstSortedAnnotationEntry) ->
                 Pair(
                     firstUnsortedAnnotationEntry.startOffset,
-                    "Annotation '${firstUnsortedAnnotationEntry.annotationName()!!}' in the annotation group " +
+                    "Annotation '${firstUnsortedAnnotationEntry.annotationDescription()}' in the annotation group " +
                         "'${firstAnnotationWithUnsortedAnnotationEntry.shortenedText()}' should be sorted alphabetically" +
                         customAnnotationOrderAppendix(firstUnsortedAnnotationEntry, firstSortedAnnotationEntry),
                 )
