@@ -12,6 +12,8 @@ internal data class DocumentationExample(
     val sourceFile: String,
     val tabLabel: String,
     val maxLineLength: Int?,
+    /** Non-null when the example is a known documentation issue and the test should be skipped with this reason. */
+    val skipReason: String? = null,
 ) {
     override fun toString() = "${ruleId.value} [$tabLabel] in $sourceFile"
 }
@@ -33,7 +35,7 @@ internal object DocumentationExampleExtractor {
     private val RULE_ID_REGEX = Regex("""^Rule id: `([^`]+)`$""")
     private val SECTION_HEADING_REGEX = Regex("""^#{1,6} .+""")
     private val TAB_REGEX = Regex("""^=== "(.+)"$""")
-    private val INDENTED_CODE_FENCE_START = Regex("""^    ```kotlin.*""")
+    private val INDENTED_CODE_FENCE_START = Regex("""^ {4}```kotlin.*""")
     private const val INDENTED_CODE_FENCE_END = "    ```"
     private val ASSUME_LINE_LENGTH_PATTERN = Regex("""^\s*//.*on the right\s+X$""")
     private val EDITORCONFIG_COMMENT_PATTERN = Regex("""^// (ij_|ktlint_)\w+ = """)
@@ -195,8 +197,6 @@ internal object DocumentationExampleExtractor {
             // Multiple max-line-length markers indicate a block that mixes sub-examples requiring
             // different max_line_length values; it cannot be validated as a single unit.
             if (hasMultipleMaxLineLengthMarkers) return null
-            // Examples that can't be automatically validated due to documentation/rule boundary issues.
-            if (isKnownDocumentationIssue(ruleId!!, tabLabel)) return null
             return DocumentationExample(
                 ruleId = ruleId!!,
                 type = type,
@@ -205,61 +205,67 @@ internal object DocumentationExampleExtractor {
                 sourceFile = sourceFile,
                 tabLabel = tabLabel,
                 maxLineLength = maxLineLength,
+                skipReason = knownDocumentationIssueReason(ruleId!!, tabLabel),
             )
         }
 
         companion object {
             /**
-             * Examples excluded from automated validation because the documentation example does not
-             * match what the rule actually enforces, due to boundary conditions or multi-scenario blocks.
-             *
-             * Key = ruleId value, value = tab label substring that identifies the specific tab.
+             * Maps (ruleId value, tab label substring) to a human-readable explanation of why the example
+             * cannot be automatically validated. Tests are still generated for these examples but are skipped
+             * with this reason so the skip is visible and self-explaining in the test output.
              */
-            private val KNOWN_DOCUMENTATION_ISSUES: Set<Pair<String, String>> =
-                setOf(
-                    // The non-ktlint_official ALLOWED example shows `class Foo6(…) :\n    FooBar(…)` as valid,
-                    // but the rule reports "Expected single space before the super type" because it wants
-                    // the super type on the same line as `:` for INTELLIJ_IDEA style.
-                    "standard:class-signature" to "Ktlint (non ktlint_official)",
-                    // The DISALLOWED example lines fit within the stated max_line_length (62 and 63 chars < 64),
-                    // so the rule correctly produces no violations (documentation boundary issue).
-                    "standard:binary-expression-wrapping" to "Disallowed",
-                    // The ALLOWED example blocks mix sub-examples with and without max_line_length context.
-                    // Some sub-examples (e.g. foobar5 at 49 chars) exceed the marker's max_line_length of 46,
-                    // making the whole block impossible to validate with a single max_line_length setting.
-                    "standard:function-literal" to "Ktlint (ktlint_official)",
-                    "standard:function-literal" to "Ktlint (non ktlint_official)",
-                    // The DISALLOWED example uses call expressions (bar(), foo()), not declarations;
-                    // the rule only fires on actual declarations (class, fun, val, etc.).
-                    "standard:spacing-between-declarations-with-comments" to "Disallowed",
-                    // The DISALLOWED parameter is exactly at max_line_length (46 chars = limit), and the
-                    // rule uses a strict `>` check, so 46 > 46 = false → no violation.
-                    "standard:parameter-wrapping" to "Disallowed",
-                    // The DISALLOWED property is exactly at max_line_length (47 chars = limit), and the
-                    // rule uses a strict `>` check, so 47 > 47 = false → no violation.
-                    "standard:property-wrapping" to "Disallowed",
-                    // Both examples list multiple package declarations in one code block to illustrate
-                    // different naming patterns. Multiple package declarations in a single snippet is not
-                    // valid Kotlin syntax (a file may only have one package declaration).
-                    "standard:package-name" to "Ktlint",
-                    "standard:package-name" to "Disallowed",
-                    // Both examples use `val foo = Foo(...)` as a primary constructor parameter without
-                    // a type annotation, which is not valid Kotlin syntax (`val foo: Type = Foo(...)` is).
-                    "standard:trailing-comma-on-declaration-site" to "Ktlint",
-                    "standard:trailing-comma-on-declaration-site" to "Disallowed",
-                    // Both examples use `bar = "bar"` in a primary constructor parameter without a type
-                    // annotation, which is not valid Kotlin syntax (`bar: String = "bar"` is).
-                    "standard:value-parameter-comment" to "Ktlint",
-                    "standard:value-parameter-comment" to "Disallowed",
+            private val KNOWN_DOCUMENTATION_ISSUES: Map<Pair<String, String>, String> =
+                mapOf(
+                    ("standard:class-signature" to "Ktlint (non ktlint_official)") to
+                        "ALLOWED example shows class Foo6 with super type on a separate line, but the rule enforces " +
+                        "a space before the super type for INTELLIJ_IDEA code style",
+                    ("standard:binary-expression-wrapping" to "Disallowed") to
+                        "DISALLOWED example lines (62-63 chars) fit within max_line_length=64 so the rule produces " +
+                        "no violations; the example is at but not over the limit",
+                    ("standard:function-literal" to "Ktlint (ktlint_official)") to
+                        "ALLOWED example mixes sub-examples with/without a max_line_length context; foobar5 (49 chars) " +
+                        "exceeds the marker's max_line_length of 46 making the block unvalidatable as a unit",
+                    ("standard:function-literal" to "Ktlint (non ktlint_official)") to
+                        "ALLOWED example mixes sub-examples with/without a max_line_length context; foobar5 (49 chars) " +
+                        "exceeds the marker's max_line_length of 46 making the block unvalidatable as a unit",
+                    ("standard:spacing-between-declarations-with-comments" to "Disallowed") to
+                        "DISALLOWED example uses call expressions (bar(), foo()) instead of declarations; " +
+                        "the rule only fires on actual declarations (class, fun, val, etc.)",
+                    ("standard:parameter-wrapping" to "Disallowed") to
+                        "DISALLOWED parameter is exactly at max_line_length=46; the rule uses a strict `>` check " +
+                        "so 46 > 46 = false and no violation is emitted",
+                    ("standard:property-wrapping" to "Disallowed") to
+                        "DISALLOWED property is exactly at max_line_length=47; the rule uses a strict `>` check " +
+                        "so 47 > 47 = false and no violation is emitted",
+                    ("standard:package-name" to "Ktlint") to
+                        "Example lists multiple package declarations in one block to illustrate naming patterns; " +
+                        "multiple package declarations in a single snippet is not valid Kotlin syntax",
+                    ("standard:package-name" to "Disallowed") to
+                        "Example lists multiple package declarations in one block to illustrate naming patterns; " +
+                        "multiple package declarations in a single snippet is not valid Kotlin syntax",
+                    ("standard:trailing-comma-on-declaration-site" to "Ktlint") to
+                        "Example uses `val foo = Foo(...)` as a primary constructor parameter without a type " +
+                        "annotation, which is not valid Kotlin syntax (`val foo: Type = Foo(...)` is required)",
+                    ("standard:trailing-comma-on-declaration-site" to "Disallowed") to
+                        "Example uses `val foo = Foo(...)` as a primary constructor parameter without a type " +
+                        "annotation, which is not valid Kotlin syntax (`val foo: Type = Foo(...)` is required)",
+                    ("standard:value-parameter-comment" to "Ktlint") to
+                        "Example uses `bar = \"bar\"` in a primary constructor without a type annotation, " +
+                        "which is not valid Kotlin syntax (`bar: String = \"bar\"` is required)",
+                    ("standard:value-parameter-comment" to "Disallowed") to
+                        "Example uses `bar = \"bar\"` in a primary constructor without a type annotation, " +
+                        "which is not valid Kotlin syntax (`bar: String = \"bar\"` is required)",
                 )
 
-            private fun isKnownDocumentationIssue(
+            private fun knownDocumentationIssueReason(
                 ruleId: RuleId,
                 tabLabel: String,
-            ): Boolean =
-                KNOWN_DOCUMENTATION_ISSUES.any { (ruleIdValue, tabFragment) ->
-                    ruleId.value == ruleIdValue && tabLabel.contains(tabFragment)
-                }
+            ): String? =
+                KNOWN_DOCUMENTATION_ISSUES
+                    .entries
+                    .firstOrNull { (key, _) -> ruleId.value == key.first && tabLabel.contains(key.second) }
+                    ?.value
         }
     }
 }

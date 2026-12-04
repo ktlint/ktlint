@@ -4,7 +4,6 @@ import io.github.ktlint.core.logger.api.initKtLintKLogger
 import io.github.ktlint.core.rule.engine.api.Code
 import io.github.ktlint.core.rule.engine.api.EditorConfigOverride
 import io.github.ktlint.core.rule.engine.api.EditorConfigOverride.Companion.EMPTY_EDITOR_CONFIG_OVERRIDE
-import io.github.ktlint.core.rule.engine.api.KtLintParseException
 import io.github.ktlint.core.rule.engine.api.KtLintRuleEngine
 import io.github.ktlint.core.rule.engine.api.LintError
 import io.github.ktlint.core.rule.engine.core.api.RuleId
@@ -20,7 +19,6 @@ import io.github.ktlint.core.rule.engine.core.api.editorconfig.createRuleExecuti
 import io.github.ktlint.core.ruleset.standard.rules.MAX_LINE_LENGTH_RULE_ID
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.assertj.core.api.Assertions.assertThat
-import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.DynamicTest
 import org.junit.jupiter.api.DynamicTest.dynamicTest
 import org.junit.jupiter.api.TestFactory
@@ -56,25 +54,14 @@ class DocumentationExamplesTest {
             .filter { it.type == ExampleType.ALLOWED }
             .map { example ->
                 dynamicTest(example.toString()) {
-                    LOGGER.info {
-                        """
-                        |${'\n'}
-                        |------------------------------------
-                        |Rule           : ${example.ruleId.value}
-                        |Source file    : ${example.sourceFile}
-                        |Code style     : ${example.codeStyle ?: "ALL"}
-                        |Tab label      : ${example.tabLabel}
-                        |max line length: ${example.maxLineLength ?: "N/A"}
-                        |Code           :
-                        |------------------------------------
-                        |${example.code.prependIndent("    ")}
-                        |------------------------------------
-                        """.trimMargin()
-                    }
+                    assertThat(example.skipReason)
+                        .withFailMessage { "Cannot process example: ${example.toLongString()}" }
+                        .isNull()
+                    // Print the example before logging of KtlintRuleEngine starts
+                    LOGGER.info { example.toLongString() }
                     val provider = ruleProvidersByRuleId[example.ruleId] ?: return@dynamicTest
                     val errors = lintErrors(example, provider)
-                    assumeTrue(errors != null, "Skipping: code snippet is not parseable")
-                    assertThat(errors!!)
+                    assertThat(errors)
                         .withFailMessage(
                             "Rule '${example.ruleId.value}' reported violations below in $example while no violations were expected\n" +
                                 errors.joinToString("\n") { "  line ${it.line}, col ${it.col}: ${it.detail}" } +
@@ -83,31 +70,46 @@ class DocumentationExamplesTest {
                 }
             }
 
+    private fun DocumentationExample.toLongString(): String =
+        listOfNotNull(
+            """
+            |${'\n'}
+            |------------------------------------
+            |Rule           : ${ruleId.value}
+            |Source file    : $sourceFile
+            |Code style     : ${codeStyle ?: "ALL"}
+            |Tab label      : $tabLabel
+            |max line length: ${maxLineLength ?: "N/A"}
+            |Code           :
+            |------------------------------------
+            """.trimMargin(),
+            skipReason
+                ?.let {
+                    """
+                    |     ===> ERROR: $skipReason
+                    |------------------------------------
+                    """.trimMargin()
+                },
+            """
+            |${code.prependIndent("    ")}
+            |------------------------------------
+            """.trimMargin(),
+        ).joinToString(separator = "\n")
+
     @TestFactory
     fun `Disallowed examples produce at least one violation`(): Collection<DynamicTest> =
         loadAllExamples()
             .filter { it.type == ExampleType.DISALLOWED }
             .map { example ->
                 dynamicTest(example.toString()) {
-                    LOGGER.info {
-                        """
-                        |${'\n'}
-                        |------------------------------------
-                        |Rule           : ${example.ruleId.value}
-                        |Source file    : ${example.sourceFile}
-                        |Code style     : ${example.codeStyle ?: "ALL"}
-                        |Tab label      : ${example.tabLabel}
-                        |max line length: ${example.maxLineLength ?: "N/A"}
-                        |Code           :
-                        |------------------------------------
-                        |${example.code.prependIndent("    ")}
-                        |------------------------------------
-                        """.trimMargin()
-                    }
+                    assertThat(example.skipReason)
+                        .withFailMessage { "Cannot process example: ${example.toLongString()}" }
+                        .isNull()
+                    // Print the example before logging of KtlintRuleEngine starts
+                    LOGGER.info { example.toLongString() }
                     val provider = ruleProvidersByRuleId[example.ruleId] ?: return@dynamicTest
                     val errors = lintErrors(example, provider)
-                    assumeTrue(errors != null, "Skipping: code snippet is not parseable")
-                    assertThat(errors!!)
+                    assertThat(errors)
                         .withFailMessage(
                             "Rule '${example.ruleId.value}' reported no violations in $example while at least one violation was expected.\n\nCode:\n${example.code}",
                         ).isNotEmpty()
@@ -117,7 +119,7 @@ class DocumentationExamplesTest {
     private fun lintErrors(
         example: DocumentationExample,
         provider: RuleV2Provider,
-    ): List<LintError>? {
+    ): List<LintError> {
         val overrides = editorConfigOverrides(example, provider.createNewRuleInstance())
         val editorConfigOverride: EditorConfigOverride =
             if (overrides.isEmpty()) {
@@ -131,16 +133,7 @@ class DocumentationExamplesTest {
                 editorConfigOverride = editorConfigOverride,
             )
         val errors = mutableListOf<LintError>()
-        try {
-            engine.lint(Code.fromSnippet(example.code)) { error -> errors.add(error) }
-        } catch (_: KtLintParseException) {
-            try {
-                errors.clear()
-                engine.lint(Code.fromSnippet(example.code, script = true)) { error -> errors.add(error) }
-            } catch (_: KtLintParseException) {
-                return null
-            }
-        }
+        engine.lint(Code.fromSnippet(example.code)) { error -> errors.add(error) }
         return errors
     }
 
