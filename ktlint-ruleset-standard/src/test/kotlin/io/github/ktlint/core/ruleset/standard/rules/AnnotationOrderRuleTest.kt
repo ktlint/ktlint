@@ -128,6 +128,33 @@ class AnnotationOrderRuleTest {
     }
 
     @Test
+    fun `Given annotations on a property not sorted alphabetically including a duplicate annotation then sort them`() {
+        val code =
+            """
+            @Alpha
+            @Beta
+            @Alpha
+            val foo1 = "bar"
+
+            @Alpha @Beta @Alpha val foo2 = "bar"
+            """.trimIndent()
+        val formattedCode =
+            """
+            @Alpha
+            @Alpha
+            @Beta
+            val foo1 = "bar"
+
+            @Alpha @Alpha @Beta val foo2 = "bar"
+            """.trimIndent()
+        annotationOrderRuleAssertThat(code)
+            .hasLintViolations(
+                LintViolation(2, 1, "Annotation '@Beta' should be sorted after '@Alpha'"),
+                LintViolation(6, 8, "Annotation '@Beta' should be sorted after '@Alpha'"),
+            ).isFormattedAs(formattedCode)
+    }
+
+    @Test
     fun `Given file-level annotations not sorted alphabetically then sort them`() {
         val code =
             """
