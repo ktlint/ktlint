@@ -400,28 +400,46 @@ class AnnotationOrderRuleTest {
             @Beta @Alpha
             fun foo1() {}
 
-            @Gamma // Gamma comment
-            @Beta @Alpha
-            fun foo2() {}
-
-            @Beta @Alpha fun foo3() {}
+            @Beta @Alpha fun foo2() {}
             """.trimIndent()
         val formattedCode =
             """
             @Alpha @Beta
             fun foo1() {}
 
-            @Alpha @Beta
-            @Gamma // Gamma comment
-            fun foo2() {}
-
-            @Alpha @Beta fun foo3() {}
+            @Alpha @Beta fun foo2() {}
             """.trimIndent()
         annotationOrderRuleAssertThat(code)
             .hasLintViolations(
                 LintViolation(1, 1, "Annotation '@Beta' should be sorted after '@Alpha'"),
-                LintViolation(4, 1, "Annotation '@Gamma' should be sorted after '@Alpha'"),
-                LintViolation(8, 1, "Annotation '@Beta' should be sorted after '@Alpha'"),
+                LintViolation(4, 1, "Annotation '@Beta' should be sorted after '@Alpha'"),
+            ).isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Given an annotation followed by EOL comment on same line, and some unsorted annotations on the next line`() {
+        val code =
+            """
+            @Gamma // Gamma comment
+            @Beta @Alpha
+            fun foo1() {}
+
+            @Gamma // Gamma comment
+            @Beta @Alpha fun foo2() {}
+            """.trimIndent()
+        val formattedCode =
+            """
+            @Alpha @Beta
+            @Gamma // Gamma comment
+            fun foo1() {}
+
+            @Gamma // Gamma comment
+            @Beta @Alpha fun foo2() {}
+            """.trimIndent()
+        annotationOrderRuleAssertThat(code)
+            .hasLintViolations(
+                LintViolation(1, 1, "Annotation '@Gamma' should be sorted after '@Alpha'", true),
+                LintViolation(5, 1, "Annotation '@Gamma' should be sorted after '@Alpha'", false),
             ).isFormattedAs(formattedCode)
     }
 
