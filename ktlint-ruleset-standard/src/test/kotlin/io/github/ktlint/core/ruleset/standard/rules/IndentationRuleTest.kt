@@ -5119,8 +5119,11 @@ internal class IndentationRuleTest {
 
     // Should be resolved in IntelliJ IDEA default formatter:
     // https://youtrack.jetbrains.com/issue/KTIJ-14859/Too-little-indentation-inside-the-brackets-in-multiple-annotations-with-the-same-target
-    @Test
-    fun `Issue 1639 - Given an annotation entry within an annotation`() {
+    @ParameterizedTest(name = "CodeStyle: {0}")
+    @EnumSource(CodeStyleValue::class, mode = EnumSource.Mode.EXCLUDE, names = ["KTLINT_OFFICIAL"])
+    fun `Issue 1639 - Given a code style other than 'ktlint_officiation', and an annotation entry within an annotation`(
+        codeStyleValue: CodeStyleValue,
+    ) {
         val code =
             """
             package mypackage
@@ -5136,7 +5139,39 @@ internal class IndentationRuleTest {
                 val a: Int = 42
             }
             """.trimIndent()
-        indentationRuleAssertThat(code).hasNoLintViolations()
+        indentationRuleAssertThat(code)
+            .withEditorConfigOverride(CODE_STYLE_PROPERTY to codeStyleValue)
+            .hasNoLintViolations()
+    }
+
+    @Test
+    fun `Issue 1639 - Given 'ktlint_official' code style, and an annotation entry within an annotation`() {
+        val code =
+            """
+            private class C {
+                @field: [
+                A
+                        B
+                ]
+                val a: Int = 42
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            private class C {
+                @field: [
+                    A
+                    B
+                ]
+                val a: Int = 42
+            }
+            """.trimIndent()
+        indentationRuleAssertThat(code)
+            .withEditorConfigOverride(CODE_STYLE_PROPERTY to KTLINT_OFFICIAL)
+            .hasLintViolations(
+                LintViolation(3, 1, "Unexpected indentation (4) (should be 8)"),
+                LintViolation(4, 1, "Unexpected indentation (12) (should be 8)"),
+            ).isFormattedAs(formattedCode)
     }
 
     @Nested

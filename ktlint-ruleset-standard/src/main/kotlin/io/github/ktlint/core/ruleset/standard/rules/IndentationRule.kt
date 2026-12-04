@@ -916,7 +916,7 @@ public class IndentationRule :
             ?.takeUnless {
                 // Should be resolved in IntelliJ IDEA default formatter:
                 // https://youtrack.jetbrains.com/issue/KTIJ-14859/Too-little-indentation-inside-the-brackets-in-multiple-annotations-with-the-same-target
-                it.elementType == ANNOTATION
+                it.elementType == ANNOTATION && codeStyle != KTLINT_OFFICIAL
             }?.findChildByType(RBRACKET)
             ?.let { rbracket ->
                 startIndentContext(
