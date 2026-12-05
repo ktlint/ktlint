@@ -2,12 +2,15 @@ package io.github.ktlint.core.ruleset.standard
 
 import io.github.ktlint.core.logger.api.initKtLintKLogger
 import io.github.ktlint.core.rule.engine.api.Code
+import io.github.ktlint.core.rule.engine.api.EditorConfigDefaults
+import io.github.ktlint.core.rule.engine.api.EditorConfigDefaults.Companion.EMPTY_EDITOR_CONFIG_DEFAULTS
 import io.github.ktlint.core.rule.engine.api.EditorConfigOverride
 import io.github.ktlint.core.rule.engine.api.EditorConfigOverride.Companion.EMPTY_EDITOR_CONFIG_OVERRIDE
 import io.github.ktlint.core.rule.engine.api.KtLintRuleEngine
 import io.github.ktlint.core.rule.engine.api.LintError
 import io.github.ktlint.core.rule.engine.core.api.AutocorrectDecision
 import io.github.ktlint.core.rule.engine.core.api.RuleId
+import io.github.ktlint.core.rule.engine.core.api.RuleSetId
 import io.github.ktlint.core.rule.engine.core.api.RuleV2
 import io.github.ktlint.core.rule.engine.core.api.RuleV2Provider
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.CODE_STYLE_PROPERTY
@@ -17,6 +20,8 @@ import io.github.ktlint.core.rule.engine.core.api.editorconfig.EditorConfigPrope
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.MAX_LINE_LENGTH_PROPERTY
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.RuleExecution
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.createRuleExecutionEditorConfigProperty
+import io.github.ktlint.core.rule.engine.core.api.editorconfig.createRuleSetExecutionEditorConfigProperty
+import io.github.ktlint.core.rule.engine.core.api.propertyTypes
 import io.github.ktlint.core.ruleset.standard.rules.MAX_LINE_LENGTH_RULE_ID
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.assertj.core.api.Assertions.assertThat
@@ -49,6 +54,7 @@ private val LOGGER = KotlinLogging.logger {}.initKtLintKLogger()
  * sub-example is validated independently and shown as a child test inside a [DynamicContainer].
  */
 class DocumentationExamplesTest {
+    private val ruleProviders = StandardRuleSetProvider().getRuleProviders()
     private val ruleProvidersByRuleId: Map<RuleId, RuleV2Provider> by lazy {
         StandardRuleSetProvider()
             .getRuleProviders()
@@ -56,13 +62,13 @@ class DocumentationExamplesTest {
     }
 
     @TestFactory
-    fun `Ktlint-allowed examples produce no violations`(): List<DynamicNode> =
+    fun `Documentation examples which should not produce a violation`(): List<DynamicNode> =
         loadAllExamples()
             .filter { it.lintResultExpectation == LintResultExpectation.NO_VIOLATIONS }
             .map { example -> nodesFor(example, ::allowedTest) }
 
     @TestFactory
-    fun `Disallowed examples produce at least one violation`(): List<DynamicNode> =
+    fun `Documentation examples which should produce at least one violation`(): List<DynamicNode> =
         loadAllExamples()
             .filter { it.lintResultExpectation == LintResultExpectation.WITH_VIOLATIONS }
             .map { example -> nodesFor(example, ::disallowedTest) }
@@ -153,8 +159,8 @@ class DocumentationExamplesTest {
                         """
                         |
                         |
-                        |    // Rule '${example.ruleId.value}' reports violations below:
-                        |${errors.joinToString("\n") { "    //    line ${it.line}, col ${it.col}: ${it.detail}" }}
+                        |    // Reports violations below:
+                        |${errors.joinToString("\n") { "    //    line ${it.line}, col ${it.col}: ${it.detail} [${it.ruleId.value}]" }}
                         """.trimMargin()
                     }
                 }
@@ -178,7 +184,8 @@ class DocumentationExamplesTest {
             }
         val engine =
             KtLintRuleEngine(
-                ruleProviders = setOf(provider),
+                ruleProviders = ruleProviders,
+                editorConfigDefaults = editorConfigDefaultsFor(sub, setOf(provider)),
                 editorConfigOverride = editorConfigOverride,
             )
         val errors = mutableListOf<LintError>()
@@ -201,6 +208,7 @@ class DocumentationExamplesTest {
         val engine =
             KtLintRuleEngine(
                 ruleProviders = setOf(provider),
+                editorConfigDefaults = editorConfigDefaultsFor(sub, setOf(provider)),
                 editorConfigOverride = editorConfigOverride,
             )
         val errors = mutableListOf<LintError>()
@@ -211,6 +219,17 @@ class DocumentationExamplesTest {
             }
         return Pair(formattedCode, errors)
     }
+
+    private fun editorConfigDefaultsFor(
+        sub: SubExample,
+        providers: Set<RuleV2Provider>,
+    ): EditorConfigDefaults =
+        if (sub.editorConfigProperties.isEmpty()) {
+            EMPTY_EDITOR_CONFIG_DEFAULTS
+        } else {
+            val config = sub.editorConfigProperties.entries.joinToString("\n") { (k, v) -> "$k = $v" }
+            EditorConfigDefaults.loadFromString(config, providers.propertyTypes())
+        }
 
     private fun editorConfigOverrides(
         example: DocumentationExample,
@@ -232,14 +251,11 @@ class DocumentationExamplesTest {
             CodeStyleValue.ANDROID_STUDIO -> {
                 overrides.add(CODE_STYLE_PROPERTY to CodeStyleValue.ANDROID_STUDIO)
             }
-
-            null -> { /* use default (KTLINT_OFFICIAL) */ }
         }
 
-        // Always enable experimental rules so experimental-rule examples run regardless of default setting
-        overrides.add(EXPERIMENTAL_RULES_EXECUTION_PROPERTY to RuleExecution.ENABLED)
-
-        // Explicitly enable the rule itself — required for OnlyWhenEnabledInEditorconfig rules
+        // Always disable standard and experimental rulesets so that example is only processed with rules that are explicitly enabled
+        overrides.add(RuleSetId.STANDARD.createRuleSetExecutionEditorConfigProperty() to RuleExecution.DISABLED)
+        overrides.add(EXPERIMENTAL_RULES_EXECUTION_PROPERTY to RuleExecution.DISABLED)
         overrides.add(rule.ruleId.createRuleExecutionEditorConfigProperty(RuleExecution.ENABLED) to RuleExecution.ENABLED)
 
         // Apply max_line_length from the sub-example's own marker (each sub-example may have its own).
@@ -290,7 +306,7 @@ class DocumentationExamplesTest {
                     require(file.exists()) { "Documentation file not found: ${file.absolutePath}" }
                     DocumentationExampleExtractor.extractFrom(file)
                 }.filter { it.ruleId.value == "standard:class-signature" } // DO NOT COMMIT
-                .filter { it.codeStyle == CodeStyleValue.KTLINT_OFFICIAL } // DO NOT COMMIT
+//                .filter { it.codeStyle == CodeStyleValue.KTLINT_OFFICIAL } // DO NOT COMMIT
 //                .filter { it.codeStyle == CodeStyleValue.INTELLIJ_IDEA } // DO NOT COMMIT
 //                .filter { it.codeStyle == CodeStyleValue.ANDROID_STUDIO } // DO NOT COMMIT
         }

@@ -12,6 +12,7 @@ import java.io.File
 internal data class SubExample(
     val code: String,
     val maxLineLength: Int?,
+    val editorConfigProperties: Map<String, String> = emptyMap(),
 )
 
 /**
@@ -30,7 +31,7 @@ internal data class DocumentationExample(
     /** Non-null when the example is a known documentation issue and the test should be skipped with this reason. */
     val skipReason: String? = null,
 ) {
-    override fun toString() = "${ruleId.value} [$tabLabel]${codeStyle?.let { " (${it.name.lowercase()})" } ?: ""} in $sourceFile"
+    override fun toString() = "${ruleId.value} - ${codeStyle.name.lowercase()} - $sourceFile ($tabLabel)"
 }
 
 internal enum class LintResultExpectation {
@@ -53,7 +54,7 @@ internal object DocumentationExampleExtractor {
     private val INDENTED_CODE_FENCE_START = Regex("""^ {4}```kotlin.*""")
     private const val INDENTED_CODE_FENCE_END = "    ```"
     private val MAX_LINE_LENGTH_MARKER = Regex("""^\s*//.*on the right\s+X$""")
-    private val EDITORCONFIG_COMMENT_PATTERN = Regex("""^// (ij_|ktlint_)\w+ = """)
+    private val EDITORCONFIG_PROPERTY_REGEX = Regex("""^//\s+((?:ij_|ktlint_)\w+)\s*=\s*(.+)$""")
 
     fun extractFrom(markdownFile: File): List<DocumentationExample> {
         val finalExamples = mutableListOf<DocumentationExample>()
@@ -115,7 +116,6 @@ internal object DocumentationExampleExtractor {
                 if (code.isNotBlank()) {
                     val tabLabel = currentTabLabel!!
                     val subExamples = splitIntoSubExamples(code)
-                    val hasEditorConfigComments = hasEditorConfigComments(code)
                     for (codeStyle in codeStylesFor(tabLabel)) {
                         pendingExamples.add(
                             PendingExample(
@@ -124,7 +124,6 @@ internal object DocumentationExampleExtractor {
                                 subExamples = subExamples,
                                 sourceFile = markdownFile.name,
                                 tabLabel = tabLabel,
-                                hasEditorConfigComments = hasEditorConfigComments,
                             ),
                         )
                     }
@@ -221,7 +220,13 @@ internal object DocumentationExampleExtractor {
 
         return sections
             .filter { it.isNotBlank() }
-            .map { subCode -> SubExample(code = subCode, maxLineLength = detectMaxLineLength(subCode)) }
+            .map { subCode ->
+                SubExample(
+                    code = subCode,
+                    maxLineLength = detectMaxLineLength(subCode),
+                    editorConfigProperties = extractEditorConfigProperties(subCode),
+                )
+            }
     }
 
     /**
@@ -232,12 +237,14 @@ internal object DocumentationExampleExtractor {
     private fun detectMaxLineLength(code: String): Int? = code.lines().firstOrNull { MAX_LINE_LENGTH_MARKER.matches(it) }?.length
 
     /**
-     * Returns true if the code block contains a property-context comment such as
-     *   `// ij_kotlin_line_break_after_multiline_when_entry = true`
-     * These examples bundle multiple sub-examples with different EditorConfig settings into one block and
-     * cannot be tested without splitting and applying each setting individually.
+     * Extracts editorconfig property overrides from comments of the form `// property = value` or
+     * `//     property = value` (indented). Property names must start with `ij_` or `ktlint_`.
      */
-    private fun hasEditorConfigComments(code: String): Boolean = code.lines().any { EDITORCONFIG_COMMENT_PATTERN.containsMatchIn(it) }
+    private fun extractEditorConfigProperties(code: String): Map<String, String> =
+        code
+            .lines()
+            .mapNotNull { line -> EDITORCONFIG_PROPERTY_REGEX.find(line) }
+            .associate { match -> match.groupValues[1] to match.groupValues[2].trim() }
 
     private data class PendingExample(
         var ruleId: RuleId? = null,
@@ -246,11 +253,9 @@ internal object DocumentationExampleExtractor {
         val subExamples: List<SubExample>,
         val sourceFile: String,
         val tabLabel: String,
-        val hasEditorConfigComments: Boolean,
     ) {
         fun toExample(): DocumentationExample? {
             if (ruleId == null) return null
-            if (hasEditorConfigComments) return null
             return DocumentationExample(
                 ruleId = ruleId!!,
                 lintResultExpectation = lintResultExpectation,
