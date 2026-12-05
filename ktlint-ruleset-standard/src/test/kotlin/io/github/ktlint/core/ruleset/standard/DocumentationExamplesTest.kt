@@ -56,9 +56,7 @@ private val LOGGER = KotlinLogging.logger {}.initKtLintKLogger()
 class DocumentationExamplesTest {
     private val ruleProviders = StandardRuleSetProvider().getRuleProviders()
     private val ruleProvidersByRuleId: Map<RuleId, RuleV2Provider> by lazy {
-        StandardRuleSetProvider()
-            .getRuleProviders()
-            .associateBy { it.ruleId }
+        ruleProviders.associateBy { it.ruleId }
     }
 
     @TestFactory
@@ -95,7 +93,7 @@ class DocumentationExamplesTest {
             |------------------------------------
             |Rule           : ${ruleId.value}
             |Source file    : $sourceFile
-            |Code style     : ${codeStyle ?: "ALL"}
+            |Code style     : $codeStyle
             |Tab label      : $tabLabel
             |max line length: ${subExample.maxLineLength ?: "N/A"}
             |Code           :
@@ -305,7 +303,11 @@ class DocumentationExamplesTest {
                 .flatMap { file ->
                     require(file.exists()) { "Documentation file not found: ${file.absolutePath}" }
                     DocumentationExampleExtractor.extractFrom(file)
-                }.filter { it.ruleId.value == "standard:class-signature" } // DO NOT COMMIT
+                }.sortedWith(
+                    compareBy<DocumentationExample> { example -> example.ruleId.value }
+                        .thenComparing { example -> example.codeStyle.name.lowercase() },
+                ) // TODO: Remove lines below
+//                .filter { it.ruleId.value == "standard:blank-line-between-when-conditions" } // DO NOT COMMIT
 //                .filter { it.codeStyle == CodeStyleValue.KTLINT_OFFICIAL } // DO NOT COMMIT
 //                .filter { it.codeStyle == CodeStyleValue.INTELLIJ_IDEA } // DO NOT COMMIT
 //                .filter { it.codeStyle == CodeStyleValue.ANDROID_STUDIO } // DO NOT COMMIT
