@@ -463,30 +463,45 @@ The other code styles allow an infinite amount of parameters on the same line (a
 === "[:material-heart:](#) Ktlint (ktlint_official)"
 
     ```kotlin
-    // Assume that max_line_length is not exceeded when written as single line
+    // Class without parameters
     class Foo0
     
+    // Class with single parameter
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     class Foo1(
         a: Any,
     )
     
+    // Class with multiple parameters
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     class Foo2(
         a: Any,
         b: Any,
     )
     
+    // Class with multiple parameters, including an annotated parameter
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     class Foo3(
         @Foo a: Any,
         b: Any,
         c: Any,
     )
     
+    // Class with multiple parameters and super type with parameters
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     class Foo4(
         a: Any,
         b: Any,
         c: Any,
     ) : FooBar(a, c)
     
+    // Class without parameters and super type with parameters
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     class Foo5 :
         FooBar(
             "bar1",
@@ -495,6 +510,9 @@ The other code styles allow an infinite amount of parameters on the same line (a
         // body
     }
     
+    // Class and super type with a multiline parameter list
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     class Foo6(
         val bar1: Bar,
         val bar2: Bar,
@@ -505,6 +523,9 @@ The other code styles allow an infinite amount of parameters on the same line (a
         // body
     }
     
+    // Class with multiple super types, including a multiline parameter list
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     class Foo7(
         val bar1: Bar,
         val bar2: Bar,
@@ -517,6 +538,9 @@ The other code styles allow an infinite amount of parameters on the same line (a
         // body
     }
     
+    // Class with explicit constructor and multiple super types
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     class Foo8
         constructor(
             val bar1: Bar,
@@ -531,98 +555,176 @@ The other code styles allow an infinite amount of parameters on the same line (a
 === "[:material-heart-off-outline:](#) Disallowed (ktlint_official)"
 
     ```kotlin
-    // Assume that max_line_length is not exceeded when written as single line
+    // Class without parameters
     class Foo0()
+    // Reports violations below:
+    //    line 2, col 11: No parenthesis expected [standard:class-signature]
 
+    // Class with single parameter
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     class Foo1(a: Any)
+    // Reports violations below:
+    //    line 4, col 12: Newline expected after opening parenthesis [standard:class-signature]
+    //    line 4, col 18: Newline expected before closing parenthesis [standard:class-signature]
 
+    // Class with multiple parameters
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     class Foo2(a: Any, b: Any)
+    // Reports violations below:
+    //    line 4, col 12: Newline expected after opening parenthesis [standard:class-signature]
+    //    line 4, col 20: Parameter should start on a newline [standard:class-signature]
+    //    line 4, col 26: Newline expected before closing parenthesis [standard:class-signature]
 
+    // Class with multiple parameters, including an annotated parameter
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     class Foo3(@Foo a: Any, b: Any, c: Any)
+    // Reports violations below:
+    //    line 4, col 12: Newline expected after opening parenthesis [standard:class-signature]
+    //    line 4, col 25: Parameter should start on a newline [standard:class-signature]
+    //    line 4, col 33: Parameter should start on a newline [standard:class-signature]
+    //    line 4, col 39: Newline expected before closing parenthesis [standard:class-signature]
 
+    // Class with multiple parameters and super type with parameters
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     class Foo4(a: Any, b: Any, c: Any) : FooBar(a, c)
+    // Reports violations below:
+    //    line 4, col 12: Newline expected after opening parenthesis [standard:class-signature]
+    //    line 4, col 20: Parameter should start on a newline [standard:class-signature]
+    //    line 4, col 28: Parameter should start on a newline [standard:class-signature]
+    //    line 4, col 34: Newline expected before closing parenthesis [standard:class-signature]
+    //    line 4, col 47: Exceeded max line length (46) [standard:max-line-length]
 
+    // Class without parameters and super type with parameters
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     class Foo5 : FooBar(
         "bar1",
         "bar2",
     ) {
         // body
     }
+    // Reports violations below:
+    //    line 4, col 14: Super type should start on a newline [standard:class-signature]
 
-    class Foo6(
-        val bar1: Bar,
-        val bar2: Bar,
-    ) : FooBar(
+    // Class and super type with a multiline parameter list
+    // Additional '.editorconfig':
+    //     ktlint_standard_indent = enabled
+    // Assume that the last allowed character is
+    // at the X character on the right           X
+    class Foo6(val bar1: Bar, val bar2: Bar) :
+    FooBar(
         bar1,
         bar2,
     ) {
         // body
     }
+    // Reports violations below:
+    //    line 6, col 12: Newline expected after opening parenthesis [standard:class-signature]
+    //    line 6, col 27: Parameter should start on a newline [standard:class-signature]
+    //    line 6, col 40: Newline expected before closing parenthesis [standard:class-signature]
+    //    line 7, col 1: Expected single space before the super type [standard:class-signature]
+    //    line 7, col 1: Unexpected indentation (0) (should be 4) [standard:indent]
+    //    line 8, col 1: Unexpected indentation (4) (should be 8) [standard:indent]
+    //    line 9, col 1: Unexpected indentation (4) (should be 8) [standard:indent]
+    //    line 10, col 1: Unexpected indentation (0) (should be 4) [standard:indent]
 
-    class Foo7(
-        val bar1: Bar,
-        val bar2: Bar,
-    ) : FooBar(
-        bar1,
-        bar2,
-    ),
-        BarFoo1,
-        BarFoo2 {
-        // body
-    }
-
-    class Foo8
-    constructor(
-        val bar1: Bar,
-        val bar2: Bar,
-    ) : FooBar(bar1, bar2),
-        BarFoo1,
-        BarFoo2 {
-        // body
-    }
-    ```
-
-=== "[:material-heart:](#) Ktlint (non ktlint_official)"
-
-    ```kotlin
+    // Class with multiple super types, including a multiline parameter list
+    // Additional '.editorconfig':
+    //     ktlint_standard_indent = enabled
     // Assume that the last allowed character is
     // at the X character on the right           X
+    class Foo7(val bar1: Bar, val bar2: Bar) : FooBar(
+        bar1,
+        bar2,
+    ), BarFoo1, BarFoo2 {
+        // body
+    }
+    // Reports violations below:
+    //    line 6, col 12: Newline expected after opening parenthesis [standard:class-signature]
+    //    line 6, col 27: Parameter should start on a newline [standard:class-signature]
+    //    line 6, col 40: Newline expected before closing parenthesis [standard:class-signature]
+    //    line 6, col 44: Super type should start on a newline [standard:class-signature]
+    //    line 9, col 4: Super type should start on a newline [standard:class-signature]
+    //    line 9, col 13: Super type should start on a newline [standard:class-signature]
+    //    line 6, col 47: Exceeded max line length (46) [standard:max-line-length]
+
+    // Class with explicit constructor and multiple super types
+    // Assume that the last allowed character is
+    // at the X character on the right           X
+    class Foo8
+        constructor(val bar1: Bar, val bar2: Bar) :
+        FooBar(bar1, bar2),
+            BarFoo1,
+            BarFoo2 {
+            // body
+        }
+    // Reports violations below:
+    //    line 5, col 17: Newline expected after opening parenthesis [standard:class-signature]
+    //    line 5, col 32: Parameter should start on a newline [standard:class-signature]
+    //    line 5, col 45: Newline expected before closing parenthesis [standard:class-signature]
+    //    line 5, col 47: Exceeded max line length (46) [standard:max-line-length]
+    ```
+
+=== "[:material-heart:](#) Ktlint (intellij_idea, android_studio)"
+
+    ```kotlin
+    // Class without parameters
     class Foo0
     
-    // Entire class signature does not fit on single line
+    // Class with single parameter not fitting on a single line
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     class Foo1(
         aVeryLonggggggggggggggggggggggg: Any
     )
     
-    // Entire class signature does fit on single line
+    // Class with single parameter fitting on a single line
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     class Foo2(a: Any)
     
-    // Entire class signature does not fit on single line
+    // Class with multiple parameters not fitting on a single line
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     class Foo3(
         aVeryLonggggggggggggggg: Any,
         b: Any
     )
     
-    // Entire class signature does fit on single line
+    // Class with multiple parameters fitting on a single line
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     class Foo4(a: Any, b: Any)
     
-    // Entire class signature does fit on single line
+    // Class with multiple parameters, including an annotated parameter fitting on a single line
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     class Foo5(@Foo a: Any, b: Any, c: Any)
     
-    // Entire class signature does fit on single line
+    // Class with multiple parameters and super type on separate line as it does not fit
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     class Foo6(a: Any, b: Any, c: Any) :
         FooBar(a, c)
     
-    // Entire class signature (without constructor invocation) does fit on single line
+    // Class with a long super type name and having parameters not fitting on a single line
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     class Foo7 :
-        FooBar(
+        FooBarrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr(
             "bar1",
             "bar2"
         ) {
         // body
     }
     
-    // Entire class signature (without constructor invocation) does fit on single line
+    // Class and super type having parameters not fitting on a single line
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     class Foo8(val bar1: Bar, val bar2: Bar) :
         FooBar(
             bar1,
@@ -631,7 +733,9 @@ The other code styles allow an infinite amount of parameters on the same line (a
         // body
     }
     
-    // Entire class signature (without constructor invocation) does not fit on single line
+    // Class with a long parameter name, and super type having parameters, not fitting on a single line
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     class Foo9(
         val aVeryLonggggggggggggggg: Bar,
         val bar2: Bar
@@ -642,6 +746,9 @@ The other code styles allow an infinite amount of parameters on the same line (a
         // body
     }
     
+    // Class with multiple super types, not fitting on a single line
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     class Foo10(val bar1: Bar, val bar2: Bar) :
         FooBar(
             bar1,
@@ -652,6 +759,9 @@ The other code styles allow an infinite amount of parameters on the same line (a
         // body
     }
     
+    // Class with explicit constructor, not fitting on a single line
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     class Foo11
     constructor(
         val bar1: Bar,
@@ -660,26 +770,102 @@ The other code styles allow an infinite amount of parameters on the same line (a
         BarFoo1,
         BarFoo2 {
         // body
-    }
-    
+    } 
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed (non ktlint_official)"
+=== "[:material-heart-off-outline:](#) Disallowed (intellij_idea, android_studio)"
 
     ```kotlin
+    // Class without parameters has unnecessary parentheses
+    class Foo0()
+    // Reports violations below:
+    //    line 2, col 11: No parenthesis expected [standard:class-signature]
+
+    // Class with single parameter not fitting on a single line
     // Assume that the last allowed character is
     // at the X character on the right           X
-    class Foo0()
+    class Foo1(aVeryLonggggggggggggggggggggggg: Any)
+    // Reports violations below:
+    //    line 4, col 12: Newline expected after opening parenthesis [standard:class-signature]
+    //    line 4, col 48: Newline expected before closing parenthesis [standard:class-signature]
+    //    line 4, col 47: Exceeded max line length (46) [standard:max-line-length]
 
+    // Class with multiple parameters not fitting on a single line
+    // Assume that the last allowed character is
+    // at the X character on the right           X
+    class Foo3(aVeryLonggggggggggggggg: Any, b: Any)
+    // Reports violations below:
+    //    line 4, col 12: Newline expected after opening parenthesis [standard:class-signature]
+    //    line 4, col 42: Parameter should start on a newline [standard:class-signature]
+    //    line 4, col 48: Newline expected before closing parenthesis [standard:class-signature]
+    //    line 4, col 47: Exceeded max line length (46) [standard:max-line-length]
+    
+    // Class with multiple parameters and super type on separate line as it does not fit
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     class Foo6(a: Any, b: Any, c: Any) : FooBar(a, c)
+    // Reports violations below:
+    //    line 4, col 38: Super type should start on a newline [standard:class-signature]
+    //    line 4, col 47: Exceeded max line length (46) [standard:max-line-length]
 
-    // Entire class signature (without constructor invocation) does fit on single line
-    class Foo7 : FooBar(
-        "bar1",
-        "bar2",
-    ) {
+    // Class with a long super type name and having parameters not fitting on a single line
+    // Assume that the last allowed character is
+    // at the X character on the right           X
+    class Foo7 : FooBarrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr("bar1", "bar2") {
         // body
     }
+    // Reports violations below:
+    //    line 4, col 14: Super type should start on a newline [standard:class-signature]
+    //    line 4, col 47: Exceeded max line length (46) [standard:max-line-length]
+
+    // Class and super type having parameters not fitting on a single line
+    // Assume that the last allowed character is
+    // at the X character on the right           X
+    class Foo8(val bar1: Bar, val bar2: Bar) : FooBar(bar1, bar2) {
+        // body
+    }
+    // Reports violations below:
+    //    line 4, col 44: Super type should start on a newline [standard:class-signature]
+    //    line 4, col 47: Exceeded max line length (46) [standard:max-line-length]
+
+    // Class with a long parameter name, and super type having parameters, not fitting on a single line
+    // Assume that the last allowed character is
+    // at the X character on the right           X
+    class Foo9(val aVeryLonggggggggggggggg: Bar, val bar2: Bar) : FooBar(bar1, bar2) {
+        // body
+    }
+    // Reports violations below:
+    //    line 4, col 12: Newline expected after opening parenthesis [standard:class-signature]
+    //    line 4, col 46: Parameter should start on a newline [standard:class-signature]
+    //    line 4, col 59: Newline expected before closing parenthesis [standard:class-signature]
+    //    line 4, col 47: Exceeded max line length (46) [standard:max-line-length]
+ 
+    // Class with multiple super types, not fitting on a single line
+    // Assume that the last allowed character is
+    // at the X character on the right           X
+    class Foo10(val bar1: Bar, val bar2: Bar) : FooBar(bar1, bar2), BarFoo1, BarFoo2 {
+        // body
+    }
+    // Reports violations below:
+    //    line 4, col 45: Super type should start on a newline [standard:class-signature]
+    //    line 4, col 65: Super type should start on a newline [standard:class-signature]
+    //    line 4, col 74: Super type should start on a newline [standard:class-signature]
+    //    line 4, col 47: Exceeded max line length (46) [standard:max-line-length]
+
+    // Class with explicit constructor, not fitting on a single line
+    // Assume that the last allowed character is
+    // at the X character on the right           X
+    class Foo11 constructor(val bar1: Bar, val bar2: Bar) : FooBar(bar1, bar2), BarFoo1, BarFoo2 {
+        // body
+    } 
+    // Reports violations below:
+    //    line 4, col 25: Newline expected after opening parenthesis [standard:class-signature]
+    //    line 4, col 40: Parameter should start on a newline [standard:class-signature]
+    //    line 4, col 53: Newline expected before closing parenthesis [standard:class-signature]
+    //    line 4, col 57: Super type should start on a newline [standard:class-signature]
+    //    line 4, col 77: Super type should start on a newline [standard:class-signature]
+    //    line 4, col 86: Super type should start on a newline [standard:class-signature]
+    //    line 4, col 47: Exceeded max line length (46) [standard:max-line-length]
     ```
 
 | Configuration setting                                                                                                                                                                                                                                                                                                                       | ktlint_official | intellij_idea | android_studio |
@@ -1547,6 +1733,10 @@ Enforce naming of class and objects.
 === "[:material-heart:](#) Ktlint JUnit Test"
 
     ```kotlin
+    // At least one of imports below should be present
+    import org.junit.jupiter.api.Nested
+    import org.junit.jupiter.api.Test
+
     @Nested
     inner class `Some descriptive class name` {
         @Test
