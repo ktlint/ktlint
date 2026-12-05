@@ -32,6 +32,7 @@ public final class io/github/ktlint/core/rule/engine/api/EditorConfigDefaults {
 public final class io/github/ktlint/core/rule/engine/api/EditorConfigDefaults$Companion {
 	public final fun getEMPTY_EDITOR_CONFIG_DEFAULTS ()Lio/github/ktlint/core/rule/engine/api/EditorConfigDefaults;
 	public final fun load (Ljava/nio/file/Path;Ljava/util/Set;)Lio/github/ktlint/core/rule/engine/api/EditorConfigDefaults;
+	public final fun loadFromString (Ljava/lang/String;Ljava/util/Set;)Lio/github/ktlint/core/rule/engine/api/EditorConfigDefaults;
 }
 
 public final class io/github/ktlint/core/rule/engine/api/EditorConfigOverride {

@@ -110,7 +110,30 @@ class EditorConfigDefaultsLoaderTest {
         )
     }
 
+    @Test
+    fun `Given a configuration string then return properties from that string`() {
+        val actual =
+            editorConfigDefaultsLoader
+                .loadFromString(
+                    """
+                    $SOME_PROPERTY=$SOME_PROPERTY_VALUE
+                    """.trimIndent(),
+                )
+
+        assertThat(
+            actual
+                .value
+                .sections
+                .firstOrNull()
+                ?.properties
+                ?.get(SOME_PROPERTY)
+                ?.sourceValue,
+        ).isEqualTo(SOME_PROPERTY_VALUE)
+    }
+
     private companion object {
+        const val SOME_PROPERTY = "some-property"
+        const val SOME_PROPERTY_VALUE = "some-property-value"
         val SOME_EDITOR_CONFIG: EditorConfig =
             EditorConfig
                 .builder()
@@ -121,8 +144,8 @@ class EditorConfigDefaultsLoaderTest {
                         .properties(
                             Property
                                 .builder()
-                                .name("some-property")
-                                .value("some-property-value"),
+                                .name(SOME_PROPERTY)
+                                .value(SOME_PROPERTY_VALUE),
                         ),
                 ).build()
         val EC4J_PROPERTY_TYPES_USED_BY_KTLINT =
