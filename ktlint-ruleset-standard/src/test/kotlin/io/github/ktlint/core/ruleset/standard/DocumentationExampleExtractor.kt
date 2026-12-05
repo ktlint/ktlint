@@ -4,23 +4,38 @@ import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.CodeStyleValue
 import java.io.File
 
+/**
+ * A single validatable code snippet within a [DocumentationExample], separated from others by a blank line. Each [SubExample] can have its
+ * own `.editconfig` settings that are relevant for the code snippet.
+ *
+ */
+internal data class SubExample(
+    val code: String,
+    val maxLineLength: Int?,
+)
+
+/**
+ * A documentation example is always contained in a single mkdoc tab container for which the tab name starts with either
+ * "[:material-heart:](#)" for code that is valid (e.g. has no ktlint violations) or "[:material-heart-off-outline:](#)" for code that
+ * contains at least one ktlint violation. A single [DocumentationExample] consists of one or more [SubExample]. [SubExample]'s are
+ * separated by a blank line. Each [SubExample] can set relevant `.editorconfig` settings.
+ */
 internal data class DocumentationExample(
     val ruleId: RuleId,
-    val type: ExampleType,
-    val codeStyle: CodeStyleValue?,
-    val code: String,
+    val lintResultExpectation: LintResultExpectation,
+    val codeStyle: CodeStyleValue,
+    val subExamples: List<SubExample>,
     val sourceFile: String,
     val tabLabel: String,
-    val maxLineLength: Int?,
     /** Non-null when the example is a known documentation issue and the test should be skipped with this reason. */
     val skipReason: String? = null,
 ) {
-    override fun toString() = "${ruleId.value} [$tabLabel] in $sourceFile"
+    override fun toString() = "${ruleId.value} [$tabLabel]${codeStyle?.let { " (${it.name.lowercase()})" } ?: ""} in $sourceFile"
 }
 
-internal enum class ExampleType {
-    ALLOWED,
-    DISALLOWED,
+internal enum class LintResultExpectation {
+    NO_VIOLATIONS,
+    WITH_VIOLATIONS,
 }
 
 /**
@@ -37,7 +52,7 @@ internal object DocumentationExampleExtractor {
     private val TAB_REGEX = Regex("""^=== "(.+)"$""")
     private val INDENTED_CODE_FENCE_START = Regex("""^ {4}```kotlin.*""")
     private const val INDENTED_CODE_FENCE_END = "    ```"
-    private val ASSUME_LINE_LENGTH_PATTERN = Regex("""^\s*//.*on the right\s+X$""")
+    private val MAX_LINE_LENGTH_MARKER = Regex("""^\s*//.*on the right\s+X$""")
     private val EDITORCONFIG_COMMENT_PATTERN = Regex("""^// (ij_|ktlint_)\w+ = """)
 
     fun extractFrom(markdownFile: File): List<DocumentationExample> {
@@ -45,8 +60,7 @@ internal object DocumentationExampleExtractor {
         val pendingExamples = mutableListOf<PendingExample>()
 
         var currentTabLabel: String? = null
-        var currentExampleType: ExampleType? = null
-        var currentCodeStyle: CodeStyleValue? = null
+        var currentLintResultExpectation: LintResultExpectation? = null
         var inCodeBlock = false
         val currentCodeLines = mutableListOf<String>()
 
@@ -59,8 +73,7 @@ internal object DocumentationExampleExtractor {
                     pendingExamples.clear()
                 }
                 currentTabLabel = null
-                currentExampleType = null
-                currentCodeStyle = null
+                currentLintResultExpectation = null
                 continue
             }
 
@@ -73,8 +86,7 @@ internal object DocumentationExampleExtractor {
                 pendingExamples.clear()
                 // Reset tab state so code blocks in the "Suppress or disable" section are ignored
                 currentTabLabel = null
-                currentExampleType = null
-                currentCodeStyle = null
+                currentLintResultExpectation = null
                 continue
             }
 
@@ -83,14 +95,13 @@ internal object DocumentationExampleExtractor {
             if (tabMatch != null && !inCodeBlock) {
                 val label = tabMatch.groupValues[1]
                 currentTabLabel = label
-                currentExampleType = exampleTypeFor(label)
-                currentCodeStyle = codeStyleFor(label)
+                currentLintResultExpectation = exampleTypeFor(label)
                 continue
             }
 
             // Code block start — only enter if we are inside a recognised example tab
             if (!inCodeBlock && INDENTED_CODE_FENCE_START.matches(line)) {
-                if (currentExampleType != null) {
+                if (currentLintResultExpectation != null) {
                     inCodeBlock = true
                     currentCodeLines.clear()
                 }
@@ -102,18 +113,21 @@ internal object DocumentationExampleExtractor {
                 inCodeBlock = false
                 val code = currentCodeLines.joinToString("\n")
                 if (code.isNotBlank()) {
-                    pendingExamples.add(
-                        PendingExample(
-                            type = currentExampleType!!,
-                            codeStyle = currentCodeStyle,
-                            code = code,
-                            sourceFile = markdownFile.name,
-                            tabLabel = currentTabLabel!!,
-                            maxLineLength = detectMaxLineLength(code),
-                            hasEditorConfigComments = hasEditorConfigComments(code),
-                            hasMultipleMaxLineLengthMarkers = hasMultipleMaxLineLengthMarkers(code),
-                        ),
-                    )
+                    val tabLabel = currentTabLabel!!
+                    val subExamples = splitIntoSubExamples(code)
+                    val hasEditorConfigComments = hasEditorConfigComments(code)
+                    for (codeStyle in codeStylesFor(tabLabel)) {
+                        pendingExamples.add(
+                            PendingExample(
+                                lintResultExpectation = currentLintResultExpectation!!,
+                                codeStyle = codeStyle,
+                                subExamples = subExamples,
+                                sourceFile = markdownFile.name,
+                                tabLabel = tabLabel,
+                                hasEditorConfigComments = hasEditorConfigComments,
+                            ),
+                        )
+                    }
                 }
                 continue
             }
@@ -138,39 +152,84 @@ internal object DocumentationExampleExtractor {
      * - `always`, `default`, `multiline` — config-value-specific sub-tabs
      * - `Ktlint JUnit Test`, `Ktlint Test` — test-context examples not in the main documentation
      */
-    private fun exampleTypeFor(label: String): ExampleType? {
-        val textAfterIcon =
-            label
-                .substringAfter(":material-heart-off-outline:](#) ", "")
-                .ifEmpty { label.substringAfter(":material-heart:](#) ", "") }
-                .trim()
-        return when (textAfterIcon) {
-            "Ktlint", "Ktlint (ktlint_official)", "Ktlint (non ktlint_official)" -> ExampleType.ALLOWED
-            "Disallowed", "Disallowed (ktlint_official)", "Disallowed (non ktlint_official)" -> ExampleType.DISALLOWED
-            else -> null
+    private fun exampleTypeFor(label: String): LintResultExpectation =
+        if (label.startsWith("[:material-heart-off-outline:](#)")) {
+            LintResultExpectation.WITH_VIOLATIONS
+        } else {
+            LintResultExpectation.NO_VIOLATIONS
         }
-    }
 
-    private fun codeStyleFor(label: String): CodeStyleValue? =
-        when {
-            label.contains("non ktlint_official") -> CodeStyleValue.INTELLIJ_IDEA
-            label.contains("ktlint_official") -> CodeStyleValue.KTLINT_OFFICIAL
-            else -> null
+    /**
+     * Returns the code styles to test for a given tab label
+     */
+    private fun codeStylesFor(label: String): List<CodeStyleValue> =
+        label
+            // Get rid of the icon ("[:material-heart-off-outline:](#)" or "[:material-heart:](#)" in the tab label
+            .substringAfter("(#) ", "")
+            // Find text between parentheses
+            .substringAfter("(", "")
+            .substringBefore(")")
+            .trim()
+            .let { codeStyleString ->
+                if (codeStyleString == "non ktlint-official") {
+                    CodeStyleValue.entries.filterNot { it == CodeStyleValue.KTLINT_OFFICIAL }
+                } else {
+                    CodeStyleValue
+                        .entries
+                        .filter { codeStyleString.isBlank() || codeStyleString.contains(it.name, ignoreCase = true) }
+                        .also {
+                            if (it.isEmpty()) {
+                                error("Cannot determine code styles for tab with name '$label'")
+                            }
+                        }
+                }
+            }
+
+    /**
+     * Splits a code block into sub-examples at blank lines that occur at the top level (bracket depth 0).
+     * Blank lines inside class bodies, parameter lists, or other multi-line constructs are NOT split points.
+     * Each section is validated independently so that sub-examples with different max_line_length contexts
+     * are tested correctly.
+     *
+     * Bracket-depth tracking is a heuristic that counts `{`, `(`, `[` / `}`, `)`, `]`. It is sufficient
+     * for well-structured documentation examples but does not handle brackets inside string literals.
+     */
+    private fun splitIntoSubExamples(code: String): List<SubExample> {
+        val sections = mutableListOf<String>()
+        val current = StringBuilder()
+        var depth = 0
+
+        for (line in code.lines()) {
+            val trimmed = line.trim()
+            for (c in trimmed) {
+                when (c) {
+                    '{', '(', '[' -> depth++
+                    '}', ')', ']' -> if (depth > 0) depth--
+                }
+            }
+            if (trimmed.isEmpty() && depth == 0) {
+                // Blank line at top level: flush the current section
+                if (current.isNotBlank()) {
+                    sections.add(current.toString().trim())
+                    current.clear()
+                }
+            } else {
+                current.appendLine(line)
+            }
         }
+        if (current.isNotBlank()) sections.add(current.toString().trim())
+
+        return sections
+            .filter { it.isNotBlank() }
+            .map { subCode -> SubExample(code = subCode, maxLineLength = detectMaxLineLength(subCode)) }
+    }
 
     /**
      * Detects the max line length from a code block containing a comment of the form:
      *   `// at the X character on the right           X`
      * The length of that line (which the trailing `X` aligns to) equals the max_line_length.
      */
-    private fun detectMaxLineLength(code: String): Int? = code.lines().firstOrNull { ASSUME_LINE_LENGTH_PATTERN.matches(it) }?.length
-
-    /**
-     * Returns true if the code block contains more than one max-line-length marker line.
-     * Such blocks contain multiple sub-examples with different wrapping contexts and cannot be validated
-     * as a single unit with one max_line_length setting.
-     */
-    private fun hasMultipleMaxLineLengthMarkers(code: String): Boolean = code.lines().count { ASSUME_LINE_LENGTH_PATTERN.matches(it) } > 1
+    private fun detectMaxLineLength(code: String): Int? = code.lines().firstOrNull { MAX_LINE_LENGTH_MARKER.matches(it) }?.length
 
     /**
      * Returns true if the code block contains a property-context comment such as
@@ -182,29 +241,23 @@ internal object DocumentationExampleExtractor {
 
     private data class PendingExample(
         var ruleId: RuleId? = null,
-        val type: ExampleType,
-        val codeStyle: CodeStyleValue?,
-        val code: String,
+        val lintResultExpectation: LintResultExpectation,
+        val codeStyle: CodeStyleValue,
+        val subExamples: List<SubExample>,
         val sourceFile: String,
         val tabLabel: String,
-        val maxLineLength: Int?,
         val hasEditorConfigComments: Boolean,
-        val hasMultipleMaxLineLengthMarkers: Boolean,
     ) {
         fun toExample(): DocumentationExample? {
             if (ruleId == null) return null
             if (hasEditorConfigComments) return null
-            // Multiple max-line-length markers indicate a block that mixes sub-examples requiring
-            // different max_line_length values; it cannot be validated as a single unit.
-            if (hasMultipleMaxLineLengthMarkers) return null
             return DocumentationExample(
                 ruleId = ruleId!!,
-                type = type,
+                lintResultExpectation = lintResultExpectation,
                 codeStyle = codeStyle,
-                code = code,
+                subExamples = subExamples,
                 sourceFile = sourceFile,
                 tabLabel = tabLabel,
-                maxLineLength = maxLineLength,
                 skipReason = knownDocumentationIssueReason(ruleId!!, tabLabel),
             )
         }
