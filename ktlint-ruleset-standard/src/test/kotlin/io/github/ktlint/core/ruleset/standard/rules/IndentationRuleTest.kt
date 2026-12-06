@@ -6291,33 +6291,6 @@ internal class IndentationRuleTest {
         }
     }
 
-    @Disabled
-    @Test
-    fun `Given a multiline grouped annotation then indent the annotation entries in the group`() {
-        val code =
-            """
-            @[
-            Foo
-                    Bar
-            ]
-            fun foo() {}
-            """.trimIndent()
-        val formattedCode =
-            """
-            @[
-                Foo
-                Bar
-            ]
-            fun foo() {}
-            """.trimIndent()
-
-        indentationRuleAssertThat(code)
-            .hasLintViolations(
-                LintViolation(2, 1, "Unexpected indentation (0) (should be 4)"),
-                LintViolation(2, 8, "Unexpected indentation (12) (should be 4)"),
-            ).isFormattedAs(formattedCode)
-    }
-
     private companion object {
         val INDENT_STYLE_TAB =
             INDENT_STYLE_PROPERTY to PropertyType.IndentStyleValue.tab
