@@ -438,6 +438,7 @@ public class AnnotationOrderRule :
     private fun hasLineWithMultipleAnnotationsAndAtLeastOneComment(annotationLines: List<List<ASTNode>>): Boolean =
         annotationLines.any { line -> line.hasMultipleAnnotations() && line.any { it.isPartOfComment } }
 
+    @Suppress("MagicNumber")
     private enum class AnnotationGroup(
         val groupIndex: Int,
     ) {
