@@ -126,6 +126,7 @@ import org.ec4j.core.model.PropertyType
 import org.ec4j.core.model.PropertyType.PropertyValueParser
 import org.jetbrains.kotlin.psi.psiUtil.leaves
 import org.jetbrains.kotlin.psi.psiUtil.parents
+import org.jetbrains.kotlin.psi.psiUtil.siblings
 import java.util.Deque
 import java.util.LinkedList
 
@@ -657,18 +658,40 @@ public class IndentationRule :
     }
 
     private fun ASTNode.commentDirectlyAfterFunBodyExpression(): ASTNode? =
-        // Include the comment directly after a fun body expression in the indentContext of the function unless that comment is preceded by
-        // a blank line. So allow:
-        //     fun foo() =
-        //         """
-        //         """.trimIndent()
-        //         // Trailing comment belonging to function body expression
+        // Include the comment directly after a fun body expression in the indentContext of the function. The comment may not be separated
+        // from the function bode expression by a blank line. Also, the commment may not be followed by another code element unless it is
+        // separated from that code element with a blank line.
+        //
+        // Comment is part of body expression:
+        //     fun bar() {
+        //         fun foo() =
+        //             """
+        //             """.trimIndent()
+        //             // Trailing comment belonging to function body expression when followed by a blank line before the next code element.
+        //
+        //         println(foo())
+        //     }
+        //
+        // Comment is NOT part of body expression:
+        //     fun bar() {
+        //         fun foo() =
+        //             """
+        //             """.trimIndent()
+        //         // This comment is not separated from the next code element with a blank line. It is not clear whether the comment is
+        //         // part of the function bode expression above, or the code element below. So do not indent.
+        //         println(foo())
+        //     }
         takeIf { findChildByType(EQ) != null }
+            // Skip the function body expression itself
             ?.nextSibling
             ?.takeUnless { it.isBlankLine() }
-            .takeIf { it.isWhiteSpace }
-            ?.nextSibling
+            ?.findNextCodeElementOrBlankLineBeforeRbraceOrNull()
             ?.takeIf { it.isPartOfComment }
+
+    private fun ASTNode.findNextCodeElementOrBlankLineBeforeRbraceOrNull() =
+        siblings()
+            .takeWhile { !it.isCode && !it.isBlankLine() && it.nextSibling?.elementType != RBRACE }
+            .lastOrNull()
 
     private fun ASTNode.isBlankLine(): Boolean = elementType == WHITE_SPACE && text.count { it == '\n' } > 1
 
