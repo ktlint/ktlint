@@ -75,7 +75,7 @@ class AnnotationOrderRuleTest {
             fun foo() {}
             """.trimIndent()
         annotationOrderRuleAssertThat(code)
-            .hasLintViolation(1, 1, "Annotation '@Suppress(\"FOO\")' should be sorted after '@Deprecated(\"Use bar instead\")'")
+            .hasLintViolation(1, 1, """Annotation '@Suppress("FOO")' should be sorted after '@Deprecated("Use bar instead")'""")
             .isFormattedAs(formattedCode)
     }
 
@@ -208,7 +208,7 @@ class AnnotationOrderRuleTest {
             @Suppress("ktlint:standard:max-line-length", "ktlint:standard:argument-list-wrapping")
             annotationOrderRuleAssertThat(code)
                 .withEditorConfigOverride(KTLINT_ANNOTATION_ORDERING_PROPERTY to "Suppress,Deprecated")
-                .hasLintViolation(1, 1, "Annotation '@Deprecated(\"Use bar instead\")' should be sorted after '@Suppress(\"FOO\")' according to the configured annotation order 'Suppress, Deprecated, *'")
+                .hasLintViolation(1, 1, """Annotation '@Deprecated("Use bar instead")' should be sorted after '@Suppress("FOO")' according to the configured annotation order 'Suppress, Deprecated, *'""")
                 .isFormattedAs(formattedCode)
         }
 
