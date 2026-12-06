@@ -82,6 +82,9 @@ Consistently add or remove a blank line between when-conditions in a when-statem
 === "[:material-heart:](#) Ktlint"
 
     ```kotlin
+    // When condition with only single line where clauses
+    // Additional '.editorconfig`:
+    //     ij_kotlin_line_break_after_multiline_when_entry = true
     val foo1 =
         when (bar) {
             BAR1 -> "bar1"
@@ -89,7 +92,9 @@ Consistently add or remove a blank line between when-conditions in a when-statem
             else -> null
         }
 
-    // ij_kotlin_line_break_after_multiline_when_entry = true
+    // When condition with at least one where clauses between braces
+    // Additional '.editorconfig`:
+    //     ij_kotlin_line_break_after_multiline_when_entry = true
     val foo2 =
         when (bar) {
             BAR1 -> "bar1"
@@ -101,7 +106,9 @@ Consistently add or remove a blank line between when-conditions in a when-statem
             else -> null
         }
 
-    // ij_kotlin_line_break_after_multiline_when_entry = true
+    // When condition with a where clause preceded by a comment
+    // Additional '.editorconfig`:
+    //     ij_kotlin_line_break_after_multiline_when_entry = true
     val foo3 =
         when (bar) {
             BAR1 -> "bar1"
@@ -112,7 +119,9 @@ Consistently add or remove a blank line between when-conditions in a when-statem
             else -> null
         }
 
-    // ij_kotlin_line_break_after_multiline_when_entry = false
+    // When condition with at least one where clauses between braces
+    // Additional '.editorconfig`:
+    //     ij_kotlin_line_break_after_multiline_when_entry = false
     val foo4 =
         when (bar) {
             BAR1 -> "bar1"
@@ -125,7 +134,9 @@ Consistently add or remove a blank line between when-conditions in a when-statem
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
-    // ij_kotlin_line_break_after_multiline_when_entry = true | false (no blank lines in simple when-statement)
+    // When condition with only single line where clauses
+    // Additional '.editorconfig`:
+    //     ij_kotlin_line_break_after_multiline_when_entry = true
     val foo1 =
         when (bar) {
             BAR1 -> "bar1"
@@ -135,7 +146,9 @@ Consistently add or remove a blank line between when-conditions in a when-statem
             else -> null
         }
 
-    // ij_kotlin_line_break_after_multiline_when_entry = true (missing newline after BAR1)
+    // When condition with at least one where clauses between braces
+    // Additional '.editorconfig`:
+    //     ij_kotlin_line_break_after_multiline_when_entry = true
     val foo2 =
         when (bar) {
             BAR1 -> "bar1"
@@ -146,7 +159,9 @@ Consistently add or remove a blank line between when-conditions in a when-statem
             else -> null
         }
 
-    // ij_kotlin_line_break_after_multiline_when_entry = true (missing newline after BAR1, and BAR2)
+    // When condition with a where clause preceded by a comment
+    // Additional '.editorconfig`:
+    //     ij_kotlin_line_break_after_multiline_when_entry = true
     val foo3 =
         when (bar) {
             BAR1 -> "bar1"
@@ -155,7 +170,9 @@ Consistently add or remove a blank line between when-conditions in a when-statem
             else -> null
         }
 
-    // ij_kotlin_line_break_after_multiline_when_entry = false (unexpected newline after BAR2)
+    // When condition with at least one where clauses between braces
+    // Additional '.editorconfig`:
+    //     ij_kotlin_line_break_after_multiline_when_entry = false
     val foo4 =
         when (bar) {
             BAR1 -> "bar1"
