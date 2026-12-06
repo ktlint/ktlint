@@ -61,14 +61,14 @@ class SpacingAroundAngleBracketsRuleTest {
         spacingAroundAngleBracketsRuleAssertThat(code)
             .addAdditionalRuleProvider { IndentationRule() }
             .hasLintViolations(
-                LintViolation(1, 12, "Unexpected spacing after \"<\""),
-                LintViolation(2, 23, "Unexpected spacing before \">\""),
-                LintViolation(3, 11, "Unexpected spacing before \"<\""),
-                LintViolation(11, 11, "Unexpected spacing before \"<\""),
-                LintViolation(16, 21, "Unexpected spacing before \"<\""),
-                LintViolation(16, 23, "Unexpected spacing after \"<\""),
-                LintViolation(16, 30, "Unexpected spacing before \">\""),
-                LintViolation(16, 32, "Unexpected spacing before \">\""),
+                LintViolation(1, 12, "Unexpected spacing after '<'"),
+                LintViolation(2, 23, "Unexpected spacing before '>'"),
+                LintViolation(3, 11, "Unexpected spacing before '<'"),
+                LintViolation(11, 11, "Unexpected spacing before '<'"),
+                LintViolation(16, 21, "Unexpected spacing before '<'"),
+                LintViolation(16, 23, "Unexpected spacing after '<'"),
+                LintViolation(16, 30, "Unexpected spacing before '>'"),
+                LintViolation(16, 32, "Unexpected spacing before '>'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -121,17 +121,17 @@ class SpacingAroundAngleBracketsRuleTest {
         spacingAroundAngleBracketsRuleAssertThat(code)
             .addAdditionalRuleProvider { IndentationRule() }
             .hasLintViolations(
-                LintViolation(2, 19, "Unexpected spacing after \"<\""),
-                LintViolation(3, 31, "Unexpected spacing before \">\""),
-                LintViolation(4, 18, "Unexpected spacing before \"<\""),
-                LintViolation(5, 18, "Unexpected spacing before \"<\""),
-                LintViolation(7, 18, "Unexpected spacing before \"<\""),
-                LintViolation(8, 6, "Unexpected spacing after \"<\""),
-                LintViolation(8, 19, "Unexpected spacing before \">\""),
-                LintViolation(13, 14, "Unexpected spacing after \"<\""),
-                LintViolation(13, 21, "Unexpected spacing before \">\""),
-                LintViolation(16, 19, "Single newline expected after \"<\""),
-                LintViolation(19, 18, "Single newline expected before \">\""),
+                LintViolation(2, 19, "Unexpected spacing after '<'"),
+                LintViolation(3, 31, "Unexpected spacing before '>'"),
+                LintViolation(4, 18, "Unexpected spacing before '<'"),
+                LintViolation(5, 18, "Unexpected spacing before '<'"),
+                LintViolation(7, 18, "Unexpected spacing before '<'"),
+                LintViolation(8, 6, "Unexpected spacing after '<'"),
+                LintViolation(8, 19, "Unexpected spacing before '>'"),
+                LintViolation(13, 14, "Unexpected spacing after '<'"),
+                LintViolation(13, 21, "Unexpected spacing before '>'"),
+                LintViolation(16, 19, "Single newline expected after '<'"),
+                LintViolation(19, 18, "Single newline expected before '>'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -167,8 +167,8 @@ class SpacingAroundAngleBracketsRuleTest {
             """.trimIndent()
         spacingAroundAngleBracketsRuleAssertThat(code)
             .hasLintViolations(
-                LintViolation(1, 20, "Unexpected spacing after \"<\""),
-                LintViolation(1, 30, "Unexpected spacing before \">\""),
+                LintViolation(1, 20, "Unexpected spacing after '<'"),
+                LintViolation(1, 30, "Unexpected spacing before '>'"),
             ).isFormattedAs(formattedCode)
     }
 }

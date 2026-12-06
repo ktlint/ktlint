@@ -42,9 +42,9 @@ class NoUnitReturnRuleTest {
             """.trimIndent()
         noUnitReturnRuleAssertThat(code)
             .hasLintViolations(
-                LintViolation(1, 12, "Unnecessary \"Unit\" return type"),
-                LintViolation(2, 12, "Unnecessary \"Unit\" return type"),
-                LintViolation(3, 23, "Unnecessary \"Unit\" return type"),
+                LintViolation(1, 12, "Unnecessary 'Unit' return type"),
+                LintViolation(2, 12, "Unnecessary 'Unit' return type"),
+                LintViolation(3, 23, "Unnecessary 'Unit' return type"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -77,10 +77,10 @@ class NoUnitReturnRuleTest {
             """.trimIndent()
         noUnitReturnRuleAssertThat(code)
             .hasLintViolations(
-                LintViolation(1, 13, "Unnecessary \"Unit\" return type"),
-                LintViolation(2, 13, "Unnecessary \"Unit\" return type"),
-                LintViolation(3, 13, "Unnecessary \"Unit\" return type"),
-                LintViolation(5, 13, "Unnecessary \"Unit\" return type"),
+                LintViolation(1, 13, "Unnecessary 'Unit' return type"),
+                LintViolation(2, 13, "Unnecessary 'Unit' return type"),
+                LintViolation(3, 13, "Unnecessary 'Unit' return type"),
+                LintViolation(5, 13, "Unnecessary 'Unit' return type"),
             ).isFormattedAs(formattedCode)
     }
 

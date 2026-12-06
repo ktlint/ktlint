@@ -45,9 +45,9 @@ class SpacingAroundOperatorsRuleTest {
             """.trimIndent()
         spacingAroundOperatorsRuleAssertThat(code)
             .hasLintViolations(
-                LintViolation(1, 13, "Missing spacing around \"${operator}\""),
-                LintViolation(2, 13, "Missing spacing before \"${operator}\""),
-                LintViolation(3, 14 + operator.length, "Missing spacing after \"${operator}\""),
+                LintViolation(1, 13, "Missing spacing around '${operator}'"),
+                LintViolation(2, 13, "Missing spacing before '${operator}'"),
+                LintViolation(3, 14 + operator.length, "Missing spacing after '${operator}'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -121,9 +121,9 @@ class SpacingAroundOperatorsRuleTest {
             """.trimIndent()
         spacingAroundOperatorsRuleAssertThat(code)
             .hasLintViolations(
-                LintViolation(1, 11, "Missing spacing around \"=\""),
-                LintViolation(2, 11, "Missing spacing before \"=\""),
-                LintViolation(3, 13, "Missing spacing after \"=\""),
+                LintViolation(1, 11, "Missing spacing around '='"),
+                LintViolation(2, 11, "Missing spacing before '='"),
+                LintViolation(3, 13, "Missing spacing after '='"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -154,9 +154,9 @@ class SpacingAroundOperatorsRuleTest {
             """.trimIndent()
         spacingAroundOperatorsRuleAssertThat(code)
             .hasLintViolations(
-                LintViolation(1, 9, "Missing spacing around \"=\""),
-                LintViolation(2, 9, "Missing spacing before \"=\""),
-                LintViolation(3, 11, "Missing spacing after \"=\""),
+                LintViolation(1, 9, "Missing spacing around '='"),
+                LintViolation(2, 9, "Missing spacing before '='"),
+                LintViolation(3, 11, "Missing spacing after '='"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -186,10 +186,10 @@ class SpacingAroundOperatorsRuleTest {
                 """.trimIndent()
             spacingAroundOperatorsRuleAssertThat(code)
                 .hasLintViolations(
-                    LintViolation(3, 6, "Missing spacing around \"+=\""),
-                    LintViolation(4, 6, "Missing spacing around \"-=\""),
-                    LintViolation(5, 6, "Missing spacing around \"/=\""),
-                    LintViolation(6, 6, "Missing spacing around \"*=\""),
+                    LintViolation(3, 6, "Missing spacing around '+='"),
+                    LintViolation(4, 6, "Missing spacing around '-='"),
+                    LintViolation(5, 6, "Missing spacing around '/='"),
+                    LintViolation(6, 6, "Missing spacing around '*='"),
                 ).isFormattedAs(formattedCode)
         }
 
@@ -217,10 +217,10 @@ class SpacingAroundOperatorsRuleTest {
                 """.trimIndent()
             spacingAroundOperatorsRuleAssertThat(code)
                 .hasLintViolations(
-                    LintViolation(3, 6, "Missing spacing before \"+=\""),
-                    LintViolation(4, 6, "Missing spacing before \"-=\""),
-                    LintViolation(5, 6, "Missing spacing before \"/=\""),
-                    LintViolation(6, 6, "Missing spacing before \"*=\""),
+                    LintViolation(3, 6, "Missing spacing before '+='"),
+                    LintViolation(4, 6, "Missing spacing before '-='"),
+                    LintViolation(5, 6, "Missing spacing before '/='"),
+                    LintViolation(6, 6, "Missing spacing before '*='"),
                 ).isFormattedAs(formattedCode)
         }
 
@@ -248,10 +248,10 @@ class SpacingAroundOperatorsRuleTest {
                 """.trimIndent()
             spacingAroundOperatorsRuleAssertThat(code)
                 .hasLintViolations(
-                    LintViolation(3, 9, "Missing spacing after \"+=\""),
-                    LintViolation(4, 9, "Missing spacing after \"-=\""),
-                    LintViolation(5, 9, "Missing spacing after \"/=\""),
-                    LintViolation(6, 9, "Missing spacing after \"*=\""),
+                    LintViolation(3, 9, "Missing spacing after '+='"),
+                    LintViolation(4, 9, "Missing spacing after '-='"),
+                    LintViolation(5, 9, "Missing spacing after '/='"),
+                    LintViolation(6, 9, "Missing spacing after '*='"),
                 ).isFormattedAs(formattedCode)
         }
     }
@@ -306,12 +306,12 @@ class SpacingAroundOperatorsRuleTest {
             """.trimIndent()
         spacingAroundOperatorsRuleAssertThat(code)
             .hasLintViolations(
-                LintViolation(2, 20, "Missing spacing around \"returns\""),
-                LintViolation(2, 32, "Missing spacing around \"andThen\""),
-                LintViolation(3, 20, "Missing spacing before \"returns\""),
-                LintViolation(3, 33, "Missing spacing before \"andThen\""),
-                LintViolation(4, 28, "Missing spacing after \"returns\""),
-                LintViolation(4, 41, "Missing spacing after \"andThen\""),
+                LintViolation(2, 20, "Missing spacing around 'returns'"),
+                LintViolation(2, 32, "Missing spacing around 'andThen'"),
+                LintViolation(3, 20, "Missing spacing before 'returns'"),
+                LintViolation(3, 33, "Missing spacing before 'andThen'"),
+                LintViolation(4, 28, "Missing spacing after 'returns'"),
+                LintViolation(4, 41, "Missing spacing after 'andThen'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -333,9 +333,9 @@ class SpacingAroundOperatorsRuleTest {
             """.trimIndent()
         spacingAroundOperatorsRuleAssertThat(code)
             .hasLintViolations(
-                LintViolation(1, 18, "Missing spacing around \"?:\""),
-                LintViolation(2, 18, "Missing spacing before \"?:\""),
-                LintViolation(3, 21, "Missing spacing after \"?:\""),
+                LintViolation(1, 18, "Missing spacing around '?:'"),
+                LintViolation(2, 18, "Missing spacing before '?:'"),
+                LintViolation(3, 21, "Missing spacing after '?:'"),
             ).isFormattedAs(formattedCode)
     }
 }

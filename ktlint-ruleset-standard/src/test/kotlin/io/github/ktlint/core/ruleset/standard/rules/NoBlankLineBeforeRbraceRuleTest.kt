@@ -30,8 +30,8 @@ class NoBlankLineBeforeRbraceRuleTest {
             """.trimIndent()
         noBlankLineBeforeRbraceRuleAssertThat(code)
             .hasLintViolations(
-                LintViolation(3, 1, "Unexpected blank line(s) before \"}\""),
-                LintViolation(6, 1, "Unexpected blank line(s) before \"}\""),
+                LintViolation(3, 1, "Unexpected blank line(s) before '}'"),
+                LintViolation(6, 1, "Unexpected blank line(s) before '}'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -49,7 +49,7 @@ class NoBlankLineBeforeRbraceRuleTest {
             }
             """.trimIndent()
         noBlankLineBeforeRbraceRuleAssertThat(code)
-            .hasLintViolation(2, 1, "Unexpected blank line(s) before \"}\"")
+            .hasLintViolation(2, 1, "Unexpected blank line(s) before '}'")
             .isFormattedAs(formattedCode)
     }
 

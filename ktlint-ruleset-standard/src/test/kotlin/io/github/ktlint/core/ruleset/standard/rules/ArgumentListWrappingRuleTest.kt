@@ -70,7 +70,7 @@ class ArgumentListWrappingRuleTest {
             .hasLintViolations(
                 LintViolation(2, 9, "Argument should be on a separate line (unless all arguments can fit a single line)"),
                 LintViolation(2, 14, "Argument should be on a separate line (unless all arguments can fit a single line)"),
-                LintViolation(3, 8, "Missing newline before \")\""),
+                LintViolation(3, 8, "Missing newline before ')'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -96,7 +96,7 @@ class ArgumentListWrappingRuleTest {
                 LintViolation(2, 21, "Argument should be on a separate line (unless all arguments can fit a single line)"),
                 LintViolation(2, 26, "Argument should be on a separate line (unless all arguments can fit a single line)"),
                 LintViolation(2, 31, "Argument should be on a separate line (unless all arguments can fit a single line)"),
-                LintViolation(2, 34, "Missing newline before \")\""),
+                LintViolation(2, 34, "Missing newline before ')'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -174,7 +174,7 @@ class ArgumentListWrappingRuleTest {
             .hasLintViolations(
                 LintViolation(13, 10, "Argument should be on a separate line (unless all arguments can fit a single line)"),
                 LintViolation(13, 19, "Argument should be on a separate line (unless all arguments can fit a single line)"),
-                LintViolation(13, 26, "Missing newline before \")\""),
+                LintViolation(13, 26, "Missing newline before ')'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -210,9 +210,9 @@ class ArgumentListWrappingRuleTest {
             .addAdditionalRuleProvider { IndentationRule() }
             .hasLintViolations(
                 LintViolation(3, 18, "Argument should be on a separate line (unless all arguments can fit a single line)"),
-                LintViolation(5, 6, "Missing newline before \")\""),
+                LintViolation(5, 6, "Missing newline before ')'"),
                 LintViolation(7, 9, "Argument should be on a separate line (unless all arguments can fit a single line)"),
-                LintViolation(8, 26, "Missing newline before \")\""),
+                LintViolation(8, 26, "Missing newline before ')'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -261,7 +261,7 @@ class ArgumentListWrappingRuleTest {
             .hasLintViolations(
                 LintViolation(5, 17, "Argument should be on a separate line (unless all arguments can fit a single line)"),
                 LintViolation(6, 31, "Argument should be on a separate line (unless all arguments can fit a single line)"),
-                LintViolation(6, 32, "Missing newline before \")\""),
+                LintViolation(6, 32, "Missing newline before ')'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -293,7 +293,7 @@ class ArgumentListWrappingRuleTest {
             .hasLintViolations(
                 LintViolation(2, 10, "Argument should be on a separate line (unless all arguments can fit a single line)"),
                 LintViolation(2, 19, "Argument should be on a separate line (unless all arguments can fit a single line)"),
-                LintViolation(5, 12, "Missing newline before \")\""),
+                LintViolation(5, 12, "Missing newline before ')'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -424,7 +424,7 @@ class ArgumentListWrappingRuleTest {
             .addAdditionalRuleProvider { IndentationRule() }
             .hasLintViolations(
                 LintViolation(4, 21, "Argument should be on a separate line (unless all arguments can fit a single line)"),
-                LintViolation(7, 10, "Missing newline before \")\""),
+                LintViolation(7, 10, "Missing newline before ')'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -590,7 +590,7 @@ class ArgumentListWrappingRuleTest {
             .withEditorConfigOverride(MAX_LINE_LENGTH_PROPERTY to 33)
             .hasLintViolations(
                 LintViolation(8, 23, "Argument should be on a separate line (unless all arguments can fit a single line)"),
-                LintViolation(8, 34, "Missing newline before \")\""),
+                LintViolation(8, 34, "Missing newline before ')'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -620,7 +620,7 @@ class ArgumentListWrappingRuleTest {
             .withEditorConfigOverride(MAX_LINE_LENGTH_PROPERTY to 65)
             .hasLintViolations(
                 LintViolation(4, 15, "Argument should be on a separate line (unless all arguments can fit a single line)"),
-                LintViolation(4, 70, "Missing newline before \")\""),
+                LintViolation(4, 70, "Missing newline before ')'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -900,7 +900,7 @@ class ArgumentListWrappingRuleTest {
                 // 'argument-list-wrapping' rule)
                 LintViolation(8, 68, "Argument should be on a separate line (unless all arguments can fit a single line)"),
                 LintViolation(8, 118, "Argument should be on a separate line (unless all arguments can fit a single line)"),
-                LintViolation(8, 122, "Missing newline before \")\""),
+                LintViolation(8, 122, "Missing newline before ')'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -983,7 +983,7 @@ class ArgumentListWrappingRuleTest {
             ).hasLintViolations(
                 LintViolation(5, 44, "Argument should be on a separate line (unless all arguments can fit a single line)"),
                 LintViolation(5, 47, "Argument should be on a separate line (unless all arguments can fit a single line)"),
-                LintViolation(5, 88, "Missing newline before \")\""),
+                LintViolation(5, 88, "Missing newline before ')'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -1013,7 +1013,7 @@ class ArgumentListWrappingRuleTest {
             // wrapping of the braces of the function literal by the BinaryExpressionWrapping prevents those violations from occurring.
             .hasLintViolationsForAdditionalRule(
                 LintViolation(3, 12, "Newline expected after '{'"),
-                LintViolation(3, 12, "Missing newline after \"{\""),
+                LintViolation(3, 12, "Missing newline after '{'"),
                 LintViolation(3, 45, "Exceeded max line length (44)", canBeAutoCorrected = false),
                 LintViolation(3, 50, "Newline expected before '}'"),
                 // Lint violation below only occurs during linting. Resolving violations above, prevents the next violation from occurring
@@ -1023,7 +1023,7 @@ class ArgumentListWrappingRuleTest {
             // result this violation will no longer occur.
             .hasLintViolations(
                 LintViolation(3, 21, "Argument should be on a separate line (unless all arguments can fit a single line)"),
-                LintViolation(3, 48, "Missing newline before \")\""),
+                LintViolation(3, 48, "Missing newline before ')'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -1292,7 +1292,7 @@ class ArgumentListWrappingRuleTest {
                 LintViolation(4, 19, "Argument should be on a separate line (unless all arguments can fit a single line)"),
                 LintViolation(4, 26, "Argument should be on a separate line (unless all arguments can fit a single line)"),
                 LintViolation(4, 33, "Argument should be on a separate line (unless all arguments can fit a single line)"),
-                LintViolation(4, 38, "Missing newline before \")\""),
+                LintViolation(4, 38, "Missing newline before ')'"),
             ).isFormattedAs(formattedCode)
     }
 }

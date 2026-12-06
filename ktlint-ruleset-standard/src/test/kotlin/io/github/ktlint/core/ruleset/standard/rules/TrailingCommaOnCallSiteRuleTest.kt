@@ -47,11 +47,11 @@ class TrailingCommaOnCallSiteRuleTest {
             """.trimIndent()
         trailingCommaOnCallSiteRuleAssertThat(code)
             .hasLintViolations(
-                LintViolation(1, 27, "Unnecessary trailing comma before \")\""),
-                LintViolation(3, 21, "Unnecessary trailing comma before \")\""),
-                LintViolation(5, 22, "Unnecessary trailing comma before \">\""),
-                LintViolation(8, 18, "Unnecessary trailing comma before \"]\""),
-                LintViolation(11, 12, "Unnecessary trailing comma before \"]\""),
+                LintViolation(1, 27, "Unnecessary trailing comma before ')'"),
+                LintViolation(3, 21, "Unnecessary trailing comma before ')'"),
+                LintViolation(5, 22, "Unnecessary trailing comma before '>'"),
+                LintViolation(8, 18, "Unnecessary trailing comma before ']'"),
+                LintViolation(11, 12, "Unnecessary trailing comma before ']'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -84,9 +84,9 @@ class TrailingCommaOnCallSiteRuleTest {
         trailingCommaOnCallSiteRuleAssertThat(code)
             .withEditorConfigOverride(TRAILING_COMMA_ON_CALL_SITE_PROPERTY to false)
             .hasLintViolations(
-                LintViolation(1, 28, "Unnecessary trailing comma before \")\""),
-                LintViolation(4, 8, "Unnecessary trailing comma before \")\""),
-                LintViolation(8, 8, "Unnecessary trailing comma before \")\""),
+                LintViolation(1, 28, "Unnecessary trailing comma before ')'"),
+                LintViolation(4, 8, "Unnecessary trailing comma before ')'"),
+                LintViolation(8, 8, "Unnecessary trailing comma before ')'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -119,8 +119,8 @@ class TrailingCommaOnCallSiteRuleTest {
         trailingCommaOnCallSiteRuleAssertThat(code)
             .withEditorConfigOverride(TRAILING_COMMA_ON_CALL_SITE_PROPERTY to true)
             .hasLintViolations(
-                LintViolation(4, 8, "Missing trailing comma before \")\""),
-                LintViolation(8, 8, "Missing trailing comma before \")\""),
+                LintViolation(4, 8, "Missing trailing comma before ')'"),
+                LintViolation(8, 8, "Missing trailing comma before ')'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -149,9 +149,9 @@ class TrailingCommaOnCallSiteRuleTest {
         trailingCommaOnCallSiteRuleAssertThat(code)
             .withEditorConfigOverride(TRAILING_COMMA_ON_CALL_SITE_PROPERTY to false)
             .hasLintViolations(
-                LintViolation(1, 23, "Unnecessary trailing comma before \">\""),
-                LintViolation(3, 11, "Unnecessary trailing comma before \">\""),
-                LintViolation(6, 11, "Unnecessary trailing comma before \">\""),
+                LintViolation(1, 23, "Unnecessary trailing comma before '>'"),
+                LintViolation(3, 11, "Unnecessary trailing comma before '>'"),
+                LintViolation(6, 11, "Unnecessary trailing comma before '>'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -180,8 +180,8 @@ class TrailingCommaOnCallSiteRuleTest {
         trailingCommaOnCallSiteRuleAssertThat(code)
             .withEditorConfigOverride(TRAILING_COMMA_ON_CALL_SITE_PROPERTY to true)
             .hasLintViolations(
-                LintViolation(3, 11, "Missing trailing comma before \">\""),
-                LintViolation(6, 11, "Missing trailing comma before \">\""),
+                LintViolation(3, 11, "Missing trailing comma before '>'"),
+                LintViolation(6, 11, "Missing trailing comma before '>'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -212,9 +212,9 @@ class TrailingCommaOnCallSiteRuleTest {
         trailingCommaOnCallSiteRuleAssertThat(code)
             .withEditorConfigOverride(TRAILING_COMMA_ON_CALL_SITE_PROPERTY to false)
             .hasLintViolations(
-                LintViolation(2, 17, "Unnecessary trailing comma before \"]\""),
-                LintViolation(4, 6, "Unnecessary trailing comma before \"]\""),
-                LintViolation(7, 6, "Unnecessary trailing comma before \"]\""),
+                LintViolation(2, 17, "Unnecessary trailing comma before ']'"),
+                LintViolation(4, 6, "Unnecessary trailing comma before ']'"),
+                LintViolation(7, 6, "Unnecessary trailing comma before ']'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -245,8 +245,8 @@ class TrailingCommaOnCallSiteRuleTest {
         trailingCommaOnCallSiteRuleAssertThat(code)
             .withEditorConfigOverride(TRAILING_COMMA_ON_CALL_SITE_PROPERTY to true)
             .hasLintViolations(
-                LintViolation(4, 6, "Missing trailing comma before \"]\""),
-                LintViolation(7, 6, "Missing trailing comma before \"]\""),
+                LintViolation(4, 6, "Missing trailing comma before ']'"),
+                LintViolation(7, 6, "Missing trailing comma before ']'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -298,9 +298,9 @@ class TrailingCommaOnCallSiteRuleTest {
             .addAdditionalRuleProvider { WrappingRule() }
             .withEditorConfigOverride(TRAILING_COMMA_ON_CALL_SITE_PROPERTY to false)
             .hasLintViolations(
-                LintViolation(3, 18, "Unnecessary trailing comma before \"]\""),
-                LintViolation(8, 6, "Unnecessary trailing comma before \"]\""),
-                LintViolation(14, 6, "Unnecessary trailing comma before \"]\""),
+                LintViolation(3, 18, "Unnecessary trailing comma before ']'"),
+                LintViolation(8, 6, "Unnecessary trailing comma before ']'"),
+                LintViolation(14, 6, "Unnecessary trailing comma before ']'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -376,11 +376,11 @@ class TrailingCommaOnCallSiteRuleTest {
             .addAdditionalRuleProvider { WrappingRule() }
             .withEditorConfigOverride(TRAILING_COMMA_ON_CALL_SITE_PROPERTY to true)
             .hasLintViolations(
-                LintViolation(8, 6, "Missing trailing comma before \"]\""),
-                LintViolation(14, 6, "Missing trailing comma before \"]\""),
-                LintViolation(21, 10, "Missing trailing comma before \"]\""),
-                LintViolation(25, 10, "Missing trailing comma before \"]\""),
-                LintViolation(26, 6, "Missing trailing comma before \")\""),
+                LintViolation(8, 6, "Missing trailing comma before ']'"),
+                LintViolation(14, 6, "Missing trailing comma before ']'"),
+                LintViolation(21, 10, "Missing trailing comma before ']'"),
+                LintViolation(25, 10, "Missing trailing comma before ']'"),
+                LintViolation(26, 6, "Missing trailing comma before ')'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -438,8 +438,8 @@ class TrailingCommaOnCallSiteRuleTest {
         trailingCommaOnCallSiteRuleAssertThat(code)
             .withEditorConfigOverride(TRAILING_COMMA_ON_CALL_SITE_PROPERTY to true)
             .hasLintViolations(
-                LintViolation(9, 16, "Missing trailing comma before \"]\""),
-                LintViolation(12, 19, "Missing trailing comma before \")\""),
+                LintViolation(9, 16, "Missing trailing comma before ']'"),
+                LintViolation(12, 19, "Missing trailing comma before ')'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -472,8 +472,8 @@ class TrailingCommaOnCallSiteRuleTest {
         trailingCommaOnCallSiteRuleAssertThat(code)
             .withEditorConfigOverride(TRAILING_COMMA_ON_CALL_SITE_PROPERTY to true)
             .hasLintViolations(
-                LintViolation(6, 19, "Missing trailing comma before \"]\""),
-                LintViolation(7, 6, "Missing trailing comma before \")\""),
+                LintViolation(6, 19, "Missing trailing comma before ']'"),
+                LintViolation(7, 6, "Missing trailing comma before ')'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -531,7 +531,7 @@ class TrailingCommaOnCallSiteRuleTest {
                 """.trimIndent()
             trailingCommaOnCallSiteRuleAssertThat(code)
                 .withEditorConfigOverride(TRAILING_COMMA_ON_CALL_SITE_PROPERTY to true)
-                .hasLintViolation(8, 10, "Missing trailing comma before \")\"")
+                .hasLintViolation(8, 10, "Missing trailing comma before ')'")
         }
 
         @Test
@@ -551,7 +551,7 @@ class TrailingCommaOnCallSiteRuleTest {
                 """.trimIndent()
             trailingCommaOnCallSiteRuleAssertThat(code)
                 .withEditorConfigOverride(TRAILING_COMMA_ON_CALL_SITE_PROPERTY to true)
-                .hasLintViolation(8, 14, "Missing trailing comma before \")\"")
+                .hasLintViolation(8, 14, "Missing trailing comma before ')'")
         }
     }
 
@@ -625,7 +625,7 @@ class TrailingCommaOnCallSiteRuleTest {
             """.trimIndent()
         trailingCommaOnCallSiteRuleAssertThat(code)
             .withEditorConfigOverride(TRAILING_COMMA_ON_CALL_SITE_PROPERTY to true)
-            .hasLintViolation(4, 6, "Missing trailing comma before \")\"")
+            .hasLintViolation(4, 6, "Missing trailing comma before ')'")
             .isFormattedAs(formattedCode)
     }
 }

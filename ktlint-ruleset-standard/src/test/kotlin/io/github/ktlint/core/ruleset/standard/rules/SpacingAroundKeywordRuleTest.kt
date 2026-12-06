@@ -21,7 +21,7 @@ class SpacingAroundKeywordRuleTest {
             }
             """.trimIndent()
         spacingAroundKeywordRuleAssertThat(code)
-            .hasLintViolation(2, 7, "Missing spacing after \"if\"")
+            .hasLintViolation(2, 7, "Missing spacing after 'if'")
             .isFormattedAs(formattedCode)
     }
 
@@ -40,7 +40,7 @@ class SpacingAroundKeywordRuleTest {
             }
             """.trimIndent()
         spacingAroundKeywordRuleAssertThat(code)
-            .hasLintViolation(2, 22, "Missing spacing after \"else\"")
+            .hasLintViolation(2, 22, "Missing spacing after 'else'")
             .isFormattedAs(formattedCode)
     }
 
@@ -60,7 +60,7 @@ class SpacingAroundKeywordRuleTest {
             }
             """.trimIndent()
         spacingAroundKeywordRuleAssertThat(code)
-            .hasLintViolation(3, 5, "Unexpected newline before \"else\"")
+            .hasLintViolation(3, 5, "Unexpected newline before 'else'")
             .isFormattedAs(formattedCode)
     }
 
@@ -79,7 +79,7 @@ class SpacingAroundKeywordRuleTest {
             }
             """.trimIndent()
         spacingAroundKeywordRuleAssertThat(code)
-            .hasLintViolation(2, 10, "Missing spacing after \"while\"")
+            .hasLintViolation(2, 10, "Missing spacing after 'while'")
             .isFormattedAs(formattedCode)
     }
 
@@ -98,7 +98,7 @@ class SpacingAroundKeywordRuleTest {
             }
             """.trimIndent()
         spacingAroundKeywordRuleAssertThat(code)
-            .hasLintViolation(2, 7, "Missing spacing after \"do\"")
+            .hasLintViolation(2, 7, "Missing spacing after 'do'")
             .isFormattedAs(formattedCode)
     }
 
@@ -117,7 +117,7 @@ class SpacingAroundKeywordRuleTest {
             }
             """.trimIndent()
         spacingAroundKeywordRuleAssertThat(code)
-            .hasLintViolation(2, 16, "Missing spacing after \"while\"")
+            .hasLintViolation(2, 16, "Missing spacing after 'while'")
             .isFormattedAs(formattedCode)
     }
 
@@ -132,7 +132,7 @@ class SpacingAroundKeywordRuleTest {
             val foo = try { "".trim() } catch (e: Exception) {}
             """.trimIndent()
         spacingAroundKeywordRuleAssertThat(code)
-            .hasLintViolation(1, 14, "Missing spacing after \"try\"")
+            .hasLintViolation(1, 14, "Missing spacing after 'try'")
             .isFormattedAs(formattedCode)
     }
 
@@ -147,7 +147,7 @@ class SpacingAroundKeywordRuleTest {
             val foo = try { "".trim() } catch (e: Exception) {}
             """.trimIndent()
         spacingAroundKeywordRuleAssertThat(code)
-            .hasLintViolation(1, 34, "Missing spacing after \"catch\"")
+            .hasLintViolation(1, 34, "Missing spacing after 'catch'")
             .isFormattedAs(formattedCode)
     }
 
@@ -162,7 +162,7 @@ class SpacingAroundKeywordRuleTest {
             val foo = try { "".trim() } catch (e: Exception) {} finally {}
             """.trimIndent()
         spacingAroundKeywordRuleAssertThat(code)
-            .hasLintViolation(1, 60, "Missing spacing after \"finally\"")
+            .hasLintViolation(1, 60, "Missing spacing after 'finally'")
             .isFormattedAs(formattedCode)
     }
 
@@ -178,7 +178,7 @@ class SpacingAroundKeywordRuleTest {
             val foo = try { "".trim() } catch (e: Exception) {}
             """.trimIndent()
         spacingAroundKeywordRuleAssertThat(code)
-            .hasLintViolation(2, 5, "Unexpected newline before \"catch\"")
+            .hasLintViolation(2, 5, "Unexpected newline before 'catch'")
             .isFormattedAs(formattedCode)
     }
 
@@ -194,7 +194,7 @@ class SpacingAroundKeywordRuleTest {
             val foo = try { "".trim() } catch (e: Exception) {} finally {}
             """.trimIndent()
         spacingAroundKeywordRuleAssertThat(code)
-            .hasLintViolation(2, 5, "Unexpected newline before \"finally\"")
+            .hasLintViolation(2, 5, "Unexpected newline before 'finally'")
             .isFormattedAs(formattedCode)
     }
 
@@ -215,7 +215,7 @@ class SpacingAroundKeywordRuleTest {
                 }
             """.trimIndent()
         spacingAroundKeywordRuleAssertThat(code)
-            .hasLintViolation(2, 5, "Unexpected spacing after \"get\"")
+            .hasLintViolation(2, 5, "Unexpected spacing after 'get'")
             .isFormattedAs(formattedCode)
     }
 
@@ -236,7 +236,7 @@ class SpacingAroundKeywordRuleTest {
                 }
             """.trimIndent()
         spacingAroundKeywordRuleAssertThat(code)
-            .hasLintViolation(2, 13, "Unexpected spacing after \"set\"")
+            .hasLintViolation(2, 13, "Unexpected spacing after 'set'")
             .isFormattedAs(formattedCode)
     }
 
@@ -262,7 +262,7 @@ class SpacingAroundKeywordRuleTest {
                 private set(value) { setterOnNextLine = value}
             """.trimIndent()
         spacingAroundKeywordRuleAssertThat(code)
-            .hasLintViolation(6, 13, "Unexpected spacing after \"set\"")
+            .hasLintViolation(6, 13, "Unexpected spacing after 'set'")
             .isFormattedAs(formattedCode)
     }
 

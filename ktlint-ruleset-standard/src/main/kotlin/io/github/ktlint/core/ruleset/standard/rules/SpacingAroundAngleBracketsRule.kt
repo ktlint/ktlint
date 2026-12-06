@@ -33,7 +33,7 @@ public class SpacingAroundAngleBracketsRule : StandardRule("spacing-around-angle
                 ?.let { beforeLeftAngle ->
                     // Ignore when the whitespace is preceded by certain keywords, e.g. fun <T> func(arg: T) {}
                     if (!ELEMENT_TYPES_ALLOWING_PRECEDING_WHITESPACE.contains(beforeLeftAngle.prevLeaf?.elementType)) {
-                        emit(beforeLeftAngle.startOffset, "Unexpected spacing before \"<\"") { beforeLeftAngle.remove() }
+                        emit(beforeLeftAngle.startOffset, "Unexpected spacing before '<'") { beforeLeftAngle.remove() }
                     }
                 }
 
@@ -43,7 +43,7 @@ public class SpacingAroundAngleBracketsRule : StandardRule("spacing-around-angle
                 .takeIf { it.isWhiteSpace }
                 ?.let { afterLeftAngle ->
                     if (afterLeftAngle.isWhiteSpaceWithoutNewline) {
-                        emit(afterLeftAngle.startOffset, "Unexpected spacing after \"<\"") {
+                        emit(afterLeftAngle.startOffset, "Unexpected spacing after '<'") {
                             // when spacing does not include any new lines, e.g. Map< String, Int>
                             afterLeftAngle.remove()
                         }
@@ -57,7 +57,7 @@ public class SpacingAroundAngleBracketsRule : StandardRule("spacing-around-angle
                         //      String, Int, String>
                         val newLineWithIndent = afterLeftAngle.text.trimBeforeLastLine()
                         if (newLineWithIndent != afterLeftAngle.text) {
-                            emit(afterLeftAngle.startOffset, "Single newline expected after \"<\"") {
+                            emit(afterLeftAngle.startOffset, "Single newline expected after '<'") {
                                 afterLeftAngle.replaceTextWith(newLineWithIndent)
                             }
                         }
@@ -72,7 +72,7 @@ public class SpacingAroundAngleBracketsRule : StandardRule("spacing-around-angle
             ?.let { beforeRightAngle ->
                 // Check for rogue spacing before a closing bracket
                 if (beforeRightAngle.isWhiteSpaceWithoutNewline) {
-                    emit(beforeRightAngle.startOffset, "Unexpected spacing before \">\"") {
+                    emit(beforeRightAngle.startOffset, "Unexpected spacing before '>'") {
                         // when spacing does not include any new lines, e.g. Map<String, Int >
                         beforeRightAngle.remove()
                     }
@@ -86,7 +86,7 @@ public class SpacingAroundAngleBracketsRule : StandardRule("spacing-around-angle
                     //      >
                     val newLineWithIndent = beforeRightAngle.text.trimBeforeLastLine()
                     if (newLineWithIndent != beforeRightAngle.text) {
-                        emit(beforeRightAngle.startOffset, "Single newline expected before \">\"") {
+                        emit(beforeRightAngle.startOffset, "Single newline expected before '>'") {
                             beforeRightAngle.replaceTextWith(newLineWithIndent)
                         }
                     }

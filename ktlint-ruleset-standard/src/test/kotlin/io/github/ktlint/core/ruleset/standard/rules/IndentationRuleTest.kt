@@ -5853,7 +5853,7 @@ internal class IndentationRuleTest {
             """.trimIndent()
         indentationRuleAssertThat(code)
             .addAdditionalRuleProvider { ChainWrappingRule() }
-            .hasLintViolationForAdditionalRule(3, 9, "Line must not begin with \"||\"")
+            .hasLintViolationForAdditionalRule(3, 9, "Line must not begin with '||'")
             .isFormattedAs(formattedCode)
     }
 

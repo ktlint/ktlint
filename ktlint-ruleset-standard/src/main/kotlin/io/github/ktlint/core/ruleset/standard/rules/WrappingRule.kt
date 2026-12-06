@@ -532,14 +532,14 @@ public class WrappingRule :
     }
 
     private fun ASTNode.requireNewlineBeforeLeaf(indent: String) {
-        emit(startOffset - 1, """Missing newline before "$text"""") {
+        emit(startOffset - 1, "Missing newline before '$text'") {
             LOGGER.trace { "$line: inserted newline before $text" }
             upsertWhitespaceBeforeMe(indent)
         }
     }
 
     private fun ASTNode.requireNewlineAfterLeaf(indent: String? = null) {
-        emit(startOffset + 1, """Missing newline after "$text"""") {
+        emit(startOffset + 1, "Missing newline after '$text'") {
             LOGGER.trace { "$line: inserted newline after $text" }
             val tempIndent = indent ?: (indentConfig.childIndentOf(this))
             upsertWhitespaceAfterMe(tempIndent)

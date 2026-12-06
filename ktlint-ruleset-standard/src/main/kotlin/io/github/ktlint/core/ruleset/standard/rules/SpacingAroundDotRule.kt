@@ -21,12 +21,12 @@ public class SpacingAroundDotRule : StandardRule("dot-spacing") {
                 .prevLeaf
                 .takeIf { it.isWhiteSpaceWithoutNewline }
                 ?.let { prevLeaf ->
-                    emit(prevLeaf.startOffset, "Unexpected spacing before \"${node.text}\"") { prevLeaf.remove() }
+                    emit(prevLeaf.startOffset, "Unexpected spacing before '${node.text}'") { prevLeaf.remove() }
                 }
             node.nextLeaf
                 .takeIf { it.isWhiteSpace }
                 ?.let { nextLeaf ->
-                    emit(nextLeaf.startOffset, "Unexpected spacing after \"${node.text}\"") { nextLeaf.remove() }
+                    emit(nextLeaf.startOffset, "Unexpected spacing after '${node.text}'") { nextLeaf.remove() }
                 }
         }
     }

@@ -130,14 +130,14 @@ public class ParameterWrappingRule :
     }
 
     private fun ASTNode.requireNewlineBeforeLeaf() {
-        emit(startOffset - 1, """Missing newline before "$text"""") {
+        emit(startOffset - 1, "Missing newline before '$text'") {
             LOGGER.trace { "$line: inserted newline before $text" }
             upsertWhitespaceBeforeMe(indent)
         }
     }
 
     private fun ASTNode.requireNewlineAfterLeaf() {
-        emit(startOffset + 1, """Missing newline after "$text"""") {
+        emit(startOffset + 1, "Missing newline after '$text'") {
             LOGGER.trace { "$line: inserted newline after $text" }
             upsertWhitespaceAfterMe(indentConfig.childIndentOf(this))
         }

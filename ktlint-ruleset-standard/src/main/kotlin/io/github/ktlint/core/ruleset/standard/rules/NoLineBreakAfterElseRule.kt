@@ -20,7 +20,7 @@ public class NoLineBreakAfterElseRule : StandardRule("no-line-break-after-else")
             node.prevLeaf?.elementType == ELSE_KEYWORD &&
             node.isFollowedByIfOrBlock()
         ) {
-            emit(node.startOffset + 1, "Unexpected line break after \"else\"") { node.replaceTextWith(" ") }
+            emit(node.startOffset + 1, "Unexpected line break after 'else'") { node.replaceTextWith(" ") }
         }
     }
 

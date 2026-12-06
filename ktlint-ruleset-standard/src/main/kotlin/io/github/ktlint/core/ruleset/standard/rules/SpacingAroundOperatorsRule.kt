@@ -58,20 +58,20 @@ public class SpacingAroundOperatorsRule : StandardRule("op-spacing") {
             val spacingAfter = nextLeaf.isWhiteSpace
             when {
                 !spacingBefore && !spacingAfter -> {
-                    emit(startOffset, "Missing spacing around \"$text\"") {
+                    emit(startOffset, "Missing spacing around '$text'") {
                         upsertWhitespaceBeforeMe(" ")
                         upsertWhitespaceAfterMe(" ")
                     }
                 }
 
                 !spacingBefore -> {
-                    emit(startOffset, "Missing spacing before \"$text\"") {
+                    emit(startOffset, "Missing spacing before '$text'") {
                         upsertWhitespaceBeforeMe(" ")
                     }
                 }
 
                 !spacingAfter -> {
-                    emit(startOffset + textLength, "Missing spacing after \"$text\"") {
+                    emit(startOffset + textLength, "Missing spacing after '$text'") {
                         upsertWhitespaceAfterMe(" ")
                     }
                 }

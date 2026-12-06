@@ -132,14 +132,14 @@ public class PropertyWrappingRule :
         (elementType == WHITE_SPACE || elementType == REGULAR_STRING_PART) && textContains('\n')
 
     private fun ASTNode.requireNewlineBeforeLeaf() {
-        emit(startOffset - 1, """Missing newline before "$text"""") {
+        emit(startOffset - 1, "Missing newline before '$text'") {
             LOGGER.trace { "$line: inserted newline before $text" }
             upsertWhitespaceBeforeMe(indentConfig.childIndentOf(this))
         }
     }
 
     private fun ASTNode.requireNewlineAfterLeaf() {
-        emit(startOffset + 1, """Missing newline after "$text"""") {
+        emit(startOffset + 1, "Missing newline after '$text'") {
             LOGGER.trace { "$line: inserted newline after $text" }
             upsertWhitespaceAfterMe(indentConfig.childIndentOf(this))
         }

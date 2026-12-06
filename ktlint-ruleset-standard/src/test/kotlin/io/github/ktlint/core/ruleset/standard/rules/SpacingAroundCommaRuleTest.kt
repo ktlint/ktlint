@@ -20,7 +20,7 @@ class SpacingAroundCommaRuleTest {
             val foo2 = Foo(1, 3)
             """.trimIndent()
         spacingAroundCommaRuleAssertThat(code)
-            .hasLintViolation(1, 18, "Missing spacing after \",\"")
+            .hasLintViolation(1, 18, "Missing spacing after ','")
             .isFormattedAs(formattedCode)
     }
 
@@ -49,7 +49,7 @@ class SpacingAroundCommaRuleTest {
             }
             """.trimIndent()
         spacingAroundCommaRuleAssertThat(code)
-            .hasLintViolation(2, 10, "Missing spacing after \",\"")
+            .hasLintViolation(2, 10, "Missing spacing after ','")
             .isFormattedAs(formattedCode)
     }
 
@@ -64,7 +64,7 @@ class SpacingAroundCommaRuleTest {
             val foo = Foo(1, 2)
             """.trimIndent()
         spacingAroundCommaRuleAssertThat(code)
-            .hasLintViolation(1, 16, "Unexpected spacing before \",\"")
+            .hasLintViolation(1, 16, "Unexpected spacing before ','")
             .isFormattedAs(formattedCode)
     }
 
@@ -91,8 +91,8 @@ class SpacingAroundCommaRuleTest {
             """.trimIndent()
         spacingAroundCommaRuleAssertThat(code)
             .hasLintViolations(
-                LintViolation(2, 14, "Unexpected spacing before \",\""),
-                LintViolation(3, 14, "Unexpected spacing before \",\""),
+                LintViolation(2, 14, "Unexpected spacing before ','"),
+                LintViolation(3, 14, "Unexpected spacing before ','"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -120,9 +120,9 @@ class SpacingAroundCommaRuleTest {
             """.trimIndent()
         spacingAroundCommaRuleAssertThat(code)
             .hasLintViolations(
-                LintViolation(2, 14, "Unexpected spacing before \",\""),
-                LintViolation(3, 30, "Unexpected spacing before \",\""),
-                LintViolation(5, 21, "Unexpected spacing before \",\""),
+                LintViolation(2, 14, "Unexpected spacing before ','"),
+                LintViolation(3, 30, "Unexpected spacing before ','"),
+                LintViolation(5, 21, "Unexpected spacing before ','"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -139,7 +139,7 @@ class SpacingAroundCommaRuleTest {
             val foo2 = Foo(1 /* comment */, 3)
             """.trimIndent()
         spacingAroundCommaRuleAssertThat(code)
-            .hasLintViolation(1, 31, "Unexpected spacing before \",\"")
+            .hasLintViolation(1, 31, "Unexpected spacing before ','")
             .isFormattedAs(formattedCode)
     }
 
@@ -194,7 +194,7 @@ class SpacingAroundCommaRuleTest {
             }
             """.trimIndent()
         spacingAroundCommaRuleAssertThat(code)
-            .hasLintViolation(2, 27, "Unexpected spacing before \",\"")
+            .hasLintViolation(2, 27, "Unexpected spacing before ','")
             .isFormattedAs(formattedCode)
     }
 
@@ -215,7 +215,7 @@ class SpacingAroundCommaRuleTest {
             }
             """.trimIndent()
         spacingAroundCommaRuleAssertThat(code)
-            .hasLintViolation(2, 28, "Missing spacing after \",\"")
+            .hasLintViolation(2, 28, "Missing spacing after ','")
             .isFormattedAs(formattedCode)
     }
 }

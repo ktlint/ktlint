@@ -39,7 +39,7 @@ class ParameterListWrappingRuleTest {
             .hasLintViolations(
                 LintViolation(1, 14, "Parameter should start on a newline"),
                 LintViolation(1, 30, "Parameter should start on a newline"),
-                LintViolation(2, 28, """Missing newline before ")""""),
+                LintViolation(2, 28, "Missing newline before ')'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -65,7 +65,7 @@ class ParameterListWrappingRuleTest {
                 LintViolation(2, 14, "Parameter should start on a newline"),
                 LintViolation(2, 30, "Parameter should start on a newline"),
                 LintViolation(2, 46, "Parameter should start on a newline"),
-                LintViolation(2, 60, """Missing newline before ")""""),
+                LintViolation(2, 60, "Missing newline before ')'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -124,7 +124,7 @@ class ParameterListWrappingRuleTest {
         parameterListWrappingRuleAssertThat(code)
             .hasLintViolations(
                 LintViolation(1, 7, "Parameter should start on a newline"),
-                LintViolation(3, 13, """Missing newline before ")""""),
+                LintViolation(3, 13, "Missing newline before ')'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -182,7 +182,7 @@ class ParameterListWrappingRuleTest {
                 LintViolation(2, 10, "Parameter should start on a newline"),
                 LintViolation(2, 18, "Parameter should start on a newline"),
                 LintViolation(2, 26, "Parameter should start on a newline"),
-                LintViolation(2, 32, """Missing newline before ")""""),
+                LintViolation(2, 32, "Missing newline before ')'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -286,7 +286,7 @@ class ParameterListWrappingRuleTest {
             .hasLintViolations(
                 LintViolation(3, 11, "Parameter should start on a newline"),
                 LintViolation(7, 19, "Parameter should start on a newline"),
-                LintViolation(7, 37, """Missing newline before ")""""),
+                LintViolation(7, 37, "Missing newline before ')'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -344,8 +344,8 @@ class ParameterListWrappingRuleTest {
             .hasLintViolations(
                 LintViolation(4, 12, "Parameter should start on a newline"),
                 LintViolation(4, 25, "Parameter should start on a newline"),
-                LintViolation(5, 32, """Missing newline before ")""""),
-                LintViolation(5, 41, """Missing newline before ")""""),
+                LintViolation(5, 32, "Missing newline before ')'"),
+                LintViolation(5, 41, "Missing newline before ')'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -378,8 +378,8 @@ class ParameterListWrappingRuleTest {
                 LintViolation(2, 55, "Parameter should start on a newline"),
                 LintViolation(2, 68, "Parameter should start on a newline"),
                 LintViolation(2, 90, "Parameter should start on a newline"),
-                LintViolation(2, 117, "Missing newline before \")\""),
-                LintViolation(2, 126, "Missing newline before \")\""),
+                LintViolation(2, 117, "Missing newline before ')'"),
+                LintViolation(2, 126, "Missing newline before ')'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -431,7 +431,7 @@ class ParameterListWrappingRuleTest {
             )
             """.trimIndent()
         parameterListWrappingRuleAssertThat(code)
-            .hasLintViolation(2, 1, """Unnecessary newline before "("""")
+            .hasLintViolation(2, 1, "Unnecessary newline before '('")
             .isFormattedAs(formattedCode)
     }
 
@@ -455,7 +455,7 @@ class ParameterListWrappingRuleTest {
             )
             """.trimIndent()
         parameterListWrappingRuleAssertThat(code)
-            .hasLintViolation(2, 1, """Unnecessary newline before "("""")
+            .hasLintViolation(2, 1, "Unnecessary newline before '('")
             .isFormattedAs(formattedCode)
     }
 
@@ -574,7 +574,7 @@ class ParameterListWrappingRuleTest {
                     LintViolation(2, 13, "Parameter should start on a newline"),
                     LintViolation(2, 24, "Parameter should start on a newline"),
                     LintViolation(2, 35, "Parameter should start on a newline"),
-                    LintViolation(2, 44, "Missing newline before \")\""),
+                    LintViolation(2, 44, "Missing newline before ')'"),
                     LintViolation(2, 53, "Expected new line after function type as it does not fit on a single line"),
                 ).isFormattedAs(formattedCode)
         }
@@ -614,12 +614,12 @@ class ParameterListWrappingRuleTest {
                     LintViolation(2, 13, "Parameter should start on a newline"),
                     LintViolation(2, 24, "Parameter should start on a newline"),
                     LintViolation(2, 35, "Parameter should start on a newline"),
-                    LintViolation(2, 44, "Missing newline before \")\""),
+                    LintViolation(2, 44, "Missing newline before ')'"),
                     LintViolation(2, 53, "Expected new line after function type as it does not fit on a single line"),
                     LintViolation(4, 6, "Parameter should start on a newline"),
                     LintViolation(4, 17, "Parameter should start on a newline"),
                     LintViolation(4, 28, "Parameter should start on a newline"),
-                    LintViolation(4, 37, "Missing newline before \")\""),
+                    LintViolation(4, 37, "Missing newline before ')'"),
                 ).isFormattedAs(formattedCode)
         }
 
@@ -650,7 +650,7 @@ class ParameterListWrappingRuleTest {
                     LintViolation(3, 28, "Parameter should start on a newline"),
                     LintViolation(3, 39, "Parameter should start on a newline"),
                     LintViolation(3, 50, "Parameter should start on a newline"),
-                    LintViolation(3, 59, "Missing newline before \")\""),
+                    LintViolation(3, 59, "Missing newline before ')'"),
                     LintViolation(3, 68, "Expected new line after function type as it does not fit on a single line"),
                 ).isFormattedAs(formattedCode)
         }
@@ -678,7 +678,7 @@ class ParameterListWrappingRuleTest {
                     LintViolation(1, 9, "Parameter should start on a newline"),
                     LintViolation(1, 17, "Parameter should start on a newline"),
                     LintViolation(1, 35, "Parameter should start on a newline"),
-                    LintViolation(1, 41, "Missing newline before \")\""),
+                    LintViolation(1, 41, "Missing newline before ')'"),
                 ).isFormattedAs(formattedCode)
         }
 

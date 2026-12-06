@@ -21,7 +21,7 @@ class SpacingAroundColonRuleTest {
             class A2 : B2
             """.trimIndent()
         spacingAroundColonRuleAssertThat(code)
-            .hasLintViolation(1, 8, "Missing spacing around \":\"")
+            .hasLintViolation(1, 8, "Missing spacing around ':'")
             .isFormattedAs(formattedCode)
     }
 
@@ -40,7 +40,7 @@ class SpacingAroundColonRuleTest {
             interface C2 : D
             """.trimIndent()
         spacingAroundColonRuleAssertThat(code)
-            .hasLintViolation(2, 12, "Missing spacing before \":\"")
+            .hasLintViolation(2, 12, "Missing spacing before ':'")
             .isFormattedAs(formattedCode)
     }
 
@@ -61,7 +61,7 @@ class SpacingAroundColonRuleTest {
             }
             """.trimIndent()
         spacingAroundColonRuleAssertThat(code)
-            .hasLintViolation(2, 11, "Missing spacing after \":\"")
+            .hasLintViolation(2, 11, "Missing spacing after ':'")
             .isFormattedAs(formattedCode)
     }
 
@@ -82,7 +82,7 @@ class SpacingAroundColonRuleTest {
             }
             """.trimIndent()
         spacingAroundColonRuleAssertThat(code)
-            .hasLintViolation(3, 15, "Missing spacing before \":\"")
+            .hasLintViolation(3, 15, "Missing spacing before ':'")
             .isFormattedAs(formattedCode)
     }
 
@@ -121,16 +121,16 @@ class SpacingAroundColonRuleTest {
             """.trimIndent()
         spacingAroundColonRuleAssertThat(code)
             .hasLintViolations(
-                LintViolation(2, 7, "Unexpected spacing before \":\""),
-                LintViolation(2, 7, "Unexpected spacing after \":\""),
-                LintViolation(4, 22, "Unexpected spacing before \":\""),
-                LintViolation(4, 22, "Unexpected spacing after \":\""),
-                LintViolation(4, 50, "Unexpected spacing before \":\""),
-                LintViolation(4, 50, "Unexpected spacing after \":\""),
-                LintViolation(8, 10, "Unexpected spacing before \":\""),
-                LintViolation(8, 10, "Unexpected spacing after \":\""),
-                LintViolation(12, 15, "Unexpected spacing before \":\""),
-                LintViolation(12, 15, "Unexpected spacing after \":\""),
+                LintViolation(2, 7, "Unexpected spacing before ':'"),
+                LintViolation(2, 7, "Unexpected spacing after ':'"),
+                LintViolation(4, 22, "Unexpected spacing before ':'"),
+                LintViolation(4, 22, "Unexpected spacing after ':'"),
+                LintViolation(4, 50, "Unexpected spacing before ':'"),
+                LintViolation(4, 50, "Unexpected spacing after ':'"),
+                LintViolation(8, 10, "Unexpected spacing before ':'"),
+                LintViolation(8, 10, "Unexpected spacing after ':'"),
+                LintViolation(12, 15, "Unexpected spacing before ':'"),
+                LintViolation(12, 15, "Unexpected spacing after ':'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -164,7 +164,7 @@ class SpacingAroundColonRuleTest {
             }
             """.trimIndent()
         spacingAroundColonRuleAssertThat(code)
-            .hasLintViolation(4, 82, "Missing spacing before \":\"")
+            .hasLintViolation(4, 82, "Missing spacing before ':'")
             .isFormattedAs(formattedCode)
     }
 
@@ -198,12 +198,12 @@ class SpacingAroundColonRuleTest {
             """.trimIndent()
         spacingAroundColonRuleAssertThat(code)
             .hasLintViolations(
-                LintViolation(2, 25, "Missing spacing around \":\""),
-                LintViolation(3, 37, "Missing spacing around \":\""),
-                LintViolation(4, 9, "Missing spacing around \":\""),
-                LintViolation(5, 18, "Missing spacing around \":\""),
-                LintViolation(6, 31, "Missing spacing around \":\""),
-                LintViolation(8, 20, "Missing spacing around \":\""),
+                LintViolation(2, 25, "Missing spacing around ':'"),
+                LintViolation(3, 37, "Missing spacing around ':'"),
+                LintViolation(4, 9, "Missing spacing around ':'"),
+                LintViolation(5, 18, "Missing spacing around ':'"),
+                LintViolation(6, 31, "Missing spacing around ':'"),
+                LintViolation(8, 20, "Missing spacing around ':'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -218,7 +218,7 @@ class SpacingAroundColonRuleTest {
             fun <T> max(a: T, b: T) where T : Comparable<T>
             """.trimIndent()
         spacingAroundColonRuleAssertThat(code)
-            .hasLintViolation(1, 32, "Missing spacing before \":\"")
+            .hasLintViolation(1, 32, "Missing spacing before ':'")
             .isFormattedAs(formattedCode)
     }
 
@@ -233,7 +233,7 @@ class SpacingAroundColonRuleTest {
             fun foo(): String = "foo"
             """.trimIndent()
         spacingAroundColonRuleAssertThat(code)
-            .hasLintViolation(1, 11, "Unexpected spacing before \":\"")
+            .hasLintViolation(1, 11, "Unexpected spacing before ':'")
             .isFormattedAs(formattedCode)
     }
 
@@ -248,7 +248,7 @@ class SpacingAroundColonRuleTest {
             fun foo(bar: String) {}
             """.trimIndent()
         spacingAroundColonRuleAssertThat(code)
-            .hasLintViolation(1, 13, "Unexpected spacing before \":\"")
+            .hasLintViolation(1, 13, "Unexpected spacing before ':'")
             .isFormattedAs(formattedCode)
     }
 
@@ -263,7 +263,7 @@ class SpacingAroundColonRuleTest {
             fun <T : Any> trueIdentity(value: T): T = value
             """.trimIndent()
         spacingAroundColonRuleAssertThat(code)
-            .hasLintViolation(1, 7, "Missing spacing before \":\"")
+            .hasLintViolation(1, 7, "Missing spacing before ':'")
             .isFormattedAs(formattedCode)
     }
 
@@ -299,10 +299,10 @@ class SpacingAroundColonRuleTest {
             """.trimIndent()
         spacingAroundColonRuleAssertThat(code)
             .hasLintViolations(
-                LintViolation(1, 8, "Unexpected newline before \":\""),
-                LintViolation(4, 19, "Unexpected newline before \":\""),
-                LintViolation(8, 3, "Unexpected newline before \":\""),
-                LintViolation(10, 17, "Unexpected newline before \":\""),
+                LintViolation(1, 8, "Unexpected newline before ':'"),
+                LintViolation(4, 19, "Unexpected newline before ':'"),
+                LintViolation(8, 3, "Unexpected newline before ':'"),
+                LintViolation(10, 17, "Unexpected newline before ':'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -342,10 +342,10 @@ class SpacingAroundColonRuleTest {
                 """.trimIndent()
             spacingAroundColonRuleAssertThat(code)
                 .hasLintViolations(
-                    LintViolation(1, 7, "Unexpected newline before \":\""),
-                    LintViolation(4, 17, "Unexpected newline before \":\""),
-                    LintViolation(7, 18, "Unexpected newline before \":\""),
-                    LintViolation(11, 15, "Unexpected newline before \":\""),
+                    LintViolation(1, 7, "Unexpected newline before ':'"),
+                    LintViolation(4, 17, "Unexpected newline before ':'"),
+                    LintViolation(7, 18, "Unexpected newline before ':'"),
+                    LintViolation(11, 15, "Unexpected newline before ':'"),
                 ).isFormattedAs(formattedCode)
         }
 
@@ -383,10 +383,10 @@ class SpacingAroundColonRuleTest {
                 """.trimIndent()
             spacingAroundColonRuleAssertThat(code)
                 .hasLintViolations(
-                    LintViolation(1, 11, "Unexpected newline before \":\""),
-                    LintViolation(4, 21, "Unexpected newline before \":\""),
-                    LintViolation(7, 22, "Unexpected newline before \":\""),
-                    LintViolation(11, 15, "Unexpected newline before \":\""),
+                    LintViolation(1, 11, "Unexpected newline before ':'"),
+                    LintViolation(4, 21, "Unexpected newline before ':'"),
+                    LintViolation(7, 22, "Unexpected newline before ':'"),
+                    LintViolation(11, 15, "Unexpected newline before ':'"),
                 ).isFormattedAs(formattedCode)
         }
 
@@ -436,10 +436,10 @@ class SpacingAroundColonRuleTest {
                 """.trimIndent()
             spacingAroundColonRuleAssertThat(code)
                 .hasLintViolations(
-                    LintViolation(1, 11, "Unexpected newline before \":\""),
-                    LintViolation(6, 21, "Unexpected newline before \":\""),
-                    LintViolation(11, 22, "Unexpected newline before \":\""),
-                    LintViolation(17, 15, "Unexpected newline before \":\""),
+                    LintViolation(1, 11, "Unexpected newline before ':'"),
+                    LintViolation(6, 21, "Unexpected newline before ':'"),
+                    LintViolation(11, 22, "Unexpected newline before ':'"),
+                    LintViolation(17, 15, "Unexpected newline before ':'"),
                 ).isFormattedAs(formattedCode)
         }
 
@@ -477,10 +477,10 @@ class SpacingAroundColonRuleTest {
                 """.trimIndent()
             spacingAroundColonRuleAssertThat(code)
                 .hasLintViolations(
-                    LintViolation(1, 18, "Unexpected newline before \":\""),
-                    LintViolation(4, 28, "Unexpected newline before \":\""),
-                    LintViolation(7, 29, "Unexpected newline before \":\""),
-                    LintViolation(11, 15, "Unexpected newline before \":\""),
+                    LintViolation(1, 18, "Unexpected newline before ':'"),
+                    LintViolation(4, 28, "Unexpected newline before ':'"),
+                    LintViolation(7, 29, "Unexpected newline before ':'"),
+                    LintViolation(11, 15, "Unexpected newline before ':'"),
                 ).isFormattedAs(formattedCode)
         }
 
@@ -501,8 +501,8 @@ class SpacingAroundColonRuleTest {
             spacingAroundColonRuleAssertThat(code)
                 .addAdditionalRuleProvider { IndentationRule() }
                 .hasLintViolations(
-                    LintViolation(2, 15, "Unexpected newline before \":\""),
-                    LintViolation(3, 6, "Missing spacing after \":\""),
+                    LintViolation(2, 15, "Unexpected newline before ':'"),
+                    LintViolation(3, 6, "Missing spacing after ':'"),
                 ).isFormattedAs(formattedCode)
         }
 
@@ -525,8 +525,8 @@ class SpacingAroundColonRuleTest {
             spacingAroundColonRuleAssertThat(code)
                 .addAdditionalRuleProvider { IndentationRule() }
                 .hasLintViolations(
-                    LintViolation(2, 15, "Unexpected newline before \":\""),
-                    LintViolation(3, 6, "Missing spacing after \":\""),
+                    LintViolation(2, 15, "Unexpected newline before ':'"),
+                    LintViolation(3, 6, "Missing spacing after ':'"),
                 ).isFormattedAs(formattedCode)
         }
     }

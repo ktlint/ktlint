@@ -32,7 +32,7 @@ public class SpacingAroundCommaRule : StandardRule("comma-spacing") {
                 .prevLeaf
                 .takeIf { it.isWhiteSpace }
                 ?.let { prevLeaf ->
-                    emit(prevLeaf.startOffset, "Unexpected spacing before \"${node.text}\"") {
+                    emit(prevLeaf.startOffset, "Unexpected spacing before '${node.text}'") {
                         val isPrecededByComment =
                             prevLeaf
                                 .prevLeaf { !it.isWhiteSpace }
@@ -55,7 +55,7 @@ public class SpacingAroundCommaRule : StandardRule("comma-spacing") {
                 .takeUnless { it.isWhiteSpace }
                 ?.takeUnless { it.elementType in rTokenSet }
                 ?.let {
-                    emit(node.startOffset + 1, "Missing spacing after \"${node.text}\"") { node.upsertWhitespaceAfterMe(" ") }
+                    emit(node.startOffset + 1, "Missing spacing after '${node.text}'") { node.upsertWhitespaceAfterMe(" ") }
                 }
         }
     }
