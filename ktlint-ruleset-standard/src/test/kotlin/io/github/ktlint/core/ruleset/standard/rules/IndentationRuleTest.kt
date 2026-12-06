@@ -6244,21 +6244,22 @@ internal class IndentationRuleTest {
         fun `Given an EOL comment directly below a function body expression than indent that comment on same indent as expression`() {
             val code =
                 """
-                fun foo1() =
-                    $MULTILINE_STRING_QUOTE
-                    foo
+                fun bar() {
+                    fun foo1() =
+                        "foo1"
+                        // Some comment related to expression above
 
-                    $MULTILINE_STRING_QUOTE.trimIndent()
-                    // Some comment related to expression above
+                    fun foo2() =
+                        "foo2"
+                        // Some comment related to expression above
+                        // Some other comment related to expression above
 
-                fun foo2() =
-                    $MULTILINE_STRING_QUOTE
-                    foo
-
-                    $MULTILINE_STRING_QUOTE.trimIndent()
-                    /*
-                     * Some comment related to expression above
-                     */
+                    fun foo3() =
+                        "foo3"
+                        /*
+                         * Some comment related to expression above
+                         */
+                }
                 """.trimIndent()
 
             indentationRuleAssertThat(code).hasNoLintViolations()
@@ -6268,22 +6269,48 @@ internal class IndentationRuleTest {
         fun `Given an EOL comment below a function body or expression but separated with blank line than do not indent that comment at same level as fun keyword`() {
             val code =
                 """
-                class Bar {
+                fun bar() {
                     fun foo1() =
-                        $MULTILINE_STRING_QUOTE
-                        foo
-                        $MULTILINE_STRING_QUOTE.trimIndent()
+                        "foo1"
 
                     // Some comment not related to expression above because it is preceded by blank line
+                    // Some other comment not related to expression above because it is preceded by blank line
 
                     fun foo2() =
-                        $MULTILINE_STRING_QUOTE
-                        foo
-                        $MULTILINE_STRING_QUOTE.trimIndent()
+                        "foo2"
 
                     /*
                      * Some comment not related to expression above because it is preceded by blank line
                      */
+                }
+                """.trimIndent()
+
+            indentationRuleAssertThat(code).hasNoLintViolations()
+        }
+
+        @Test
+        fun `Given an EOL comment below a function body or expression but not separated with blank line than do not indent that comment at same level as fun keyword`() {
+            val code =
+                """
+                fun bar() {
+                    fun foo() = "foo"
+                    // this comment should not be indented further as it is not clear whether it belongs to the function body expression
+                    // or the next code element
+                    println("")
+                }
+                """.trimIndent()
+
+            indentationRuleAssertThat(code).hasNoLintViolations()
+        }
+
+        @Test
+        fun `Given an EOL comment below a function body or expression followed by RPAR`() {
+            val code =
+                """
+                class Bar {
+                    fun foo() = "foo"
+                        // this comment should not be indented further as it is not clear whether it belongs to the function body expression
+                        // or the next code element
                 }
                 """.trimIndent()
 
