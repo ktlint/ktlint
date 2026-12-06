@@ -12,6 +12,7 @@ import org.xml.sax.SAXException
 import java.io.IOException
 import java.io.InputStream
 import java.nio.file.Paths
+import javax.xml.XMLConstants
 import javax.xml.parsers.DocumentBuilderFactory
 import javax.xml.parsers.ParserConfigurationException
 
@@ -153,7 +154,19 @@ private class BaselineLoader(
     private fun InputStream.parseDocument() =
         DocumentBuilderFactory
             .newInstance()
-            .newDocumentBuilder()
+            .apply {
+                // Disallow DOCTYPE declarations entirely, preventing DTD-based XXE and billion-laughs DoS attacks
+                setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)
+                // Enable JAXP secure processing: enforces implementation limits on entity expansion and resource use
+                setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true)
+                // Block all external DTD access; empty string means no protocol is permitted
+                setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "")
+                // Block all external schema access to prevent schema-based SSRF
+                setAttribute(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "")
+                // Disable XInclude (xi:include) processing; XInclude uses namespaces, not DOCTYPE, so the
+                // disallow-doctype-decl feature above does not block it, and it can be used for local file inclusion
+                isXIncludeAware = false
+            }.newDocumentBuilder()
             .parse(this)
 
     /**
