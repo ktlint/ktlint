@@ -15,7 +15,7 @@ internal fun parseImportsLayout(importsLayout: String): List<PatternEntry> {
     }
 
     require(WILDCARD_CHAR in importsList) {
-        "<all other imports> symbol (\"*\") must be present in the custom imports layout"
+        "<all other imports> symbol ('*') must be present in the custom imports layout"
     }
 
     return importsList.map {

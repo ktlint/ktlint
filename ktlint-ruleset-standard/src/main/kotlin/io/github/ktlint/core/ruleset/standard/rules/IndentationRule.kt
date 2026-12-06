@@ -130,6 +130,7 @@ import java.util.Deque
 import java.util.LinkedList
 
 private val LOGGER = KotlinLogging.logger {}.initKtLintKLogger()
+private const val RAW_STRING_LITERAL_QUOTES = "\"\"\""
 
 @SinceKtlint("0.1", STABLE)
 public class IndentationRule :
@@ -1172,7 +1173,8 @@ public class IndentationRule :
         // raw strings (""") are allowed at column 0
         text.endsWith("\n") && nextLeaf.isStartOfRawStringLiteral()
 
-    private fun ASTNode?.isStartOfRawStringLiteral(): Boolean = this != null && elementType == OPEN_QUOTE && text == "\"\"\""
+    private fun ASTNode?.isStartOfRawStringLiteral(): Boolean =
+        this != null && elementType == OPEN_QUOTE && text == RAW_STRING_LITERAL_QUOTES
 
     private fun ASTNode.processedButNoIndentationChangedNeeded() =
         LOGGER.trace { "No indentation change required for $elementType: ${textWithEscapedTabAndNewline()}" }
@@ -1507,8 +1509,8 @@ private class StringTemplateIndenter(
             this
                 .text
                 .split("\n")
-                .filterNot { it.startsWith("\"\"\"") }
-                .filterNot { it.endsWith("\"\"\"") }
+                .filterNot { it.startsWith(RAW_STRING_LITERAL_QUOTES) }
+                .filterNot { it.endsWith(RAW_STRING_LITERAL_QUOTES) }
                 .filterNot { it.isBlank() }
         val prefixLength = nonBlankLines.minOfOrNull { it.indentLength() } ?: 0
         val distinctIndentCharacters =

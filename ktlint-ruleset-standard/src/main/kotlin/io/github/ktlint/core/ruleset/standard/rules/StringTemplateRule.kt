@@ -53,7 +53,7 @@ public class StringTemplateRule : StandardRule("string-template") {
                             selector.elementType == CALL_EXPRESSION &&
                             selector.text == "toString()"
                         ) {
-                            emit(dot.startOffset, "Redundant \".toString()\" call in string template") {
+                            emit(dot.startOffset, "Redundant '.toString()' call in string template") {
                                 dotQualifiedExpression.parent?.addChild(receiver, dotQualifiedExpression)
                                 dotQualifiedExpression.remove()
                                 takeIf { it.isStringTemplate() }

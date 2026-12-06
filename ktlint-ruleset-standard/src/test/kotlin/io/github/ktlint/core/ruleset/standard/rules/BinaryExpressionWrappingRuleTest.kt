@@ -306,23 +306,23 @@ class BinaryExpressionWrappingRuleTest {
                 LintViolation(5, 30, "Line is exceeding max line length. Break line after '+' in binary expression"),
             ).hasLintViolationsForAdditionalRules(
                 LintViolation(2, 19, "Argument should be on a separate line (unless all arguments can fit a single line)"),
-                LintViolation(2, 32, "Missing newline before \")\""),
+                LintViolation(2, 32, "Missing newline before ')'"),
                 LintViolation(2, 32, "Exceeded max line length (31)", canBeAutoCorrected = false),
                 LintViolation(3, 19, "Argument should be on a separate line (unless all arguments can fit a single line)"),
                 LintViolation(3, 23, "Argument should be on a separate line (unless all arguments can fit a single line)"),
-                LintViolation(3, 32, "Missing newline before \")\""),
+                LintViolation(3, 32, "Missing newline before ')'"),
                 LintViolation(3, 32, "Exceeded max line length (31)", canBeAutoCorrected = false),
-                LintViolation(3, 33, "Missing newline before \")\""),
+                LintViolation(3, 33, "Missing newline before ')'"),
                 LintViolation(4, 19, "Argument should be on a separate line (unless all arguments can fit a single line)"),
                 LintViolation(4, 23, "Argument should be on a separate line (unless all arguments can fit a single line)"),
                 LintViolation(4, 32, "Exceeded max line length (31)", canBeAutoCorrected = false),
-                LintViolation(4, 46, "Missing newline before \")\""),
-                LintViolation(4, 47, "Missing newline before \")\""),
+                LintViolation(4, 46, "Missing newline before ')'"),
+                LintViolation(4, 47, "Missing newline before ')'"),
                 LintViolation(5, 19, "Argument should be on a separate line (unless all arguments can fit a single line)"),
                 LintViolation(5, 23, "Argument should be on a separate line (unless all arguments can fit a single line)"),
                 LintViolation(5, 32, "Exceeded max line length (31)", canBeAutoCorrected = false),
-                LintViolation(5, 47, "Missing newline before \")\""),
-                LintViolation(5, 48, "Missing newline before \")\""),
+                LintViolation(5, 47, "Missing newline before ')'"),
+                LintViolation(5, 48, "Missing newline before ')'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -455,10 +455,10 @@ class BinaryExpressionWrappingRuleTest {
             // Lint violations from ArgumentListWrappingRule and WrappingRule are reported during linting only. When formatting, the
             // wrapping of the braces of the function literal by the BinaryExpressionWrapping prevents those violations from occurring.
             .hasLintViolationsForAdditionalRule(
-                LintViolation(3, 12, "Missing newline after \"{\""),
+                LintViolation(3, 12, "Missing newline after '{'"),
                 LintViolation(3, 22, "Argument should be on a separate line (unless all arguments can fit a single line)"),
                 LintViolation(3, 46, "Exceeded max line length (45)", canBeAutoCorrected = false),
-                LintViolation(3, 49, "Missing newline before \")\""),
+                LintViolation(3, 49, "Missing newline before ')'"),
             ).hasLintViolations(
                 LintViolation(3, 12, "Newline expected after '{'"),
                 LintViolation(3, 51, "Newline expected before '}'"),

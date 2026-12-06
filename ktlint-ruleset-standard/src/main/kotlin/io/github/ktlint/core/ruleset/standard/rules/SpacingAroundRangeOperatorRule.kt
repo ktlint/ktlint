@@ -21,18 +21,18 @@ public class SpacingAroundRangeOperatorRule : StandardRule("range-spacing") {
             val nextLeaf = node.nextLeaf
             when {
                 prevLeaf.isWhiteSpace && nextLeaf.isWhiteSpace -> {
-                    emit(node.startOffset, "Unexpected spacing around \"${node.elementTypeDescription()}\"") {
+                    emit(node.startOffset, "Unexpected spacing around '${node.elementTypeDescription()}'") {
                         prevLeaf?.remove()
                         nextLeaf?.remove()
                     }
                 }
 
                 prevLeaf != null && prevLeaf.isWhiteSpace -> {
-                    emit(prevLeaf.startOffset, "Unexpected spacing before \"${node.elementTypeDescription()}\"") { prevLeaf.remove() }
+                    emit(prevLeaf.startOffset, "Unexpected spacing before '${node.elementTypeDescription()}'") { prevLeaf.remove() }
                 }
 
                 nextLeaf != null && nextLeaf.isWhiteSpace -> {
-                    emit(nextLeaf.startOffset, "Unexpected spacing after \"${node.elementTypeDescription()}\"") { nextLeaf.remove() }
+                    emit(nextLeaf.startOffset, "Unexpected spacing after '${node.elementTypeDescription()}'") { nextLeaf.remove() }
                 }
             }
         }

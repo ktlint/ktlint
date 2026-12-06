@@ -20,8 +20,8 @@ class SpacingAroundCurlyRuleTest {
             """.trimIndent()
         spacingAroundCurlyRuleAssertThat(code)
             .hasLintViolations(
-                LintViolation(1, 10, "Missing spacing around \"{\""),
-                LintViolation(1, 25, "Missing spacing before \"}\""),
+                LintViolation(1, 10, "Missing spacing around '{'"),
+                LintViolation(1, 25, "Missing spacing before '}'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -37,10 +37,10 @@ class SpacingAroundCurlyRuleTest {
             """.trimIndent()
         spacingAroundCurlyRuleAssertThat(code)
             .hasLintViolations(
-                LintViolation(1, 19, "Missing spacing around \"{\""),
-                LintViolation(1, 21, "Missing spacing around \"}\""),
-                LintViolation(1, 26, "Missing spacing around \"{\""),
-                LintViolation(1, 28, "Missing spacing before \"}\""),
+                LintViolation(1, 19, "Missing spacing around '{'"),
+                LintViolation(1, 21, "Missing spacing around '}'"),
+                LintViolation(1, 26, "Missing spacing around '{'"),
+                LintViolation(1, 28, "Missing spacing before '}'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -81,8 +81,8 @@ class SpacingAroundCurlyRuleTest {
             """.trimIndent()
         spacingAroundCurlyRuleAssertThat(code)
             .hasLintViolations(
-                LintViolation(1, 17, "Missing spacing after \"{\""),
-                LintViolation(1, 23, "Missing spacing before \"}\""),
+                LintViolation(1, 17, "Missing spacing after '{'"),
+                LintViolation(1, 23, "Missing spacing before '}'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -99,7 +99,7 @@ class SpacingAroundCurlyRuleTest {
                 val foo = find { true }?.bar
                 """.trimIndent()
             spacingAroundCurlyRuleAssertThat(code)
-                .hasLintViolation(1, 15, "Missing spacing around \"{\"")
+                .hasLintViolation(1, 15, "Missing spacing around '{'")
                 .isFormattedAs(formattedCode)
         }
 
@@ -114,7 +114,7 @@ class SpacingAroundCurlyRuleTest {
                 val foo = find { true }?.bar
                 """.trimIndent()
             spacingAroundCurlyRuleAssertThat(code)
-                .hasLintViolation(1, 15, "Missing spacing before \"{\"")
+                .hasLintViolation(1, 15, "Missing spacing before '{'")
                 .isFormattedAs(formattedCode)
         }
 
@@ -129,7 +129,7 @@ class SpacingAroundCurlyRuleTest {
                 val foo = find { true }?.bar
                 """.trimIndent()
             spacingAroundCurlyRuleAssertThat(code)
-                .hasLintViolation(1, 17, "Missing spacing after \"{\"")
+                .hasLintViolation(1, 17, "Missing spacing after '{'")
                 .isFormattedAs(formattedCode)
         }
 
@@ -144,7 +144,7 @@ class SpacingAroundCurlyRuleTest {
                 val foo = find { true }?.bar
                 """.trimIndent()
             spacingAroundCurlyRuleAssertThat(code)
-                .hasLintViolation(1, 22, "Missing spacing before \"}\"")
+                .hasLintViolation(1, 22, "Missing spacing before '}'")
                 .isFormattedAs(formattedCode)
         }
 
@@ -159,7 +159,7 @@ class SpacingAroundCurlyRuleTest {
                 val foo = find { true }?.bar
                 """.trimIndent()
             spacingAroundCurlyRuleAssertThat(code)
-                .hasLintViolation(1, 23, "Unexpected space after \"}\"")
+                .hasLintViolation(1, 23, "Unexpected space after '}'")
                 .isFormattedAs(formattedCode)
         }
     }
@@ -175,7 +175,7 @@ class SpacingAroundCurlyRuleTest {
             fun <T> Array<T>.getFoo(): T = this[this.count { it == "foo" }]
             """.trimIndent()
         spacingAroundCurlyRuleAssertThat(code)
-            .hasLintViolation(1, 62, "Unexpected space after \"}\"")
+            .hasLintViolation(1, 62, "Unexpected space after '}'")
             .isFormattedAs(formattedCode)
     }
 
@@ -197,8 +197,8 @@ class SpacingAroundCurlyRuleTest {
 
         spacingAroundCurlyRuleAssertThat(code)
             .hasLintViolations(
-                LintViolation(1, 17, "Missing spacing after \"{\"", canBeAutoCorrected = true),
-                LintViolation(1, 23, "Missing spacing before \"}\"", canBeAutoCorrected = true),
+                LintViolation(1, 17, "Missing spacing after '{'", canBeAutoCorrected = true),
+                LintViolation(1, 23, "Missing spacing before '}'", canBeAutoCorrected = true),
             ).isFormattedAs(formattedCode)
     }
 
@@ -231,15 +231,15 @@ class SpacingAroundCurlyRuleTest {
             """.trimIndent()
         spacingAroundCurlyRuleAssertThat(code)
             .hasLintViolations(
-                LintViolation(2, 15, "Missing spacing around \"{\""),
-                LintViolation(2, 26, "Missing spacing around \"}\""),
-                LintViolation(2, 47, "Missing spacing before \"{\""),
-                LintViolation(3, 13, "Missing spacing after \"{\""),
-                LintViolation(3, 31, "Missing spacing around \"{\""),
-                LintViolation(3, 40, "Missing spacing around \"}\""),
-                LintViolation(3, 61, "Missing spacing before \"{\""),
-                LintViolation(3, 63, "Missing spacing after \"}\""),
-                LintViolation(3, 63, "Missing spacing before \"}\""),
+                LintViolation(2, 15, "Missing spacing around '{'"),
+                LintViolation(2, 26, "Missing spacing around '}'"),
+                LintViolation(2, 47, "Missing spacing before '{'"),
+                LintViolation(3, 13, "Missing spacing after '{'"),
+                LintViolation(3, 31, "Missing spacing around '{'"),
+                LintViolation(3, 40, "Missing spacing around '}'"),
+                LintViolation(3, 61, "Missing spacing before '{'"),
+                LintViolation(3, 63, "Missing spacing after '}'"),
+                LintViolation(3, 63, "Missing spacing before '}'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -255,9 +255,9 @@ class SpacingAroundCurlyRuleTest {
             """.trimIndent()
         spacingAroundCurlyRuleAssertThat(code)
             .hasLintViolations(
-                LintViolation(1, 18, "Missing spacing before \"{\""),
-                LintViolation(1, 26, "Missing spacing before \"{\""),
-                LintViolation(1, 33, "Missing spacing before \"{\""),
+                LintViolation(1, 18, "Missing spacing before '{'"),
+                LintViolation(1, 26, "Missing spacing before '{'"),
+                LintViolation(1, 33, "Missing spacing before '{'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -274,7 +274,7 @@ class SpacingAroundCurlyRuleTest {
             val foo2 = l.groupBy { it }[key]
             """.trimIndent()
         spacingAroundCurlyRuleAssertThat(code)
-            .hasLintViolation(2, 27, "Unexpected space after \"}\"")
+            .hasLintViolation(2, 27, "Unexpected space after '}'")
             .isFormattedAs(formattedCode)
     }
 
@@ -291,7 +291,7 @@ class SpacingAroundCurlyRuleTest {
             val foo2 = l.groupBy { it }(key)
             """.trimIndent()
         spacingAroundCurlyRuleAssertThat(code)
-            .hasLintViolation(2, 27, "Unexpected space after \"}\"")
+            .hasLintViolation(2, 27, "Unexpected space after '}'")
             .isFormattedAs(formattedCode)
     }
 
@@ -308,7 +308,7 @@ class SpacingAroundCurlyRuleTest {
             val foo2 = object : Any() {}::class.java.classLoader
             """.trimIndent()
         spacingAroundCurlyRuleAssertThat(code)
-            .hasLintViolation(2, 28, "Unexpected space after \"}\"")
+            .hasLintViolation(2, 28, "Unexpected space after '}'")
             .isFormattedAs(formattedCode)
     }
 
@@ -328,7 +328,7 @@ class SpacingAroundCurlyRuleTest {
                 }
                 """.trimIndent()
             spacingAroundCurlyRuleAssertThat(code)
-                .hasLintViolation(2, 1, "Unexpected newline before \"{\"")
+                .hasLintViolation(2, 1, "Unexpected newline before '{'")
                 .isFormattedAs(formattedCode)
         }
 
@@ -350,7 +350,7 @@ class SpacingAroundCurlyRuleTest {
                 }
                 """.trimIndent()
             spacingAroundCurlyRuleAssertThat(code)
-                .hasLintViolation(3, 5, "Unexpected newline before \"{\"")
+                .hasLintViolation(3, 5, "Unexpected newline before '{'")
                 .isFormattedAs(formattedCode)
         }
 
@@ -368,7 +368,7 @@ class SpacingAroundCurlyRuleTest {
                 }
                 """.trimIndent()
             spacingAroundCurlyRuleAssertThat(code)
-                .hasLintViolation(2, 1, "Unexpected newline before \"{\"")
+                .hasLintViolation(2, 1, "Unexpected newline before '{'")
                 .isFormattedAs(formattedCode)
         }
 
@@ -390,8 +390,8 @@ class SpacingAroundCurlyRuleTest {
                 """.trimIndent()
             spacingAroundCurlyRuleAssertThat(code)
                 .hasLintViolations(
-                    LintViolation(2, 1, "Unexpected newline before \"{\""),
-                    LintViolation(4, 1, "Unexpected newline before \"{\""),
+                    LintViolation(2, 1, "Unexpected newline before '{'"),
+                    LintViolation(4, 1, "Unexpected newline before '{'"),
                 ).isFormattedAs(formattedCode)
         }
 
@@ -413,7 +413,7 @@ class SpacingAroundCurlyRuleTest {
                 }
                 """.trimIndent()
             spacingAroundCurlyRuleAssertThat(code)
-                .hasLintViolation(3, 5, "Unexpected newline before \"{\"")
+                .hasLintViolation(3, 5, "Unexpected newline before '{'")
                 .isFormattedAs(formattedCode)
         }
 
@@ -431,7 +431,7 @@ class SpacingAroundCurlyRuleTest {
                 }
                 """.trimIndent()
             spacingAroundCurlyRuleAssertThat(code)
-                .hasLintViolation(2, 1, "Unexpected newline before \"{\"")
+                .hasLintViolation(2, 1, "Unexpected newline before '{'")
                 .isFormattedAs(formattedCode)
         }
     }
@@ -447,7 +447,7 @@ class SpacingAroundCurlyRuleTest {
             class A { private val shouldEjectBlock = block@{ (pathProgress ?: return@block false) >= 0.85 } }
             """.trimIndent()
         spacingAroundCurlyRuleAssertThat(code)
-            .hasLintViolation(1, 49, "Unexpected space before \"{\"")
+            .hasLintViolation(1, 49, "Unexpected space before '{'")
             .isFormattedAs(formattedCode)
     }
 
@@ -483,8 +483,8 @@ class SpacingAroundCurlyRuleTest {
             """.trimIndent()
         spacingAroundCurlyRuleAssertThat(code)
             .hasLintViolations(
-                LintViolation(2, 1, "Unexpected newline before \"{\""),
-                LintViolation(5, 1, "Unexpected newline before \"{\""),
+                LintViolation(2, 1, "Unexpected newline before '{'"),
+                LintViolation(5, 1, "Unexpected newline before '{'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -508,8 +508,8 @@ class SpacingAroundCurlyRuleTest {
             """.trimIndent()
         spacingAroundCurlyRuleAssertThat(code)
             .hasLintViolations(
-                LintViolation(2, 1, "Unexpected newline before \"{\""),
-                LintViolation(5, 1, "Unexpected newline before \"{\""),
+                LintViolation(2, 1, "Unexpected newline before '{'"),
+                LintViolation(5, 1, "Unexpected newline before '{'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -535,7 +535,7 @@ class SpacingAroundCurlyRuleTest {
                 }
                 """.trimIndent()
             spacingAroundCurlyRuleAssertThat(code)
-                .hasLintViolation(4, 1, "Unexpected newline before \"{\"")
+                .hasLintViolation(4, 1, "Unexpected newline before '{'")
                 .isFormattedAs(formattedCode)
         }
 
@@ -559,7 +559,7 @@ class SpacingAroundCurlyRuleTest {
                 }
                 """.trimIndent()
             spacingAroundCurlyRuleAssertThat(code)
-                .hasLintViolation(4, 1, "Unexpected newline before \"{\"")
+                .hasLintViolation(4, 1, "Unexpected newline before '{'")
                 .isFormattedAs(formattedCode)
         }
 
@@ -581,7 +581,7 @@ class SpacingAroundCurlyRuleTest {
                 }
                 """.trimIndent()
             spacingAroundCurlyRuleAssertThat(code)
-                .hasLintViolation(3, 1, "Unexpected newline before \"{\"")
+                .hasLintViolation(3, 1, "Unexpected newline before '{'")
                 .isFormattedAs(formattedCode)
         }
     }

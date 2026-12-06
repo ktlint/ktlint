@@ -51,7 +51,8 @@ class HtmlReporterTest {
             }
             h3 {
                 font-size: 12pt;
-            }</style>
+            }
+            </style>
             </head>
             <body>
             <p>Congratulations, no issues found!</p>
@@ -87,7 +88,8 @@ class HtmlReporterTest {
             }
             h3 {
                 font-size: 12pt;
-            }</style>
+            }
+            </style>
             </head>
             <body>
             <h1>Overview</h1>
@@ -134,7 +136,8 @@ class HtmlReporterTest {
             }
             h3 {
                 font-size: 12pt;
-            }</style>
+            }
+            </style>
             </head>
             <body>
             <h1>Overview</h1>
@@ -183,7 +186,8 @@ class HtmlReporterTest {
             }
             h3 {
                 font-size: 12pt;
-            }</style>
+            }
+            </style>
             </head>
             <body>
             <h1>Overview</h1>

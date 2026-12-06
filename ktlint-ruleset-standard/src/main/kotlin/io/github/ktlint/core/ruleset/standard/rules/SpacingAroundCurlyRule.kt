@@ -81,20 +81,20 @@ public class SpacingAroundCurlyRule :
                 }
             when {
                 !spacingBefore && !spacingAfter -> {
-                    emit(node.startOffset, "Missing spacing around \"${node.text}\"") {
+                    emit(node.startOffset, "Missing spacing around '${node.text}'") {
                         node.upsertWhitespaceBeforeMe(" ")
                         node.upsertWhitespaceAfterMe(" ")
                     }
                 }
 
                 !spacingBefore -> {
-                    emit(node.startOffset, "Missing spacing before \"${node.text}\"") {
+                    emit(node.startOffset, "Missing spacing before '${node.text}'") {
                         node.upsertWhitespaceBeforeMe(" ")
                     }
                 }
 
                 !spacingAfter -> {
-                    emit(node.startOffset + 1, "Missing spacing after \"${node.text}\"") {
+                    emit(node.startOffset + 1, "Missing spacing after '${node.text}'") {
                         node.upsertWhitespaceAfterMe(" ")
                     }
                 }
@@ -119,13 +119,13 @@ public class SpacingAroundCurlyRule :
             .takeIf { it.isWhiteSpaceWithoutNewline }
             ?.takeIf { it.prevLeaf?.elementType == LPAR || it.prevLeaf?.elementType == AT }
             ?.let { whitespace ->
-                emit(startOffset, "Unexpected space before \"$text\"") { whitespace.remove() }
+                emit(startOffset, "Unexpected space before '$text'") { whitespace.remove() }
             }
         prevLeaf
             ?.takeIf { prevLeaf.isWhiteSpaceWithNewline }
             ?.takeIf { parent?.elementType == CLASS_BODY || parent?.elementType == BLOCK }
             ?.let { whitespace ->
-                emit(startOffset, "Unexpected newline before \"$text\"") {
+                emit(startOffset, "Unexpected newline before '$text'") {
                     if (whitespace.isPrecededByComment()) {
                         // All consecutive whitespaces and comments preceding the curly have to be moved after the curly brace
                         whitespace
@@ -155,7 +155,7 @@ public class SpacingAroundCurlyRule :
             .takeIf { it.isWhiteSpaceWithoutNewline }
             ?.takeIf { it.nextLeaf.shouldNotToBeSeparatedBySpace() }
             ?.let { leaf ->
-                emit(startOffset, "Unexpected space after \"$text\"") { leaf.remove() }
+                emit(startOffset, "Unexpected space after '$text'") { leaf.remove() }
             }
         return Pair(spacingBefore, spacingAfter)
     }

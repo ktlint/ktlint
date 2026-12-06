@@ -584,7 +584,7 @@ class SimpleCLITest {
                         .apply {
                             assertErrorExitCode()
                             assertThat(normalOutput)
-                                .containsLineMatching(Regex(".*\\(cannot be auto-corrected\\) \\(standard:filename\\).*"))
+                                .containsLineMatching(Regex(""".*\(cannot be auto-corrected\) \(standard:filename\).*"""))
                         }.assertAll()
                 }
         }
@@ -603,7 +603,7 @@ class SimpleCLITest {
                         .apply {
                             assertNormalExitCode()
                             assertThat(normalOutput)
-                                .doesNotContainLineMatching(Regex(".*\\(cannot be auto-corrected\\) \\(standard:filename\\).*"))
+                                .doesNotContainLineMatching(Regex(""".*\(cannot be auto-corrected\) \(standard:filename\).*"""))
                         }.assertAll()
                 }
         }

@@ -28,9 +28,9 @@ class ChainWrappingRuleTest {
             """.trimIndent()
         chainWrappingRuleAssertThat(code)
             .hasLintViolations(
-                LintViolation(1, 26, "Line must not end with \".\""),
-                LintViolation(2, 24, "Line must not end with \".\""),
-                LintViolation(3, 32, "Line must not end with \"?.\""),
+                LintViolation(1, 26, "Line must not end with '.'"),
+                LintViolation(2, 24, "Line must not end with '.'"),
+                LintViolation(3, 32, "Line must not end with '?.'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -47,7 +47,7 @@ class ChainWrappingRuleTest {
                 ?: bar
             """.trimIndent()
         chainWrappingRuleAssertThat(code)
-            .hasLintViolation(1, 20, "Line must not end with \"?:\"")
+            .hasLintViolation(1, 20, "Line must not end with '?:'")
             .isFormattedAs(formattedCode)
     }
 
@@ -67,7 +67,7 @@ class ChainWrappingRuleTest {
                 $operator 2)
             """.trimIndent()
         chainWrappingRuleAssertThat(code)
-            .hasLintViolation(9, 5, "Line must not begin with \"$operator\"")
+            .hasLintViolation(9, 5, "Line must not begin with '$operator'")
     }
 
     @Test
@@ -88,8 +88,8 @@ class ChainWrappingRuleTest {
             """.trimIndent()
         chainWrappingRuleAssertThat(code)
             .hasLintViolations(
-                LintViolation(2, 5, "Line must not begin with \"&&\""),
-                LintViolation(4, 5, "Line must not begin with \"||\""),
+                LintViolation(2, 5, "Line must not begin with '&&'"),
+                LintViolation(4, 5, "Line must not begin with '||'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -225,11 +225,11 @@ class ChainWrappingRuleTest {
             """.trimIndent()
         chainWrappingRuleAssertThat(code)
             .hasLintViolations(
-                LintViolation(3, 9, "Line must not begin with \"&&\""),
-                LintViolation(7, 9, "Line must not begin with \"&&\""),
-                LintViolation(8, 18, "Line must not end with \".\""),
-                LintViolation(10, 14, "Line must not end with \".\""),
-                LintViolation(13, 14, "Line must not end with \".\""),
+                LintViolation(3, 9, "Line must not begin with '&&'"),
+                LintViolation(7, 9, "Line must not begin with '&&'"),
+                LintViolation(8, 18, "Line must not end with '.'"),
+                LintViolation(10, 14, "Line must not end with '.'"),
+                LintViolation(13, 14, "Line must not end with '.'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -280,7 +280,7 @@ class ChainWrappingRuleTest {
             }
             """.trimIndent()
         chainWrappingRuleAssertThat(code)
-            .hasLintViolation(5, 13, "Line must not begin with \"&&\"")
+            .hasLintViolation(5, 13, "Line must not begin with '&&'")
             .isFormattedAs(formattedCode)
     }
 
@@ -309,7 +309,7 @@ class ChainWrappingRuleTest {
                 """.trimIndent()
             chainWrappingRuleAssertThat(code)
                 .addAdditionalRuleProvider { MultilineExpressionWrappingRule() }
-                .hasLintViolation(3, 13, "Line must not begin with \"&&\"")
+                .hasLintViolation(3, 13, "Line must not begin with '&&'")
                 .isFormattedAs(formattedCode)
         }
 
@@ -336,7 +336,7 @@ class ChainWrappingRuleTest {
                 """.trimIndent()
             chainWrappingRuleAssertThat(code)
                 .addAdditionalRuleProvider { MultilineExpressionWrappingRule() }
-                .hasLintViolation(3, 13, "Line must not begin with \"&&\"")
+                .hasLintViolation(3, 13, "Line must not begin with '&&'")
                 .isFormattedAs(formattedCode)
         }
     }
@@ -370,7 +370,7 @@ class ChainWrappingRuleTest {
             """.trimIndent()
         chainWrappingRuleAssertThat(code)
             .addAdditionalRuleProvider { ChainMethodContinuationRule() }
-            .hasLintViolation(3, 9, "Line must not end with \".\"")
+            .hasLintViolation(3, 9, "Line must not end with '.'")
             .isFormattedAs(formattedCode)
     }
 }

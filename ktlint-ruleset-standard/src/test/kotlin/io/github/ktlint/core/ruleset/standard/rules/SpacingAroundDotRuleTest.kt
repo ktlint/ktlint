@@ -18,7 +18,7 @@ class SpacingAroundDotRuleTest {
             fun String.foo() = "foo . "
             """.trimIndent()
         spacingAroundDotRuleAssertThat(code)
-            .hasLintViolation(1, 11, "Unexpected spacing before \".\"")
+            .hasLintViolation(1, 11, "Unexpected spacing before '.'")
             .isFormattedAs(formattedCode)
     }
 
@@ -33,7 +33,7 @@ class SpacingAroundDotRuleTest {
             fun String.foo() = "foo . "
             """.trimIndent()
         spacingAroundDotRuleAssertThat(code)
-            .hasLintViolation(1, 12, "Unexpected spacing after \".\"")
+            .hasLintViolation(1, 12, "Unexpected spacing after '.'")
             .isFormattedAs(formattedCode)
     }
 
@@ -49,8 +49,8 @@ class SpacingAroundDotRuleTest {
             """.trimIndent()
         spacingAroundDotRuleAssertThat(code)
             .hasLintViolations(
-                LintViolation(1, 11, "Unexpected spacing before \".\""),
-                LintViolation(1, 13, "Unexpected spacing after \".\""),
+                LintViolation(1, 11, "Unexpected spacing before '.'"),
+                LintViolation(1, 13, "Unexpected spacing after '.'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -75,7 +75,7 @@ class SpacingAroundDotRuleTest {
             val foo = (2..10).map { it * 2 }.toSet()
             """.trimIndent()
         spacingAroundDotRuleAssertThat(code)
-            .hasLintViolation(1, 18, "Unexpected spacing before \".\"")
+            .hasLintViolation(1, 18, "Unexpected spacing before '.'")
             .isFormattedAs(formattedCode)
     }
 
@@ -101,9 +101,9 @@ class SpacingAroundDotRuleTest {
             """.trimIndent()
         spacingAroundDotRuleAssertThat(code)
             .hasLintViolations(
-                LintViolation(1, 22, "Unexpected spacing after \".\""),
-                LintViolation(3, 6, "Unexpected spacing after \".\""),
-                LintViolation(6, 6, "Unexpected spacing after \".\""),
+                LintViolation(1, 22, "Unexpected spacing after '.'"),
+                LintViolation(3, 6, "Unexpected spacing after '.'"),
+                LintViolation(6, 6, "Unexpected spacing after '.'"),
             ).isFormattedAs(formattedCode)
     }
 

@@ -31,9 +31,9 @@ class StringTemplateRuleTest {
             """.trimIndent()
         stringTemplateRuleAssertThat(code)
             .hasLintViolations(
-                LintViolation(1, 28, "Redundant \".toString()\" call in string template"),
-                LintViolation(2, 27, "Redundant \".toString()\" call in string template"),
-                LintViolation(5, 78, "Redundant \".toString()\" call in string template"),
+                LintViolation(1, 28, "Redundant '.toString()' call in string template"),
+                LintViolation(2, 27, "Redundant '.toString()' call in string template"),
+                LintViolation(5, 78, "Redundant '.toString()' call in string template"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -48,7 +48,7 @@ class StringTemplateRuleTest {
             val foo = "$foo"
             """.trimIndent()
         stringTemplateRuleAssertThat(code)
-            .hasLintViolation(1, 17, "Redundant \".toString()\" call in string template")
+            .hasLintViolation(1, 17, "Redundant '.toString()' call in string template")
             .isFormattedAs(formattedCode)
     }
 
@@ -324,7 +324,7 @@ class StringTemplateRuleTest {
             """.trimIndent()
         stringTemplateRuleAssertThat(code)
             .addAdditionalRuleProvider { NoUnusedImportsRule() }
-            .hasLintViolation(3, 21, "Redundant \".toString()\" call in string template")
+            .hasLintViolation(3, 21, "Redundant '.toString()' call in string template")
             .isFormattedAs(formattedCode)
     }
 
