@@ -5,6 +5,7 @@ import com.intellij.lang.FileASTNode
 import io.github.ktlint.core.rule.engine.api.Code
 import io.github.ktlint.core.rule.engine.api.KtLintRuleEngine
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ANNOTATION_ENTRY
+import io.github.ktlint.core.rule.engine.core.api.ElementType.BLOCK
 import io.github.ktlint.core.rule.engine.core.api.ElementType.CLASS
 import io.github.ktlint.core.rule.engine.core.api.ElementType.CLASS_BODY
 import io.github.ktlint.core.rule.engine.core.api.ElementType.CLASS_KEYWORD
@@ -14,6 +15,7 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.FILE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.FUN
 import io.github.ktlint.core.rule.engine.core.api.ElementType.FUN_KEYWORD
 import io.github.ktlint.core.rule.engine.core.api.ElementType.IDENTIFIER
+import io.github.ktlint.core.rule.engine.core.api.ElementType.LAMBDA_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.LBRACE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.LPAR
 import io.github.ktlint.core.rule.engine.core.api.ElementType.MODIFIER_LIST
@@ -29,6 +31,8 @@ import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatNoException
 import org.assertj.core.api.Assertions.entry
 import org.jetbrains.kotlin.psi.KtAnnotated
+import org.jetbrains.kotlin.psi.KtBlockExpression
+import org.jetbrains.kotlin.psi.KtLambdaExpression
 import org.jetbrains.kotlin.psi.psiUtil.leaves
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
@@ -1153,6 +1157,24 @@ class ASTNodeExtensionTest {
         assertThat(actual.isPsiType<KtAnnotated>()).isTrue()
         assertThat(actual.findChildByType(CLASS_KEYWORD)!!.isPsiType<KtAnnotated>()).isFalse()
         assertThat(actual.findChildByType(IDENTIFIER)!!.isPsiType<KtAnnotated>()).isFalse()
+    }
+
+    @Test
+    fun `Issue 3510 - Given a function with a block body containing a lambda then the block and lambda are not derived from KtAnnotated`() {
+        val code =
+            """
+            fun foo() {
+                bar { }
+            }
+            """.trimIndent()
+
+        val actual = transformCodeToAST(code)
+
+        assertThat(actual.findChildByTypeRecursively(BLOCK)!!.isKtAnnotated).isFalse()
+        assertThat(actual.findChildByTypeRecursively(LAMBDA_EXPRESSION)!!.isKtAnnotated).isFalse()
+
+        assertThat(actual.findChildByTypeRecursively(BLOCK)!!.isPsiType<KtBlockExpression>()).isTrue()
+        assertThat(actual.findChildByTypeRecursively(LAMBDA_EXPRESSION)!!.isPsiType<KtLambdaExpression>()).isTrue()
     }
 
     @Nested

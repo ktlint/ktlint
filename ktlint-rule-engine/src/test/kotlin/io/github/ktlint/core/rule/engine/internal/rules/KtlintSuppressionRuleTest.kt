@@ -957,6 +957,34 @@ class KtlintSuppressionRuleTest {
     }
 
     @Test
+    fun `Issue 3510 - Given a pair of matching ktlint directives in block comments inside a nested block of a function body then do not throw an exception`() {
+        val code =
+            """
+            fun foo(x: Int) {
+                if (x < 1) {
+                    /* ktlint-disable standard:no-multi-spaces */
+                    println(x  or 1)
+                    /* ktlint-enable standard:no-multi-spaces */
+                }
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            fun foo(x: Int) {
+                @Suppress("ktlint:standard:no-multi-spaces")
+                if (x < 1) {
+                    println(x  or 1)
+                }
+            }
+            """.trimIndent()
+        ktlintSuppressionRuleAssertThat(code)
+            .hasLintViolations(
+                LintViolation(3, 12, "Directive 'ktlint-disable' is deprecated. Replace with @Suppress annotation"),
+                LintViolation(5, 12, "Directive 'ktlint-enable' is obsolete after migrating to suppress annotations"),
+            ).isFormattedAs(formattedCode)
+    }
+
+    @Test
     fun `Given a pair of matching ktlint directives in block comments as siblings in same parent node`() {
         val code =
             """

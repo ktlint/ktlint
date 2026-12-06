@@ -10,6 +10,7 @@ import com.intellij.psi.impl.source.tree.LeafPsiElement
 import com.intellij.psi.impl.source.tree.PsiWhiteSpaceImpl
 import com.intellij.psi.tree.IElementType
 import com.intellij.psi.tree.IFileElementType
+import com.intellij.psi.tree.ILazyParseableElementTypeBase
 import com.intellij.psi.tree.TokenSet
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ANNOTATED_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ANNOTATION_ENTRY
@@ -686,11 +687,13 @@ public fun ASTNode.dummyPsiElement(): PsiElement =
         .getOrPut(elementType) {
             // Create a dummy Psi element based on the current node, so that we can store the Psi Type for this ElementType.
             // Creating this cache entry once per elementType is cheaper than accessing the psi for every node.
+            // Nodes of lazy parseable element types (for example BLOCK and LAMBDA_EXPRESSION) are both an ASTNode and a PsiElement.
             when (elementType) {
                 is IFileElementType -> createDummyKtFile()
                 is KtKeywordToken -> this as PsiElement
                 is KtNodeType -> (elementType as KtNodeType).createPsi(this)
                 is KtToken -> this as PsiElement
+                is ILazyParseableElementTypeBase -> this as PsiElement
                 else -> throw NotImplementedError("Cannot create dummy psi for $elementType (${elementType::class})")
             }
         }
