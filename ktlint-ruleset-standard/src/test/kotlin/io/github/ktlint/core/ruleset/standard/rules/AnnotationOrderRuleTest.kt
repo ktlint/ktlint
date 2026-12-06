@@ -901,6 +901,19 @@ class AnnotationOrderRuleTest {
             .isFormattedAs(formattedCode)
     }
 
+    @Test
+    fun `Given some annotations with an EOL comment on a separate line in between then do not throw exception`() {
+        val code =
+            """
+            @Alpha
+            // Comment
+            @Beta
+            fun foo() {}
+            """.trimIndent()
+        annotationOrderRuleAssertThat(code)
+            .hasLintViolationWithoutAutoCorrect(2, 1, "Unexpected EOL_COMMENT '// Comment' found before annotation '@Beta'")
+    }
+
     @KtlintDocumentationTest
     fun `Given multiple annotation groups without use-site target and the annotations in all groups are sorted correctly then emit no violation`() {
         val code =

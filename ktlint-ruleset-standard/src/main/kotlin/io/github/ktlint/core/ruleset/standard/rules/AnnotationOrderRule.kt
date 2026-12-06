@@ -236,13 +236,18 @@ public class AnnotationOrderRule :
         sortedAnnotationLines: List<List<ASTNode>>,
     ) {
         require(elementType in ANNOTATION_CONTAINER)
-        val (violationOffset, violationMessage) = violationOffsetAndMessage(annotationLines, sortedAnnotationLines)
-        if (shouldNotAutocorrectOrdering(annotationLines, this)) {
+        val (violationOffset, violationMessage, canBeAutocorrected) = violationOffsetAndMessage(annotationLines, sortedAnnotationLines)
+        if (!canBeAutocorrected || shouldNotAutocorrectOrdering(annotationLines, this)) {
             // Do not try to autocorrect situations like below:
             //    @Beta
             //    @Alpha fun foo()  {}
             // or
             //    @Beta @Alpha // Alpha comment
+            //    fun foo()  {}
+            // or
+            //    @Alpha
+            //    // comment
+            //    @Beta
             //    fun foo()  {}
             emit(violationOffset, violationMessage)
         } else {
@@ -301,7 +306,7 @@ public class AnnotationOrderRule :
     private fun violationOffsetAndMessage(
         annotationLines: List<List<ASTNode>>,
         sortedAnnotationLines: List<List<ASTNode>>,
-    ): Pair<Int, String> =
+    ): ViolationDetails =
         firstUnmatchedAnnotations(annotationLines, sortedAnnotationLines)
             ?.let { (currentFirstAnnotation, sortedFirstAnnotation) ->
                 val currentAnnotationGroup = currentFirstAnnotation.annotationGroup()
@@ -309,7 +314,7 @@ public class AnnotationOrderRule :
                 when {
                     currentAnnotationGroup == GROUPED_ANNOTATION_NO_USE_SITE_TARGET &&
                         sortedAnnotationGroup == ANNOTATION_ENTRY_NO_USE_SITE_TARGET -> {
-                        Pair(
+                        ViolationDetails(
                             currentFirstAnnotation.startOffset,
                             "Grouped annotation '${currentFirstAnnotation.shortenedText()}' should be sorted after all annotations without use-site target",
                         )
@@ -317,7 +322,7 @@ public class AnnotationOrderRule :
 
                     currentAnnotationGroup == ANNOTATION_WITH_USE_SITE_TARGET &&
                         sortedAnnotationGroup == ANNOTATION_ENTRY_NO_USE_SITE_TARGET -> {
-                        Pair(
+                        ViolationDetails(
                             currentFirstAnnotation.startOffset,
                             "Annotation with use-site target '${currentFirstAnnotation.shortenedText()}' should be sorted after all annotations without use-site target",
                         )
@@ -325,9 +330,17 @@ public class AnnotationOrderRule :
 
                     currentAnnotationGroup == ANNOTATION_WITH_USE_SITE_TARGET &&
                         sortedAnnotationGroup == GROUPED_ANNOTATION_NO_USE_SITE_TARGET -> {
-                        Pair(
+                        ViolationDetails(
                             currentFirstAnnotation.startOffset,
                             "Annotation with use-site target '${currentFirstAnnotation.shortenedText()}' should be sorted after all grouped annotations without use-site target",
+                        )
+                    }
+
+                    currentAnnotationGroup == NO_ANNOTATION && sortedAnnotationGroup != NO_ANNOTATION -> {
+                        ViolationDetails(
+                            currentFirstAnnotation.startOffset,
+                            "Unexpected ${currentFirstAnnotation.elementType} '${currentFirstAnnotation.shortenedText()}' found before annotation '${sortedFirstAnnotation.shortenedText()}'",
+                            canBeAutocorrected = false,
                         )
                     }
 
@@ -336,7 +349,7 @@ public class AnnotationOrderRule :
                         if (!currentFirstAnnotation.isGroupedAnnotationWithUnsortedAnnotationEntries() &&
                             !sortedFirstAnnotation.isGroupedAnnotationWithUnsortedAnnotationEntries()
                         ) {
-                            Pair(
+                            ViolationDetails(
                                 currentFirstAnnotation.startOffset,
                                 "Grouped annotation '${currentFirstAnnotation.shortenedText()}' should be sorted after ${sortedFirstAnnotation.shortenedText()}",
                             )
@@ -346,7 +359,7 @@ public class AnnotationOrderRule :
                     }
 
                     currentFirstAnnotation.elementType == ANNOTATION_ENTRY && sortedFirstAnnotation.elementType == ANNOTATION_ENTRY -> {
-                        Pair(
+                        ViolationDetails(
                             currentFirstAnnotation.startOffset,
                             "Annotation '${currentFirstAnnotation.text}' should be sorted after '${sortedFirstAnnotation.text}'" +
                                 customAnnotationOrderAppendix(currentFirstAnnotation, sortedFirstAnnotation),
@@ -366,15 +379,12 @@ public class AnnotationOrderRule :
         annotationLines: List<List<ASTNode>>,
         sortedAnnotationLines: List<List<ASTNode>>,
     ): Pair<ASTNode, ASTNode>? {
-        val currentAnnotationOrder = annotationLines.filterAnnotationAndAnnotationEntries()
-        val sortedAnnotationOrder = sortedAnnotationLines.filterAnnotationAndAnnotationEntries()
+        val currentAnnotationOrder = annotationLines.flatten()
+        val sortedAnnotationOrder = sortedAnnotationLines.flatten()
         return currentAnnotationOrder
             .zip(sortedAnnotationOrder)
             .firstOrNull { (first, second) -> first.text != second.text }
     }
-
-    private fun List<List<ASTNode>>.filterAnnotationAndAnnotationEntries(): List<ASTNode> =
-        flatMap { line -> line.filter { it.elementType == ANNOTATION || it.elementType == ANNOTATION_ENTRY } }
 
     private fun ASTNode.shortenedText() =
         text
@@ -389,7 +399,7 @@ public class AnnotationOrderRule :
                 }
             }
 
-    private fun List<List<ASTNode>>.violationOffsetAndMessageForGroupedAnnotationWithIncorrectSortOrder(): Pair<Int, String> =
+    private fun List<List<ASTNode>>.violationOffsetAndMessageForGroupedAnnotationWithIncorrectSortOrder(): ViolationDetails =
         // When lines are in the correct order but an annotation group with an incorrect sort order is found. Report a violation for the
         // first annotation entry inside the first grouped annotation that is not correctly sorted.
         asSequence()
@@ -399,7 +409,7 @@ public class AnnotationOrderRule :
                     .findFirstUnsortedAnnotationEntryInAnnotation()
                     ?.let { Triple(node, it.first, it.second) }
             }.let { (firstAnnotationWithUnsortedAnnotationEntry, firstUnsortedAnnotationEntry, firstSortedAnnotationEntry) ->
-                Pair(
+                ViolationDetails(
                     firstUnsortedAnnotationEntry.startOffset,
                     "Annotation '${firstUnsortedAnnotationEntry.annotationDescription()}' in the annotation group " +
                         "'${firstAnnotationWithUnsortedAnnotationEntry.shortenedText()}' should be sorted alphabetically" +
@@ -447,6 +457,8 @@ public class AnnotationOrderRule :
         ANNOTATION_WITH_USE_SITE_TARGET(3),
         NO_ANNOTATION(4),
     }
+
+    private data class ViolationDetails(val startOffset: Int, val message: String, val canBeAutocorrected: Boolean = true)
 
     private companion object {
         val ANNOTATION_CONTAINER = listOf(ANNOTATED_EXPRESSION, FILE_ANNOTATION_LIST, MODIFIER_LIST)
