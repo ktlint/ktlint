@@ -50,7 +50,7 @@ public class ModifierOrderRule : StandardRule("modifier-order") {
                     .let { squashedAnnotations ->
                         emit(
                             node.startOffset,
-                            "Incorrect modifier order (should be \"$squashedAnnotations\")",
+                            "Incorrect modifier order (should be '$squashedAnnotations')",
                         ) { autocorrect = true }
                     }
                 if (autocorrect) {

@@ -18,7 +18,7 @@ public class NoBlankLineBeforeRbraceRule : StandardRule("no-blank-line-before-rb
         ) {
             val split = node.text.split("\n")
             if (split.size > 2) {
-                emit(node.startOffset + split[0].length + split[1].length + 1, "Unexpected blank line(s) before \"}\"") {
+                emit(node.startOffset + split[0].length + split[1].length + 1, "Unexpected blank line(s) before '}'") {
                     node.replaceTextWith("${split.first()}\n${split.last()}")
                 }
             }

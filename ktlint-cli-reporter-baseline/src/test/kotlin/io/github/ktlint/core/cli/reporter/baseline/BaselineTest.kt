@@ -132,7 +132,7 @@ class BaselineTest {
                 .withMessage("Unable to parse baseline file: $path")
                 .withCauseInstanceOf(SAXParseException::class.java)
                 .havingCause()
-                .withMessage("The element type \"file\" must be terminated by the matching end-tag \"</file>\".")
+                .withMessage("""The element type "file" must be terminated by the matching end-tag "</file>".""")
         }
 
         @Test

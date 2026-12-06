@@ -17,6 +17,8 @@ detekt {
         fileTree(rootDir) {
             include("**/src/main/kotlin/**/*.kt", "**/src/test/kotlin/**/*.kt", "**/*.kts")
             exclude("**/build/**")
+            // TODO: Enable Detekt again for Claude worktree once all problems with 2.0.0-ALPHA.7 in master have been fixed
+            exclude(".claude/worktrees**")
         },
     )
     // Grandfathers all violations that exist at the time detekt was introduced, so `detekt` only fails on issues in

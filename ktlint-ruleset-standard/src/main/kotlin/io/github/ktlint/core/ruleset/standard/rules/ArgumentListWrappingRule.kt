@@ -222,9 +222,9 @@ public class ArgumentListWrappingRule :
 
     private fun errorMessage(node: ASTNode) =
         when (node.elementType) {
-            LPAR -> """Unnecessary newline before "(""""
+            LPAR -> "Unnecessary newline before '('"
             VALUE_ARGUMENT -> "Argument should be on a separate line (unless all arguments can fit a single line)"
-            RPAR -> """Missing newline before ")""""
+            RPAR -> "Missing newline before ')'"
             else -> throw UnsupportedOperationException()
         }
 

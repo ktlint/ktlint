@@ -5853,7 +5853,7 @@ internal class IndentationRuleTest {
             """.trimIndent()
         indentationRuleAssertThat(code)
             .addAdditionalRuleProvider { ChainWrappingRule() }
-            .hasLintViolationForAdditionalRule(3, 9, "Line must not begin with \"||\"")
+            .hasLintViolationForAdditionalRule(3, 9, "Line must not begin with '||'")
             .isFormattedAs(formattedCode)
     }
 
@@ -6289,33 +6289,6 @@ internal class IndentationRuleTest {
 
             indentationRuleAssertThat(code).hasNoLintViolations()
         }
-    }
-
-    @Disabled
-    @Test
-    fun `Given a multiline grouped annotation then indent the annotation entries in the group`() {
-        val code =
-            """
-            @[
-            Foo
-                    Bar
-            ]
-            fun foo() {}
-            """.trimIndent()
-        val formattedCode =
-            """
-            @[
-                Foo
-                Bar
-            ]
-            fun foo() {}
-            """.trimIndent()
-
-        indentationRuleAssertThat(code)
-            .hasLintViolations(
-                LintViolation(2, 1, "Unexpected indentation (0) (should be 4)"),
-                LintViolation(2, 8, "Unexpected indentation (12) (should be 4)"),
-            ).isFormattedAs(formattedCode)
     }
 
     private companion object {

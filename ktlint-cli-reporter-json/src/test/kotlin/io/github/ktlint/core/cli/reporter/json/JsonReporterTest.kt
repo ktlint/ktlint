@@ -83,8 +83,14 @@ class JsonReporterTest {
         val out = ByteArrayOutputStream()
         val reporter = JsonReporter(PrintStream(out, true))
         reporter.onLintError(
-            "src\\main\\all\\corrected.kt",
-            KtlintCliError(4, 7, "rule-7", "\\n\n\r\t\"", LINT_CAN_BE_AUTOCORRECTED),
+            """src\main\all\corrected.kt""",
+            KtlintCliError(
+                4,
+                7,
+                "rule-7",
+                """${'\\'}n${'\n'}${'\r'}${'\t'}${'"'}""",
+                LINT_CAN_BE_AUTOCORRECTED,
+            ),
         )
         reporter.afterAll()
         assertThat(String(out.toByteArray())).isEqualTo(

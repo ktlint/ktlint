@@ -46,7 +46,7 @@ public class SpacingAroundColonRule : StandardRule("colon-spacing") {
         prevLeaf
             ?.takeIf { it.isWhiteSpaceWithNewline }
             ?.let { prevLeaf ->
-                emit(prevLeaf.startOffset, "Unexpected newline before \":\"") {
+                emit(prevLeaf.startOffset, "Unexpected newline before ':'") {
                     val parentType = parent?.elementType
                     when {
                         parentType == PROPERTY || parentType == FUN -> {
@@ -123,13 +123,13 @@ public class SpacingAroundColonRule : StandardRule("colon-spacing") {
 
     private fun ASTNode.removeUnexpectedSpacingAround() {
         if (prevSibling.isWhiteSpaceWithoutNewline && noSpacingBefore) {
-            emit(startOffset, "Unexpected spacing before \":\"") {
+            emit(startOffset, "Unexpected spacing before ':'") {
                 prevSibling
                     ?.remove()
             }
         }
         if (nextSibling.isWhiteSpaceWithoutNewline && spacingAfter) {
-            emit(startOffset, "Unexpected spacing after \":\"") {
+            emit(startOffset, "Unexpected spacing after ':'") {
                 nextSibling
                     ?.remove()
             }
@@ -141,20 +141,20 @@ public class SpacingAroundColonRule : StandardRule("colon-spacing") {
         val missingSpacingAfter = !nextSibling.isWhiteSpace && noSpacingAfter
         when {
             missingSpacingBefore && missingSpacingAfter -> {
-                emit(startOffset, "Missing spacing around \":\"") {
+                emit(startOffset, "Missing spacing around ':'") {
                     upsertWhitespaceBeforeMe(" ")
                     upsertWhitespaceAfterMe(" ")
                 }
             }
 
             missingSpacingBefore -> {
-                emit(startOffset, "Missing spacing before \":\"") {
+                emit(startOffset, "Missing spacing before ':'") {
                     upsertWhitespaceBeforeMe(" ")
                 }
             }
 
             missingSpacingAfter -> {
-                emit(startOffset + 1, "Missing spacing after \":\"") {
+                emit(startOffset + 1, "Missing spacing after ':'") {
                     upsertWhitespaceAfterMe(" ")
                 }
             }

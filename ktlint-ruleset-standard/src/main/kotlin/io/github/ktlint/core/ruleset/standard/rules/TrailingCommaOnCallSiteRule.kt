@@ -101,7 +101,7 @@ public class TrailingCommaOnCallSiteRule :
         when (trailingCommaState) {
             TrailingCommaState.EXISTS -> {
                 if (!isTrailingCommaAllowed) {
-                    emit(trailingCommaNode!!.startOffset, "Unnecessary trailing comma before \"${this.text}\"") {
+                    emit(trailingCommaNode!!.startOffset, "Unnecessary trailing comma before '${this.text}'") {
                         trailingCommaNode.remove()
                     }
                 }
@@ -110,7 +110,7 @@ public class TrailingCommaOnCallSiteRule :
             TrailingCommaState.MISSING -> {
                 if (isTrailingCommaAllowed) {
                     val prevNode = prevCodeLeaf!!
-                    emit(prevNode.startOffset + prevNode.textLength, "Missing trailing comma before \"${this.text}\"") {
+                    emit(prevNode.startOffset + prevNode.textLength, "Missing trailing comma before '${this.text}'") {
                         prevCodeSibling
                             ?.nextSibling
                             ?.let { before ->
@@ -121,7 +121,7 @@ public class TrailingCommaOnCallSiteRule :
             }
 
             TrailingCommaState.REDUNDANT -> {
-                emit(trailingCommaNode!!.startOffset, "Unnecessary trailing comma before \"${this.text}\"") {
+                emit(trailingCommaNode!!.startOffset, "Unnecessary trailing comma before '${this.text}'") {
                     trailingCommaNode.remove()
                 }
             }
