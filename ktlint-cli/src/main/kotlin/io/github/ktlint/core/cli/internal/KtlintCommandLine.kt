@@ -272,6 +272,12 @@ internal class KtlintCommandLine : CliktCommand(name = "ktlint") {
             Baseline(status = Baseline.Status.DISABLED)
         } else {
             loadBaseline(baselinePath, BaselineErrorHandling.LOG)
+                .also { baseline ->
+                    if (baseline.status == Baseline.Status.INVALID) {
+                        // Error has already been printed
+                        exitKtLintProcess(ExitCode.INVALID_BASELINE)
+                    }
+                }
         }
 
     private fun buildStdinCode(): Code =

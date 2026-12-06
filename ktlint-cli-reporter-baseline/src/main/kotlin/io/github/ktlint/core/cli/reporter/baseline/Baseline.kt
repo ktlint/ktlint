@@ -81,6 +81,10 @@ public fun loadBaseline(
         try {
             load()
         } catch (e: BaselineLoaderException) {
+            if (errorHandling == BaselineErrorHandling.LOG) {
+                LOGGER.error { e.message }
+            }
+
             // Delete baseline as it contains an error
             try {
                 delete()
@@ -96,7 +100,6 @@ public fun loadBaseline(
             if (errorHandling == BaselineErrorHandling.EXCEPTION) {
                 throw e
             } else {
-                LOGGER.error { e.message }
                 Baseline(path = path, status = INVALID)
             }
         }
@@ -111,7 +114,11 @@ private class BaselineLoader(
             .toFile()
             .takeIf { it.exists() }
 
-    @Suppress("ThrowsCount") // Each catch clause wraps a distinct XML-parsing failure into the same exception type
+    @Suppress(
+        // Each catch clause wraps a distinct XML-parsing failure into the same exception type
+        "ThrowsCount",
+        "TooGenericExceptionCaught",
+    )
     fun load(): Baseline {
         require(path.isNotBlank()) { "Path for loading baseline may not be blank or empty" }
 
@@ -128,6 +135,8 @@ private class BaselineLoader(
                 } catch (e: ParserConfigurationException) {
                     throw BaselineLoaderException("Unable to parse baseline file: $path", e)
                 } catch (e: SAXException) {
+                    throw BaselineLoaderException("Unable to parse baseline file: $path", e)
+                } catch (e: Exception) {
                     throw BaselineLoaderException("Unable to parse baseline file: $path", e)
                 }
             }
@@ -202,6 +211,7 @@ private class BaselineLoader(
     fun delete() {
         try {
             baselinePath?.delete()
+            LOGGER.info { "Baseline file '$path' has been deleted" }
         } catch (e: IOException) {
             throw BaselineLoaderException("Unable to delete baseline file: $path", e)
         }
