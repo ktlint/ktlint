@@ -479,8 +479,8 @@ public class WrappingRule :
                 //     text
                 // _
                 // """.trimIndent()
-                emit(startOffset, "Missing newline before \"\"\"") {
-                    LOGGER.trace { "$line: inserted newline before (closing) \"\"\"" }
+                emit(startOffset, "Missing newline before $RAW_STRING_LITERAL_QUOTES") {
+                    LOGGER.trace { "$line: inserted newline before (closing) $RAW_STRING_LITERAL_QUOTES" }
                     this as LeafPsiElement
                     rawInsertBeforeMe(LeafPsiElement(LITERAL_STRING_TEMPLATE_ENTRY, "\n"))
                 }
@@ -656,6 +656,7 @@ public class WrappingRule :
         }
 
     private companion object {
+        private const val RAW_STRING_LITERAL_QUOTES = "\"\"\""
         private val LTOKEN_SET = TokenSet.create(LPAR, LBRACE, LBRACKET, LT)
         private val RTOKEN_SET = TokenSet.create(RPAR, RBRACE, RBRACKET, GT)
         private val MATCHING_RTOKEN_MAP =

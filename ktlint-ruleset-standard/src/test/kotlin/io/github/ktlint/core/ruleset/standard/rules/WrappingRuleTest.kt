@@ -121,7 +121,7 @@ internal class WrappingRuleTest {
             .addAdditionalRuleProvider { IndentationRule() }
             .hasLintViolations(
                 LintViolation(2, 10, "Missing newline after \"(\""),
-                LintViolation(8, 6, "Missing newline before \"\"\""),
+                LintViolation(8, 6, "Missing newline before $MULTILINE_STRING_QUOTE"),
                 LintViolation(8, 23, "Missing newline after \",\""),
                 LintViolation(8, 33, "Missing newline before \")\""),
             ).isFormattedAs(formattedCode)
@@ -214,7 +214,7 @@ internal class WrappingRuleTest {
         wrappingRuleAssertThat(code)
             .addAdditionalRuleProvider { StringTemplateIndentRule() }
             .hasLintViolations(
-                LintViolation(4, 9, "Missing newline before \"\"\""),
+                LintViolation(4, 9, "Missing newline before $MULTILINE_STRING_QUOTE"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -1156,7 +1156,7 @@ internal class WrappingRuleTest {
             """.trimIndent()
         wrappingRuleAssertThat(code)
             .addAdditionalRuleProvider { IndentationRule() }
-            .hasLintViolation(3, 14, "Missing newline before \"\"\"")
+            .hasLintViolation(3, 14, "Missing newline before $MULTILINE_STRING_QUOTE")
             .isFormattedAs(formattedCode)
     }
 
@@ -1567,7 +1567,7 @@ internal class WrappingRuleTest {
             .addAdditionalRuleProvider { IndentationRule() }
             .hasLintViolations(
                 LintViolation(2, 13, "Missing newline after \"(\""),
-                LintViolation(6, 2, "Missing newline before \"\"\""),
+                LintViolation(6, 2, "Missing newline before $MULTILINE_STRING_QUOTE"),
                 LintViolation(6, 17, "Missing newline before \")\""),
             ).isFormattedAs(formattedCode)
     }
@@ -1596,7 +1596,7 @@ internal class WrappingRuleTest {
             $MULTILINE_STRING_QUOTE.trimIndent()
             """.trimIndent()
         wrappingRuleAssertThat(code)
-            .hasLintViolation(2, 8, "Missing newline before \"\"\"")
+            .hasLintViolation(2, 8, "Missing newline before $MULTILINE_STRING_QUOTE")
             .isFormattedAs(formattedCode)
     }
 
@@ -1614,7 +1614,7 @@ internal class WrappingRuleTest {
             $MULTILINE_STRING_QUOTE.trimMargin()
             """.trimIndent()
         wrappingRuleAssertThat(code)
-            .hasLintViolation(2, 8, "Missing newline before \"\"\"")
+            .hasLintViolation(2, 8, "Missing newline before $MULTILINE_STRING_QUOTE")
             .isFormattedAs(formattedCode)
     }
 

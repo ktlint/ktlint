@@ -36,7 +36,11 @@ class EnumEntryNameCaseRuleTest {
             """.trimIndent()
         @Suppress("ktlint:standard:max-line-length")
         enumEntryNameCaseRuleAssertThat(code)
-            .hasLintViolationWithoutAutoCorrect(2, 5, "Enum entry name should be uppercase underscore-separated names like \"ENUM_ENTRY\" or upper camel-case like \"EnumEntry\"")
+            .hasLintViolationWithoutAutoCorrect(
+                2,
+                5,
+                "Enum entry name should be uppercase underscore-separated names like 'ENUM_ENTRY' or upper camel-case like 'EnumEntry'",
+            )
     }
 
     @Test
@@ -63,9 +67,21 @@ class EnumEntryNameCaseRuleTest {
         @Suppress("ktlint:standard:max-line-length")
         enumEntryNameCaseRuleAssertThat(code)
             .hasLintViolationsWithoutAutoCorrect(
-                LintViolation(2, 5, "Enum entry name should be uppercase underscore-separated names like \"ENUM_ENTRY\" or upper camel-case like \"EnumEntry\""),
-                LintViolation(3, 5, "Enum entry name should be uppercase underscore-separated names like \"ENUM_ENTRY\" or upper camel-case like \"EnumEntry\""),
-                LintViolation(4, 5, "Enum entry name should be uppercase underscore-separated names like \"ENUM_ENTRY\" or upper camel-case like \"EnumEntry\""),
+                LintViolation(
+                    2,
+                    5,
+                    "Enum entry name should be uppercase underscore-separated names like 'ENUM_ENTRY' or upper camel-case like 'EnumEntry'",
+                ),
+                LintViolation(
+                    3,
+                    5,
+                    "Enum entry name should be uppercase underscore-separated names like 'ENUM_ENTRY' or upper camel-case like 'EnumEntry'",
+                ),
+                LintViolation(
+                    4,
+                    5,
+                    "Enum entry name should be uppercase underscore-separated names like 'ENUM_ENTRY' or upper camel-case like 'EnumEntry'",
+                ),
             )
     }
 
@@ -108,14 +124,18 @@ class EnumEntryNameCaseRuleTest {
             @Suppress("ktlint:standard:max-line-length")
             enumEntryNameCaseRuleAssertThat(code)
                 .withEditorConfigOverride(ENUM_ENTRY_NAME_CASING_PROPERTY to UPPER_CASES)
-                .hasLintViolationWithoutAutoCorrect(3, 5, "Enum entry name should be uppercase underscore-separated names like \"ENUM_ENTRY\"")
+                .hasLintViolationWithoutAutoCorrect(
+                    3,
+                    5,
+                    "Enum entry name should be uppercase underscore-separated names like 'ENUM_ENTRY'",
+                )
         }
 
         @Test
         fun `Given that 'ktlint_enum_entry_name_casing' is set to 'CAMEL_CASES', then allow only camel cases`() {
             enumEntryNameCaseRuleAssertThat(code)
                 .withEditorConfigOverride(ENUM_ENTRY_NAME_CASING_PROPERTY to CAMEL_CASES)
-                .hasLintViolationWithoutAutoCorrect(2, 5, "Enum entry name should be upper camel-case like \"EnumEntry\"")
+                .hasLintViolationWithoutAutoCorrect(2, 5, "Enum entry name should be upper camel-case like 'EnumEntry'")
         }
     }
 

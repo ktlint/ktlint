@@ -51,7 +51,8 @@ class HtmlReporterTest {
             }
             h3 {
                 font-size: 12pt;
-            }</style>
+            }
+            </style>
             </head>
             <body>
             <p>Congratulations, no issues found!</p>
@@ -87,7 +88,8 @@ class HtmlReporterTest {
             }
             h3 {
                 font-size: 12pt;
-            }</style>
+            }
+            </style>
             </head>
             <body>
             <h1>Overview</h1>
@@ -134,7 +136,8 @@ class HtmlReporterTest {
             }
             h3 {
                 font-size: 12pt;
-            }</style>
+            }
+            </style>
             </head>
             <body>
             <h1>Overview</h1>
@@ -160,13 +163,25 @@ class HtmlReporterTest {
         @Suppress("ktlint:standard:max-line-length")
         reporter.onLintError(
             "/file1.kt",
-            KtlintCliError(1, 1, "rule-1", "Error message contains a generic type like List<Int> (cannot be auto-corrected)", LINT_CAN_BE_AUTOCORRECTED),
+            KtlintCliError(
+                1,
+                1,
+                "rule-1",
+                "Error message contains a generic type like List<Int> (cannot be auto-corrected)",
+                LINT_CAN_BE_AUTOCORRECTED,
+            ),
         )
 
         @Suppress("ktlint:standard:max-line-length")
         reporter.onLintError(
             "/file1.kt",
-            KtlintCliError(2, 1, "rule-2", "Error message contains special html symbols like a<b>c\"d'e&f (cannot be auto-corrected)", LINT_CAN_BE_AUTOCORRECTED),
+            KtlintCliError(
+                2,
+                1,
+                "rule-2",
+                "Error message contains special html symbols like a<b>c\"d'e&f (cannot be auto-corrected)",
+                LINT_CAN_BE_AUTOCORRECTED,
+            ),
         )
 
         reporter.afterAll()
@@ -183,7 +198,8 @@ class HtmlReporterTest {
             }
             h3 {
                 font-size: 12pt;
-            }</style>
+            }
+            </style>
             </head>
             <body>
             <h1>Overview</h1>

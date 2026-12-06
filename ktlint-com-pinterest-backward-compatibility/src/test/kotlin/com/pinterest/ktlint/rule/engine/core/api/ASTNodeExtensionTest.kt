@@ -717,10 +717,22 @@ class ASTNodeExtensionTest {
                 }.toList()
 
         assertThat(actual).contains(
-            "class Foo1 {",
-            "\n    val foo2 = \"foo2\"",
-            "\n\n    fun foo3() {",
-            "\n        val foo4 = \"foo4\"",
+            """
+            |class Foo1 {
+            """.trimMargin(),
+            """
+            |
+            |    val foo2 = "foo2"
+            """.trimMargin(),
+            """
+            |
+            |
+            |    fun foo3() {
+            """.trimMargin(),
+            """
+            |
+            |        val foo4 = "foo4"
+            """.trimMargin(),
         )
     }
 

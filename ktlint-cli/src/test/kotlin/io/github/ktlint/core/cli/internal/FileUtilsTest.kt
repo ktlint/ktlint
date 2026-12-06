@@ -324,10 +324,11 @@ internal class FileUtilsTest {
         LOGGER.info {
             val patterns = "src/main/kotlin"
             val dir = "/project1"
-            "`Given a (relative) directory path (but not a glob) from the workdir then find all files in that workdir and it " +
-                "subdirectories having the default kotlin extensions`\n" +
-                "\tpatterns = $patterns\n" +
-                "\trootDir = $dir"
+            """
+            Given a (relative) directory path (but not a glob) from the workdir then find all files in that workdir and it subdirectories having the default kotlin extensions
+             	patterns = $patterns
+                rootDir = $dir
+            """.trimIndent()
         }
         val foundFiles =
             getFiles(
@@ -351,8 +352,8 @@ internal class FileUtilsTest {
             getFiles(
                 patterns =
                     listOf(
-                        "project1\\src\\**\\*.kt",
-                        "!project1\\src\\**\\example\\*.kt",
+                        """project1\src\**\*.kt""",
+                        """!project1\src\**\example\*.kt""",
                     ),
             )
 
