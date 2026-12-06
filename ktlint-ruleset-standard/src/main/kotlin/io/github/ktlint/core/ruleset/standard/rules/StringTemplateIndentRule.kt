@@ -42,9 +42,11 @@ import io.github.ktlint.core.rule.engine.core.api.parent
 import io.github.ktlint.core.rule.engine.core.api.prevCodeLeaf
 import io.github.ktlint.core.rule.engine.core.api.prevLeaf
 import io.github.ktlint.core.rule.engine.core.api.prevSibling
+import io.github.ktlint.core.rule.engine.core.api.remove
 import io.github.ktlint.core.rule.engine.core.api.replaceTextWith
 import io.github.ktlint.core.rule.engine.core.api.upsertWhitespaceBeforeMe
 import io.github.ktlint.core.ruleset.standard.StandardRule
+import org.jetbrains.kotlin.psi.psiUtil.leaves
 import kotlin.properties.Delegates
 
 @SinceKtlint("0.49", EXPERIMENTAL)
@@ -307,11 +309,26 @@ public class StringTemplateIndentRule :
     private fun ASTNode.checkAndFixNewLineAfterOpeningQuotes(indent: String) {
         require(elementType == OPEN_QUOTE)
         if (nextLeaf?.text != "\n") {
-            // Wrap content after opening quotes to new line. When this content is preceded by whitespace, then take this into consideration
-            // when calculating the common indent of the entire raw string literal
-            parent!!.visitStringTemplate(indent, wrapOpeningLine = true)
+            contentUntilEndOfLineOrClosingQuotes()
+                .substringBefore("\n")
+                .let { content ->
+                    if (content.isBlank()) {
+                        emit(nextLeaf!!.startOffset, "Unexpected spacing '$content' after opening quotes") {
+                            nextLeaf!!.remove()
+                        }
+                    } else {
+                        // Wrap content after opening quotes to new line. When this content is preceded by whitespace, then take this into
+                        // consideration when calculating the common indent of the entire raw string literal
+                        parent!!.visitStringTemplate(indent, wrapOpeningLine = true)
+                    }
+                }
         }
     }
+
+    private fun ASTNode.contentUntilEndOfLineOrClosingQuotes() =
+        leaves()
+            .takeWhile { it.text != "\n" && it.elementType != CLOSING_QUOTE }
+            .joinToString(separator = "") { it.text }
 
     private fun ASTNode.checkAndFixWrongIndentationChar(
         newIndent: String,
