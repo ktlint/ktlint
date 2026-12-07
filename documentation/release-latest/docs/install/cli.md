@@ -70,7 +70,7 @@ curl -sS "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x0F631C1DD2A656
 !!! note
     As reported in [this issue](https://github.com/ktlint/ktlint/issues/3130) the https://keybase.io/ktlint/pgp_keys.asc is no longer available. Our public signature can be downloaded from the Ubuntu Key Server.
 
-```sh title="Verify releases 0.32.0 - 1.8.0"
+```sh title="Verify releases 0.32.0 - 2.0.0"
 curl -sS "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0xadbc987d1a7b91db6b0aaa81995efbf4a3d20beb" | gpg --import && gpg --verify ktlint.asc
 ```
 
