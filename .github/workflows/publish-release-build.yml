@@ -181,17 +181,6 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      # Bump Homebrew formula only when not a pre-release (e.g. "2.0.0-ALPHA-1")
-      - name: Bump Homebrew Formula
-        if: ${{ (success() && contains(env.version,'-') == false ) }}
-        uses: mislav/bump-homebrew-formula-action@v4.2
-        env:
-          COMMITTER_TOKEN: ${{ secrets.HOMEBREW_TOKEN }}
-        with:
-          formula-name: ktlint
-          formula-path: Formula/k/ktlint.rb
-          download-url: https://github.com/ktlint/ktlint/releases/download/${{ env.version }}/ktlint-${{ env.version }}.zip
-
       - name: Update Release documentation
         if: ${{ success() }}
         run: |
@@ -210,3 +199,13 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      # Bump Homebrew formula only when not a pre-release (e.g. "2.0.0-ALPHA-1")
+      - name: Bump Homebrew Formula
+        if: ${{ (success() && contains(env.version,'-') == false ) }}
+        uses: mislav/bump-homebrew-formula-action@v4.2
+        env:
+          COMMITTER_TOKEN: ${{ secrets.HOMEBREW_TOKEN }}
+        with:
+          formula-name: ktlint
+          formula-path: Formula/k/ktlint.rb
+          download-url: https://github.com/ktlint/ktlint/releases/download/${{ env.version }}/ktlint-${{ env.version }}.zip
