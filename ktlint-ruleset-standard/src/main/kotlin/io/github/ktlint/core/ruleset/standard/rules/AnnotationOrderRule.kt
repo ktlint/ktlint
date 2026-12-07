@@ -344,8 +344,7 @@ public class AnnotationOrderRule :
                         )
                     }
 
-                    currentFirstAnnotation.elementType == ANNOTATION &&
-                        sortedFirstAnnotation.elementType == ANNOTATION -> {
+                    currentFirstAnnotation.elementType == ANNOTATION && sortedFirstAnnotation.elementType == ANNOTATION -> {
                         if (!currentFirstAnnotation.isGroupedAnnotationWithUnsortedAnnotationEntries() &&
                             !sortedFirstAnnotation.isGroupedAnnotationWithUnsortedAnnotationEntries()
                         ) {
