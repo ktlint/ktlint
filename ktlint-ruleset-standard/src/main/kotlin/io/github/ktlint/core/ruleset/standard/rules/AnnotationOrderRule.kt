@@ -458,7 +458,11 @@ public class AnnotationOrderRule :
         NO_ANNOTATION(4),
     }
 
-    private data class ViolationDetails(val startOffset: Int, val message: String, val canBeAutocorrected: Boolean = true)
+    private data class ViolationDetails(
+        val startOffset: Int,
+        val message: String,
+        val canBeAutocorrected: Boolean = true,
+    )
 
     private companion object {
         val ANNOTATION_CONTAINER = listOf(ANNOTATED_EXPRESSION, FILE_ANNOTATION_LIST, MODIFIER_LIST)
