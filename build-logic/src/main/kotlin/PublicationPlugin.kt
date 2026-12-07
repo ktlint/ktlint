@@ -65,6 +65,18 @@ abstract class PublicationPlugin : Plugin<Project> {
                     name.set(localGradleProperty("POM_NAME"))
                     description.set(providers.gradleProperty("POM_DESCRIPTION"))
                     url.set(providers.gradleProperty("POM_URL"))
+                    distributionManagement {
+                        relocation {
+                            groupId.set("io.github.ktlint.core")
+                            // ArtifactId's have not been changed.
+                            version.set("2.0.0")
+                            message.set(
+                                "Ktlint has moved to a new group ID. " +
+                                    "Replace 'com.pinterest.ktlint' with 'io.github.ktlint.core'. " +
+                                    "See https://ktlint.github.io/ktlint/latest/faq/#what-do-i-need-to-know-before-migrating-to-ktlint-2x for details.",
+                            )
+                        }
+                    }
                     licenses {
                         license {
                             name.set(providers.gradleProperty("POM_LICENSE_NAME"))
