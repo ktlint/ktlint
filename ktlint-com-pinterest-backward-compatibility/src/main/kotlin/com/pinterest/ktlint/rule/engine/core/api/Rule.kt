@@ -320,13 +320,18 @@ public fun Rule.toRuleV2(): RuleV2 =
                 // The legacy (V1) Rule expects the AutocorrectDecision to be returned by the emitter. As the RuleV2 emitter does not support
                 // that natively, the RuleV2 emitter is wrapped.
                 private val emitV1 = { offset: Int, errorMessage: String, canBeAutoCorrected: Boolean ->
-                    var autocorrectDecision = NO_AUTOCORRECT
                     if (canBeAutoCorrected) {
+                        var autocorrectDecision: AutocorrectDecision? = null
                         emit(offset, errorMessage) {
+                            // Only when autocorrect decision handler is implemented the decision can result in autocorrectDecision
                             autocorrectDecision = ALLOW_AUTOCORRECT
                         }
+                        autocorrectDecision ?: NO_AUTOCORRECT
+                    } else {
+                        // Do not call the autocorrect handler when the violation cannot be autocorrected
+                        emit(offset, errorMessage)
+                        NO_AUTOCORRECT
                     }
-                    autocorrectDecision
                 }
 
                 override fun beforeFirstNode(editorConfig: EditorConfigIoGithubKtlint) {
