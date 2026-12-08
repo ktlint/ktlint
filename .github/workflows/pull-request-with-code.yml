@@ -5,7 +5,7 @@ permissions:
 
 on:
   push:
-    branches: ['master']
+    branches: ['master', '1.9.0-FINAL']
     paths:
       - '**/*.kt'
       - '**/*.kts'
