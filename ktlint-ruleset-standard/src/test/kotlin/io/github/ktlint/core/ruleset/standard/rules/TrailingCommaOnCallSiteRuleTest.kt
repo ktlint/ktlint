@@ -628,4 +628,36 @@ class TrailingCommaOnCallSiteRuleTest {
             .hasLintViolation(4, 6, "Missing trailing comma before ')'")
             .isFormattedAs(formattedCode)
     }
+
+    @Test
+    fun `Issue 3515 - Given an empty multiline collection literal then do not add a trailing comma`() {
+        val code =
+            """
+            @Include(
+                classes = [
+                    // "a",
+                ],
+            )
+            class EolComment
+
+            @Include(
+                classes = [
+                    /* "a", */
+                ],
+            )
+            class BlockComment
+
+            @Include(
+                classes = [
+                ],
+            )
+            class EmptyMultiline
+
+            @Include(classes = [])
+            class EmptySingleLine
+            """.trimIndent()
+        trailingCommaOnCallSiteRuleAssertThat(code)
+            .withEditorConfigOverride(TRAILING_COMMA_ON_CALL_SITE_PROPERTY to true)
+            .hasNoLintViolations()
+    }
 }
