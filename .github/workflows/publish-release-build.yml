@@ -5,7 +5,7 @@ permissions:
 on:
   push:
     tags:
-      - '*.*.*'
+      - '1.9.0-FINAL'
 
 jobs:
   publish:
@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5
         with:
-          ref: 'master'
+          ref: 'release-1.9.0-FINAL'
 
       - uses: ./.github/actions/setup-gradle-build
 
