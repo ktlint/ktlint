@@ -10,7 +10,6 @@ on:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    needs: [prepare]
     if: github.repository == 'ktlint/ktlint'
 
     steps:
