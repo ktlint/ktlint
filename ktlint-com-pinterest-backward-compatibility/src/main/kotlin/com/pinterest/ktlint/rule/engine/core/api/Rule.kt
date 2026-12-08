@@ -325,6 +325,8 @@ public fun Rule.toRuleV2(): RuleV2 =
                         emit(offset, errorMessage) {
                             autocorrectDecision = ALLOW_AUTOCORRECT
                         }
+                    } else {
+                        emit(offset, errorMessage)
                     }
                     autocorrectDecision
                 }
