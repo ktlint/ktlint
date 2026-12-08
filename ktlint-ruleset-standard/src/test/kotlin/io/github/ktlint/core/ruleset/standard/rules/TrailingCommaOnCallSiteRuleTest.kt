@@ -630,7 +630,7 @@ class TrailingCommaOnCallSiteRuleTest {
     }
 
     @Test
-    fun `Issue 3515 - Given an empty multiline collection literal then do not add a trailing comma`() {
+    fun `Issue 3515 - Given a collection literal with commented out elements then do not add a trailing comma`() {
         val code =
             """
             @Include(
@@ -638,23 +638,32 @@ class TrailingCommaOnCallSiteRuleTest {
                     // "a",
                 ],
             )
-            class EolComment
+            class Foo
 
             @Include(
                 classes = [
                     /* "a", */
                 ],
             )
-            class BlockComment
+            class Bar
+            """.trimIndent()
+        trailingCommaOnCallSiteRuleAssertThat(code)
+            .withEditorConfigOverride(TRAILING_COMMA_ON_CALL_SITE_PROPERTY to true)
+            .hasNoLintViolations()
+    }
 
+    @Test
+    fun `Issue 3515 - Given an empty collection literal then do not add a trailing comma`() {
+        val code =
+            """
             @Include(
                 classes = [
                 ],
             )
-            class EmptyMultiline
+            class Foo
 
             @Include(classes = [])
-            class EmptySingleLine
+            class Bar
             """.trimIndent()
         trailingCommaOnCallSiteRuleAssertThat(code)
             .withEditorConfigOverride(TRAILING_COMMA_ON_CALL_SITE_PROPERTY to true)
