@@ -794,5 +794,16 @@ internal fun List<String>.toFilesURIList() =
  */
 internal fun exitKtLintProcess(status: Int): Nothing {
     logger.debug { "Exit ktlint with exit code: $status" }
+
+    logger.warn {
+        """
+        |
+        |--
+        |-- Ktlint has moved to a new group ID. Replace 'com.pinterest.ktlint' with 'io.github.ktlint.core' to get latest 2.x release.
+        |-- See https://ktlint.github.io/ktlint/latest/faq/#what-do-i-need-to-know-before-migrating-to-ktlint-2x for details.
+        |--
+        """.trimMargin()
+    }
+
     exitProcess(status)
 }

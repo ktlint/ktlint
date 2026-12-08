@@ -2,6 +2,7 @@
 
 package com.pinterest.ktlint.rule.engine.api
 
+import com.pinterest.ktlint.logger.api.initKtLintKLogger
 import com.pinterest.ktlint.rule.engine.api.EditorConfigDefaults.Companion.EMPTY_EDITOR_CONFIG_DEFAULTS
 import com.pinterest.ktlint.rule.engine.api.EditorConfigOverride.Companion.EMPTY_EDITOR_CONFIG_OVERRIDE
 import com.pinterest.ktlint.rule.engine.core.api.AutocorrectDecision
@@ -22,12 +23,17 @@ import com.pinterest.ktlint.rule.engine.internal.LintErrorAutocorrectHandler
 import com.pinterest.ktlint.rule.engine.internal.NoneAutocorrectHandler
 import com.pinterest.ktlint.rule.engine.internal.RuleExecutionContext.Companion.createRuleExecutionContext
 import com.pinterest.ktlint.rule.engine.internal.ThreadSafeEditorConfigCache.Companion.THREAD_SAFE_EDITOR_CONFIG_CACHE
+import io.github.oshai.kotlinlogging.KotlinLogging
 import org.ec4j.core.Resource
 import org.jetbrains.kotlin.com.intellij.lang.FileASTNode
 import java.nio.charset.StandardCharsets
 import java.nio.file.FileSystem
 import java.nio.file.FileSystems
 import java.nio.file.Path
+
+private val LOGGER = KotlinLogging.logger {}.initKtLintKLogger()
+
+private var printRelocationWarning = true
 
 public class KtLintRuleEngine(
     /**
@@ -94,6 +100,22 @@ public class KtLintRuleEngine(
             callback = { lintError, _ -> callback(lintError) },
             maxFormatRunsPerFile = 1,
         )
+        printRelocationWarning()
+    }
+
+    private fun printRelocationWarning() {
+        if (printRelocationWarning) {
+            printRelocationWarning = false
+            LOGGER.warn {
+                """
+                |
+                |--
+                |-- Ktlint has moved to a new group ID. Replace 'com.pinterest.ktlint' with 'io.github.ktlint.core' to get latest 2.x release.
+                |-- See https://ktlint.github.io/ktlint/latest/faq/#what-do-i-need-to-know-before-migrating-to-ktlint-2x for details.
+                |--
+                """.trimMargin()
+            }
+        }
     }
 
     /**
@@ -113,7 +135,10 @@ public class KtLintRuleEngine(
     public fun format(
         code: Code,
         callback: (LintError, Boolean) -> Unit = { _, _ -> },
-    ): String = codeFormatter.format(code, AllAutocorrectHandler, callback, MAX_FORMAT_RUNS_PER_FILE)
+    ): String =
+        codeFormatter
+            .format(code, AllAutocorrectHandler, callback, MAX_FORMAT_RUNS_PER_FILE)
+            .also { printRelocationWarning() }
 
     /**
      * Formats style violations in [code]. Whenever a [LintError] is found the [callback] is invoked. If the [LintError] can be
@@ -142,16 +167,17 @@ public class KtLintRuleEngine(
         defaultAutocorrect: Boolean = true,
         callback: (LintError) -> AutocorrectDecision,
     ): String =
-        codeFormatter.format(
-            code = code,
-            autocorrectHandler = LintErrorAutocorrectHandler(defaultAutocorrect, callback),
-            maxFormatRunsPerFile =
-                if (rerunAfterAutocorrect) {
-                    MAX_FORMAT_RUNS_PER_FILE
-                } else {
-                    1
-                },
-        )
+        codeFormatter
+            .format(
+                code = code,
+                autocorrectHandler = LintErrorAutocorrectHandler(defaultAutocorrect, callback),
+                maxFormatRunsPerFile =
+                    if (rerunAfterAutocorrect) {
+                        MAX_FORMAT_RUNS_PER_FILE
+                    } else {
+                        1
+                    },
+            ).also { printRelocationWarning() }
 
     /**
      * Generates Kotlin `.editorconfig` file section content based on a path to a file or directory. Given that path, all '.editorconfig'
