@@ -218,7 +218,9 @@ class RuleToRuleV2KtTest {
                         emit: (Int, String, Boolean) -> AutocorrectDecision,
                     ) {
                         if (node.elementType == EOL_COMMENT) {
-                            emit(node.startOffset, "Node: ${node.text}", node.text == "// bar")
+                            val canBeAutocorrected = node.text == "// bar"
+                            emit(node.startOffset, "Node: ${node.text}", canBeAutocorrected)
+                                .ifAutocorrectAllowed { node.replaceTextWith(node.text.uppercase()) }
                         }
                     }
                 }
