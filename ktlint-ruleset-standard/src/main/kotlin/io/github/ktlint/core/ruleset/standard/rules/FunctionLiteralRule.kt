@@ -145,7 +145,7 @@ public class FunctionLiteralRule :
                 rewriteToSingleLineParameterList()
             }
         } else {
-            if (textContains('\n')) {
+            if (textContains('\n') || doesNotFitOnSameLineAsStartOfFunctionLiteral()) {
                 // Allow:
                 //    val foo = {
                 //            bar:
