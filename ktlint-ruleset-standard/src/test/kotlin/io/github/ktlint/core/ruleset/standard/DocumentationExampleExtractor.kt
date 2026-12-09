@@ -72,12 +72,14 @@ internal object DocumentationExampleExtractor {
     private const val REPORTS_VIOLATIONS_MARKER = "// Reports violations below:"
     private val EXPECTED_VIOLATION_REGEX = Regex("""^//\s+line (\d+), col (\d+): (.*) \[([^\]]+)]$""")
     private val EDITORCONFIG_PROPERTY_REGEX = Regex("""^//\s+((?:ij_|ktlint_)\w+)\s*=\s*(.+)$""")
+    private val CODE_STYLE_STRINGS = CodeStyleValue.entries.map { it.name }
 
     fun extractFrom(markdownFile: File): List<DocumentationExample> {
         val finalExamples = mutableListOf<DocumentationExample>()
         val pendingExamples = mutableListOf<PendingExample>()
 
         var currentTabLabel: String? = null
+        var currentTabLine = 0
         var currentLintResultExpectation: LintResultExpectation? = null
         var inCodeBlock = false
         val currentCodeLines = mutableListOf<String>()
@@ -114,6 +116,7 @@ internal object DocumentationExampleExtractor {
             if (tabMatch != null && !inCodeBlock) {
                 val label = tabMatch.groupValues[1]
                 currentTabLabel = label
+                currentTabLine = index + 1
                 currentLintResultExpectation = exampleTypeFor(label)
                 continue
             }
@@ -136,7 +139,15 @@ internal object DocumentationExampleExtractor {
                 if (code.isNotBlank()) {
                     val tabLabel = currentTabLabel!!
                     val subExamples = splitIntoSubExamples(code, codeStartLine)
-                    for (codeStyle in codeStylesFor(tabLabel)) {
+                    val codeStyles =
+                        try {
+                            codeStylesFor(tabLabel)
+                        } catch (e: IllegalStateException) {
+                            error(
+                                "${e.message} on line $currentTabLine in file ${markdownFile.path}",
+                            )
+                        }
+                    for (codeStyle in codeStyles) {
                         pendingExamples.add(
                             PendingExample(
                                 lintResultExpectation = currentLintResultExpectation!!,
@@ -190,17 +201,34 @@ internal object DocumentationExampleExtractor {
             .substringBefore(")")
             .trim()
             .let { codeStyleString ->
-                if (codeStyleString == "non ktlint-official") {
-                    CodeStyleValue.entries.filterNot { it == CodeStyleValue.KTLINT_OFFICIAL }
-                } else {
-                    CodeStyleValue
-                        .entries
-                        .filter { codeStyleString.isBlank() || codeStyleString.contains(it.name, ignoreCase = true) }
-                        .also {
-                            if (it.isEmpty()) {
-                                error("Cannot determine code styles for tab with name '$label'")
+                when (codeStyleString) {
+                    "" -> {
+                        CodeStyleValue.entries
+                    }
+
+                    "non ktlint_official" -> {
+                        CodeStyleValue.entries.filterNot { it == CodeStyleValue.KTLINT_OFFICIAL }
+                    }
+
+                    else -> {
+                        codeStyleString
+                            .split(",")
+                            .map { it.trim().uppercase() }
+                            .filter { it.isNotBlank() }
+                            .forEach {
+                                if (it !in CODE_STYLE_STRINGS) {
+                                    error("Cannot map value '$it' to a CodeStyleValue")
+                                }
                             }
-                        }
+                        CodeStyleValue
+                            .entries
+                            .filter { codeStyleString.isBlank() || codeStyleString.contains(it.name, ignoreCase = true) }
+                            .also {
+                                if (it.isEmpty()) {
+                                    error("Cannot determine code styles for tab with name '$label'")
+                                }
+                            }
+                    }
                 }
             }
 
