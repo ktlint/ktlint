@@ -103,9 +103,22 @@ class FunctionLiteralRuleTest {
                     foo.repeat(2)
                 }
             """.trimIndent()
+        val formattedCode =
+            """
+            // $MAX_LINE_LENGTH_MARKER  $EOL_CHAR
+            val foobar =
+                {
+                    fooooooooooooooo: Foo
+                    ->
+                    foo.repeat(2)
+                }
+            """.trimIndent()
         functionLiteralRuleAssertThat(code)
             .setMaxLineLength()
-            .hasNoLintViolationsExceptInAdditionalRules()
+            .hasLintViolations(
+                LintViolation(3, 7, "Newline expected before parameter"),
+                LintViolation(3, 29, "Newline expected before arrow"),
+            ).isFormattedAs(formattedCode)
     }
 
     @Test

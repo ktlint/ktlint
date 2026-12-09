@@ -242,8 +242,6 @@ public class FunctionLiteralRule :
             ?.takeIf { it.parent?.elementType == FUNCTION_LITERAL }
             ?.parent
             ?.takeIf { it.parent?.elementType == LAMBDA_EXPRESSION }
-            ?.parent
-            ?.takeIf { it.parent?.elementType == LAMBDA_ARGUMENT }
             .let { it != null }
 
     private fun ASTNode.rewriteToMultilineParameterList() {
