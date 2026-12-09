@@ -12,7 +12,10 @@ Also see [enable/disable specific rules](configuration-ktlint.md#disable-rules).
 
 Requires a blank line before the file annotation unless that file annotation is on the first line of the file.
 
-=== "[:material-heart:](#) Ktlint"
+!!! note
+    This rule is ignored for `intellij_idea` code style.
+
+=== "[:material-heart:](#) Ktlint (ktlint_official, android_studio)"
 
     ```kotlin
     /*
@@ -22,13 +25,15 @@ Requires a blank line before the file annotation unless that file annotation is 
     @file:Foo
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:](#) Disallowed (ktlint_official, android_studio)"
 
     ```kotlin
     /*
      * Copyright comment
      */
     @file:Foo
+    // Reports violations below:
+    //    line 4, col 1: Expected a blank line before the file annotation(s) [standard:blank-line-before-file-annotation]
     ```
 
 Rule id: `standard:blank-line-before-file-annotation`
@@ -49,14 +54,14 @@ Suppress or disable rule (1)
     ktlint_standard_blank-line-before-file-annotation = disabled
     ```
 
-!!! Note
-    This rule is only run when `ktlint_code_style` is set to `ktlint_official` or `android_studio` or when the rule is enabled explicitly.
-
 ## Blank line before imports
 
 Requires a blank line before the imports unless the imports starts at the first line of the file.
 
-=== "[:material-heart:](#) Ktlint"
+!!! note
+    This rule is ignored for `intellij_idea` code style.
+
+=== "[:material-heart:](#) Ktlint (ktlint_official, android_studio)"
 
     ```kotlin
     package bar
@@ -64,11 +69,13 @@ Requires a blank line before the imports unless the imports starts at the first 
     import foo
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:](#) Disallowed (ktlint_official, android_studio)"
 
     ```kotlin
     package bar
     import foo
+    // Reports violations below:
+    //    line 2, col 1: Expected a blank line before the import(s) [standard:blank-line-before-imports]
     ```
 
 Rule id: `standard:blank-line-before-imports`
@@ -89,14 +96,14 @@ Suppress or disable rule (1)
     ktlint_standard_blank-line-before-imports = disabled
     ```
 
-!!! Note
-    This rule is only run when `ktlint_code_style` is set to `ktlint_official` or `android_studio` or when the rule is enabled explicitly.
-
 ## Blank line before package
 
 Requires a blank line before the package statement unless the package statement is the first line of the file.
 
-=== "[:material-heart:](#) Ktlint"
+!!! note
+    This rule is ignored for `intellij_idea` code style.
+
+=== "[:material-heart:](#) Ktlint (ktlint_official, android_studio)"
 
     ```kotlin
     @file:Bar
@@ -104,11 +111,13 @@ Requires a blank line before the package statement unless the package statement 
     package foo
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:](#) Disallowed (ktlint_official, android_studio)"
 
     ```kotlin
     @file:Bar
     package foo
+    // Reports violations below:
+    //    line 2, col 1: Expected a blank line before the package statement [standard:blank-line-before-package]
     ```
 
 Rule id: `standard:blank-line-before-package`
@@ -145,9 +154,17 @@ In case a call expression does not fit on the line, the lambda expression, and/o
     val foo1 = bar() {
         "some message"
     }
-    val foo2 = bar(
+   
+    // Assume that the last allowed
+    // character is at the X character
+    // on the right                  X
+     val foo2 = bar(
         "foobarrrrrrrrrrrr"
     ) { "some message" }
+
+    // Assume that the last allowed
+    // character is at the X character
+    // on the right                  X
     val foo3 = bar(
         "foobarrrrrrrrrrrr"
     ) {
@@ -162,8 +179,32 @@ In case a call expression does not fit on the line, the lambda expression, and/o
     // character is at the X character
     // on the right                  X
     val foo1 = bar() { "some message" }
+    // Reports violations below:
+    //    line 4, col 18: Expected new line after '{' [standard:call-expression-wrapping]
+    //    line 4, col 35: Expected new line before '}' [standard:call-expression-wrapping]
+    //    line 4, col 35: Exceeded max line length (34) [standard:max-line-length]
+
+    // Assume that the last allowed
+    // character is at the X character
+    // on the right                  X
     val foo2 = bar("foobarrrrrrrrrrrr") { "some message" }
+    // Reports violations below:
+    //    line 4, col 15: Expected new line after '(' [standard:call-expression-wrapping]
+    //    line 4, col 35: Expected new line before ')' [standard:call-expression-wrapping]
+    //    line 4, col 35: Exceeded max line length (34) [standard:max-line-length]
+    //    line 4, col 37: Expected new line after '{' [standard:call-expression-wrapping]
+    //    line 4, col 54: Expected new line before '}' [standard:call-expression-wrapping]
+
+    // Assume that the last allowed
+    // character is at the X character
+    // on the right                  X
     val foo3 = bar("foobarrrrrrrrrrrr") { "some longgggggggggg message" }
+    // Reports violations below:
+    //    line 4, col 15: Expected new line after '(' [standard:call-expression-wrapping]
+    //    line 4, col 35: Expected new line before ')' [standard:call-expression-wrapping]
+    //    line 4, col 35: Exceeded max line length (34) [standard:max-line-length]
+    //    line 4, col 37: Expected new line after '{' [standard:call-expression-wrapping]
+    //    line 4, col 69: Expected new line before '}' [standard:call-expression-wrapping]
     ```
 
 Rule id: `standard:call-expression-wrapping`
@@ -191,32 +232,76 @@ Wraps each operand in a multiline expression to a separate line.
 === "[:material-heart:](#) Ktlint"
 
     ```kotlin
-    val foo1 = bar || baz
-    val foo2 =
+    // Single line binary expression 
+    val foo1a = bar || baz
+    val foo1b = bar + baz
+
+    // Multiline binary expression 
+    val foo2a =
         bar1 ||
             bar2 ||
             baz1 ||
             (baz2 && baz3)
-    val foo3 = bar + baz
-    val foo4 =
+    val foo2b =
         bar1 -
             bar2 -
             baz1 -
             (baz2 * baz3)
+
+    // Multiline binary expression with a multiline operand 
+     val foo3 =
+        multiLineOperand(
+            "bar"
+        ) ||
+            baz
+
+    // Multiline if-condition
+    fun foo() {
+        if (bar1 ||
+            bar2 ||
+            baz1 ||
+            (baz2 && baz3)
+        ) {
+          // do something
+        }
+    }
     ```
 
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
-    val foo =
+    // Multiline binary expression 
+    val foo2a =
+        bar1 ||
+            bar2 || baz1 || (baz2 && baz3)
+    val foo2b =
+        bar1 -
+            bar2 - baz1 - (baz2 * baz3)
+    // Reports violations below:
+    //    line 4, col 17: Newline expected before operand in multiline expression [standard:expression-operand-wrapping]
+    //    line 4, col 25: Newline expected before operand in multiline expression [standard:expression-operand-wrapping]
+    //    line 7, col 16: Newline expected before operand in multiline expression [standard:expression-operand-wrapping]
+    //    line 7, col 23: Newline expected before operand in multiline expression [standard:expression-operand-wrapping]
+   
+    // Multiline binary expression with a multiline operand 
+     val foo3 =
       multiLineOperand(
           "bar"
       ) || baz
-    if (bar1 || bar2 ||
-        baz1 || (baz2 && baz3)
-    ) {
-       // do something
+    // Reports violations below:
+    //    line 5, col 8: Newline expected before operand in multiline expression [standard:expression-operand-wrapping]
+   
+    // Multiline if-condition
+    fun foo() {
+        if (bar1 || bar2 ||
+          baz1 || (baz2 && baz3)
+        ) {
+          // do something
+        }
     }
+    // Reports violations below:
+    //    line 3, col 17: Newline expected before operand in multiline expression [standard:expression-operand-wrapping]
+    //    line 4, col 15: Newline expected before operand in multiline expression [standard:expression-operand-wrapping]
     ```
 
 Rule id: `standard:expression-operand-wrapping`
@@ -264,29 +349,43 @@ Autocorrect is only applied to whitespace and delimiters, and only when doing so
     /***
      * A group of *members*.
      */
+    // Reports violations below:
+    //    line 1, col 4: Opening '/**' of a multi-line KDoc comment should not be followed by any other text on the same line [standard:kdoc-delimiter]
 
     /**A group of *members* */
+    // Reports violations below:
+    //    line 1, col 4: Expected a single space after '/**' in a single-line KDoc comment [standard:kdoc-delimiter]
 
     /** A group of *members*.
      * This class has no useful logic; it's just a documentation example.
      */
+    // Reports violations below:
+    //    line 1, col 4: Opening '/**' of a multi-line KDoc comment should not be followed by any other text on the same line [standard:kdoc-delimiter]
 
     /**
      * A group of *members*.
        This class has no useful logic; it's just a documentation example.
      */
+    // Reports violations below:
+    //    line 3, col 4: Each line of a multi-line KDoc comment should start with a leading asterisk [standard:kdoc-delimiter]
 
     /**
      * A group of *members*.
      * This class has no useful logic; it's just a documentation example.
     */
+    // Reports violations below:
+    //    line 4, col 1: Closing '*/' should align with the leading asterisks of the KDoc comment [standard:kdoc-delimiter]
 
     /**
      *
      * A group of *members*.
      */
+    // Reports violations below:
+    //    line 2, col 2: No empty line expected after opening delimiter [standard:kdoc-delimiter]
 
     /***/
+    // Reports violations below:
+    //    line 1, col 4: An empty KDoc comment is not allowed [standard:kdoc-delimiter]
     ```
 
 !!! note
@@ -356,6 +455,11 @@ Do not use a labeled return for the last statement in a lambda if that label ref
                 // This is unreachable code due to "return@outer" in let above.
                 return@outer "$foo was a failure"
             }.let { return@let "$it (let after also)" }
+    // Reports violations below:
+    //    line 8, col 24: Unnecessary return [standard:lambda-return]
+    //    line 13, col 21: Unnecessary return [standard:lambda-return]
+    //    line 16, col 13: Unnecessary return [standard:lambda-return]
+    //    line 17, col 17: Unnecessary return [standard:lambda-return]
     ```
 
 Rule id: `standard:lambda-return`
@@ -389,9 +493,12 @@ Don't allow whitespace at the start of the file.
 === "[:material-heart-off-outline:](#) Disallowed"
     <!-- ktlint-doc: do-not-split-in-sub-examples-on-blank-line -->
 
+    <div height="0">x</div>
     ```kotlin
-    
+
     package foo
+    // Reports violations below:
+    //    line 1, col 1: Unexpected whitespace at start of file [standard:no-blank-line-at-start-of-file]
     ```
 
 Rule id: `standard:no-blank-line-at-start-of-file`
