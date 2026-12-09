@@ -42,7 +42,7 @@ configurations.all {
 // Update the version numbers of dependencies below to the most recent stable versions
 dependencies {
     // Remove when the Gradle task 'ktlintCheck' is not to be added to the project
-    ktlint("io.github.ktlint.core:ktlint-cli:2.0.0-SNAPSHOT")
+    ktlint("io.github.ktlint.core:ktlint-cli:2.0.0")
 
     implementation("io.github.ktlint.core:ktlint-cli-ruleset-core:2.0.0-SNAPSHOT")
     implementation("io.github.ktlint.core:ktlint-rule-engine-core:2.0.0-SNAPSHOT")
