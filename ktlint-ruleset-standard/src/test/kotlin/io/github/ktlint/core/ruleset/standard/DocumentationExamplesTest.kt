@@ -98,15 +98,6 @@ class DocumentationExamplesTest {
             |max line length: ${subExample.maxLineLength ?: "N/A"}
             |Code           :
             |------------------------------------
-            """.trimMargin(),
-            skipReason
-                ?.let {
-                    """
-                    |     ===> ERROR: $skipReason
-                    |------------------------------------
-                    """.trimMargin()
-                },
-            """
             |${subExample.code}
             |------------------------------------
             |
@@ -119,9 +110,6 @@ class DocumentationExamplesTest {
         name: String,
     ): DynamicTest =
         dynamicTest(name) {
-            assertThat(example.skipReason)
-                .withFailMessage { "Cannot process example: ${example.toLongString(sub)}" }
-                .isNull()
             // Print the example before logging of KtlintRuleEngine starts
             LOGGER.info { example.toLongString(sub) }
             val provider = ruleProvidersByRuleId[example.ruleId] ?: return@dynamicTest
@@ -142,9 +130,6 @@ class DocumentationExamplesTest {
         name: String,
     ): DynamicTest =
         dynamicTest(name) {
-            assertThat(example.skipReason)
-                .withFailMessage { "Cannot process example: ${example.toLongString(sub)}" }
-                .isNull()
             // Print the example before logging of KtlintRuleEngine starts
             LOGGER.info { example.toLongString(sub) }
             val provider = ruleProvidersByRuleId[example.ruleId] ?: return@dynamicTest

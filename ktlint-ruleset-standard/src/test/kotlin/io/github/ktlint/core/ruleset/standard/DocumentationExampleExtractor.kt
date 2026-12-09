@@ -28,8 +28,6 @@ internal data class DocumentationExample(
     val subExamples: List<SubExample>,
     val sourceFile: String,
     val tabLabel: String,
-    /** Non-null when the example is a known documentation issue and the test should be skipped with this reason. */
-    val skipReason: String? = null,
 ) {
     override fun toString() = "${ruleId.value} - ${codeStyle.name.lowercase()} - $sourceFile ($tabLabel)"
 }
@@ -263,67 +261,7 @@ internal object DocumentationExampleExtractor {
                 subExamples = subExamples,
                 sourceFile = sourceFile,
                 tabLabel = tabLabel,
-                skipReason = knownDocumentationIssueReason(ruleId!!, tabLabel),
             )
-        }
-
-        companion object {
-            /**
-             * Maps (ruleId value, tab label substring) to a human-readable explanation of why the example
-             * cannot be automatically validated. Tests are still generated for these examples but are skipped
-             * with this reason so the skip is visible and self-explaining in the test output.
-             */
-            private val KNOWN_DOCUMENTATION_ISSUES: Map<Pair<String, String>, String> =
-                mapOf(
-                    ("standard:class-signature" to "Ktlint (non ktlint_official)") to
-                        "ALLOWED example shows class Foo6 with super type on a separate line, but the rule enforces " +
-                        "a space before the super type for INTELLIJ_IDEA code style",
-                    ("standard:binary-expression-wrapping" to "Disallowed") to
-                        "DISALLOWED example lines (62-63 chars) fit within max_line_length=64 so the rule produces " +
-                        "no violations; the example is at but not over the limit",
-                    ("standard:function-literal" to "Ktlint (ktlint_official)") to
-                        "ALLOWED example mixes sub-examples with/without a max_line_length context; foobar5 (49 chars) " +
-                        "exceeds the marker's max_line_length of 46 making the block unvalidatable as a unit",
-                    ("standard:function-literal" to "Ktlint (non ktlint_official)") to
-                        "ALLOWED example mixes sub-examples with/without a max_line_length context; foobar5 (49 chars) " +
-                        "exceeds the marker's max_line_length of 46 making the block unvalidatable as a unit",
-                    ("standard:spacing-between-declarations-with-comments" to "Disallowed") to
-                        "DISALLOWED example uses call expressions (bar(), foo()) instead of declarations; " +
-                        "the rule only fires on actual declarations (class, fun, val, etc.)",
-                    ("standard:parameter-wrapping" to "Disallowed") to
-                        "DISALLOWED parameter is exactly at max_line_length=46; the rule uses a strict `>` check " +
-                        "so 46 > 46 = false and no violation is emitted",
-                    ("standard:property-wrapping" to "Disallowed") to
-                        "DISALLOWED property is exactly at max_line_length=47; the rule uses a strict `>` check " +
-                        "so 47 > 47 = false and no violation is emitted",
-                    ("standard:package-name" to "Ktlint") to
-                        "Example lists multiple package declarations in one block to illustrate naming patterns; " +
-                        "multiple package declarations in a single snippet is not valid Kotlin syntax",
-                    ("standard:package-name" to "Disallowed") to
-                        "Example lists multiple package declarations in one block to illustrate naming patterns; " +
-                        "multiple package declarations in a single snippet is not valid Kotlin syntax",
-                    ("standard:trailing-comma-on-declaration-site" to "Ktlint") to
-                        "Example uses `val foo = Foo(...)` as a primary constructor parameter without a type " +
-                        "annotation, which is not valid Kotlin syntax (`val foo: Type = Foo(...)` is required)",
-                    ("standard:trailing-comma-on-declaration-site" to "Disallowed") to
-                        "Example uses `val foo = Foo(...)` as a primary constructor parameter without a type " +
-                        "annotation, which is not valid Kotlin syntax (`val foo: Type = Foo(...)` is required)",
-                    ("standard:value-parameter-comment" to "Ktlint") to
-                        "Example uses `bar = \"bar\"` in a primary constructor without a type annotation, " +
-                        "which is not valid Kotlin syntax (`bar: String = \"bar\"` is required)",
-                    ("standard:value-parameter-comment" to "Disallowed") to
-                        "Example uses `bar = \"bar\"` in a primary constructor without a type annotation, " +
-                        "which is not valid Kotlin syntax (`bar: String = \"bar\"` is required)",
-                )
-
-            private fun knownDocumentationIssueReason(
-                ruleId: RuleId,
-                tabLabel: String,
-            ): String? =
-                KNOWN_DOCUMENTATION_ISSUES
-                    .entries
-                    .firstOrNull { (key, _) -> ruleId.value == key.first && tabLabel.contains(key.second) }
-                    ?.value
         }
     }
 }
