@@ -32,7 +32,6 @@ import org.junit.jupiter.api.DynamicTest
 import org.junit.jupiter.api.DynamicTest.dynamicTest
 import org.junit.jupiter.api.TestFactory
 import java.io.File
-import kotlin.reflect.KFunction3
 import kotlin.text.lines
 
 private val LOGGER = KotlinLogging.logger {}.initKtLintKLogger()
@@ -65,76 +64,72 @@ class DocumentationExamplesTest {
     fun `Documentation examples per file`(): List<DynamicNode> =
         loadAllExamples()
             .groupBy { it.sourceFile }
-            .map { (sourceFile, fileExamples) ->
+            .map { (sourceFile, documentationExamples) ->
                 dynamicContainer(
                     "Documentation examples in file '$sourceFile' per rule",
-                    testsPerRule(fileExamples),
+                    testsPerRule(documentationExamples),
                 )
             }
 
-    private fun testsPerRule(fileExamples: List<DocumentationExample>): List<DynamicNode> =
-        fileExamples
+    private fun testsPerRule(documentationExamples: List<DocumentationExample>): List<DynamicNode> =
+        documentationExamples
             .groupBy { it.ruleId }
-            .map { (ruleId, ruleExamples) ->
+            .map { (ruleId, documentationExamplesForRuleId) ->
                 dynamicContainer(
                     ruleId.value,
-                    ruleExamples
-                        .groupBy { it.lintResultExpectation }
-                        .map { (expectation, expectationExamples) ->
-                            val (description, testFn) =
-                                if (expectation == LintResultExpectation.NO_VIOLATIONS) {
-                                    Pair("Well formatted code should not produce a violation", ::allowedTest)
-                                } else {
-                                    Pair("Code not properly formatted should produce a violation", ::disallowedTest)
-                                }
-                            testsGroupedByLintResultExpectation(description, expectationExamples, testFn)
-                        },
+                    testsPerDocumentationExampleTabContainer(documentationExamplesForRuleId),
                 )
             }
 
-    private fun testsGroupedByLintResultExpectation(
-        description: String,
-        expectationExamples: List<DocumentationExample>,
-        testFn: KFunction3<DocumentationExample, SubExample, String, DynamicTest>,
-    ): DynamicContainer =
-        dynamicContainer(
-            description,
-            expectationExamples
-                .groupBy { it.lineNumber }
-                .values
-                .flatMap { sameCodeBlock ->
-                    if (sameCodeBlock.size == 1) {
-                        listOf(nodesFor(sameCodeBlock.single(), testFn))
+    private fun testsPerDocumentationExampleTabContainer(documentationExamples: List<DocumentationExample>): List<DynamicContainer> =
+        documentationExamples
+            .groupBy { it.lineNumber }
+            .map { (lineNumber, documentationExamplesForTabContainer) ->
+                dynamicContainer(
+                    "Section starting at line $lineNumber",
+                    testsPerLintRuleExpectation(documentationExamplesForTabContainer),
+                )
+            }
+
+    private fun testsPerLintRuleExpectation(documentationExamples: List<DocumentationExample>): List<DynamicContainer> =
+        documentationExamples
+            .groupBy { it.lintResultExpectation }
+            .map { (lintResultExpectation, documentationExamplesForLintResultExpectation) ->
+                dynamicContainer(
+                    if (lintResultExpectation == LintResultExpectation.NO_VIOLATIONS) {
+                        "Well formatted code should not produce a violation"
                     } else {
-                        // Only add a code style level when the same example is found for multiple code styles
-                        sameCodeBlock.map { example -> testsGroupedByCodeStyle(example, testFn) }
-                    }
-                },
-        )
+                        "Code not properly formatted should produce a violation"
+                    },
+                    testsPerCodeStyle(documentationExamplesForLintResultExpectation),
+                )
+            }
 
-    private fun testsGroupedByCodeStyle(
-        example: DocumentationExample,
-        testFn: KFunction3<DocumentationExample, SubExample, String, DynamicTest>,
-    ): DynamicContainer =
-        dynamicContainer(
-            example.codeStyle.name.lowercase(),
-            listOf(nodesFor(example, testFn)),
-        )
+    private fun testsPerCodeStyle(documentationExamples: List<DocumentationExample>): List<DynamicNode> =
+        documentationExamples
+            .groupBy { it.codeStyle }
+            .flatMap { (_, documentationExamplesForSection) ->
+                listOf(nodesFor(documentationExamplesForSection.single()))
+            }
 
-    private fun nodesFor(
-        example: DocumentationExample,
-        testFn: (DocumentationExample, SubExample, String) -> DynamicTest,
-    ): DynamicNode =
-        if (example.subExamples.size == 1) {
-            testFn(example, example.subExamples[0], firstLineOf(example.subExamples[0].code))
+    private fun nodesFor(example: DocumentationExample): DynamicNode {
+        val testFn =
+            if (example.lintResultExpectation == LintResultExpectation.NO_VIOLATIONS) {
+                ::allowedTest
+            } else {
+                ::disallowedTest
+            }
+        return if (example.subExamples.size == 1) {
+            testFn(example, example.subExamples[0], example.codeStyle.name.lowercase())
         } else {
             dynamicContainer(
-                example.toString(),
+                example.codeStyle.name.lowercase(),
                 example.subExamples.mapIndexed { idx, sub ->
                     testFn(example, sub, "${idx + 1}: ${firstLineOf(sub.code)}")
                 },
             )
         }
+    }
 
     private fun firstLineOf(code: String) =
         code
@@ -176,11 +171,13 @@ class DocumentationExamplesTest {
                 .withFailMessage(
                     "Rule '${example.ruleId.value}' reported violations below in $example while no violations were expected\n" +
                         "\n\nOriginal code:\n${sub.code}" +
-                        "\n\nLint errors:" +
-                        errors.joinToString("\n") { "  line ${it.line}, col ${it.col}: ${it.detail} [${it.ruleId.value}]" } +
-                        "\n\nExpected code:\n$formattedCode",
+                        "\n\nExpected code:\n${formattedCode.prependIndent("    ")}\n" +
+                        "\n\nExpected lint errors in disallowed section:\n" +
+                        errors.formatLintErrors(),
                 ).isEmpty()
         }
+
+    private fun List<LintError>.formatLintErrors() = map { ExpectedViolation(it.line, it.col, it.detail, it.ruleId.value) }.format()
 
     private fun disallowedTest(
         example: DocumentationExample,
@@ -361,7 +358,7 @@ class DocumentationExamplesTest {
                                 .thenBy { example -> example.codeStyle.name.lowercase() },
                         )
                 } // TODO: Remove lines below
-//                .filter { it.ruleId.value == "standard:blank-line-before-declaration" } // DO NOT COMMIT
+                .filter { it.ruleId.value == "standard:function-signature" } // DO NOT COMMIT
 //                .filter { it.codeStyle == CodeStyleValue.KTLINT_OFFICIAL } // DO NOT COMMIT
 //                .filter { it.codeStyle == CodeStyleValue.INTELLIJ_IDEA } // DO NOT COMMIT
 //                .filter { it.codeStyle == CodeStyleValue.ANDROID_STUDIO } // DO NOT COMMIT
