@@ -25,12 +25,15 @@ import io.github.ktlint.core.rule.engine.core.api.propertyTypes
 import io.github.ktlint.core.ruleset.standard.rules.MAX_LINE_LENGTH_RULE_ID
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.DynamicContainer
 import org.junit.jupiter.api.DynamicContainer.dynamicContainer
 import org.junit.jupiter.api.DynamicNode
 import org.junit.jupiter.api.DynamicTest
 import org.junit.jupiter.api.DynamicTest.dynamicTest
 import org.junit.jupiter.api.TestFactory
 import java.io.File
+import kotlin.reflect.KFunction3
+import kotlin.text.lines
 
 private val LOGGER = KotlinLogging.logger {}.initKtLintKLogger()
 
@@ -59,31 +62,86 @@ class DocumentationExamplesTest {
     }
 
     @TestFactory
-    fun `Documentation examples which should not produce a violation`(): List<DynamicNode> =
+    fun `Documentation examples per file`(): List<DynamicNode> =
         loadAllExamples()
-            .filter { it.lintResultExpectation == LintResultExpectation.NO_VIOLATIONS }
-            .map { example -> nodesFor(example, ::allowedTest) }
+            .groupBy { it.sourceFile }
+            .map { (sourceFile, fileExamples) ->
+                dynamicContainer(
+                    "Documentation examples in file '$sourceFile' per rule",
+                    testsPerRule(fileExamples),
+                )
+            }
 
-    @TestFactory
-    fun `Documentation examples which should produce at least one violation`(): List<DynamicNode> =
-        loadAllExamples()
-            .filter { it.lintResultExpectation == LintResultExpectation.WITH_VIOLATIONS }
-            .map { example -> nodesFor(example, ::disallowedTest) }
+    private fun testsPerRule(fileExamples: List<DocumentationExample>): List<DynamicNode> =
+        fileExamples
+            .groupBy { it.ruleId }
+            .map { (ruleId, ruleExamples) ->
+                dynamicContainer(
+                    ruleId.value,
+                    ruleExamples
+                        .groupBy { it.lintResultExpectation }
+                        .map { (expectation, expectationExamples) ->
+                            val (description, testFn) =
+                                if (expectation == LintResultExpectation.NO_VIOLATIONS) {
+                                    Pair("Well formatted code should not produce a violation", ::allowedTest)
+                                } else {
+                                    Pair("Code not properly formatted should produce a violation", ::disallowedTest)
+                                }
+                            testsGroupedByLintResultExpectation(description, expectationExamples, testFn)
+                        },
+                )
+            }
+
+    private fun testsGroupedByLintResultExpectation(
+        description: String,
+        expectationExamples: List<DocumentationExample>,
+        testFn: KFunction3<DocumentationExample, SubExample, String, DynamicTest>,
+    ): DynamicContainer =
+        dynamicContainer(
+            description,
+            expectationExamples
+                .groupBy { it.lineNumber }
+                .values
+                .flatMap { sameCodeBlock ->
+                    if (sameCodeBlock.size == 1) {
+                        listOf(nodesFor(sameCodeBlock.single(), testFn))
+                    } else {
+                        // Only add a code style level when the same example is found for multiple code styles
+                        sameCodeBlock.map { example -> testsGroupedByCodeStyle(example, testFn) }
+                    }
+                },
+        )
+
+    private fun testsGroupedByCodeStyle(
+        example: DocumentationExample,
+        testFn: KFunction3<DocumentationExample, SubExample, String, DynamicTest>,
+    ): DynamicContainer =
+        dynamicContainer(
+            example.codeStyle.name.lowercase(),
+            listOf(nodesFor(example, testFn)),
+        )
 
     private fun nodesFor(
         example: DocumentationExample,
         testFn: (DocumentationExample, SubExample, String) -> DynamicTest,
     ): DynamicNode =
         if (example.subExamples.size == 1) {
-            testFn(example, example.subExamples[0], example.toString())
+            testFn(example, example.subExamples[0], firstLineOf(example.subExamples[0].code))
         } else {
             dynamicContainer(
                 example.toString(),
                 example.subExamples.mapIndexed { idx, sub ->
-                    testFn(example, sub, "${idx + 1}: ${sub.code.lines().first().trim().take(80)}")
+                    testFn(example, sub, "${idx + 1}: ${firstLineOf(sub.code)}")
                 },
             )
         }
+
+    private fun firstLineOf(code: String) =
+        code
+            .lines()
+            .first()
+            .trim()
+            .take(80)
 
     private fun DocumentationExample.toLongString(subExample: SubExample): String =
         listOfNotNull(
@@ -91,7 +149,8 @@ class DocumentationExamplesTest {
             |${'\n'}
             |------------------------------------
             |Rule           : ${ruleId.value}
-            |Source file    : $sourceFile line ${subExample.lineNumber}
+            |Source file    : $sourceFile line ${subExample.lineNumber} or click line below
+            |                 $DOCUMENTATION_DIR/$sourceFile:${subExample.lineNumber}
             |Code style     : $codeStyle
             |Tab label      : $tabLabel
             |max line length: ${subExample.maxLineLength ?: "N/A"}
