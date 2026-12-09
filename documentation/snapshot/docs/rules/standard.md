@@ -1750,10 +1750,9 @@ Enforce naming of class and objects.
 === "[:material-heart:](#) Ktlint JUnit Test"
 
     ```kotlin
-    // At least one of imports below should be present
+    // At least one import of "org.junit.jupiter.api" should be present
     import org.junit.jupiter.api.Nested
     import org.junit.jupiter.api.Test
-
     @Nested
     inner class `Some descriptive class name` {
         @Test
