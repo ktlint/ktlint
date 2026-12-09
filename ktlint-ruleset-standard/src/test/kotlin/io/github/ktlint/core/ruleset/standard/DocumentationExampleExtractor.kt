@@ -12,6 +12,8 @@ import java.io.File
 internal data class SubExample(
     val code: String,
     val maxLineLength: Int?,
+    /** The line number in the markdown file of the first line of [code]. */
+    val lineNumber: Int,
     val editorConfigProperties: Map<String, String> = emptyMap(),
     /**
      * The violations listed in a trailing "// Reports violations below:" comment block, or null when the sub-example has no such block.
@@ -41,6 +43,9 @@ internal data class DocumentationExample(
     val sourceFile: String,
     val tabLabel: String,
 ) {
+    /** The line number in the markdown file of the first line of the first sub-example. */
+    val lineNumber: Int get() = subExamples.first().lineNumber
+
     override fun toString() = "${ruleId.value} - ${codeStyle.name.lowercase()} - $sourceFile ($tabLabel)"
 }
 
@@ -76,8 +81,9 @@ internal object DocumentationExampleExtractor {
         var currentLintResultExpectation: LintResultExpectation? = null
         var inCodeBlock = false
         val currentCodeLines = mutableListOf<String>()
+        var codeStartLine = 0
 
-        for (line in markdownFile.readLines()) {
+        for ((index, line) in markdownFile.readLines().withIndex()) {
             // New section heading — reset tab state; pending examples wait for the Rule id line
             if (SECTION_HEADING_REGEX.matches(line)) {
                 if (pendingExamples.isNotEmpty()) {
@@ -117,6 +123,8 @@ internal object DocumentationExampleExtractor {
                 if (currentLintResultExpectation != null) {
                     inCodeBlock = true
                     currentCodeLines.clear()
+                    // Line numbers are 1-based; the code starts on the line after the fence
+                    codeStartLine = index + 2
                 }
                 continue
             }
@@ -127,7 +135,7 @@ internal object DocumentationExampleExtractor {
                 val code = currentCodeLines.joinToString("\n")
                 if (code.isNotBlank()) {
                     val tabLabel = currentTabLabel!!
-                    val subExamples = splitIntoSubExamples(code)
+                    val subExamples = splitIntoSubExamples(code, codeStartLine)
                     for (codeStyle in codeStylesFor(tabLabel)) {
                         pendingExamples.add(
                             PendingExample(
@@ -205,12 +213,16 @@ internal object DocumentationExampleExtractor {
      * Bracket-depth tracking is a heuristic that counts `{`, `(`, `[` / `}`, `)`, `]`. It is sufficient
      * for well-structured documentation examples but does not handle brackets inside string literals.
      */
-    private fun splitIntoSubExamples(code: String): List<SubExample> {
-        val sections = mutableListOf<String>()
+    private fun splitIntoSubExamples(
+        code: String,
+        codeStartLine: Int,
+    ): List<SubExample> {
+        val sections = mutableListOf<Pair<Int, String>>()
+        var sectionStartLine = codeStartLine
         val current = StringBuilder()
         var depth = 0
 
-        for (line in code.lines()) {
+        for ((index, line) in code.lines().withIndex()) {
             val trimmed = line.trim()
             for (c in trimmed) {
                 when (c) {
@@ -221,22 +233,25 @@ internal object DocumentationExampleExtractor {
             if (trimmed.isEmpty() && depth == 0) {
                 // Blank line at top level: flush the current section
                 if (current.isNotBlank()) {
-                    sections.add(current.toString().trim())
+                    sections.add(Pair(sectionStartLine, current.toString().trim()))
                     current.clear()
+                    // Calculate start line of next section
+                    sectionStartLine = codeStartLine + index + 1
                 }
             } else {
                 current.appendLine(line)
             }
         }
-        if (current.isNotBlank()) sections.add(current.toString().trim())
+        if (current.isNotBlank()) sections.add(Pair(sectionStartLine, current.toString().trim()))
 
         return sections
-            .filter { it.isNotBlank() }
-            .map { section ->
+            .filter { (_, section) -> section.isNotBlank() }
+            .map { (startLine, section) ->
                 val (subCode, expectedViolations) = splitOffExpectedViolations(section)
                 SubExample(
                     code = subCode,
                     maxLineLength = detectMaxLineLength(subCode),
+                    lineNumber = startLine,
                     editorConfigProperties = extractEditorConfigProperties(subCode),
                     expectedViolations = expectedViolations,
                 )
