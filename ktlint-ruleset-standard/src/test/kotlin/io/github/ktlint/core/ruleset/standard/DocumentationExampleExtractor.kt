@@ -13,6 +13,18 @@ internal data class SubExample(
     val code: String,
     val maxLineLength: Int?,
     val editorConfigProperties: Map<String, String> = emptyMap(),
+    /**
+     * The violations listed in a trailing "// Reports violations below:" comment block, or null when the sub-example has no such block.
+     * Line numbers are relative to [code], which does not include the comment block.
+     */
+    val expectedViolations: List<ExpectedViolation>? = null,
+)
+
+internal data class ExpectedViolation(
+    val line: Int,
+    val col: Int,
+    val detail: String,
+    val ruleId: String,
 )
 
 /**
@@ -52,6 +64,8 @@ internal object DocumentationExampleExtractor {
     private val INDENTED_CODE_FENCE_START = Regex("""^ {4}```kotlin.*""")
     private const val INDENTED_CODE_FENCE_END = "    ```"
     private val MAX_LINE_LENGTH_MARKER = Regex("""^\s*//.*on the right\s+X$""")
+    private const val REPORTS_VIOLATIONS_MARKER = "// Reports violations below:"
+    private val EXPECTED_VIOLATION_REGEX = Regex("""^//\s+line (\d+), col (\d+): (.*) \[([^\]]+)]$""")
     private val EDITORCONFIG_PROPERTY_REGEX = Regex("""^//\s+((?:ij_|ktlint_)\w+)\s*=\s*(.+)$""")
 
     fun extractFrom(markdownFile: File): List<DocumentationExample> {
@@ -218,13 +232,41 @@ internal object DocumentationExampleExtractor {
 
         return sections
             .filter { it.isNotBlank() }
-            .map { subCode ->
+            .map { section ->
+                val (subCode, expectedViolations) = splitOffExpectedViolations(section)
                 SubExample(
                     code = subCode,
                     maxLineLength = detectMaxLineLength(subCode),
                     editorConfigProperties = extractEditorConfigProperties(subCode),
+                    expectedViolations = expectedViolations,
                 )
             }
+    }
+
+    /**
+     * Splits a trailing "// Reports violations below:" comment block from the code. Returns the code without that block and the parsed
+     * violations, or the unchanged code and null when the section has no such block.
+     */
+    private fun splitOffExpectedViolations(section: String): Pair<String, List<ExpectedViolation>?> {
+        val lines = section.lines()
+        val markerIndex = lines.indexOfLast { it.trim() == REPORTS_VIOLATIONS_MARKER }
+        if (markerIndex < 0) return Pair(section, null)
+        val violations =
+            lines
+                .drop(markerIndex + 1)
+                .filter { it.isNotBlank() }
+                .map { line ->
+                    val match =
+                        EXPECTED_VIOLATION_REGEX.find(line.trim())
+                            ?: error("Cannot parse expected violation '$line' in sub-example:\n$section")
+                    ExpectedViolation(
+                        line = match.groupValues[1].toInt(),
+                        col = match.groupValues[2].toInt(),
+                        detail = match.groupValues[3],
+                        ruleId = match.groupValues[4],
+                    )
+                }
+        return Pair(lines.take(markerIndex).joinToString("\n").trimEnd(), violations)
     }
 
     /**

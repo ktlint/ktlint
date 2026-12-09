@@ -25,7 +25,6 @@ import io.github.ktlint.core.rule.engine.core.api.propertyTypes
 import io.github.ktlint.core.ruleset.standard.rules.MAX_LINE_LENGTH_RULE_ID
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.assertj.core.api.Assertions.assertThat
-import org.jetbrains.kotlin.utils.addToStdlib.takeIfNotEmpty
 import org.junit.jupiter.api.DynamicContainer.dynamicContainer
 import org.junit.jupiter.api.DynamicNode
 import org.junit.jupiter.api.DynamicTest
@@ -135,23 +134,23 @@ class DocumentationExamplesTest {
             val provider = ruleProvidersByRuleId[example.ruleId] ?: return@dynamicTest
             val errors = lintErrors(example, sub, provider)
             LOGGER.info { example.toLongString(sub) }
-            errors
-                .takeIfNotEmpty()
-                ?.let {
-                    LOGGER.info {
-                        """
-                        |
-                        |
-                        |    // Reports violations below:
-                        |${errors.joinToString("\n") { "    //    line ${it.line}, col ${it.col}: ${it.detail} [${it.ruleId.value}]" }}
-                        """.trimMargin()
-                    }
-                }
-            assertThat(errors)
+            val actual = errors.map { ExpectedViolation(it.line, it.col, it.detail, it.ruleId.value) }.sortedWith(VIOLATION_ORDER)
+            val expected = sub.expectedViolations.orEmpty().sortedWith(VIOLATION_ORDER)
+            assertThat(actual)
                 .withFailMessage(
-                    "Rule '${example.ruleId.value}' reported no violations in $example while at least one violation was expected.\n\nCode:\n${sub.code}",
-                ).isNotEmpty()
+                    "Rule '${example.ruleId.value}' reported different violations in $example than expected.\n\nCode:\n${sub.code}" +
+                        "\n\nExpected violations:\n${expected.format()}" +
+                        "\n\nActual violations:\n${actual.format()}",
+                ).isEqualTo(expected)
         }
+
+    private fun List<ExpectedViolation>.format() =
+        takeIf { it.isNotEmpty() }
+            ?.joinToString(
+                prefix = "    // Reports violations below:\n",
+                separator = "\n",
+            ) { "    //    line ${it.line}, col ${it.col}: ${it.detail} [${it.ruleId}]" }
+            ?: "  <none>"
 
     private fun lintErrors(
         example: DocumentationExample,
@@ -253,6 +252,9 @@ class DocumentationExamplesTest {
     }
 
     companion object {
+        private val VIOLATION_ORDER =
+            compareBy<ExpectedViolation>({ it.line }, { it.col }, { it.ruleId }, { it.detail })
+
         private val DOCUMENTATION_DIR: File by lazy { findDocumentationDir() }
 
         private fun findDocumentationDir(): File {
