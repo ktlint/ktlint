@@ -119,7 +119,7 @@ class DocumentationExamplesTest {
                     "Rule '${example.ruleId.value}' reported violations below in $example while no violations were expected\n" +
                         "\n\nOriginal code:\n${sub.code}" +
                         "\n\nLint errors:" +
-                        errors.joinToString("\n") { "  line ${it.line}, col ${it.col}: ${it.detail}" } +
+                        errors.joinToString("\n") { "  line ${it.line}, col ${it.col}: ${it.detail} [${it.ruleId.value}]" } +
                         "\n\nExpected code:\n$formattedCode",
                 ).isEmpty()
         }
