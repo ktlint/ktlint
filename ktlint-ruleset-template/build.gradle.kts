@@ -45,7 +45,7 @@ dependencies {
     ktlint("io.github.ktlint.core:ktlint-cli:2.0.0-SNAPSHOT")
 
     implementation("io.github.ktlint.core:ktlint-cli-ruleset-core:2.0.0-SNAPSHOT")
-    implementation("io.github.ktlint.core:ktlint-rule-engine-core:2.0.0-SNAPSHOT")
+    implementation("io.github.ktlint.core:ktlint-rule-engine-core:2.0.0")
 
     testImplementation("org.junit.jupiter:junit-jupiter:6.1.3")
     // Since Gradle 8 the platform launcher needs explicitly be defined as runtime dependency to avoid classpath problems
