@@ -1089,20 +1089,31 @@ If the function literal contains multiple parameters and at least one parameter 
 === "[:material-heart:](#) Ktlint (ktlint_official)"
 
     ```kotlin
+    // Single line function literal without parameters
     val foobar1 = { foo + bar }
+
+    // Multiline function literal without parameters
     val foobar2 =
         {
             foo + bar
         }
+
+    // Multiline function literal with single parameter
     val foobar3 =
         { foo: Foo ->
             foo.repeat(2)
         }
+
+    // Multiline function literal with multiple parameters, and code after arrow starts on new line
     val foobar4 =
         { foo: Foo, bar: Bar ->
             foo + bar
         }
+
+    // Single line function literal with multiple parameters
     val foobar5 = { foo: Foo, bar: Bar -> foo + bar }
+
+    // Multiline function literal with multiline parameterlist, and code after arrow starts on new line
     val foobar6 =
         {
             foo: Foo,
@@ -1111,10 +1122,11 @@ If the function literal contains multiple parameters and at least one parameter 
             foo + bar
         }
     
+    // Function literal for which first parameter and arrow do not fit on the line
     // Assume that the last allowed character is
     // at the X character on the right           X
     val foobar7 =
-        barrrrrrrrrrrrrr { 
+        barrrrrrrrrrrrrr {
             fooooooooooooooo: Foo
             ->
             foo.repeat(2)
@@ -1124,6 +1136,7 @@ If the function literal contains multiple parameters and at least one parameter 
 === "[:material-heart:](#) Ktlint (non ktlint_official)"
 
     ```kotlin
+    // Multiline function literal with multiline parameterlist, and code after arrow starts on new line
     val foobar6 =
         {
                 foo: Foo,
@@ -1132,6 +1145,7 @@ If the function literal contains multiple parameters and at least one parameter 
             foo + bar
         }
     
+    // Function literal for which first parameter and arrow do not fit on the line
     // Assume that the last allowed character is
     // at the X character on the right           X
     val foobar7 =
@@ -1145,22 +1159,36 @@ If the function literal contains multiple parameters and at least one parameter 
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
+    // Multiline function literal with single parameter starting on new line
     val foobar3 =
         {
             foo: Foo ->
             foo.repeat(2)
         }
+    // Reports violations below:
+    //    line 4, col 9: No newline expected before parameter [standard:function-literal]
+
+    // Multiline function literal with multiline parameterlist not starting on new line
     val foobar6 =
         { foo: Foo,
           bar: Bar ->
             foo + bar
         }
+    // Reports violations below:
+    //    line 3, col 7: Newline expected before parameter [standard:function-literal]
+    //    line 4, col 16: Newline expected before arrow [standard:function-literal]
+
+    // Function literal for which first parameter and arrow do not fit on the line
     // Assume that the last allowed character is
     // at the X character on the right           X
     val foobar7 =
         barrrrrrrrrrrrrr { fooooooooooooooo: Foo ->
             foo.repeat(2)
         }
+    // Reports violations below:
+    //    line 5, col 24: Newline expected before parameter [standard:function-literal]
+    //    line 5, col 46: Newline expected before arrow [standard:function-literal]
+    //    line 5, col 47: Exceeded max line length (46) [standard:max-line-length]
     ```
 
 | Configuration setting                                                                                                                                                                                                         | ktlint_official | intellij_idea | android_studio |
