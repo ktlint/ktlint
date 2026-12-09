@@ -136,6 +136,10 @@ class DocumentationExamplesTest {
             LOGGER.info { example.toLongString(sub) }
             val actual = errors.map { ExpectedViolation(it.line, it.col, it.detail, it.ruleId.value) }.sortedWith(VIOLATION_ORDER)
             val expected = sub.expectedViolations.orEmpty().sortedWith(VIOLATION_ORDER)
+            assertThat(expected + actual)
+                .withFailMessage(
+                    "Code example should specify at least one expected violation. If code does not produce a violation, it should not be listed in a 'disallowed' section.",
+                ).isNotEmpty
             assertThat(actual)
                 .withFailMessage(
                     "Rule '${example.ruleId.value}' reported different violations in $example than expected.\n\nCode:\n${sub.code}" +
@@ -298,7 +302,7 @@ class DocumentationExamplesTest {
                                 .thenBy { example -> example.codeStyle.name.lowercase() },
                         )
                 } // TODO: Remove lines below
-//                .filter { it.ruleId.value == "standard:function-signature" } // DO NOT COMMIT
+//                .filter { it.ruleId.value == "standard:blank-line-before-declaration" } // DO NOT COMMIT
 //                .filter { it.codeStyle == CodeStyleValue.KTLINT_OFFICIAL } // DO NOT COMMIT
 //                .filter { it.codeStyle == CodeStyleValue.INTELLIJ_IDEA } // DO NOT COMMIT
 //                .filter { it.codeStyle == CodeStyleValue.ANDROID_STUDIO } // DO NOT COMMIT
