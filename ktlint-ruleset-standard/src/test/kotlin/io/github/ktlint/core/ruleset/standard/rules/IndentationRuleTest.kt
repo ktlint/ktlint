@@ -6316,6 +6316,47 @@ internal class IndentationRuleTest {
 
             indentationRuleAssertThat(code).hasNoLintViolations()
         }
+
+        @ParameterizedTest(name = "Comment: {0}")
+        @ValueSource(strings = ["//endregion", "//endregion Foo", "// endregion", "// endregion Foo"])
+        fun `Issue 3525 - Given an endregion comment directly below a function body expression then do not indent that comment`(
+            endRegionComment: String,
+        ) {
+            val code =
+                """
+                class Foo {
+                    //region Foo
+                    fun foo1(bar: Int) =
+                        when (bar) {
+                            0 -> "foo"
+                            else -> "bar"
+                        }
+                    $endRegionComment
+
+                    //region Bar
+                    fun foo2() = "bar"
+                    $endRegionComment
+                }
+                """.trimIndent()
+
+            indentationRuleAssertThat(code).hasNoLintViolations()
+        }
+
+        @Test
+        fun `Issue 3525 - Given a regular comment followed by an endregion comment directly below a function body expression`() {
+            val code =
+                """
+                class Foo {
+                    //region Foo
+                    fun foo() =
+                        "foo"
+                        // Some comment related to expression above
+                    //endregion
+                }
+                """.trimIndent()
+
+            indentationRuleAssertThat(code).hasNoLintViolations()
+        }
     }
 
     private companion object {

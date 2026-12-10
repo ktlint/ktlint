@@ -28,6 +28,7 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.DOT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.DOT_QUALIFIED_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ELSE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ELVIS
+import io.github.ktlint.core.rule.engine.core.api.ElementType.EOL_COMMENT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.EQ
 import io.github.ktlint.core.rule.engine.core.api.ElementType.FINALLY
 import io.github.ktlint.core.rule.engine.core.api.ElementType.FOR
@@ -690,8 +691,17 @@ public class IndentationRule :
 
     private fun ASTNode.findNextCodeElementOrBlankLineBeforeRbraceOrNull() =
         siblings()
-            .takeWhile { !it.isCode && !it.isBlankLine() && it.nextSibling?.elementType != RBRACE }
-            .lastOrNull()
+            .takeWhile {
+                !it.isCode &&
+                    !it.isBlankLine() &&
+                    !it.isEndRegionComment() &&
+                    it.nextSibling?.elementType != RBRACE &&
+                    it.nextSibling?.isEndRegionComment() != true
+            }.lastOrNull()
+
+    private fun ASTNode.isEndRegionComment(): Boolean =
+        elementType == EOL_COMMENT &&
+            (text.startsWith("//endregion") || text.startsWith("// endregion"))
 
     private fun ASTNode.isBlankLine(): Boolean = elementType == WHITE_SPACE && text.count { it == '\n' } > 1
 
