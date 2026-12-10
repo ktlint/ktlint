@@ -27,7 +27,7 @@ public class SpacingAroundCommaRule : StandardRule("comma-spacing") {
     private val rTokenSet = TokenSet.create(RPAR, RBRACKET, GT)
 
     override fun beforeVisitChildNodes(node: ASTNode) {
-        if (node is LeafPsiElement && node.textMatches(",") && !node.isPartOfString && !node.isPartOfComment) {
+        if (node is LeafPsiElement && node.textMatches(",") && !node.isPartOfStringOrComment) {
             node
                 .prevLeaf
                 .takeIf { it.isWhiteSpace }
@@ -59,6 +59,9 @@ public class SpacingAroundCommaRule : StandardRule("comma-spacing") {
                 }
         }
     }
+
+    private val ASTNode.isPartOfStringOrComment
+        get() = isPartOfString || isPartOfComment
 }
 
 public val SPACING_AROUND_COMMA_RULE_ID: RuleId = SpacingAroundCommaRule().ruleId
