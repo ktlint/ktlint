@@ -32,6 +32,7 @@ import org.junit.jupiter.api.DynamicTest
 import org.junit.jupiter.api.DynamicTest.dynamicTest
 import org.junit.jupiter.api.TestFactory
 import java.io.File
+import java.nio.file.Path
 import kotlin.text.lines
 
 private val LOGGER = KotlinLogging.logger {}.initKtLintKLogger()
@@ -232,9 +233,16 @@ class DocumentationExamplesTest {
                 editorConfigOverride = editorConfigOverride,
             )
         val errors = mutableListOf<LintError>()
-        engine.lint(Code.fromSnippet(sub.code)) { error -> errors.add(error) }
+        engine.lint(sub.toCodeSnippet()) { error -> errors.add(error) }
         return errors
     }
+
+    private fun SubExample.toCodeSnippet() =
+        Code.fromSnippetWithPath(
+            content = code,
+            // Use a fake path to avoid that the '.editorconfig' of the Ktlint project itself is being picked up.
+            virtualPath = Path.of("//non-existing-directory/snippet.kt"),
+        )
 
     private fun format(
         example: DocumentationExample,
@@ -256,7 +264,7 @@ class DocumentationExamplesTest {
             )
         val errors = mutableListOf<LintError>()
         val formattedCode =
-            engine.format(Code.fromSnippet(sub.code)) { error ->
+            engine.format(sub.toCodeSnippet()) { error ->
                 errors.add(error)
                 AutocorrectDecision.ALLOW_AUTOCORRECT
             }
@@ -358,7 +366,7 @@ class DocumentationExamplesTest {
                                 .thenBy { example -> example.codeStyle.name.lowercase() },
                         )
                 } // TODO: Remove lines below
-                .filter { it.ruleId.value == "standard:function-signature" } // DO NOT COMMIT
+//                .filter { it.ruleId.value == "standard:import-ordering" } // DO NOT COMMIT
 //                .filter { it.codeStyle == CodeStyleValue.KTLINT_OFFICIAL } // DO NOT COMMIT
 //                .filter { it.codeStyle == CodeStyleValue.INTELLIJ_IDEA } // DO NOT COMMIT
 //                .filter { it.codeStyle == CodeStyleValue.ANDROID_STUDIO } // DO NOT COMMIT
