@@ -681,6 +681,10 @@ public class IndentationRule :
         //         // part of the function bode expression above, or the code element below. So do not indent.
         //         println(foo())
         //     }
+        //
+        // A `//region` or `//endregion` marker is never part of the body expression. It belongs to the enclosing body, so it is
+        // excluded even when it directly follows the body expression (and is followed by a blank line or the enclosing `}`). A regular
+        // comment before such a marker can still be part of the body expression.
         takeIf { findChildByType(EQ) != null }
             // Skip the function body expression itself
             ?.nextSibling
@@ -688,10 +692,24 @@ public class IndentationRule :
             ?.findNextCodeElementOrBlankLineBeforeRbraceOrNull()
             ?.takeIf { it.isPartOfComment }
 
-    private fun ASTNode.findNextCodeElementOrBlankLineBeforeRbraceOrNull() =
-        siblings()
-            .takeWhile { !it.isCode && !it.isBlankLine() && it.nextSibling?.elementType != RBRACE }
-            .lastOrNull()
+    private fun ASTNode.findNextCodeElementOrBlankLineBeforeRbraceOrNull(): ASTNode? {
+        val precedingSiblings = siblings().toList()
+        val regionMarkerIndex = precedingSiblings.indexOfFirst { it.isRegionMarkerComment() }
+        if (regionMarkerIndex == -1) {
+            return precedingSiblings
+                .takeWhile { !it.isCode && !it.isBlankLine() && it.nextSibling?.elementType != RBRACE }
+                .lastOrNull()
+        }
+        // A region marker terminates the sequence of comments that may belong to the body expression. A regular comment directly
+        // preceding the marker can still belong to the body expression, but the marker itself never does.
+        return precedingSiblings
+            .take(regionMarkerIndex)
+            .takeWhile { !it.isCode && !it.isBlankLine() }
+            .lastOrNull { it.isPartOfComment }
+    }
+
+    private fun ASTNode.isRegionMarkerComment(): Boolean =
+        isPartOfComment && (text.startsWith("//region") || text.startsWith("//endregion"))
 
     private fun ASTNode.isBlankLine(): Boolean = elementType == WHITE_SPACE && text.count { it == '\n' } > 1
 

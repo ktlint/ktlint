@@ -6316,6 +6316,69 @@ internal class IndentationRuleTest {
 
             indentationRuleAssertThat(code).hasNoLintViolations()
         }
+
+        @Test
+        fun `Given an endregion comment directly below a function with a when expression as body expression followed by a blank line`() {
+            val code =
+                """
+                class Foo {
+                    //region Foo
+                    fun foo(value: Int) = when (value) {
+                        0 -> "zero"
+                        else -> "other"
+                    }
+                    //endregion
+
+                    fun bar() = 42
+                }
+                """.trimIndent()
+
+            indentationRuleAssertThat(code).hasNoLintViolations()
+        }
+
+        @Test
+        fun `Given an endregion comment directly below a function with a body expression as last element before the closing brace`() {
+            val code =
+                """
+                class Foo {
+                    //region Bar
+                    fun bar() = 42
+                    //endregion
+                }
+                """.trimIndent()
+
+            indentationRuleAssertThat(code).hasNoLintViolations()
+        }
+
+        @Test
+        fun `Given a region comment directly below a function body expression followed by a blank line`() {
+            val code =
+                """
+                class Foo {
+                    fun foo() = "foo"
+                    //region Bar
+
+                    fun bar() = 42
+                }
+                """.trimIndent()
+
+            indentationRuleAssertThat(code).hasNoLintViolations()
+        }
+
+        @Test
+        fun `Given a comment related to a function body expression followed by an endregion comment`() {
+            val code =
+                """
+                class Foo {
+                    fun foo() =
+                        "foo"
+                        // Some comment related to expression above
+                    //endregion
+                }
+                """.trimIndent()
+
+            indentationRuleAssertThat(code).hasNoLintViolations()
+        }
     }
 
     private companion object {
