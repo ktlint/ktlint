@@ -252,10 +252,12 @@ internal object DocumentationExampleExtractor {
 
         for ((index, line) in code.lines().withIndex()) {
             val trimmed = line.trim()
-            for (c in trimmed) {
-                when (c) {
-                    '{', '(', '[' -> depth++
-                    '}', ')', ']' -> if (depth > 0) depth--
+            if (!line.startsWith("//")) {
+                for (c in trimmed) {
+                    when (c) {
+                        '{', '(', '[' -> depth++
+                        '}', ')', ']' -> if (depth > 0) depth--
+                    }
                 }
             }
             if (trimmed.isEmpty() && depth == 0) {
