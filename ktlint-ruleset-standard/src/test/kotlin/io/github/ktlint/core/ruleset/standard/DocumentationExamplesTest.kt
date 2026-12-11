@@ -176,6 +176,9 @@ class DocumentationExamplesTest {
                         "\n\nExpected lint errors in disallowed section:\n" +
                         errors.formatLintErrors(),
                 ).isEmpty()
+            assertThat(sub.expectedViolations)
+                .withFailMessage("Code that is well formatted should not contain any expected violations ${sub.expectedViolations}")
+                .isNullOrEmpty()
         }
 
     private fun List<LintError>.formatLintErrors() = map { ExpectedViolation(it.line, it.col, it.detail, it.ruleId.value) }.format()
