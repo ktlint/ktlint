@@ -117,7 +117,7 @@ internal object DocumentationExampleExtractor {
                 val label = tabMatch.groupValues[1]
                 currentTabLabel = label
                 currentTabLine = index + 1
-                currentLintResultExpectation = exampleTypeFor(label)
+                currentLintResultExpectation = lintResultExpectation(label)
                 continue
             }
 
@@ -177,17 +177,9 @@ internal object DocumentationExampleExtractor {
     }
 
     /**
-     * Returns the example type for the given tab label, or null for unrecognised tab labels (which are skipped).
-     *
-     * Recognised patterns (the text after the icon must be exactly one of these):
-     * - `Ktlint`, `Ktlint (ktlint_official)`, `Ktlint (non ktlint_official)` → ALLOWED
-     * - `Disallowed`, `Disallowed (ktlint_official)`, `Disallowed (non ktlint_official)` → DISALLOWED
-     *
-     * Skipped (return null):
-     * - `always`, `default`, `multiline` — config-value-specific sub-tabs
-     * - `Ktlint JUnit Test`, `Ktlint Test` — test-context examples not in the main documentation
+     * The [LintResultExpectation] based on the icon at the start of the label.
      */
-    private fun exampleTypeFor(label: String): LintResultExpectation =
+    private fun lintResultExpectation(label: String): LintResultExpectation =
         if (label.startsWith("[:material-heart-off-outline:](#)")) {
             LintResultExpectation.WITH_VIOLATIONS
         } else {
