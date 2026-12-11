@@ -5,62 +5,11 @@ import io.github.ktlint.core.rule.engine.core.api.editorconfig.CodeStyleValue
 import java.io.File
 
 /**
- * A single validatable code snippet within a [DocumentationExample], separated from others by a blank line. Each [SubExample] can have its
- * own `.editconfig` settings that are relevant for the code snippet.
+ * Extracts Kotlin code examples from a Markdown file.
  *
- */
-internal data class SubExample(
-    val code: String,
-    val maxLineLength: Int?,
-    /** The line number in the markdown file of the first line of [code]. */
-    val lineNumber: Int,
-    val editorConfigProperties: Map<String, String> = emptyMap(),
-    /**
-     * The violations listed in a trailing "// Reports violations below:" comment block, or null when the sub-example has no such block.
-     * Line numbers are relative to [code], which does not include the comment block.
-     */
-    val expectedViolations: List<ExpectedViolation>? = null,
-)
-
-internal data class ExpectedViolation(
-    val line: Int,
-    val col: Int,
-    val detail: String,
-    val ruleId: String,
-)
-
-/**
- * A documentation example is always contained in a single mkdoc tab container for which the tab name starts with either
- * "[:material-heart:](#)" for code that is valid (e.g. has no ktlint violations) or "[:material-heart-off-outline:](#)" for code that
- * contains at least one ktlint violation. A single [DocumentationExample] consists of one or more [SubExample]. [SubExample]'s are
- * separated by a blank line. Each [SubExample] can set relevant `.editorconfig` settings.
- */
-internal data class DocumentationExample(
-    val ruleId: RuleId,
-    val lintResultExpectation: LintResultExpectation,
-    val codeStyle: CodeStyleValue,
-    val subExamples: List<SubExample>,
-    val sourceFile: String,
-    val tabLabel: String,
-) {
-    /** The line number in the markdown file of the first line of the first sub-example. */
-    val lineNumber: Int get() = subExamples.first().lineNumber
-
-    override fun toString() = "${ruleId.value} - ${codeStyle.name.lowercase()} - $sourceFile ($tabLabel)"
-}
-
-internal enum class LintResultExpectation {
-    NO_VIOLATIONS,
-    WITH_VIOLATIONS,
-}
-
-/**
- * Extracts Kotlin code examples from the ktlint snapshot documentation markdown files. Each extracted example is
- * associated with its rule id and labelled as either an allowed or a disallowed example.
- *
- * The rule id line in the documentation comes AFTER the code examples (at the end of each rule section). The extractor
- * uses a pending-list approach: examples are collected without a rule id until the "Rule id:" line is encountered, at
- * which point the pending list is flushed with the now-known rule id.
+ * The rule id line in the documentation comes AFTER the code examples (at the end of each rule section). The extractor uses a pending-list
+ * approach: examples are collected without a rule id until the "Rule id:" line is encountered, at which point the pending list is flushed
+ * with the now-known rule id.
  */
 internal object DocumentationExampleExtractor {
     private val RULE_ID_REGEX = Regex("""^Rule id: `([^`]+)`$""")
@@ -75,6 +24,11 @@ internal object DocumentationExampleExtractor {
     private val DO_NOT_SPLIT_MARKER = Regex("""^\s*<!-- ktlint-doc: do-not-split-in-sub-examples-on-blank-line -->\s*$""")
     private val CODE_STYLE_STRINGS = CodeStyleValue.entries.map { it.name }
 
+    /**
+     * Extracts Kotlin code examples from [markdownFile]. Each extracted example is associated with its rule id. Based on the Markdown
+     * mkdocs container the lint result expectation (whether violations are expected to be emitted or not).
+     */
+    @Suppress("LongMethod", "CyclomaticComplexMethod", "LoopWithTooManyJumpStatements")
     fun extractFrom(markdownFile: File): List<DocumentationExample> {
         val finalExamples = mutableListOf<DocumentationExample>()
         val pendingExamples = mutableListOf<PendingExample>()
@@ -92,7 +46,7 @@ internal object DocumentationExampleExtractor {
             if (SECTION_HEADING_REGEX.matches(line)) {
                 if (pendingExamples.isNotEmpty()) {
                     // This heading started before we saw a Rule id for the pending examples;
-                    // drop them (malformed markdown or intro section without a rule).
+                    // drop them (malformed Markdown or intro section without a rule).
                     pendingExamples.clear()
                 }
                 currentTabLabel = null
@@ -130,7 +84,7 @@ internal object DocumentationExampleExtractor {
                 continue
             }
 
-            // Code block start — only enter if we are inside a recognised example tab
+            // Code block start — only enter if we are inside a recognized example tab
             if (!inCodeBlock && INDENTED_CODE_FENCE_START.matches(line)) {
                 if (currentLintResultExpectation != null) {
                     inCodeBlock = true
@@ -249,6 +203,7 @@ internal object DocumentationExampleExtractor {
      * Bracket-depth tracking is a heuristic that counts `{`, `(`, `[` / `}`, `)`, `]`. It is sufficient
      * for well-structured documentation examples but does not handle brackets inside string literals.
      */
+    @Suppress("NestedBlockDepth")
     private fun splitIntoSubExamples(
         code: String,
         codeStartLine: Int,
@@ -367,4 +322,52 @@ internal object DocumentationExampleExtractor {
             )
         }
     }
+}
+
+/**
+ * A single validatable code snippet within a [DocumentationExample], separated from others by a blank line. Each [SubExample] can have its
+ * own `.editconfig` settings that are relevant for the code snippet.
+ *
+ */
+internal data class SubExample(
+    val code: String,
+    val maxLineLength: Int?,
+    /** The line number in the Markdown file of the first line of [code]. */
+    val lineNumber: Int,
+    val editorConfigProperties: Map<String, String> = emptyMap(),
+    /**
+     * The violations listed in a trailing "// Reports violations below:" comment block, or null when the sub-example has no such block.
+     * Line numbers are relative to [code], which does not include the comment block.
+     */
+    val expectedViolations: List<ExpectedViolation>? = null,
+)
+
+internal data class ExpectedViolation(
+    val line: Int,
+    val col: Int,
+    val detail: String,
+    val ruleId: String,
+)
+
+/**
+ * A documentation example is always contained in a single mkdoc tab container for which the tab name starts with either
+ * "[:material-heart:](#)" for code that is valid (e.g. has no ktlint violations) or "[:material-heart-off-outline:](#)" for code that
+ * contains at least one ktlint violation. A single [DocumentationExample] consists of one or more [SubExample]. [SubExample]'s are
+ * separated by a blank line. Each [SubExample] can set relevant `.editorconfig` settings.
+ */
+internal data class DocumentationExample(
+    val ruleId: RuleId,
+    val lintResultExpectation: LintResultExpectation,
+    val codeStyle: CodeStyleValue,
+    val subExamples: List<SubExample>,
+    val sourceFile: String,
+    val tabLabel: String,
+) {
+    /** The line number in the Markdown file of the first line of the first sub-example. */
+    val lineNumber: Int get() = subExamples.first().lineNumber
+}
+
+internal enum class LintResultExpectation {
+    NO_VIOLATIONS,
+    WITH_VIOLATIONS,
 }

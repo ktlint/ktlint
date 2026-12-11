@@ -170,11 +170,19 @@ class DocumentationExamplesTest {
             val (formattedCode, errors) = format(example, sub, provider)
             assertThat(errors)
                 .withFailMessage(
-                    "Rule '${example.ruleId.value}' reported violations below in $example while no violations were expected\n" +
-                        "\n\nOriginal code:\n${sub.code}" +
-                        "\n\nExpected code:\n${formattedCode.prependIndent("    ")}\n" +
-                        "\n\nExpected lint errors in disallowed section:\n" +
-                        errors.formatLintErrors(),
+                    """
+                    |
+                    |Rule '${example.ruleId.value}' reported violations while no violations were expected.
+                    |
+                    |Original code:
+                    |${sub.code.prependIndent("    ")}
+                    |
+                    |Expected code:
+                    |${formattedCode.prependIndent("    ")}
+                    |
+                    |Expected lint errors in disallowed section:
+                    |${errors.formatLintErrors()}
+                    """.trimMargin(),
                 ).isEmpty()
             assertThat(sub.expectedViolations)
                 .withFailMessage("Code that is well formatted should not contain any expected violations ${sub.expectedViolations}")
@@ -202,9 +210,18 @@ class DocumentationExamplesTest {
                 ).isNotEmpty
             assertThat(actual)
                 .withFailMessage(
-                    "Rule '${example.ruleId.value}' reported different violations in $example than expected.\n\nCode:\n${sub.code}" +
-                        "\n\nExpected violations:\n${expected.format()}" +
-                        "\n\nActual violations:\n${actual.format()}",
+                    """
+                    |
+                    |Rule '${example.ruleId.value}' reported different violations in than expected.
+                    |
+                    |Code:
+                    |${sub.code.prependIndent("    ")}
+                    |
+                    |Expected violations:
+                    |${expected.format()}
+                    |Actual violations:
+                    |${actual.format()}
+                    """.trimMargin(),
                 ).isEqualTo(expected)
         }
 
