@@ -16,6 +16,7 @@ Requires a blank line before the file annotation unless that file annotation is 
     This rule is ignored for `intellij_idea` code style.
 
 === "[:material-heart:](#) Ktlint (ktlint_official, android_studio)"
+    <!-- ktlint-doc: do-not-split-in-sub-examples-on-blank-line -->
 
     ```kotlin
     /*
@@ -148,25 +149,22 @@ In case a call expression does not fit on the line, the lambda expression, and/o
 === "[:material-heart:](#) Ktlint"
 
     ```kotlin
-    // Assume that the last allowed
-    // character is at the X character
-    // on the right                  X
-    val foo1 = bar() {
+    // Assume that the last allowed character is
+    // at the X character on the right   X
+    val foo1 = barrrrr() {
         "some message"
     }
    
-    // Assume that the last allowed
-    // character is at the X character
-    // on the right                  X
+    // Assume that the last allowed character is
+    // at the X character on the right   X
      val foo2 = bar(
-        "foobarrrrrrrrrrrr"
+        "foobarrrrrrrrrrrrrrrr"
     ) { "some message" }
 
-    // Assume that the last allowed
-    // character is at the X character
-    // on the right                  X
+    // Assume that the last allowed character is
+    // at the X character on the right   X
     val foo3 = bar(
-        "foobarrrrrrrrrrrr"
+        "foobarrrrrrrrrrrrrrrr"
     ) {
         "some longgggggggggg message"
     }
@@ -175,36 +173,33 @@ In case a call expression does not fit on the line, the lambda expression, and/o
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
-    // Assume that the last allowed
-    // character is at the X character
-    // on the right                  X
-    val foo1 = bar() { "some message" }
+    // Assume that the last allowed character is
+    // at the X character on the right   X
+    val foo1 = barrrrr() { "some message" }
     // Reports violations below:
-    //    line 4, col 18: Expected new line after '{' [standard:call-expression-wrapping]
-    //    line 4, col 35: Expected new line before '}' [standard:call-expression-wrapping]
-    //    line 4, col 35: Exceeded max line length (34) [standard:max-line-length]
+    //    line 3, col 22: Expected new line after '{' [standard:call-expression-wrapping]
+    //    line 3, col 39: Expected new line before '}' [standard:call-expression-wrapping]
+    //    line 3, col 39: Exceeded max line length (38) [standard:max-line-length]
 
-    // Assume that the last allowed
-    // character is at the X character
-    // on the right                  X
-    val foo2 = bar("foobarrrrrrrrrrrr") { "some message" }
+    // Assume that the last allowed character is
+    // at the X character on the right   X
+    val foo2 = bar("foobarrrrrrrrrrrrrrrr") { "some message" }
     // Reports violations below:
-    //    line 4, col 15: Expected new line after '(' [standard:call-expression-wrapping]
-    //    line 4, col 35: Expected new line before ')' [standard:call-expression-wrapping]
-    //    line 4, col 35: Exceeded max line length (34) [standard:max-line-length]
-    //    line 4, col 37: Expected new line after '{' [standard:call-expression-wrapping]
-    //    line 4, col 54: Expected new line before '}' [standard:call-expression-wrapping]
+    //    line 3, col 15: Expected new line after '(' [standard:call-expression-wrapping]
+    //    line 3, col 39: Expected new line before ')' [standard:call-expression-wrapping]
+    //    line 3, col 39: Exceeded max line length (38) [standard:max-line-length]
+    //    line 3, col 41: Expected new line after '{' [standard:call-expression-wrapping]
+    //    line 3, col 58: Expected new line before '}' [standard:call-expression-wrapping]
 
-    // Assume that the last allowed
-    // character is at the X character
-    // on the right                  X
-    val foo3 = bar("foobarrrrrrrrrrrr") { "some longgggggggggg message" }
+    // Assume that the last allowed character is
+    // at the X character on the right   X
+    val foo3 = bar("foobarrrrrrrrrrrrrrrr") { "some longgggggggggg message" }
     // Reports violations below:
-    //    line 4, col 15: Expected new line after '(' [standard:call-expression-wrapping]
-    //    line 4, col 35: Expected new line before ')' [standard:call-expression-wrapping]
-    //    line 4, col 35: Exceeded max line length (34) [standard:max-line-length]
-    //    line 4, col 37: Expected new line after '{' [standard:call-expression-wrapping]
-    //    line 4, col 69: Expected new line before '}' [standard:call-expression-wrapping]
+    //    line 3, col 15: Expected new line after '(' [standard:call-expression-wrapping]
+    //    line 3, col 39: Expected new line before ')' [standard:call-expression-wrapping]
+    //    line 3, col 39: Exceeded max line length (38) [standard:max-line-length]
+    //    line 3, col 41: Expected new line after '{' [standard:call-expression-wrapping]
+    //    line 3, col 73: Expected new line before '}' [standard:call-expression-wrapping]
     ```
 
 Rule id: `standard:call-expression-wrapping`

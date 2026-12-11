@@ -68,7 +68,7 @@ internal object DocumentationExampleExtractor {
     private val TAB_REGEX = Regex("""^=== "(.+)"$""")
     private val INDENTED_CODE_FENCE_START = Regex("""^ {4}```kotlin.*""")
     private const val INDENTED_CODE_FENCE_END = "    ```"
-    private val MAX_LINE_LENGTH_MARKER = Regex("""^\s*//.*on the right\s+X$""")
+    private val MAX_LINE_LENGTH_MARKER = Regex("""^\s*//.*at the X character on the right\s+X$""")
     private const val REPORTS_VIOLATIONS_MARKER = "// Reports violations below:"
     private val EXPECTED_VIOLATION_REGEX = Regex("""^//\s+line (\d+), col (\d+): (.*) \[([^]]+)]$""")
     private val EDITORCONFIG_PROPERTY_REGEX = Regex("""^//\s+((?:ij_|ktlint_)\w+)\s*=\s*(.+)$""")

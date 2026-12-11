@@ -368,12 +368,7 @@ class DocumentationExamplesTest {
                             compareBy<DocumentationExample> { example -> example.lineNumber }
                                 .thenBy { example -> example.codeStyle.name.lowercase() },
                         )
-                } // TODO: Remove lines below
-                .filter { it.sourceFile == "experimental.md" }
-//                .filter { it.ruleId.value == "standard:type-argument-comment" } // DO NOT COMMIT
-//                .filter { it.codeStyle == CodeStyleValue.KTLINT_OFFICIAL } // DO NOT COMMIT
-//                .filter { it.codeStyle == CodeStyleValue.INTELLIJ_IDEA } // DO NOT COMMIT
-//                .filter { it.codeStyle == CodeStyleValue.ANDROID_STUDIO } // DO NOT COMMIT
+                }
         }
     }
 }
