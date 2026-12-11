@@ -70,7 +70,7 @@ internal object DocumentationExampleExtractor {
     private const val INDENTED_CODE_FENCE_END = "    ```"
     private val MAX_LINE_LENGTH_MARKER = Regex("""^\s*//.*on the right\s+X$""")
     private const val REPORTS_VIOLATIONS_MARKER = "// Reports violations below:"
-    private val EXPECTED_VIOLATION_REGEX = Regex("""^//\s+line (\d+), col (\d+): (.*) \[([^\]]+)]$""")
+    private val EXPECTED_VIOLATION_REGEX = Regex("""^//\s+line (\d+), col (\d+): (.*) \[([^]]+)]$""")
     private val EDITORCONFIG_PROPERTY_REGEX = Regex("""^//\s+((?:ij_|ktlint_)\w+)\s*=\s*(.+)$""")
     private val CODE_STYLE_STRINGS = CodeStyleValue.entries.map { it.name }
 
