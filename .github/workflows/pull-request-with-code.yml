@@ -47,6 +47,8 @@ jobs:
       kotlin-is-rc: ${{ steps.check.outputs.kotlin-is-rc }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - id: check
         run: |
           version=$(grep '^kotlin = ' gradle/libs.versions.toml | sed 's/kotlin = "\(.*\)"/\1/')
@@ -69,6 +71,8 @@ jobs:
     name: "[build] OS=${{ matrix.os }} Kotlin=stable"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - uses: ./.github/actions/setup-gradle-build
 
@@ -104,6 +108,8 @@ jobs:
     name: "[build] OS=${{ matrix.os }}, Kotlin=dev"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - uses: ./.github/actions/setup-gradle-build
 
@@ -120,6 +126,8 @@ jobs:
     name: "[tests] OS=${{ matrix.os }}, Java=${{ matrix.jdk }}"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - uses: ./.github/actions/setup-gradle-build
         with:
@@ -140,6 +148,8 @@ jobs:
     name: "[native-image] OS=${{ matrix.os }}"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - uses: ./.github/actions/build-native-image
         with:
