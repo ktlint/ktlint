@@ -35,6 +35,7 @@ Multiple annotations should be on a separate line than the annotated declaration
         @[Foo Bar] fun bar() {}
     }
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
@@ -43,11 +44,20 @@ Multiple annotations should be on a separate line than the annotated declaration
         @Suppress("Unused") var foo: String
         @Suppress("Unused") fun bar() {}
     }
+    // Reports violations below:
+    //    line 2, col 20: Expected newline after last annotation [standard:annotation]
+    //    line 3, col 24: Expected newline after last annotation [standard:annotation]
+    //    line 4, col 24: Expected newline after last annotation [standard:annotation]
+
     // Multiple annotation on same line as annotated construct are not allowed
     @Foo @Bar class FooBar {
         @Foo @Bar var foo: String
         @Foo @Bar fun bar() {}
     }
+    // Reports violations below:
+    //    line 2, col 10: Expected newline after last annotation [standard:annotation]
+    //    line 3, col 14: Expected newline after last annotation [standard:annotation]
+    //    line 4, col 14: Expected newline after last annotation [standard:annotation]
     ```
 
 | Configuration setting                                                                                                                                                                                                                                                                         | ktlint_official | intellij_idea | android_studio |
@@ -82,6 +92,9 @@ Consistently add or remove a blank line between when-conditions in a when-statem
 === "[:material-heart:](#) Ktlint"
 
     ```kotlin
+    // When condition with only single line where clauses
+    // Additional '.editorconfig' settings:
+    //     ij_kotlin_line_break_after_multiline_when_entry = true
     val foo1 =
         when (bar) {
             BAR1 -> "bar1"
@@ -89,7 +102,9 @@ Consistently add or remove a blank line between when-conditions in a when-statem
             else -> null
         }
 
-    // ij_kotlin_line_break_after_multiline_when_entry = true
+    // When condition with at least one where clauses between braces
+    // Additional '.editorconfig' settings:
+    //     ij_kotlin_line_break_after_multiline_when_entry = true
     val foo2 =
         when (bar) {
             BAR1 -> "bar1"
@@ -101,7 +116,9 @@ Consistently add or remove a blank line between when-conditions in a when-statem
             else -> null
         }
 
-    // ij_kotlin_line_break_after_multiline_when_entry = true
+    // When condition with a where clause preceded by a comment
+    // Additional '.editorconfig' settings:
+    //     ij_kotlin_line_break_after_multiline_when_entry = true
     val foo3 =
         when (bar) {
             BAR1 -> "bar1"
@@ -112,7 +129,9 @@ Consistently add or remove a blank line between when-conditions in a when-statem
             else -> null
         }
 
-    // ij_kotlin_line_break_after_multiline_when_entry = false
+    // When condition with at least one where clauses between braces
+    // Additional '.editorconfig' settings:
+    //     ij_kotlin_line_break_after_multiline_when_entry = false
     val foo4 =
         when (bar) {
             BAR1 -> "bar1"
@@ -122,10 +141,13 @@ Consistently add or remove a blank line between when-conditions in a when-statem
             else -> null
         }
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
-    // ij_kotlin_line_break_after_multiline_when_entry = true | false (no blank lines in simple when-statement)
+    // When condition with only single line where clauses
+    // Additional '.editorconfig' settings:
+    //     ij_kotlin_line_break_after_multiline_when_entry = true
     val foo1 =
         when (bar) {
             BAR1 -> "bar1"
@@ -134,8 +156,13 @@ Consistently add or remove a blank line between when-conditions in a when-statem
 
             else -> null
         }
+    // Reports violations below:
+    //    line 7, col 1: Unexpected blank lines between when-condition if all when-conditions are single lines [standard:blank-line-between-when-conditions]
+    //    line 9, col 1: Unexpected blank lines between when-condition if all when-conditions are single lines [standard:blank-line-between-when-conditions]
 
-    // ij_kotlin_line_break_after_multiline_when_entry = true (missing newline after BAR1)
+    // When condition with at least one where clauses between braces
+    // Additional '.editorconfig' settings:
+    //     ij_kotlin_line_break_after_multiline_when_entry = true
     val foo2 =
         when (bar) {
             BAR1 -> "bar1"
@@ -145,8 +172,12 @@ Consistently add or remove a blank line between when-conditions in a when-statem
 
             else -> null
         }
+    // Reports violations below:
+    //    line 7, col 1: Add a blank line between all when-conditions in case at least one multiline when-condition is found in the statement [standard:blank-line-between-when-conditions]
 
-    // ij_kotlin_line_break_after_multiline_when_entry = true (missing newline after BAR1, and BAR2)
+    // When condition with a where clause preceded by a comment
+    // Additional '.editorconfig' settings:
+    //     ij_kotlin_line_break_after_multiline_when_entry = true
     val foo3 =
         when (bar) {
             BAR1 -> "bar1"
@@ -154,8 +185,13 @@ Consistently add or remove a blank line between when-conditions in a when-statem
             BAR2 -> "bar2"
             else -> null
         }
+    // Reports violations below:
+    //    line 7, col 1: Add a blank line between all when-conditions in case at least one multiline when-condition is found in the statement [standard:blank-line-between-when-conditions]
+    //    line 9, col 1: Add a blank line between all when-conditions in case at least one multiline when-condition is found in the statement [standard:blank-line-between-when-conditions]
 
-    // ij_kotlin_line_break_after_multiline_when_entry = false (unexpected newline after BAR2)
+    // When condition with at least one where clauses between braces
+    // Additional '.editorconfig' settings:
+    //     ij_kotlin_line_break_after_multiline_when_entry = false
     val foo4 =
         when (bar) {
             BAR1 -> "bar1"
@@ -165,6 +201,8 @@ Consistently add or remove a blank line between when-conditions in a when-statem
 
             else -> null
         }
+    // Reports violations below:
+    //    line 10, col 1: Unexpected blank lines between when-condition if all when-conditions are single lines [standard:blank-line-between-when-conditions]
     ```
 
 | Configuration setting                                                                                                                                                                                                    | ktlint_official | intellij_idea | android_studio |
@@ -196,9 +234,10 @@ Wraps binary expression at the operator reference whenever the binary expression
 === "[:material-heart:](#) Ktlint"
 
     ```kotlin
+    // A function with a complex if statement that does not fit on a single line
+    // Assume that the last allowed character is
+    // at the X character on the right                           X
     fun foo() {
-        // Assume that the last allowed character is
-        // at the X character on the right                       X
         if ((leftHandSideExpression && rightHandSideExpression) ||
             (
                 leftHandSideLongExpression &&
@@ -213,15 +252,18 @@ Wraps binary expression at the operator reference whenever the binary expression
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
+    // A function with a complex if statement that does not fit on a single line
+    // Assume that the last allowed character is
+    // at the X character on the right                           X
     fun foo() {
-        // Assume that the last allowed character is
-        // at the X character on the right                       X
-        if ((leftHandSideExpression && rightHandSideExpression) ||
-            (leftHandSideLongExpression && rightHandSideExpression)
-        ) {
+        if ((leftHandSideExpression && rightHandSideExpression) || (leftHandSideLongExpression && rightHandSideExpression)) {
             // do something
         }
     }
+    // Reports violations below:
+    //    line 5, col 63: Line is exceeding max line length. Break line after '||' in binary expression [standard:binary-expression-wrapping]
+    //    line 5, col 63: Exceeded max line length (62) [standard:max-line-length]
+    //    line 5, col 94: Line is exceeding max line length. Break line after '&&' in binary expression [standard:binary-expression-wrapping]
     ```
 
 | Configuration setting                                                                                                                                                                                                         | ktlint_official | intellij_idea | android_studio |
@@ -250,11 +292,17 @@ Suppress or disable rule (1)
 
 Requires a blank line before any class or function declaration. No blank line is required between the class signature and the first declaration in the class. In a similar way, a blank line is required before any list of top level or class properties. No blank line is required before local properties or between consecutive properties.
 
-=== "[:material-heart:](#) Ktlint"
+!!! note
+    This rule is not applicable for code style `intellij_idea`.
+
+=== "[:material-heart:](#) Ktlint (ktlint_official, android_studio)"
 
     ```kotlin
+    // Top level property declarations do not need to be separated with blank line
     const val FOO_1 = "foo1"
+    const val FOO_2 = "foo2"
 
+    // Class with mixed declarations
     class FooBar {
         val foo2 = "foo2"
         val foo3 = "foo3"
@@ -273,11 +321,10 @@ Requires a blank line before any class or function declaration. No blank line is
     }
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:](#) Disallowed (ktlint_official, android_studio)"
 
     ```kotlin
-    const val FOO_1 = "foo1"
-
+    // Class with mixed declarations
     class FooBar {
         val foo2 = "foo2"
         val foo3 = "foo3"
@@ -290,6 +337,11 @@ Requires a blank line before any class or function declaration. No blank line is
         val foo7 = "foo4"
         enum class Foo
     }
+    // Reports violations below:
+    //    line 5, col 5: Expected a blank line for this declaration [standard:blank-line-before-declaration]
+    //    line 9, col 5: Expected a blank line for this declaration [standard:blank-line-before-declaration]
+    //    line 10, col 5: Expected a blank line for this declaration [standard:blank-line-before-declaration]
+    //    line 12, col 5: Expected a blank line for this declaration [standard:blank-line-before-declaration]
     ```
 
 Rule id: `standard:blank-line-before-declaration`
@@ -324,12 +376,16 @@ Lines in a block comment which (excluding the indentation) start with a `*` shou
      * This comment is formatted well.
      */
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
     /*
           * This comment is not formatted well.
         */
+    // Reports violations below:
+    //    line 2, col 8: Initial star should align with start of block comment [standard:block-comment-initial-star-alignment]
+    //    line 3, col 6: Initial star should align with start of block comment [standard:block-comment-initial-star-alignment]
     ```
 
 Rule id: `standard:block-comment-initial-star-alignment`
@@ -364,6 +420,7 @@ The `.` in `java.class` is ignored when wrapping on chain operators.
 === "[:material-heart:](#) Ktlint"
 
     ```kotlin
+    // Method chain with chain operators at start of line and continuing on same line as closing brace of previous element in chain
     val foo1 =
         listOf(1, 2, 3)
             .filter { it > 2 }!!
@@ -373,28 +430,32 @@ The `.` in `java.class` is ignored when wrapping on chain operators.
             }?.map {
                 it * it
             }
-    val foo2 =
-        listOf(1, 2, 3)
-            .filter {
-                it > 2
-            }.map {
-                2 * it
-            }?.map {
-                2 * it
-            }
+
+    // Method chain with all chains on the same line
     val foo3 =
         foo().bar().map {
             it.foobar()
         }
+
+    // Method chain with "trimIndent()" and remaining chains on same line as closing """
     val foo4 =
         """
         Some text
         """.trimIndent().foo().bar()
+
+    // Method chain with "trimIndent()" on same line as closing """. Remaining chains on separate lines
+    val foo4 =
+        """
+        Some text
+        """.trimIndent()
+          .foo()
+          .bar()
     ```
 
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
+    // Method chain with chain operators at the end of the line
     val foo1 =
         listOf(1, 2, 3).
             filter { it > 2 }!!.
@@ -405,6 +466,16 @@ The `.` in `java.class` is ignored when wrapping on chain operators.
             map {
                 it * it
             }
+    // Reports violations below:
+    //    line 3, col 20: Expected newline before '.' [standard:chain-method-continuation]
+    //    line 3, col 20: Unexpected newline after '.' [standard:chain-method-continuation]
+    //    line 4, col 28: Expected newline before '.' [standard:chain-method-continuation]
+    //    line 4, col 28: Unexpected newline after '.' [standard:chain-method-continuation]
+    //    line 5, col 26: Expected newline before '.' [standard:chain-method-continuation]
+    //    line 5, col 26: Unexpected newline after '.' [standard:chain-method-continuation]
+    //    line 8, col 11: Unexpected newline after '?.' [standard:chain-method-continuation]
+
+    // Method chain with chain operator not after closing brace of previous element in chain
     val foo2 =
         listOf(1, 2, 3)
             .filter {
@@ -416,16 +487,27 @@ The `.` in `java.class` is ignored when wrapping on chain operators.
             ?.map {
                 2 * it
             }
+    // Reports violations below:
+    //    line 7, col 9: Unexpected newline before '.' [standard:chain-method-continuation]
+    //    line 10, col 9: Unexpected newline before '?.' [standard:chain-method-continuation]
+
+    // Method chain with element not starting on new line
     val foo3 = 
         foo()
         .bar().map {
             it.foobar()
         }
-    val foo4 =
+    // Reports violations below:
+    //    line 4, col 11: Expected newline before '.' [standard:chain-method-continuation]
+
+    // Method chain with element after "trimIndent()" not starting on new line
+    val foo5 =
         """
         Some text
         """.trimIndent().foo()
             .bar()
+    // Reports violations below:
+    //    line 5, col 21: Expected newline before '.' [standard:chain-method-continuation]
     ```
 
 | Configuration setting                                                                                                                                                                                                                                                                                                                                                                                  | ktlint_official | intellij_idea | android_studio |
@@ -463,30 +545,45 @@ The other code styles allow an infinite amount of parameters on the same line (a
 === "[:material-heart:](#) Ktlint (ktlint_official)"
 
     ```kotlin
-    // Assume that max_line_length is not exceeded when written as single line
+    // Class without parameters
     class Foo0
     
+    // Class with single parameter
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     class Foo1(
         a: Any,
     )
     
+    // Class with multiple parameters
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     class Foo2(
         a: Any,
         b: Any,
     )
     
+    // Class with multiple parameters, including an annotated parameter
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     class Foo3(
         @Foo a: Any,
         b: Any,
         c: Any,
     )
     
+    // Class with multiple parameters and super type with parameters
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     class Foo4(
         a: Any,
         b: Any,
         c: Any,
     ) : FooBar(a, c)
     
+    // Class without parameters and super type with parameters
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     class Foo5 :
         FooBar(
             "bar1",
@@ -495,6 +592,9 @@ The other code styles allow an infinite amount of parameters on the same line (a
         // body
     }
     
+    // Class and super type with a multiline parameter list
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     class Foo6(
         val bar1: Bar,
         val bar2: Bar,
@@ -505,6 +605,9 @@ The other code styles allow an infinite amount of parameters on the same line (a
         // body
     }
     
+    // Class with multiple super types, including a multiline parameter list
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     class Foo7(
         val bar1: Bar,
         val bar2: Bar,
@@ -517,6 +620,9 @@ The other code styles allow an infinite amount of parameters on the same line (a
         // body
     }
     
+    // Class with explicit constructor and multiple super types
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     class Foo8
         constructor(
             val bar1: Bar,
@@ -531,98 +637,176 @@ The other code styles allow an infinite amount of parameters on the same line (a
 === "[:material-heart-off-outline:](#) Disallowed (ktlint_official)"
 
     ```kotlin
-    // Assume that max_line_length is not exceeded when written as single line
+    // Class without parameters
     class Foo0()
+    // Reports violations below:
+    //    line 2, col 11: No parenthesis expected [standard:class-signature]
 
+    // Class with single parameter
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     class Foo1(a: Any)
+    // Reports violations below:
+    //    line 4, col 12: Newline expected after opening parenthesis [standard:class-signature]
+    //    line 4, col 18: Newline expected before closing parenthesis [standard:class-signature]
 
+    // Class with multiple parameters
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     class Foo2(a: Any, b: Any)
+    // Reports violations below:
+    //    line 4, col 12: Newline expected after opening parenthesis [standard:class-signature]
+    //    line 4, col 20: Parameter should start on a newline [standard:class-signature]
+    //    line 4, col 26: Newline expected before closing parenthesis [standard:class-signature]
 
+    // Class with multiple parameters, including an annotated parameter
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     class Foo3(@Foo a: Any, b: Any, c: Any)
+    // Reports violations below:
+    //    line 4, col 12: Newline expected after opening parenthesis [standard:class-signature]
+    //    line 4, col 25: Parameter should start on a newline [standard:class-signature]
+    //    line 4, col 33: Parameter should start on a newline [standard:class-signature]
+    //    line 4, col 39: Newline expected before closing parenthesis [standard:class-signature]
 
+    // Class with multiple parameters and super type with parameters
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     class Foo4(a: Any, b: Any, c: Any) : FooBar(a, c)
+    // Reports violations below:
+    //    line 4, col 12: Newline expected after opening parenthesis [standard:class-signature]
+    //    line 4, col 20: Parameter should start on a newline [standard:class-signature]
+    //    line 4, col 28: Parameter should start on a newline [standard:class-signature]
+    //    line 4, col 34: Newline expected before closing parenthesis [standard:class-signature]
+    //    line 4, col 47: Exceeded max line length (46) [standard:max-line-length]
 
+    // Class without parameters and super type with parameters
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     class Foo5 : FooBar(
         "bar1",
         "bar2",
     ) {
         // body
     }
+    // Reports violations below:
+    //    line 4, col 14: Super type should start on a newline [standard:class-signature]
 
-    class Foo6(
-        val bar1: Bar,
-        val bar2: Bar,
-    ) : FooBar(
+    // Class and super type with a multiline parameter list
+    // Additional '.editorconfig' settings:
+    //     ktlint_standard_indent = enabled
+    // Assume that the last allowed character is
+    // at the X character on the right           X
+    class Foo6(val bar1: Bar, val bar2: Bar) :
+    FooBar(
         bar1,
         bar2,
     ) {
         // body
     }
+    // Reports violations below:
+    //    line 6, col 12: Newline expected after opening parenthesis [standard:class-signature]
+    //    line 6, col 27: Parameter should start on a newline [standard:class-signature]
+    //    line 6, col 40: Newline expected before closing parenthesis [standard:class-signature]
+    //    line 7, col 1: Expected single space before the super type [standard:class-signature]
+    //    line 7, col 1: Unexpected indentation (0) (should be 4) [standard:indent]
+    //    line 8, col 1: Unexpected indentation (4) (should be 8) [standard:indent]
+    //    line 9, col 1: Unexpected indentation (4) (should be 8) [standard:indent]
+    //    line 10, col 1: Unexpected indentation (0) (should be 4) [standard:indent]
 
-    class Foo7(
-        val bar1: Bar,
-        val bar2: Bar,
-    ) : FooBar(
-        bar1,
-        bar2,
-    ),
-        BarFoo1,
-        BarFoo2 {
-        // body
-    }
-
-    class Foo8
-    constructor(
-        val bar1: Bar,
-        val bar2: Bar,
-    ) : FooBar(bar1, bar2),
-        BarFoo1,
-        BarFoo2 {
-        // body
-    }
-    ```
-
-=== "[:material-heart:](#) Ktlint (non ktlint_official)"
-
-    ```kotlin
+    // Class with multiple super types, including a multiline parameter list
+    // Additional '.editorconfig' settings:
+    //     ktlint_standard_indent = enabled
     // Assume that the last allowed character is
     // at the X character on the right           X
+    class Foo7(val bar1: Bar, val bar2: Bar) : FooBar(
+        bar1,
+        bar2,
+    ), BarFoo1, BarFoo2 {
+        // body
+    }
+    // Reports violations below:
+    //    line 6, col 12: Newline expected after opening parenthesis [standard:class-signature]
+    //    line 6, col 27: Parameter should start on a newline [standard:class-signature]
+    //    line 6, col 40: Newline expected before closing parenthesis [standard:class-signature]
+    //    line 6, col 44: Super type should start on a newline [standard:class-signature]
+    //    line 9, col 4: Super type should start on a newline [standard:class-signature]
+    //    line 9, col 13: Super type should start on a newline [standard:class-signature]
+    //    line 6, col 47: Exceeded max line length (46) [standard:max-line-length]
+
+    // Class with explicit constructor and multiple super types
+    // Assume that the last allowed character is
+    // at the X character on the right           X
+    class Foo8
+        constructor(val bar1: Bar, val bar2: Bar) :
+        FooBar(bar1, bar2),
+            BarFoo1,
+            BarFoo2 {
+            // body
+        }
+    // Reports violations below:
+    //    line 5, col 17: Newline expected after opening parenthesis [standard:class-signature]
+    //    line 5, col 32: Parameter should start on a newline [standard:class-signature]
+    //    line 5, col 45: Newline expected before closing parenthesis [standard:class-signature]
+    //    line 5, col 47: Exceeded max line length (46) [standard:max-line-length]
+    ```
+
+=== "[:material-heart:](#) Ktlint (intellij_idea, android_studio)"
+
+    ```kotlin
+    // Class without parameters
     class Foo0
     
-    // Entire class signature does not fit on single line
+    // Class with single parameter not fitting on a single line
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     class Foo1(
         aVeryLonggggggggggggggggggggggg: Any
     )
     
-    // Entire class signature does fit on single line
+    // Class with single parameter fitting on a single line
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     class Foo2(a: Any)
     
-    // Entire class signature does not fit on single line
+    // Class with multiple parameters not fitting on a single line
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     class Foo3(
         aVeryLonggggggggggggggg: Any,
         b: Any
     )
     
-    // Entire class signature does fit on single line
+    // Class with multiple parameters fitting on a single line
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     class Foo4(a: Any, b: Any)
     
-    // Entire class signature does fit on single line
+    // Class with multiple parameters, including an annotated parameter fitting on a single line
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     class Foo5(@Foo a: Any, b: Any, c: Any)
     
-    // Entire class signature does fit on single line
+    // Class with multiple parameters and super type on separate line as it does not fit
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     class Foo6(a: Any, b: Any, c: Any) :
         FooBar(a, c)
     
-    // Entire class signature (without constructor invocation) does fit on single line
+    // Class with a long super type name and having parameters not fitting on a single line
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     class Foo7 :
-        FooBar(
+        FooBarrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr(
             "bar1",
             "bar2"
         ) {
         // body
     }
     
-    // Entire class signature (without constructor invocation) does fit on single line
+    // Class and super type having parameters not fitting on a single line
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     class Foo8(val bar1: Bar, val bar2: Bar) :
         FooBar(
             bar1,
@@ -631,7 +815,9 @@ The other code styles allow an infinite amount of parameters on the same line (a
         // body
     }
     
-    // Entire class signature (without constructor invocation) does not fit on single line
+    // Class with a long parameter name, and super type having parameters, not fitting on a single line
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     class Foo9(
         val aVeryLonggggggggggggggg: Bar,
         val bar2: Bar
@@ -642,6 +828,9 @@ The other code styles allow an infinite amount of parameters on the same line (a
         // body
     }
     
+    // Class with multiple super types, not fitting on a single line
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     class Foo10(val bar1: Bar, val bar2: Bar) :
         FooBar(
             bar1,
@@ -652,6 +841,9 @@ The other code styles allow an infinite amount of parameters on the same line (a
         // body
     }
     
+    // Class with explicit constructor, not fitting on a single line
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     class Foo11
     constructor(
         val bar1: Bar,
@@ -660,26 +852,102 @@ The other code styles allow an infinite amount of parameters on the same line (a
         BarFoo1,
         BarFoo2 {
         // body
-    }
-    
+    } 
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed (non ktlint_official)"
+=== "[:material-heart-off-outline:](#) Disallowed (intellij_idea, android_studio)"
 
     ```kotlin
+    // Class without parameters has unnecessary parentheses
+    class Foo0()
+    // Reports violations below:
+    //    line 2, col 11: No parenthesis expected [standard:class-signature]
+
+    // Class with single parameter not fitting on a single line
     // Assume that the last allowed character is
     // at the X character on the right           X
-    class Foo0()
+    class Foo1(aVeryLonggggggggggggggggggggggg: Any)
+    // Reports violations below:
+    //    line 4, col 12: Newline expected after opening parenthesis [standard:class-signature]
+    //    line 4, col 48: Newline expected before closing parenthesis [standard:class-signature]
+    //    line 4, col 47: Exceeded max line length (46) [standard:max-line-length]
 
+    // Class with multiple parameters not fitting on a single line
+    // Assume that the last allowed character is
+    // at the X character on the right           X
+    class Foo3(aVeryLonggggggggggggggg: Any, b: Any)
+    // Reports violations below:
+    //    line 4, col 12: Newline expected after opening parenthesis [standard:class-signature]
+    //    line 4, col 42: Parameter should start on a newline [standard:class-signature]
+    //    line 4, col 48: Newline expected before closing parenthesis [standard:class-signature]
+    //    line 4, col 47: Exceeded max line length (46) [standard:max-line-length]
+    
+    // Class with multiple parameters and super type on separate line as it does not fit
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     class Foo6(a: Any, b: Any, c: Any) : FooBar(a, c)
+    // Reports violations below:
+    //    line 4, col 38: Super type should start on a newline [standard:class-signature]
+    //    line 4, col 47: Exceeded max line length (46) [standard:max-line-length]
 
-    // Entire class signature (without constructor invocation) does fit on single line
-    class Foo7 : FooBar(
-        "bar1",
-        "bar2",
-    ) {
+    // Class with a long super type name and having parameters not fitting on a single line
+    // Assume that the last allowed character is
+    // at the X character on the right           X
+    class Foo7 : FooBarrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr("bar1", "bar2") {
         // body
     }
+    // Reports violations below:
+    //    line 4, col 14: Super type should start on a newline [standard:class-signature]
+    //    line 4, col 47: Exceeded max line length (46) [standard:max-line-length]
+
+    // Class and super type having parameters not fitting on a single line
+    // Assume that the last allowed character is
+    // at the X character on the right           X
+    class Foo8(val bar1: Bar, val bar2: Bar) : FooBar(bar1, bar2) {
+        // body
+    }
+    // Reports violations below:
+    //    line 4, col 44: Super type should start on a newline [standard:class-signature]
+    //    line 4, col 47: Exceeded max line length (46) [standard:max-line-length]
+
+    // Class with a long parameter name, and super type having parameters, not fitting on a single line
+    // Assume that the last allowed character is
+    // at the X character on the right           X
+    class Foo9(val aVeryLonggggggggggggggg: Bar, val bar2: Bar) : FooBar(bar1, bar2) {
+        // body
+    }
+    // Reports violations below:
+    //    line 4, col 12: Newline expected after opening parenthesis [standard:class-signature]
+    //    line 4, col 46: Parameter should start on a newline [standard:class-signature]
+    //    line 4, col 59: Newline expected before closing parenthesis [standard:class-signature]
+    //    line 4, col 47: Exceeded max line length (46) [standard:max-line-length]
+ 
+    // Class with multiple super types, not fitting on a single line
+    // Assume that the last allowed character is
+    // at the X character on the right           X
+    class Foo10(val bar1: Bar, val bar2: Bar) : FooBar(bar1, bar2), BarFoo1, BarFoo2 {
+        // body
+    }
+    // Reports violations below:
+    //    line 4, col 45: Super type should start on a newline [standard:class-signature]
+    //    line 4, col 65: Super type should start on a newline [standard:class-signature]
+    //    line 4, col 74: Super type should start on a newline [standard:class-signature]
+    //    line 4, col 47: Exceeded max line length (46) [standard:max-line-length]
+
+    // Class with explicit constructor, not fitting on a single line
+    // Assume that the last allowed character is
+    // at the X character on the right           X
+    class Foo11 constructor(val bar1: Bar, val bar2: Bar) : FooBar(bar1, bar2), BarFoo1, BarFoo2 {
+        // body
+    } 
+    // Reports violations below:
+    //    line 4, col 25: Newline expected after opening parenthesis [standard:class-signature]
+    //    line 4, col 40: Parameter should start on a newline [standard:class-signature]
+    //    line 4, col 53: Newline expected before closing parenthesis [standard:class-signature]
+    //    line 4, col 57: Super type should start on a newline [standard:class-signature]
+    //    line 4, col 77: Super type should start on a newline [standard:class-signature]
+    //    line 4, col 86: Super type should start on a newline [standard:class-signature]
+    //    line 4, col 47: Exceeded max line length (46) [standard:max-line-length]
     ```
 
 | Configuration setting                                                                                                                                                                                                                                                                                                                       | ktlint_official | intellij_idea | android_studio |
@@ -715,21 +983,51 @@ Enum entry names should be uppercase underscore-separated or upper camel-case se
 === "[:material-heart:](#) Ktlint"
 
     ```kotlin
+    // Enum with valid entry values
     enum class Bar {
         FOO,
         Foo,
         FOO_BAR,
         FooBar,
     }
+
+    // Enum with invalid entry values (only CamelCase allowed)
+    // Additional '.editorconfig' settings:
+    //     ktlint_enum_entry_name_casing = camel_cases
+    enum class Bar2 {
+        Foo,
+        Bar,
+        FooBar
+    }
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
-    enum class Bar {
+    // Enum with invalid entry values
+    enum class Bar1 {
         foo,
         bAr,
         Foo_Bar,
     }
+    // Reports violations below:
+    //    line 3, col 5: Enum entry name should be uppercase underscore-separated names like "ENUM_ENTRY" or upper camel-case like "EnumEntry" [standard:enum-entry-name-case]
+    //    line 4, col 5: Enum entry name should be uppercase underscore-separated names like "ENUM_ENTRY" or upper camel-case like "EnumEntry" [standard:enum-entry-name-case]
+    //    line 5, col 5: Enum entry name should be uppercase underscore-separated names like "ENUM_ENTRY" or upper camel-case like "EnumEntry" [standard:enum-entry-name-case]
+
+    // Enum with invalid entry values (only CamelCase allowed)
+    // Additional '.editorconfig' settings:
+    //     ktlint_enum_entry_name_casing = camel_cases
+    enum class Bar2 {
+        foo,
+        bAr,
+        Foo_Bar,
+        FooBar
+    }
+    // Reports violations below:
+    //    line 5, col 5: Enum entry name should be upper camel-case like "EnumEntry" [standard:enum-entry-name-case]
+    //    line 6, col 5: Enum entry name should be upper camel-case like "EnumEntry" [standard:enum-entry-name-case]
+    //    line 7, col 5: Enum entry name should be upper camel-case like "EnumEntry" [standard:enum-entry-name-case]
     ```
 
 | Configuration setting                                                                                                                                                                                                                                                                                                                                                                                                           |    ktlint_official     |     intellij_idea      |     android_studio     |
@@ -812,51 +1110,65 @@ Rewrites a function body only containing a `return` or `throw` expression to an 
 === "[:material-heart:](#) Ktlint"
 
     ```kotlin
+    // Function body expession without explicit return type
     fun foo1() = "foo"
 
+    // Function body expession with explicit return type
     fun foo2(): String = "foo"
 
+    // Function body expession with 'Unit' return type throwing an exception
     fun foo3(): Unit = throw IllegalArgumentException("some message")
 
+    // Function body expession with explicit return type throwing an exception
     fun foo4(): Foo = throw IllegalArgumentException("some message")
 
+    // Function body with EOL comment after return statement 
     fun foo5() {
         return "foo" // some comment
     }
 
+    // Function body with block comment before return statement 
     fun foo6(): String {
         /* some comment */
         return "foo"
     }
 
+    // Function body with block comment after throwing exception 
     fun foo7() {
         throw IllegalArgumentException("some message")
         /* some comment */
     }
 
+    // Function body with EOL comment after throwing exception 
     fun foo8(): Foo {
         throw IllegalArgumentException("some message")
         // some comment
     }
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
-    fun foo1() {
+    // Function body with return statement only should be replaced with expression
+    fun foo1(): String {
         return "foo"
     }
+    // Reports violations below:
+    //    line 2, col 20: Function body should be replaced with body expression [standard:function-expression-body]
 
-    fun foo2(): String {
-        return "foo"
-    }
-
+    // Function without return type, and body containing a single throw statement only should be replaced with expression
     fun foo3() {
         throw IllegalArgumentException("some message")
     }
+    // Reports violations below:
+    //    line 2, col 12: Function body should be replaced with body expression [standard:function-expression-body]
 
+    // Function with return type, and body containing a single throw statement only should be replaced with expression
     fun foo4(): Foo {
         throw IllegalArgumentException("some message")
     }
+    // Reports violations below:
+    //    line 2, col 17: Function body should be replaced with body expression [standard:function-expression-body]
     ```
 
 Rule id: `standard:function-expression-body`
@@ -886,20 +1198,31 @@ If the function literal contains multiple parameters and at least one parameter 
 === "[:material-heart:](#) Ktlint (ktlint_official)"
 
     ```kotlin
+    // Single line function literal without parameters
     val foobar1 = { foo + bar }
+
+    // Multiline function literal without parameters
     val foobar2 =
         {
             foo + bar
         }
+
+    // Multiline function literal with single parameter
     val foobar3 =
         { foo: Foo ->
             foo.repeat(2)
         }
+
+    // Multiline function literal with multiple parameters, and code after arrow starts on new line
     val foobar4 =
         { foo: Foo, bar: Bar ->
             foo + bar
         }
+
+    // Single line function literal with multiple parameters
     val foobar5 = { foo: Foo, bar: Bar -> foo + bar }
+
+    // Multiline function literal with multiline parameterlist, and code after arrow starts on new line
     val foobar6 =
         {
             foo: Foo,
@@ -908,19 +1231,21 @@ If the function literal contains multiple parameters and at least one parameter 
             foo + bar
         }
     
+    // Function literal for which first parameter and arrow do not fit on the line
     // Assume that the last allowed character is
     // at the X character on the right           X
     val foobar7 =
-        barrrrrrrrrrrrrr { 
+        barrrrrrrrrrrrrr {
             fooooooooooooooo: Foo
             ->
             foo.repeat(2)
         }
     ```
 
-=== "[:material-heart:](#) Ktlint (non ktlint_official)"
+=== "[:material-heart:](#) Ktlint (android_studio, intellij_idea)"
 
     ```kotlin
+    // Multiline function literal with multiline parameterlist, and code after arrow starts on new line
     val foobar6 =
         {
                 foo: Foo,
@@ -929,6 +1254,7 @@ If the function literal contains multiple parameters and at least one parameter 
             foo + bar
         }
     
+    // Function literal for which first parameter and arrow do not fit on the line
     // Assume that the last allowed character is
     // at the X character on the right           X
     val foobar7 =
@@ -942,22 +1268,36 @@ If the function literal contains multiple parameters and at least one parameter 
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
+    // Multiline function literal with single parameter starting on new line
     val foobar3 =
         {
             foo: Foo ->
             foo.repeat(2)
         }
+    // Reports violations below:
+    //    line 4, col 9: No newline expected before parameter [standard:function-literal]
+
+    // Multiline function literal with multiline parameterlist not starting on new line
     val foobar6 =
         { foo: Foo,
           bar: Bar ->
             foo + bar
         }
+    // Reports violations below:
+    //    line 3, col 7: Newline expected before parameter [standard:function-literal]
+    //    line 4, col 16: Newline expected before arrow [standard:function-literal]
+
+    // Function literal for which first parameter and arrow do not fit on the line
     // Assume that the last allowed character is
     // at the X character on the right           X
     val foobar7 =
         barrrrrrrrrrrrrr { fooooooooooooooo: Foo ->
             foo.repeat(2)
         }
+    // Reports violations below:
+    //    line 5, col 24: Newline expected before parameter [standard:function-literal]
+    //    line 5, col 46: Newline expected before arrow [standard:function-literal]
+    //    line 5, col 47: Exceeded max line length (46) [standard:max-line-length]
     ```
 
 | Configuration setting                                                                                                                                                                                                         | ktlint_official | intellij_idea | android_studio |
@@ -989,154 +1329,326 @@ Rewrites the function signature to a single line when possible (e.g. when not ex
 !!! note
     Wrapping of parameters is also influenced by the `parameter-list-wrapping` rule.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:](#) Ktlint (ktlint_official)"
 
     ```kotlin
+    // Function with 1 parameter not fitting on single line
     // Assume that the last allowed character is
     // at the X character on the right           X
-    fun foooooooo(
-        a: Any,
-        b: Any,
-        c: Any,
+    fun foo1(
+        barrrrrrrrrrrrrrrrrrrr: Any
     ): String {
         // body
     }
 
+    // Function with 2 or more parameters must wrap each parameter
+    fun foo2(
+        a: Any,
+        b: Any
+    ): String {
+        // body
+    }
+    ```
+
+=== "[:material-heart-off-outline:](#) Disallowed (ktlint_official)"
+
+    ```kotlin
+    // Function with 1 parameter not fitting on single line
     // Assume that the last allowed character is
     // at the X character on the right           X
-    fun bar(a: Any, b: Any, c: Any): String {
+    fun foo1(barrrrrrrrrrrrrrrrrrrr: Any): String {
+        // body
+    }
+    // Reports violations below:
+    //    line 4, col 10: Newline expected after opening parenthesis [standard:function-signature]
+    //    line 4, col 37: Newline expected before closing parenthesis [standard:function-signature]
+    //    line 4, col 47: Exceeded max line length (46) [standard:max-line-length]
+
+    // Function with 2 or more parameters must wrap each parameter
+    fun foo2(a: Any, b: Any): String {
+        // body
+    }
+    // Reports violations below:
+    //    line 2, col 10: Newline expected after opening parenthesis [standard:function-signature]
+    //    line 2, col 18: Parameter should start on a newline [standard:function-signature]
+    //    line 2, col 24: Newline expected before closing parenthesis [standard:function-signature]
+    ```
+
+=== "[:material-heart:](#) Ktlint (android_studio, intellij_idea)"
+
+    ```kotlin
+    // Function with 1 parameter not fitting on single line
+    // Assume that the last allowed character is
+    // at the X character on the right           X
+    fun foo1(
+        barrrrrrrrrrrrrrrrrrrr: Any
+    ): String {
         // body
     }
 
-    // When wrapping of body is set to 'default'.
-    // Assume that the last allowed character is
-    // at the X character on the right           X
-    fun f(a: Any, b: Any): String = "some-result"
-        .uppercase()
+    // Function with 2 or more parameters may be written as single line or as multiline (as long as max line length is not exceeded)
+    fun foo2(a: Any, b: Any): String {
+        // body
+    }
+    fun foo3(
+        a: Any,
+        b: Any
+    ): String {
+        // body
+    }
+    ```
+    
+=== "[:material-heart-off-outline:](#) Disallowed (android_studio, intellij_idea)"
 
-    // When wrapping of body is set to 'multiline'
-    // or 'always'.
+    ```kotlin
+    // Function with 1 parameter not fitting on single line
     // Assume that the last allowed character is
     // at the X character on the right           X
-    fun f(a: Any, b: Any): String =
+    fun foo1(barrrrrrrrrrrrrrrrrrrr: Any): String {
+        // body
+    }
+    // Reports violations below:
+    //    line 4, col 10: Newline expected after opening parenthesis [standard:function-signature]
+    //    line 4, col 37: Newline expected before closing parenthesis [standard:function-signature]
+    //    line 4, col 47: Exceeded max line length (46) [standard:max-line-length]
+    ```
+    
+| Configuration setting                                                                                                                                                                                                                                                                                                                                                                                                                   | ktlint_official | intellij_idea | android_studio |
+|:----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:---------------:|:-------------:|:--------------:|
+| `ktlint_function_signature_body_expression_wrapping`<br/><i>Determines how to wrap the body of function in case it is an expression. Use `default` to wrap the body expression only when the first line of the expression does not fit on the same line as the function signature. Use `multiline` to force wrapping of body expressions that consists of multiple lines. Use `always` to force wrapping of body expression always.</i> |   `multiline`   |   `default`   |   `default`    |
+| `ktlint_function_signature_rule_force_multiline_when_parameter_count_greater_or_equal_than`<br/><i>Forces a multiline function signature in case the function contains the specified minimum number of parameters even in case the function signature would fit on a single line. Use value `unset` (default) to disable this setting.</i>                                                                                              |        2        |    `unset`    |    `unset`     |
+| `max_line_length`<br/><i>Maximum length of a (regular) line. This property is ignored in case the `max-line-length` rule is disabled, or when using Ktlint via a third party integration that does not provide this rule.</i> |       140       |     `off`     |     `100`      |
+
+**ktlint_function_signature_body_expression_wrapping**
+
+Determines how to wrap the body of function in case it is an expression.
+
+*default*
+
+When `ktlint_function_signature_body_expression_wrapping` is set to `default`, the first line of a body expression is appended to the function signature as long as the max line length is not exceeded.
+
+=== "[:material-heart:](#) Ktlint (ktlint_official)"
+
+    ```kotlin title="Wrap body expression unless first line of expression fits on same line as function signature"
+    // Additional '.editorconfig' settings:
+    //    ktlint_function_signature_body_expression_wrapping = default 
+    // Assume that the last allowed character is
+    // at the X character on the right    X
+    fun foo(a: Any): String = "some-result"
+        .uppercase()
+    ```
+
+=== "[:material-heart-off-outline:](#) Disallowed (ktlint_official)"
+
+    ```kotlin title="Wrap body expression unless first line of expression fits on same line as function signature"
+    // Additional '.editorconfig' settings:
+    //    ktlint_function_signature_body_expression_wrapping = default 
+    // Assume that the last allowed character is
+    // at the X character on the right    X
+    fun foo(a: Any): String =
+        "some-result"
+            .uppercase()
+    // Reports violations below:
+    //    line 5, col 26: First line of body expression fits on same line as function signature [standard:function-signature]
+    ```
+
+=== "[:material-heart:](#) Ktlint (android_studio, intellij_idea)"
+
+    ```kotlin title="Wrap body expression unless first line of expression fits on same line as function signature"
+    // Assume that the last allowed character is
+    // at the X character on the right    X
+    fun foo(a: Any): String = "some-result"
+        .uppercase()
+    ```
+
+=== "[:material-heart-off-outline:](#) Disallowed (android_studio, intellij_idea)"
+
+    ```kotlin title="Wrap body expression unless first line of expression fits on same line as function signature"
+    // Assume that the last allowed character is
+    // at the X character on the right    X
+    fun foo(a: Any): String =
+        "some-result"
+            .uppercase()
+    // Reports violations below:
+    //    line 3, col 26: First line of body expression fits on same line as function signature [standard:function-signature]
+    ```
+    
+*multiline*
+
+When `ktlint_function_signature_body_expression_wrapping` is set to `multiline`, the body expression starts on a separate line in case it is a multiline expression. A single line body expression is wrapped only when it does not fit on the same line as the function signature.
+
+=== "[:material-heart:](#) Ktlint (ktlint_official)"
+
+    ```kotlin title="Wrap body expression when multiline expression only"
+    // Assume that the last allowed character is
+    // at the X character on the right    X
+    fun foo(a: Any): String =
         "some-result"
             .uppercase()
     ```
+
+=== "[:material-heart-off-outline:](#) Disallowed (ktlint_official)"
+
+    ```kotlin title="Wrap body expression when multiline expression only"
+    // Assume that the last allowed character is
+    // at the X character on the right    X
+    fun foo(a: Any): String = "some-result"
+        .uppercase()
+    // Reports violations below:
+    //    line 3, col 27: Newline expected before expression body [standard:function-signature]
+    ```
+
+=== "[:material-heart:](#) Ktlint (android_studio, intellij_idea)"
+
+    ```kotlin title="Wrap body expression when multiline expression only"
+    // Additional '.editorconfig' settings:
+    //    ktlint_function_signature_body_expression_wrapping = multiline 
+    // Assume that the last allowed character is
+    // at the X character on the right    X
+    fun foo(a: Any): String =
+        "some-result"
+            .uppercase()
+    ```
+
+=== "[:material-heart-off-outline:](#) Disallowed (android_studio, intellij_idea)"
+
+    ```kotlin title="Wrap body expression when multiline expression only"
+    // Additional '.editorconfig' settings:
+    //    ktlint_function_signature_body_expression_wrapping = multiline 
+    // Assume that the last allowed character is
+    // at the X character on the right    X
+    fun foo(a: Any): String = "some-result"
+        .uppercase()
+    // Reports violations below:
+    //    line 5, col 27: Newline expected before expression body [standard:function-signature]
+    ```
+
+*always*
+
+When `ktlint_function_signature_body_expression_wrapping` is  set to `always` the body expression is always wrapped to a separate line.
+
+=== "[:material-heart:](#) Ktlint"
+
+    ```kotlin title="Wrap body expression always"
+    // Additional '.editorconfig' settings:
+    //    ktlint_function_signature_body_expression_wrapping = always 
+    // Assume that the last allowed character is
+    // at the X character on the right    X
+    fun foo(a: Any): String =
+        "some-result"
+    ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
-    ```kotlin
+    ```kotlin title="Wrap body expression always"
+    // Additional '.editorconfig' settings:
+    //    ktlint_function_signature_body_expression_wrapping = always 
     // Assume that the last allowed character is
-    // at the X character on the right           X
-    fun foooooooo(a: Any, b: Any, c: Any): String {
+    // at the X character on the right    X
+    fun foo(a: Any): String = "some-result" 
+    // Reports violations below:
+    //    line 5, col 27: Newline expected before expression body [standard:function-signature]
+    ```
+
+**ktlint_function_signature_rule_force_multiline_when_parameter_count_greater_or_equal_than**
+
+Forces a multiline function signature in case the function contains the specified minimum number of parameters even in case the function signature would fit on a single line. Use value `unset` (default) to disable this setting.
+
+=== "[:material-heart:](#) Ktlint (ktlint_official)"
+
+    ```kotlin title="Function with multiple parameters"
+    // Function having two or more parameters must wrap each parameter
+    fun foo1(
+        a: Any,
+        b: Any
+    ): String {
         // body
     }
 
-    // Assume that the last allowed character is
-    // at the X character on the right           X
-    fun bar(
+    // Function having three or more parameters must wrap each parameter
+    // Additional '.editorconfig' settings:
+    //     ktlint_function_signature_rule_force_multiline_when_parameter_count_greater_or_equal_than = 3
+    fun foo2(a: Any, b: Any): String {
+        // body
+    }
+    fun foo3(
         a: Any,
         b: Any,
         c: Any
     ): String {
         // body
     }
-
-    // When wrapping of body is set to 'default'.
-    // Assume that the last allowed character is
-    // at the X character on the right           X
-    fun f(a: Any, b: Any): String =
-        "some-result"
-            .uppercase()
-
-    // When wrapping of body is set to 'multiline'
-    // or 'always'.
-    // Assume that the last allowed character is
-    // at the X character on the right           X
-    fun f(a: Any, b: Any): String = "some-result"
-        .uppercase()
     ```
 
-| Configuration setting                                                                                                                                                                                                                                                                                                                                                                                                                   | ktlint_official | intellij_idea | android_studio |
-|:----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:---------------:|:-------------:|:--------------:|
-| `ktlint_function_signature_body_expression_wrapping`<br/><i>Determines how to wrap the body of function in case it is an expression. Use `default` to wrap the body expression only when the first line of the expression does not fit on the same line as the function signature. Use `multiline` to force wrapping of body expressions that consists of multiple lines. Use `always` to force wrapping of body expression always.</i> |   `multiline`   |   `default`   |   `default`    |
-| `ktlint_function_signature_rule_force_multiline_when_parameter_count_greater_or_equal_than`<br/><i>Forces a multiline function signature in case the function contains the specified minimum number of parameters even in case the function signature would fit on a single line. Use value `unset` (default) to disable this setting.</i>                                                                                              |        2        |    `unset`    |    `unset`     |
+=== "[:material-heart-off-outline:](#) Disallowed (ktlint_official)"
 
-=== "[:material-heart:](#) default"
+    ```kotlin title="Function with multiple parameters"
+    // Function having two or more parameters must wrap each parameter
+    fun foo1(a: Any, b: Any): String {
+        // body
+    }
+    // Reports violations below:
+    //    line 2, col 10: Newline expected after opening parenthesis [standard:function-signature]
+    //    line 2, col 18: Parameter should start on a newline [standard:function-signature]
+    //    line 2, col 24: Newline expected before closing parenthesis [standard:function-signature]
 
-    When `ktlint_function_signature_body_expression_wrapping` is set to `default`, the first line of a body expression is appended to the function signature as long as the max line length is not exceeded.
-
-    ```kotlin title="ktlint_function_signature_body_expression_wrapping=default"
-    // Given that the function signature has to be written as a single line
-    // function signature and that the function has a multiline body expression
-    fun someFunction(a: Any, b: Any): String = "some-result"
-        .uppercase()
-    
-    // Given that the function signature has to be written as a multiline
-    // function signature and that the function has a multiline body expression
-    fun someFunction(
-        a: Any,
-        b: Any
-    ): String = "some-result"
-        .uppercase()
+    // Function having three or more parameters must wrap each parameter
+    // Additional '.editorconfig' settings:
+    //     ktlint_function_signature_rule_force_multiline_when_parameter_count_greater_or_equal_than = 3
+    fun foo2(a: Any, b: Any): String {
+        // body
+    }
+    fun foo3(a: Any, b: Any, c: Any): String {
+        // body
+    }
+    // Reports violations below:
+    //    line 7, col 10: Newline expected after opening parenthesis [standard:function-signature]
+    //    line 7, col 18: Parameter should start on a newline [standard:function-signature]
+    //    line 7, col 26: Parameter should start on a newline [standard:function-signature]
+    //    line 7, col 32: Newline expected before closing parenthesis [standard:function-signature]
     ```
 
-=== "[:material-heart:](#) multiline"
+=== "[:material-heart:](#) Ktlint (android_studio, intellij_idea)"
 
-    When `ktlint_function_signature_body_expression_wrapping` is set to `multiline`, the body expression starts on a separate line in case it is a multiline expression. A single line body expression is wrapped only when it does not fit on the same line as the function signature.
-    
-    ```kotlin title="ktlint_function_signature_body_expression_wrapping=multiline"
-    // Given that the function signature has to be written as a single line
-    // function signature and that the function has a single line body expression
-    // that fits on the same line as the function signature.
-    fun someFunction(a: Any, b: Any): String = "some-result".uppercase()
-    
-    // Given that the function signature has to be written as a multiline
-    // function signature and that the function has a single line body expression
-    // that fits on the same line as the function signature.
-    fun someFunction(
-        a: Any,
-        b: Any
-    ): String = "some-result".uppercase()
-    
-    // Given that the function signature has to be written as a single line
-    // function signature and that the function has a multiline body expression
-    fun someFunction(a: Any, b: Any): String =
-        "some-result"
-             .uppercase()
+    ```kotlin title="Function with multiple parameters"
+    // Function with any number of parameters may be written as single line (as long as max line length is not exceeded)
+    fun foo1(a: Any, b: Any): String {
+      // body
+    }
+    fun foo2(a: Any, b: Any, c: Any): String {
+      // body
+    }
+    fun foo3(a: Any, b: Any, c: Any, D: Any): String {
+      // body
+    }
 
-    // Given that the function signature has to be written as a multiline
-    // function signature and that the function has a multiline body expression
-    fun someFunction(
+    // Function having three or more parameters must wrap each parameter
+    // Additional '.editorconfig' settings:
+    //     ktlint_function_signature_rule_force_multiline_when_parameter_count_greater_or_equal_than = 3
+    fun foo4(
         a: Any,
-        b: Any
-    ): String =
-        "some-result"
-           .uppercase()
+        b: Any,
+        c: Any
+    ): String {
+        // body
+    }
     ```
 
-=== "[:material-heart:](#) always"
+=== "[:material-heart-off-outline:](#) Disallowed (android_studio, intellij_idea)"
 
-    When `ktlint_function_signature_body_expression_wrapping` is  set to `always` the body expression is always wrapped to a separate line.
-    
-    ```kotlin title="ktlint_function_signature_body_expression_wrapping=always"
-    // Given that the function signature has to be written as a single line
-    // function signature and that the function has a single line body expression
-    fun someFunction(a: Any, b: Any): String =
-        "some-result".uppercase()
-
-    // Given that the function signature has to be written as a multiline
-    // function signature and that the function has a multiline body expression
-    fun functionWithAVeryLongName(
-        a: Any,
-        b: Any
-    ): String =
-        "some-result"
-            .uppercase()
+    ```kotlin title="Function with multiple parameters"
+    // Function having three or more parameters must wrap each parameter
+    // Additional '.editorconfig' settings:
+    //     ktlint_function_signature_rule_force_multiline_when_parameter_count_greater_or_equal_than = 3
+    fun foo4(a: Any, b: Any, c: Any): String {
+        // body
+    }
+    // Reports violations below:
+    //    line 4, col 10: Newline expected after opening parenthesis [standard:function-signature]
+    //    line 4, col 18: Parameter should start on a newline [standard:function-signature]
+    //    line 4, col 26: Parameter should start on a newline [standard:function-signature]
+    //    line 4, col 32: Newline expected before closing parenthesis [standard:function-signature]
     ```
-
-| Configuration setting                                                                                                                                                                                                         | ktlint_official | intellij_idea | android_studio |
-|:------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:---------------:|:-------------:|:--------------:|
-| `max_line_length`<br/><i>Maximum length of a (regular) line. This property is ignored in case the `max-line-length` rule is disabled, or when using Ktlint via a third party integration that does not provide this rule.</i> |       140       |     `off`     |     `100`      |
 
 Rule id: `standard:function-signature`
 
@@ -1172,8 +1684,12 @@ Enforce a single whitespace between the modifier list and the function type.
 
     ```kotlin
     val foo: suspend() -> Unit = {}
+    // Reports violations below:
+    //    line 1, col 17: Expected a single space between the modifier list and the function type [standard:function-type-modifier-spacing]
 
     suspend fun bar(baz: suspend   () -> Unit) = baz()
+    // Reports violations below:
+    //    line 1, col 32: Expected a single space between the modifier list and the function type [standard:function-type-modifier-spacing]
     ```
 
 Rule id: `standard:function-type-modifier-spacing`
@@ -1223,6 +1739,9 @@ If at least one branch of an if-else statement or an if-else-if statement is wra
         } else
             doSomethingElse2()
     }
+    // Reports violations below:
+    //    line 3, col 9: All branches of the if statement should be wrapped between braces if at least one branch is wrapped between braces [standard:if-else-bracing]
+    //    line 7, col 9: All branches of the if statement should be wrapped between braces if at least one branch is wrapped between braces [standard:if-else-bracing]
     ```
 
 Rule id: `standard:if-else-bracing`
@@ -1250,7 +1769,7 @@ Suppress or disable rule (1)
 
 Ensures that imports are ordered consistently.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:](#) Ktlint (ktlint_official, intellij_idea)"
 
     ```kotlin
     import com.bar.Bar
@@ -1258,20 +1777,43 @@ Ensures that imports are ordered consistently.
     import org.foo.bar.FooBar
     import java.util.concurrent.ConcurrentHashMap
     ```
-=== "[:material-heart-off-outline:](#) Disallowed"
+
+=== "[:material-heart-off-outline:](#) Disallowed (ktlint_official, intellij_idea)"
 
     ```kotlin
     import com.bar.Bar
     import java.util.concurrent.ConcurrentHashMap
     import org.foo.bar.FooBar
     import com.foo.Foo
+    // Reports violations below:
+    //    line 1, col 1: Imports must be ordered in lexicographic order without any empty lines in-between with "java", "javax", "kotlin" and aliases in the end [standard:import-ordering]
+    ```
+
+=== "[:material-heart:](#) Ktlint (android_studio)"
+
+    ```kotlin
+    import com.bar.Bar
+    import com.foo.Foo
+    import java.util.concurrent.ConcurrentHashMap
+    import org.foo.bar.FooBar
+    ```
+
+=== "[:material-heart-off-outline:](#) Disallowed (android_studio)"
+
+    ```kotlin
+    import com.bar.Bar
+    import java.util.concurrent.ConcurrentHashMap
+    import org.foo.bar.FooBar
+    import com.foo.Foo
+    // Reports violations below:
+    //    line 1, col 1: Imports must be ordered in lexicographic order without any empty lines in-between [standard:import-ordering]
     ```
 
 | Configuration setting                                                                                                  |          ktlint_official           |           intellij_idea            | android_studio |
 |:-----------------------------------------------------------------------------------------------------------------------|:----------------------------------:|:----------------------------------:|:--------------:|
 | `ij_kotlin_imports_layout`</br><i>Defines imports order layout for Kotlin files</i>. For more details see below table. | *,java.**,javax.**,kotlin.**,^ <1> | *,java.**,javax.**,kotlin.**,^ <1> |     * <2>      |
 
-### ij_kotlin_packages_to_use_import_on_demand
+**ij_kotlin_packages_to_use_import_on_demand**
 
 This property holds 0 or more import paths. The import path can be a full path, e.g. "java.util.List.*" as well as wildcard path, e.g. "kotlin.**".
 
@@ -1325,6 +1867,7 @@ Indentation formatting - respects `.editorconfig` `indent_size` with no continua
         )
     }
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
@@ -1335,6 +1878,11 @@ Indentation formatting - respects `.editorconfig` `indent_size` with no continua
               c,
               )
     }
+    // Reports violations below:
+    //    line 3, col 1: Unexpected indentation (10) (should be 8) [standard:indent]
+    //    line 4, col 1: Unexpected indentation (10) (should be 8) [standard:indent]
+    //    line 5, col 1: Unexpected indentation (10) (should be 8) [standard:indent]
+    //    line 6, col 1: Unexpected indentation (10) (should be 4) [standard:indent]
     ```
 
 !!! note
@@ -1369,41 +1917,41 @@ Suppress or disable rule (1)
 
 KDoc's should only be used on elements for which KDoc is to be transformed to documentation. Normal block comments should be used in other cases.
 
-!!! note:
+!!! note
     Access modifiers are ignored. Strictly speaking, one could argue that private declarations should not have a KDoc as no documentation will be generated for it. However, for internal use of developers, the KDoc still serves documentation purposes.
 
 === "[:material-heart:](#) Ktlint"
 
     ```kotlin
     /** some KDoc */
-    class FooBar(
+    class Foo1(
         /** some KDoc */
-        val foo: Foo
+        val bar: Bar
     ) {
         /**
-         * Some bar KDoc
+         * Some KDoc
          */
         constructor() : this()
 
         /** some KDoc */
-        val bar: Bar
+        val baz: Baz
     }
 
-    enum class Foo {
+    enum class Foo2 {
         /** some KDoc */
         BAR
     }
 
     /** some KDoc */
-    interface Foo
+    interface Foo3
     /** some KDoc */
-    fun foo()
+    fun foo4()
     /** some KDoc */
-    val foo: Foo
+    val foo5 = "foo5"
     /** some KDoc */
-    object foo: Foo
+    object foo6: Foo6
     /** some KDoc */
-    typealias FooBar = (Foo) -> Bar
+    typealias Foo7 = (Foo8) -> Bar
     ```
 
 === "[:material-heart-off-outline:](#) Disallowed"
@@ -1412,12 +1960,23 @@ KDoc's should only be used on elements for which KDoc is to be transformed to do
     /**
      * Some dangling Kdoc (e.g. not followed by a declaration)
      */
+    // Reports violations below:
+    //    line 1, col 1: A dangling toplevel KDoc is not allowed [standard:kdoc]
 
-    val foo /** Some KDoc */ = "foo"
+    class Foo1(
+        /** some KDoc */
+    ) {
+        /**
+         * Some KDoc
+         */
+    }
+    // Reports violations below:
+    //    line 2, col 5: A KDoc is not allowed inside 'value_parameter_list' [standard:kdoc]
+    //    line 4, col 5: A KDoc is not allowed inside 'class_body' [standard:kdoc]
 
-    class Foo(
-        /** some dangling KDoc inside a parameter list */
-    )
+    val foo5 /** Some KDoc */ = "foo5"
+    // Reports violations below:
+    //    line 1, col 10: A KDoc is allowed only at start of 'property' [standard:kdoc]
     ```
 
 Rule id: `standard:kdoc`
@@ -1445,16 +2004,20 @@ Conditions cannot use both `&&` and `||` operators between operators at the same
 === "[:material-heart:](#) Ktlint"
 
     ```kotlin
-    val foo = bar1 && (bar2 || bar3) && bar4
+    val foo1 = bar1 && (bar2 || bar3) && bar4
+    val foo2 = bar1 && (bar2 || (bar3 && bar4)) && bar5
     ```
 
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
-    val foo = bar1 &&
+    val foo1 = bar1 &&
         bar2 ||
         bar3
-    val foo = bar1 && (bar2 || bar3 && bar4) && bar5
+    val foo2 = bar1 && (bar2 || bar3 && bar4) && bar5
+    // Reports violations below:
+    //    line 1, col 12: A condition with mixed usage of '&&' and '||' is hard to read. Use parenthesis to clarify the (sub)condition. [standard:mixed-condition-operators]
+    //    line 4, col 21: A condition with mixed usage of '&&' and '||' is hard to read. Use parenthesis to clarify the (sub)condition. [standard:mixed-condition-operators]
     ```
 
 Rule id: `standard:mixed-condition-operators`
@@ -1499,6 +2062,7 @@ Allows property names to start with `_` in case the property is a backing proper
         }
     }
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
@@ -1511,6 +2075,9 @@ Allows property names to start with `_` in case the property is a backing proper
         val elementList2: List<Element>
             get() = _elementList2
     }
+    // Reports violations below:
+    //    line 3, col 17: Backing property is only allowed when a matching property or function exists [standard:backing-property-naming]
+    //    line 6, col 9: Backing property not allowed when 'private' modifier is missing [standard:backing-property-naming]
     ```
 
 Rule id: `standard:backing-property-naming`
@@ -1538,30 +2105,41 @@ Enforce naming of class and objects.
 === "[:material-heart:](#) Ktlint"
 
     ```kotlin
-    class Foo
+    // Class name starting with uppercase, only alphabetics, digits, and diacritics
+    class Foö1
 
-    class Foo1
+    // Class name is a keyword between backticks
+    class `class`
 
-    class `class` // Any keyword is allowed when wrapped between backticks
-    ```
-=== "[:material-heart:](#) Ktlint JUnit Test"
-
-    ```kotlin
+    // Class name name (not a keyword) between backtick in file that imports from "org.junit.jupiter.api"
+    import org.junit.jupiter.api.Nested
+    import org.junit.jupiter.api.Test
     @Nested
     inner class `Some descriptive class name` {
         @Test
         fun `Some descriptive test name`() {
             // do something
         }
-    }
+    } 
     ```
 
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
+    // Class name not starting with uppercase
     class foo
+    // Reports violations below:
+    //    line 2, col 7: Class or object name should start with an uppercase letter and use camel case [standard:class-naming]
+
+    // Class name containing an invalid character
     class Foo_Bar
+    // Reports violations below:
+    //    line 2, col 7: Class or object name should start with an uppercase letter and use camel case [standard:class-naming]
+
+    // Class name between backticks but not a keyword
     class `Some class in the production code`
+    // Reports violations below:
+    //    line 2, col 7: Class or object name should start with an uppercase letter and use camel case [standard:class-naming]
     ```
 
 !!! note
@@ -1594,29 +2172,49 @@ Enforce naming of function.
 === "[:material-heart:](#) Ktlint"
 
     ```kotlin
-    fun foo() {}
-
+    // Function name starting with lowercase, only alphabetics, digits, and diacritics
+    fun foö1() {}
     fun fooBar() {}
 
-    fun `fun`() {} // Any keyword is allowed when wrapped between backticks
-    ```
-=== "[:material-heart:](#) Ktlint Test"
+    // Function name is a keyword between backticks
+    fun `fun`() {}
 
-    ```kotlin
+    // Function name (not a keyword) between backtick in file that imports from "org.junit.jupiter.api"
+    import org.junit.jupiter.api.Nested
+    import org.junit.jupiter.api.Test
     @Test
     fun `Some name`() {}
 
+    // Function name contains any character in file that imports from "org.junit.jupiter.api"
+    import org.junit.jupiter.api.Nested
+    import org.junit.jupiter.api.Test
     @Test
     fun do_something() {}
+    
+    // Valid function name when between backticks
+    // Additional '.editorconfig' settings:
+    //     ktlint_function_naming_ignore_when_annotated_with = Compose
+    @Compose
+    fun `foo`() {}
     ```
 
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
+    // Function name starting with uppercase
     fun Foo() {}
-    fun Foo_Bar() {}
+    // Reports violations below:
+    //    line 2, col 5: Function name should start with a lowercase letter (except factory methods) and use camel case [standard:function-naming]
+
+    // Function name between backticks, but not a keyword
     fun `Some name`() {}
+    // Reports violations below:
+    //    line 2, col 5: Function name should start with a lowercase letter (except factory methods) and use camel case [standard:function-naming]
+
+    // Function name contains invalid character
     fun do_something() {}
+    // Reports violations below:
+    //    line 2, col 5: Function name should start with a lowercase letter (except factory methods) and use camel case [standard:function-naming]
     ```
 
 | Configuration setting                                                                                                                                                                                 | ktlint_official | intellij_idea | android_studio |
@@ -1656,16 +2254,35 @@ Validates that the package name matches the regular expression `[a-z][a-zA-Z\d]*
 === "[:material-heart:](#) Ktlint"
 
     ```kotlin
+    // Package name valid
     package foo
+
+    // Package name with valid subpackage name
     package foo.bar
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
+    // Package name not starting with lowercase
     package Foo
+    // Reports violations below:
+    //    line 2, col 9: Package name contains a disallowed character [standard:package-name]
+
+    // Package name with invalid subpackage name
     package foo.Foo
+    // Reports violations below:
+    //    line 2, col 9: Package name contains a disallowed character [standard:package-name]
+
+    // Package name between backticks is invalid 
     package `foo bar`
+    // Reports violations below:
+    //    line 2, col 9: Package name contains a disallowed character [standard:package-name]
+
+    // Package name with subpackage name between backticks is invalid 
     package foo.`foo bar`
+    // Reports violations below:
+    //    line 2, col 9: Package name contains a disallowed character [standard:package-name]
     ```
 
 Rule id: `standard:package-name`
@@ -1696,51 +2313,55 @@ Enforce naming of property.
 === "[:material-heart:](#) Ktlint"
 
     ```kotlin
+    // A 'val' property which is not guarranteed to be deeply immutable  (developer judgement!)
     val foo1 = Foo() // In case developers want to tell that Foo is mutable
+
+    // A 'val' property which is deeply immutable (developer judgement!)
     val FOO1 = Foo() // In case developers want to tell that Foo is deeply immutable
 
+    // A 'const val' property (by definition deeply immutable)
     const val FOO_BAR = "FOO-BAR" // By definition deeply immutable
 
-    var foo2: Foo = Foo() // By definition not immutable
+    // A 'var' property (by definition not immutable)
+    var foo2: Foo = Foo()
 
     class Bar {
-        val foo1 = "foo1" // Class properties always start with lowercase, const is not allowed
+        // Class 'val' property should start with lowercase, const is not allowed
+        val foo1 = "foo1"
 
-        const val FOO_BAR = "FOO-BAR" // By definition deeply immutable
+        // Class 'var' property (by definition not immutable)
+        var foo2: Foo = Foo()
 
-        var foo2: Foo = Foo() // By definition not immutable
-
-        // Backing property
-        private val _elementList = mutableListOf<Element>()
-        val elementList: List<Element>
-            get() = _elementList
-    
         companion object {
             val foo1 = Foo() // In case developer want to communicate that Foo is mutable
             val FOO1 = Foo() // In case developer want to communicate that Foo is deeply immutable
+
+            const val FOO_BAR = "FOO-BAR" // By definition deeply immutable
         }
     }
 
     var `package` = "foo" // Any keyword is allowed when wrapped between backticks
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
-    const val fooBar = "FOO-BAR" // By definition deeply immutable
+    // A 'const val' property (by definition deeply immutable)
+    const val fooBar = "FOO-BAR"
+    // Reports violations below:
+    //    line 2, col 11: Property name should use the screaming snake case notation when the value can not be changed [standard:property-naming]
 
-    var FOO2: Foo = Foo() // By definition not immutable
+    // A 'var' property (by definition not immutable)
+    var FOO2: Foo = Foo()
+    // Reports violations below:
+    //    line 2, col 5: Property name should start with a lowercase letter and use camel case [standard:property-naming]
 
     class Bar {
-        val FOO_BAR = "FOO-BAR" // Class properties always start with lowercase, const is not allowed
-
-        // Incomplete backing property as public property 'elementList1' is missing
-        private val _elementList1 = mutableListOf<Element>()
-
-        // Invalid backing property as '_elementList2' is not a private property
-        val _elementList2 = mutableListOf<Element>()
-        val elementList2: List<Element>
-            get() = _elementList2
+        // Class property should start with lowercase, const is not allowed
+        val FOO_BAR = "FOO-BAR"
     }
+    // Reports violations below:
+    //    line 3, col 9: Property name should start with a lowercase letter and use camel case [standard:property-naming]
     ```
 
 This rule is suppressed whenever the IntelliJ IDEA inspection suppression `PropertyName`, `ConstPropertyName`, `ObjectPropertyName` or `PrivatePropertyName` is used.
@@ -1787,17 +2408,19 @@ Disallow blank lines to be used in lists before the first element, between eleme
     ```
 
 === "[:material-heart-off-outline:](#) Disallowed"
+    <!-- ktlint-doc: do-not-split-in-sub-examples-on-blank-line -->
 
     ```kotlin
     class FooBar :
 
         Foo,
 
-        Bar
-
-    {
+        Bar {
         // body
     }
+    // Reports violations below:
+    //    line 2, col 1: Unexpected blank line(s) in super type list [standard:no-blank-line-in-list]
+    //    line 4, col 1: Unexpected blank line(s) in super type list [standard:no-blank-line-in-list]
     ```
 
 *Type argument list*
@@ -1814,13 +2437,19 @@ Disallow blank lines to be used in lists before the first element, between eleme
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
-    val foobar: FooBar<
-
-        Foo,
-
-        Bar,
-
-        > = FooBar(Foo(), Bar())
+    class `Keep blank lines in example` {
+        val foobar: FooBar<
+      
+          Foo,
+      
+          Bar,
+      
+          > = FooBar(Foo(), Bar())
+      }
+    // Reports violations below:
+    //    line 3, col 1: Unexpected blank line(s) in type argument list [standard:no-blank-line-in-list]
+    //    line 5, col 1: Unexpected blank line(s) in type argument list [standard:no-blank-line-in-list]
+    //    line 7, col 1: Unexpected blank line(s) in type argument list [standard:no-blank-line-in-list]
     ```
 
 *Type constraint list*
@@ -1839,19 +2468,26 @@ Disallow blank lines to be used in lists before the first element, between eleme
     ```
 
 === "[:material-heart-off-outline:](#) Disallowed"
+    <!-- ktlint-doc: do-not-split-in-sub-examples-on-blank-line -->
 
     ```kotlin
     class BiAdapter<C : RecyclerView.ViewHolder, V1 : C, V2 : C, out A1, out A2>(
-        val adapter1: A1,
-        val adapter2: A2
+      val adapter1: A1,
+      val adapter2: A2
     ) : RecyclerView.Adapter<C>()
-        where
-              A1 : RecyclerView.Adapter<V1>, A1 : ComposableAdapter.ViewTypeProvider,
+      where
 
-              A2 : RecyclerView.Adapter<V2>, A2 : ComposableAdapter.ViewTypeProvider
-    {
-        // body
-    }
+        A1 : RecyclerView.Adapter<V1>, A1 : ComposableAdapter.ViewTypeProvider,
+  
+        A2 : RecyclerView.Adapter<V2>, A2 : ComposableAdapter.ViewTypeProvider
+
+      {
+          // body
+      }
+    // Reports violations below:
+    //    line 6, col 1: Unexpected blank line(s) in type constraint list [standard:no-blank-line-in-list]
+    //    line 8, col 1: Unexpected blank line(s) in type constraint list [standard:no-blank-line-in-list]
+    //    line 10, col 1: Unexpected blank line(s) in type constraint list [standard:no-blank-line-in-list]
     ```
 
 *Type parameter list*
@@ -1868,13 +2504,19 @@ Disallow blank lines to be used in lists before the first element, between eleme
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
-    fun <
-
-        Foo,
-
-        Bar,
-
-        > foobar()
+    class `Keep blank lines in example` {
+        fun <
+       
+            Foo,
+            
+            Bar,
+            
+            > foobar()
+    }
+    // Reports violations below:
+    //    line 3, col 1: Unexpected blank line(s) in type parameter list [standard:no-blank-line-in-list]
+    //    line 5, col 1: Unexpected blank line(s) in type parameter list [standard:no-blank-line-in-list]
+    //    line 7, col 1: Unexpected blank line(s) in type parameter list [standard:no-blank-line-in-list]
     ```
 
 *Value argument list*
@@ -1890,16 +2532,21 @@ Disallow blank lines to be used in lists before the first element, between eleme
     ```
 
 === "[:material-heart-off-outline:](#) Disallowed"
+    <!-- ktlint-doc: do-not-split-in-sub-examples-on-blank-line -->
 
     ```kotlin
-    val foobar = 
+    val foobar =
         foobar(
-  
+        
           "foo",
-  
+        
           "bar",
-  
-      )
+        
+        )
+    // Reports violations below:
+    //    line 3, col 1: Unexpected blank line(s) in value argument list [standard:no-blank-line-in-list]
+    //    line 5, col 1: Unexpected blank line(s) in value argument list [standard:no-blank-line-in-list]
+    //    line 7, col 1: Unexpected blank line(s) in value argument list [standard:no-blank-line-in-list]
     ```
 
 *Value parameter list*
@@ -1916,13 +2563,19 @@ Disallow blank lines to be used in lists before the first element, between eleme
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
-    fun foobar(
-
+    class `Keep blank lines in example` {
+        fun foobar(
+        
         foo: String,
-
+        
         bar: String,
-
-    )
+        
+        )
+    }
+    // Reports violations below:
+    //    line 3, col 1: Unexpected blank line(s) in value parameter list [standard:no-blank-line-in-list]
+    //    line 5, col 1: Unexpected blank line(s) in value parameter list [standard:no-blank-line-in-list]
+    //    line 7, col 1: Unexpected blank line(s) in value parameter list [standard:no-blank-line-in-list]
     ```
 
 Rule id: `standard:no-blank-line-in-list`
@@ -1961,38 +2614,51 @@ Consecutive EOL comments are always allowed as they are often used instead of a 
 === "[:material-heart:](#) Ktlint"
 
     ```kotlin
-    // An EOL comment
-    // may be followed by another EOL comment
-    val foo = "foo"
+    class `Consecutive EOL comments` {
+        // An EOL comment
+        // may be followed by another EOL comment
+        val foo = "foo"
+    }  
 
-    // Different comment types (including KDoc) may be consecutive ..
-
-    /*
-     * ... but do need to be separated by a blank line ...
-     */
-
-    /**
-      * ... but a KDoc can not be followed by an EOL or a block comment or another KDoc
-      */
-    fun bar() = "bar"
+    class `Different comment types (including KDoc) may be consecutive` {
+        // Different comment types (including KDoc) may be consecutive ..
+        
+        /*
+         * ... but do need to be separated by a blank line ...
+         */
+        
+        /**
+          * ... but a KDoc can not be followed by an EOL or a block comment or another KDoc
+          */
+        fun bar() = "bar"
+    }
     ```
 
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
-    /*
-     * Block comments can not be consecutive ...
-     */
-    /*
-     * ... even not when separated by a new line.
-     */
-    val bar = "bar" 
+    class `Consecutive block comments` {
+        /*
+        * Block comments can not be consecutive ...
+        */
 
-    /**
-      * A KDoc can not be followed by a block comment or an EOL comment or another KDOC
-      */
+        /*
+        * ... even not when separated by a new line.
+        */
+        val bar = "bar"
+   }
+   // Reports violations below:
+   //    line 6, col 5: a block comment may not be preceded by a block comment [standard:no-consecutive-comments]
 
-    // ... even not when separated by a new line.
+   class `KDoc followed by other comment` {
+        /**
+         * A KDoc can not be followed by a block comment or an EOL comment or another KDOC
+         */
+        
+        // ... even not when separated by a new line.
+    }
+    // Reports violations below:
+    //    line 6, col 5: an EOL comment may not be preceded by a KDoc. Reversed order is allowed though when separated by a newline. [standard:no-consecutive-comments]
     ```
 
 Rule id: `standard:no-consecutive-comments`
@@ -2057,6 +2723,8 @@ Detect blank lines at the start of a class body.
 
         val foo = "foo"
     }
+    // Reports violations below:
+    //    line 2, col 1: Class body should not start with blank line [standard:no-empty-first-line-in-class-body]
     ```
 
 Rule id: `standard:no-empty-first-line-in-class-body`
@@ -2088,17 +2756,28 @@ A single line block comment should be replaced with an EOL comment when possible
 === "[:material-heart:](#) Ktlint"
 
     ```kotlin
-    /*
-     * Some comment
-     */
-    val foo = "foo" // Some comment
-    val foo = { /* no-op */ }
+    // A single line comment not preceded or followed by a code element 
+    // Some comment
+
+    // A single line comment at the end of a line  
+    val foo1 = "foo1" // Some comment
+
+    // A single line block comment in between code elements
+    val foo2 = { /* no-op */ }
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
+    // A single line comment not preceded or followed by a code element 
     /* Some comment */
-    val foo = "foo" /* Some comment */
+    // Reports violations below:
+    //    line 2, col 1: Replace the block comment with an EOL comment [standard:no-single-line-block-comment]
+
+    // A single line comment at the end of a line  
+    val foo1 = "foo1" /* Some comment */
+    // Reports violations below:
+    //    line 2, col 19: Replace the block comment with an EOL comment [standard:no-single-line-block-comment]
     ```
 
 Rule id: `standard:no-single-line-block-comment`
@@ -2143,6 +2822,7 @@ Identifiers in the @Suppress and @SuppressWarnings annotations to suppress ktlin
             )
     }
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
@@ -2176,25 +2856,36 @@ This rule does not apply in a number of situations. The `.editorconfig` property
 === "[:material-heart:](#) Ktlint"
 
     ```kotlin
+    // Package and import statement exceeding max line length
     // Assume that the last allowed character is
     // at the X character on the right           X
-    // Lines below are accepted although the max
-    // line length is exceeded.
     package com.toooooooooooooooooooooooooooo.long
     import com.tooooooooooooooooooooooooooooo.long
 
+    // Raw string literal exceeding max line length
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     val foo1 =
         """
-        fooooooooooooooooooooooooooooooooooooooooo
+        foooooooooooooooooooooooooooooooooooooooooo
         """
 
+    // String exceeding max line length
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     val foo2 =
-        "fooooooooooooooooooooooooooooooooooooooo"
+        "foooooooooooooooooooooooooooooooooooooooo"
 
+    // Function name of test exceeding max line length
+    // Additional '.editorconfig' settings:
+    //     ktlint_ignore_back_ticked_identifier = true
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     @Test
-    fun `Test description which is toooooooooooo long`() {
+    fun `Test description which is tooooooooo long`() {
     }
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
@@ -2203,8 +2894,20 @@ This rule does not apply in a number of situations. The `.editorconfig` property
     val fooooooooooooooo = "fooooooooooooooooooooo"
     val foo = "foo" + "ooooooooooooooooooooooooooo"
     val foooooooooooooo = "foooooooooooooooooooo" // some comment
-    ```
+    // Reports violations below:
+    //    line 3, col 47: Exceeded max line length (46) [standard:max-line-length]
+    //    line 4, col 47: Exceeded max line length (46) [standard:max-line-length]
+    //    line 5, col 47: Exceeded max line length (46) [standard:max-line-length]
 
+    // Function name of test exceeding max line length
+    // Assume that the last allowed character is
+    // at the X character on the right           X
+    @Test
+    fun `Test description which is tooooooooo long`() {
+    }
+    // Reports violations below:
+    //    line 5, col 47: Exceeded max line length (46) [standard:max-line-length]
+    ```
 
 | Configuration setting                                                                                                                                                                                                         | ktlint_official | intellij_idea | android_studio |
 |:------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:---------------:|:-------------:|:--------------:|
@@ -2244,6 +2947,7 @@ Requires consistent order of modifiers.
         protected lateinit var lv: String
     }
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
@@ -2254,6 +2958,10 @@ Requires consistent order of modifiers.
 
         lateinit protected var lv: String
     }
+    // Reports violations below:
+    //    line 2, col 5: Incorrect modifier order (should be "protected open") [standard:modifier-order]
+    //    line 4, col 5: Incorrect modifier order (should be "internal open suspend") [standard:modifier-order]
+    //    line 6, col 5: Incorrect modifier order (should be "protected lateinit") [standard:modifier-order]
     ```
 
 Rule id: `standard:modifier-order`
@@ -2288,6 +2996,7 @@ Braces required for multiline if/else statements.
             return 1
         }
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
@@ -2296,6 +3005,9 @@ Braces required for multiline if/else statements.
             return 0
         else
             return 1
+    // Reports violations below:
+    //    line 3, col 9: Missing { ... } [standard:multiline-if-else]
+    //    line 5, col 9: Missing { ... } [standard:multiline-if-else]
     ```
 
 Rule id: `standard:multiline-if-else`
@@ -2323,16 +3035,22 @@ Braces required for multiline for, while, and do statements.
 === "[:material-heart:](#) Ktlint"
 
     ```kotlin
-    for (i in 1..10) {
-        println(i)
+    fun foo() {
+        for (i in 1..10) {
+            println(i)
+        }
     }
     ```
 
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
-    for (i in 1..10)
-        println(i)
+    fun foo() {
+        for (i in 1..10)
+            println(i)
+    }
+    // Reports violations below:
+    //    line 3, col 9: Missing { ... } [standard:multiline-loop]
     ```
 
 Rule id: `standard:multiline-loop`
@@ -2360,23 +3078,50 @@ No blank lines before `}`.
 === "[:material-heart:](#) Ktlint"
 
     ```kotlin
-    fun main() {
-        fun a() {
-        }
+    // Empty function with multiline body
+    fun foo1() {
+    }
 
-        fun b()
+    // Function without body or body expression
+    fun foo2()
+
+    // Function with non-empty body
+    fun foo3() {
+      foo1()
+    }
+
+    // Class with function
+    class Foo {
+        fun foo3() = "foo3"
     }
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
-    fun main() {
-        fun a() {
-
-        }
-        fun b()
+    // Empty function with multiline body
+    fun foo1() {
 
     }
+    // Reports violations below:
+    //    line 3, col 1: Unexpected blank line(s) before "}" [standard:no-blank-line-before-rbrace]
+
+    // Function with non-empty body
+    fun foo3() {
+      foo1()
+  
+
+    }
+    // Reports violations below:
+    //    line 4, col 3: Unexpected blank line(s) before "}" [standard:no-blank-line-before-rbrace]
+    
+    // Class with function
+    class Foo {
+        fun foo3() = "foo3"
+  
+    }
+    // Reports violations below:
+    //    line 4, col 3: Unexpected blank line(s) before "}" [standard:no-blank-line-before-rbrace]
     ```
 
 Rule id: `standard:no-blank-line-before-rbrace`
@@ -2407,6 +3152,7 @@ Suppress or disable rule (1)
             .lowercase(Locale.getDefault())
     }
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
@@ -2415,6 +3161,8 @@ Suppress or disable rule (1)
 
             .lowercase(Locale.getDefault())
     }
+    // Reports violations below:
+    //    line 3, col 1: Needless blank line(s) [standard:no-blank-lines-in-chained-method-calls]
     ```
 
 Rule id: `standard:no-blank-lines-in-chained-method-calls`
@@ -2440,34 +3188,39 @@ Suppress or disable rule (1)
 === "[:material-heart:](#) Ktlint"
 
     ```kotlin
-    package com.test
-
-    import com.test.util
-
-    val a = "a"
-
-    fun b() {
+    fun foo1() {
+        println("bar1")
+  
+        println("bar2")  
     }
 
-    fun c()
+    class Foo {
+      val foo1 = "foo1"
+
+      val foo2 = "foo1"
+    }
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
-    package com.test
-
-
-    import com.test.util
-
-
-    val a = "a"
-
-
-    fun b() {
+    fun foo1() {
+        println("bar1")
+  
+  
+        println("bar2")  
     }
+    // Reports violations below:
+    //    line 4, col 1: Needless blank line(s) [standard:no-consecutive-blank-lines]
 
+    class Foo {
+      val foo1 = "foo1"
 
-    fun c()
+    
+      val foo2 = "foo1"
+    }
+    // Reports violations below:
+    //    line 4, col 1: Needless blank line(s) [standard:no-consecutive-blank-lines]
     ```
 
 Rule id: `standard:no-consecutive-blank-lines`
@@ -2493,25 +3246,42 @@ Suppress or disable rule (1)
 === "[:material-heart:](#) Ktlint"
 
     ```kotlin
-    class C
+    // Class without body
+    class Foo1
 
-    data class DC(val v: Any)
+    // Data class without body
+    data class Foo2(val v: Any)
 
-    interface I
+    // Interface without body
+    interface Foo3
 
-    object O
+    // Object without body
+    object Foo4
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
-    class C {}
+    // Class with empty body
+    class Foo1 {}
+    // Reports violations below:
+    //    line 2, col 12: Unnecessary block ("{}") [standard:no-empty-class-body]
 
-    data class DC(val v: Any) { }
+    // Data class with empty body
+    data class Foo2(val v: Any) { }
+    // Reports violations below:
+    //    line 2, col 29: Unnecessary block ("{}") [standard:no-empty-class-body]
 
+    // Interface with empty body
     interface I {
     }
+    // Reports violations below:
+    //    line 2, col 13: Unnecessary block ("{}") [standard:no-empty-class-body]
 
+    // Object with empty body
     object O{}
+    // Reports violations below:
+    //    line 2, col 9: Unnecessary block ("{}") [standard:no-empty-class-body]
     ```
 
 Rule id: `standard:no-empty-class-body`
@@ -2541,6 +3311,7 @@ Suppress or disable rule (1)
        val a = 2
     }
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
@@ -2548,6 +3319,8 @@ Suppress or disable rule (1)
 
        val a = 2
     }
+    // Reports violations below:
+    //    line 2, col 1: First line in a method block should not be empty [standard:no-empty-first-line-in-method-block]
     ```
 
 Rule id: `standard:no-empty-first-line-in-method-block`
@@ -2583,6 +3356,7 @@ Disallows line breaks after the else keyword if that could lead to confusion, fo
         }
     }
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
@@ -2594,6 +3368,8 @@ Disallows line breaks after the else keyword if that could lead to confusion, fo
             doAnotherThing()
         }
     }
+    // Reports violations below:
+    //    line 5, col 1: Unexpected line break after "else" [standard:no-line-break-after-else]
     ```
 
 Rule id: `standard:no-line-break-after-else`
@@ -2621,14 +3397,17 @@ When a line is broken at an assignment (`=`) operator the break comes after the 
 === "[:material-heart:](#) Ktlint"
 
     ```kotlin
-    val valA =
+    val foo =
         ""
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
-    val valA
+    val foo
         = ""
+    // Reports violations below:
+    //    line 1, col 8: Line break before assignment is not allowed [standard:no-line-break-before-assignment]
     ```
 
 Rule id: `standard:no-line-break-before-assignment`
@@ -2651,21 +3430,28 @@ Suppress or disable rule (1)
 
 ## No multi spaces
 
-Except in indentation and in KDoc's it is not allowed to have multiple consecutive spaces.
+Except in strings, indentation and in KDoc's it is not allowed to have multiple consecutive spaces.
 
 === "[:material-heart:](#) Ktlint"
 
     ```kotlin
-    fun main() {
-        x(1, 3)
+    fun foo() {
+        "foo   " + "  bar"
     }
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
-    fun  main()  {
-        x(1,  3)
+    fun    foo(  )    {
+        "foo   "      +      "  bar"
     }
+    // Reports violations below:
+    //    line 1, col 5: Unnecessary long whitespace [standard:no-multi-spaces]
+    //    line 1, col 13: Unnecessary long whitespace [standard:no-multi-spaces]
+    //    line 1, col 16: Unnecessary long whitespace [standard:no-multi-spaces]
+    //    line 2, col 14: Unnecessary long whitespace [standard:no-multi-spaces]
+    //    line 2, col 21: Unnecessary long whitespace [standard:no-multi-spaces]
     ```
 
 Rule id: `standard:no-multi-spaces`
@@ -2713,12 +3499,15 @@ The `Unit` type is not allowed as return-type of a function.
 === "[:material-heart:](#) Ktlint"
 
     ```kotlin
-    fun fn() {}
+    fun foo() {}
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
-    fun fn(): Unit {}
+    fun foo(): Unit {}
+    // Reports violations below:
+    //    line 1, col 12: Unnecessary "Unit" return type [standard:no-unit-return]
     ```
 
 Rule id: `standard:no-unit-return`
@@ -2777,10 +3566,13 @@ No wildcard imports except whitelisted imports.
     import foobar.Bar
     import foobar.Foo
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
     import foobar.*
+    // Reports violations below:
+    //    line 1, col 1: Wildcard import [standard:no-wildcard-imports]
     ```
 
 | Configuration setting                                                                                               | ktlint_official |                   intellij_idea                   |                  android_studio                   |
@@ -2810,7 +3602,8 @@ Suppress or disable rule (1)
 
 ## Semicolon
 
-!!! Note: this rule was known a the `no-semi` rule in Ktlint `1.x` and before. As of Ktlint `2.x` this rule has been rebranded to `semicolon`. It now also takes care of wrapping statements on the same line which are separated by a semicolon which previously was a responsibility of the `statement-wrapping` rule.
+!!! Note
+    This rule was known a the `no-semi` rule in Ktlint `1.x` and before. As of Ktlint `2.x` this rule has been rebranded to `semicolon`. It now also takes care of wrapping statements on the same line which are separated by a semicolon which previously was a responsibility of the `statement-wrapping` rule.
 
 Avoid using unnecessary semicolons. Wrap statements on same line separated by semicolon.
 
@@ -2823,6 +3616,7 @@ Avoid using unnecessary semicolons. Wrap statements on same line separated by se
         bar()
     }
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
@@ -2835,6 +3629,10 @@ Avoid using unnecessary semicolons. Wrap statements on same line separated by se
 
         ;
     }
+    // Reports violations below:
+    //    line 2, col 5: Unnecessary semicolon [standard:semicolon]
+    //    line 4, col 5: Unnecessary semicolon [standard:semicolon]
+    //    line 8, col 5: Unnecessary semicolon [standard:semicolon]
     ```
 
 Rule id: `standard:semicolon`
@@ -2864,16 +3662,21 @@ No spaces around angle brackets when used for typing.
 === "[:material-heart:](#) Ktlint"
 
     ```kotlin
-    val a: Map<Int, String> = mapOf()
-    val b: Map<Int, String> = mapOf()
-    val c: Map<Int, String> = mapOf()
+    val foo1: Map<Int, String> = mapOf()
+    val foo2: Map<Int, String> = mapOf()
+    val foo3: Map<Int, String> = mapOf()
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
-    val a: Map< Int, String> = mapOf()
-    val b: Map<Int, String > = mapOf()
-    val c: Map <Int, String> = mapOf()
+    val foo1: Map< Int, String> = mapOf()
+    val foo2: Map<Int, String > = mapOf()
+    val foo3: Map <Int, String> = mapOf()
+    // Reports violations below:
+    //    line 1, col 15: Unexpected spacing after "<" [standard:spacing-around-angle-brackets]
+    //    line 2, col 26: Unexpected spacing before ">" [standard:spacing-around-angle-brackets]
+    //    line 3, col 14: Unexpected spacing before "<" [standard:spacing-around-angle-brackets]
     ```
 
 Rule id: `standard:spacing-around-angle-brackets`
@@ -2901,22 +3704,29 @@ Annotations should be separated by a single line break.
 === "[:material-heart:](#) Ktlint"
 
     ```kotlin
-    @JvmField
-    fun foo() {}
+    class Foo1 {
+        @JvmField
+        fun foo() {}
+    }
 
     /**
      * block comment
      */
     @Foo @Bar
-    class FooBar {
+    class Foo2 {
     }
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
-    @JvmField
-
-    fun foo() {}
+    class Foo1 {
+      @JvmField
+    
+      fun foo() {}
+    }
+    // Reports violations below:
+    //    line 3, col 1: No blank line(s) expected between annotation and annotated construct [standard:annotation-spacing]
 
     @Foo @Bar
     /**
@@ -2924,6 +3734,8 @@ Annotations should be separated by a single line break.
      */
     class FooBar {
     }
+    // Reports violations below:
+    //    line 2, col 1: No comment(s) expected between annotation and the annotated construct [standard:annotation-spacing]
     ```
 
 Rule id: `standard:annotation-spacing`
@@ -2951,17 +3763,24 @@ Declarations with annotations should be separated by a blank line.
 === "[:material-heart:](#) Ktlint"
 
     ```kotlin
-    fun a()
-
-    @Bar
-    fun b()
+    class `Foo` {
+        fun foo1()
+    
+        @Bar
+        fun foo2()
+    }
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
-    fun a()
-    @Bar
-    fun b()
+    class `Foo` {
+        fun foo1()
+        @Bar
+        fun foo2()
+    }
+    // Reports violations below:
+    //    line 3, col 1: Declarations and declarations with annotations should have an empty space between. [standard:spacing-between-declarations-with-annotations]
     ```
 
 Rule id: `standard:spacing-between-declarations-with-annotations`
@@ -2989,23 +3808,30 @@ Declarations with comments should be separated by a blank line.
 === "[:material-heart:](#) Ktlint"
 
     ```kotlin
-    // some comment 1
-    bar()
-
-    /*
-     * some comment 2
-     */
-    foo()
+    class Foo {
+        // some comment 1
+        val bar = "bar"
+    
+        /*
+         * some comment 2
+         */
+        val baz = "baz"
+    }
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
-    // some comment 1
-    bar()
-    /*
-     * some comment 2
-     */
-    foo()
+    class Foo {
+        // some comment 1
+        val bar = "bar"
+        /*
+         * some comment 2
+         */
+        val baz = "baz"
+    }
+    // Reports violations below:
+    //    line 4, col 5: Declarations and declarations with comments should have an empty space between. [standard:spacing-between-declarations-with-comments]
     ```
 
 Rule id: `standard:spacing-between-declarations-with-comments`
@@ -3033,16 +3859,38 @@ Consistent spacing around colon.
 === "[:material-heart:](#) Ktlint"
 
     ```kotlin
-    class A : B
+    class Foo1 : Bar
 
-    class A2 : B2
+    val foo2: String = "foo2" 
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
-    class A:B
+    class Foo2: Bar
+    // Reports violations below:
+    //    line 1, col 11: Missing spacing before ":" [standard:colon-spacing]
 
-    class A2  :  B2
+    class Foo3 :Bar
+    // Reports violations below:
+    //    line 1, col 13: Missing spacing after ":" [standard:colon-spacing]
+    
+    class Foo4:Bar
+    // Reports violations below:
+    //    line 1, col 11: Missing spacing around ":" [standard:colon-spacing]
+
+    val foo1 : String = "foo1" 
+    // Reports violations below:
+    //    line 1, col 10: Unexpected spacing before ":" [standard:colon-spacing]
+
+    val foo3 :String = "foo3" 
+    // Reports violations below:
+    //    line 1, col 10: Unexpected spacing before ":" [standard:colon-spacing]
+    //    line 1, col 11: Missing spacing after ":" [standard:colon-spacing]
+    
+    val foo4:String = "foo4" 
+    // Reports violations below:
+    //    line 1, col 10: Missing spacing after ":" [standard:colon-spacing]
     ```
 
 Rule id: `standard:colon-spacing`
@@ -3071,13 +3919,23 @@ Consistent spacing around comma.
 
     ```kotlin
     val foo1 = Foo(1, 3)
-    val foo2 = Foo(1, 3)
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
-    val foo1 = Foo(1 ,3)
-    val foo2 = Foo(1,3)
+    val foo2 = Foo(1 ,3)
+    // Reports violations below:
+    //    line 1, col 17: Unexpected spacing before "," [standard:comma-spacing]
+    //    line 1, col 19: Missing spacing after "," [standard:comma-spacing]
+
+    val foo3 = Foo(1,3)
+    // Reports violations below:
+    //    line 1, col 18: Missing spacing after "," [standard:comma-spacing]
+
+    val foo4 = Foo(1 , 3)
+    // Reports violations below:
+    //    line 1, col 17: Unexpected spacing before "," [standard:comma-spacing]
     ```
 
 Rule id: `standard:comma-spacing`
@@ -3106,32 +3964,57 @@ The end of line comment sign `//` should be preceded and followed by exactly a s
 
     ```kotlin
     // comment
-    var debugging = false // comment
-    var debugging = false // comment
-    var debugging = false // comment
+   
+     val foo1 = "foo1" // comment
     
-    fun main() {
+    fun foo1() {
         System.out.println(
             // comment
             "test",
         )
-    } // comment
+    }
+
+     fun foo2() {
+        // comment  
+     } // comment
     ```
 
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
     //comment
-    var debugging = false// comment
-    var debugging = false //comment
-    var debugging = false//comment
+    // Reports violations below:
+    //    line 1, col 1: Missing space after // [standard:comment-spacing]
 
-    fun main() {
+    val foo2 = "foo2"// comment
+    // Reports violations below:
+    //    line 1, col 18: Missing space before // [standard:comment-spacing]
+
+    val foo3 = "foo3" //comment
+    // Reports violations below:
+    //    line 1, col 19: Missing space after // [standard:comment-spacing]
+
+    val foo4 = "foo4"//comment
+    // Reports violations below:
+    //    line 1, col 18: Missing space after // [standard:comment-spacing]
+    //    line 1, col 18: Missing space before // [standard:comment-spacing]
+
+    fun foo1() {
         System.out.println(
              //123
             "test"
         )
+    }
+    // Reports violations below:
+    //    line 3, col 10: Missing space after // [standard:comment-spacing]
+
+    fun foo2() {
+      //comment
     }//comment
+    // Reports violations below:
+    //    line 2, col 3: Missing space after // [standard:comment-spacing]
+    //    line 3, col 2: Missing space after // [standard:comment-spacing]
+    //    line 3, col 2: Missing space before // [standard:comment-spacing]
     ```
 
 Rule id: `standard:comment-spacing`
@@ -3161,10 +4044,14 @@ Consistent spacing around curly braces.
     ```kotlin
     val foo = bar { foo() }
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
     val foo = bar{foo()}
+    // Reports violations below:
+    //    line 1, col 14: Missing spacing around "{" [standard:curly-spacing]
+    //    line 1, col 20: Missing spacing before "}" [standard:curly-spacing]
     ```
 
 Rule id: `standard:curly-spacing`
@@ -3194,10 +4081,14 @@ Consistent spacing around dots.
     ```kotlin
     fun String.foo() = "foo"
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
     fun String . foo() = "foo"
+    // Reports violations below:
+    //    line 1, col 11: Unexpected spacing before "." [standard:dot-spacing]
+    //    line 1, col 13: Unexpected spacing after "." [standard:dot-spacing]
     ```
 
 Rule id: `standard:dot-spacing`
@@ -3225,16 +4116,28 @@ No spaces around `::`.
 === "[:material-heart:](#) Ktlint"
 
     ```kotlin
-    val foo = Foo::class
+    val foo1 = Foo::class
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
-    val foo1 = Foo ::class
-    val foo2 = Foo:: class
-    val foo3 = Foo :: class
-    val foo4 = Foo::
+    val foo2 = Foo ::class
+    // Reports violations below:
+    //    line 1, col 15: Unexpected spacing before "::" [standard:double-colon-spacing]
+
+    val foo3 = Foo:: class
+    // Reports violations below:
+    //    line 1, col 17: Unexpected spacing after "::" [standard:double-colon-spacing]
+
+    val foo4 = Foo :: class
+    // Reports violations below:
+    //    line 1, col 16: Unexpected spacing around "::" [standard:double-colon-spacing]
+
+    val foo5 = Foo::
         class
+    // Reports violations below:
+    //    line 1, col 17: Unexpected spacing after "::" [standard:double-colon-spacing]
     ```
 
 Rule id: `standard:double-colon-spacing`
@@ -3262,19 +4165,28 @@ Consistent spacing around the function return type.
 === "[:material-heart:](#) Ktlint"
 
     ```kotlin
-    fun foo(): String = "some-result"
+    fun foo1(): String = "some-result"
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
-    fun foo1() : String = "some-result"
+    fun foo2() : String = "some-result"
+    // Reports violations below:
+    //    line 1, col 11: Unexpected whitespace [standard:function-return-type-spacing]
 
-    fun foo2():  String = "some-result"
+    fun foo3():  String = "some-result"
+    // Reports violations below:
+    //    line 1, col 11: Single space expected between colon and return type [standard:function-return-type-spacing]
 
-    fun foo3():String = "some-result"
+    fun foo4():String = "some-result"
+    // Reports violations below:
+    //    line 1, col 11: Single space expected between colon and return type [standard:function-return-type-spacing]
 
-    fun foo4():
+    fun foo5():
         String = "some-result"
+    // Reports violations below:
+    //    line 1, col 11: Single space expected between colon and return type [standard:function-return-type-spacing]
     ```
 
 | Configuration setting                                                                                                                                                                                                         | ktlint_official | intellij_idea | android_studio |
@@ -3306,51 +4218,71 @@ Consistent spacing before start of function body.
 === "[:material-heart:](#) Ktlint"
 
     ```kotlin
-    // In case `ktlint_function_signature_body_expression_wrapping` is set to `default` or `multiline`
-    fun foo1() = "some-result"
-    
-    // In case `ktlint_function_signature_body_expression_wrapping` is set to `always`
-    fun foo2() =
-        "some-result"
-    
-    fun foo3() {
+    fun foo1() {
         // do something
     }
-    
-    // In case `ktlint_function_signature_body_expression_wrapping` is set to `default` or `multiline`
-    fun bar1(): String = "some-result"
-    
-    // In case `ktlint_function_signature_body_expression_wrapping` is set to `always`
-    fun bar2(): String =
-        "some-result"
-    
-    fun bar3(): String {
+
+    fun foo2(): String {
         doSomething()
         return "some-result"
     }
+
+
+    fun foo3() = "some-result"
+
+    fun foo4(): String =
+        "some-result"
+
+    fun foo5() =
+        "some-result"
+     
+    fun foo6(): String = "some-result"
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
-    fun foo1()= "some-result"
-    
-    fun foo2()
-        = "some-result"
-    
-    fun foo3()
+    fun foo1()
     {
         // do something
     }
+    // Reports violations below:
+    //    line 2, col 1: Expected a single white space before start of function body [standard:function-start-of-body-spacing]
     
-    fun bar1(): String= "some-result"
-    
-    fun bar2(): String
-        = "some-result"
-    
-    fun bar3(): String
+    fun foo2(): String
     {
         return "some-result"
     }
+    // Reports violations below:
+    //    line 2, col 1: Expected a single white space before start of function body [standard:function-start-of-body-spacing]
+
+    fun foo3a()= "some-result"
+    fun foo3b() ="some-result"
+    // Reports violations below:
+    //    line 1, col 12: Expected a single white space before assignment of expression body [standard:function-start-of-body-spacing]
+    //    line 2, col 13: Expected a single white space between assignment and expression body on same line [standard:function-start-of-body-spacing]
+    
+    fun foo4a(): String= "some-result"
+    fun foo4b(): String ="some-result"
+    // Reports violations below:
+    //    line 1, col 20: Expected a single white space before assignment of expression body [standard:function-start-of-body-spacing]
+    //    line 2, col 21: Expected a single white space between assignment and expression body on same line [standard:function-start-of-body-spacing]
+
+    fun foo5a()=
+      "some-result"
+    fun foo5b()
+        = "some-result"
+    // Reports violations below:
+    //    line 1, col 12: Expected a single white space before assignment of expression body [standard:function-start-of-body-spacing]
+    //    line 3, col 12: Unexpected whitespace [standard:function-start-of-body-spacing]
+
+    fun foo6a(): String=
+        "some-result" 
+    fun foo6b(): String
+        = "some-result" 
+    // Reports violations below:
+    //    line 1, col 20: Expected a single white space before assignment of expression body [standard:function-start-of-body-spacing]
+    //    line 3, col 20: Unexpected whitespace [standard:function-start-of-body-spacing]
     ```
 
 Rule id: `standard:function-start-of-body-spacing`
@@ -3378,17 +4310,29 @@ Consistent spacing in the type reference before a function.
 === "[:material-heart:](#) Ktlint"
 
     ```kotlin
-    fun String.foo() = "some-result"
+    fun String.foo1() = "some-result"
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
-    fun String .foo() = "some-result"
+    fun String .foo2() = "some-result"
+    // Reports violations below:
+    //    line 1, col 11: Unexpected whitespace [standard:function-type-reference-spacing]
+
     fun String
-        .foo() = "some-result"
-    fun String? .foo() = "some-result"
+        .foo3() = "some-result"
+    // Reports violations below:
+    //    line 1, col 11: Unexpected whitespace [standard:function-type-reference-spacing]
+
+    fun String? .foo4() = "some-result"
+    // Reports violations below:
+    //    line 1, col 12: Unexpected whitespace [standard:function-type-reference-spacing]
+
     fun String?
-        .foo() = "some-result"
+        .foo5() = "some-result"
+    // Reports violations below:
+    //    line 1, col 12: Unexpected whitespace [standard:function-type-reference-spacing]
     ```
 
 Rule id: `standard:function-type-reference-spacing`
@@ -3416,14 +4360,20 @@ Consistent spacing after the fun keyword.
 === "[:material-heart:](#) Ktlint"
 
     ```kotlin
-    fun foo() = "some-result"
+    fun foo1() = "some-result"
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
-    fun  foo() = "some-result"
+    fun  foo2() = "some-result"
+    // Reports violations below:
+    //    line 1, col 4: Single space expected after the fun keyword [standard:fun-keyword-spacing]
+
     fun
-    foo() = "some-result"
+    foo3() = "some-result"
+    // Reports violations below:
+    //    line 1, col 4: Single space expected after the fun keyword [standard:fun-keyword-spacing]
     ```
 
 Rule id: `standard:fun-keyword-spacing`
@@ -3454,13 +4404,19 @@ A KDoc comment should start and end on a line that does not contain any other el
     /** Some KDoc comment 1 */
     val foo1 = "foo1"
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
     /** Some KDoc comment 1 */ val foo1 = "foo1"
+    // Reports violations below:
+    //    line 1, col 27: A KDoc comment may not be followed by any other element on that same line [standard:kdoc-wrapping]
+
     val foo2 = "foo2" /** Some KDoc comment
                        * with a newline
                        */
+    // Reports violations below:
+    //    line 1, col 19: A KDoc comment after any other element on the same line must be separated by a new line [standard:kdoc-wrapping]
     ```
 
 Rule id: `standard:kdoc-wrapping`
@@ -3488,20 +4444,23 @@ Requires consistent spacing around keywords.
 === "[:material-heart:](#) Ktlint"
 
     ```kotlin
-    fun main() {
+    fun foo() {
         if (true) {
             doSomething()
         }
     }
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
-    fun main() {
+    fun foo() {
         if(true) {
             doSomething()
         }
     }
+    // Reports violations below:
+    //    line 2, col 7: Missing spacing after "if" [standard:keyword-spacing]
     ```
 
 Rule id: `standard:keyword-spacing`
@@ -3529,23 +4488,35 @@ Requires consistent spacing between modifiers in and after the last modifier in 
 === "[:material-heart:](#) Ktlint"
 
     ```kotlin
-    abstract class Foo {
-        protected abstract suspend fun execute()
+    abstract class Foo1 {
+        protected abstract suspend fun foo()
     }
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
-    abstract  class Foo {
-        protected  abstract  suspend  fun execute()
+    abstract  class Foo1 {
+        protected  abstract  suspend  fun foo()
     }
+    // Reports violations below:
+    //    line 1, col 9: Single whitespace expected after modifier [standard:modifier-list-spacing]
+    //    line 2, col 14: Single whitespace expected after modifier [standard:modifier-list-spacing]
+    //    line 2, col 24: Single whitespace expected after modifier [standard:modifier-list-spacing]
+    //    line 2, col 33: Single whitespace expected after modifier [standard:modifier-list-spacing]
+
     abstract
-    class Foo {
+    class Foo2 {
         protected
         abstract
         suspend
-        fun execute()
+        fun foo()
     }
+    // Reports violations below:
+    //    line 1, col 9: Single whitespace expected after modifier [standard:modifier-list-spacing]
+    //    line 3, col 14: Single whitespace expected after modifier [standard:modifier-list-spacing]
+    //    line 4, col 13: Single whitespace expected after modifier [standard:modifier-list-spacing]
+    //    line 5, col 12: Single whitespace expected after modifier [standard:modifier-list-spacing]
     ```
 
 Rule id: `standard:modifier-list-spacing`
@@ -3573,14 +4544,21 @@ Disallows spaces in a nullable type.
 === "[:material-heart:](#) Ktlint"
 
     ```kotlin
-    val foo: String? = null
-    val foo: List<String?> = listOf(null)
+    val foo1: String? = null
+
+    val foo2: List<String?> = listOf(null)
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
-    val foo: String ? = null
-    val foo: List<String ?> = listOf(null)
+    val foo1: String ? = null
+    // Reports violations below:
+    //    line 1, col 17: Unexpected whitespace [standard:nullable-type-spacing]
+
+    val foo2: List<String ?> = listOf(null)
+    // Reports violations below:
+    //    line 1, col 22: Unexpected whitespace [standard:nullable-type-spacing]
     ```
 
 Rule id: `standard:nullable-type-spacing`
@@ -3609,17 +4587,22 @@ Requires consistent spacing around operators.
 
     ```kotlin
     val foo1 = 1 + 2
-    val foo2 = 1 - 2
-    val foo3 = 1 * 2
-    val foo4 = 1 / 2
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
-    val foo1 = 1+2
-    val foo2 = 1- 2
-    val foo3 = 1 *2
-    val foo4 = 1  /  2
+    val foo2 = 1+2
+    // Reports violations below:
+    //    line 1, col 13: Missing spacing around "+" [standard:op-spacing]
+
+    val foo3 = 1- 2
+    // Reports violations below:
+    //    line 1, col 13: Missing spacing before "-" [standard:op-spacing]
+
+    val foo4 = 1 *2
+    // Reports violations below:
+    //    line 1, col 15: Missing spacing after "*" [standard:op-spacing]
     ```
 
 Rule id: `standard:op-spacing`
@@ -3647,16 +4630,35 @@ Requires consistent spacing inside the parameter list.
 === "[:material-heart:](#) Ktlint"
 
     ```kotlin
-    fun foo(a: Any) = "some-result"
+    fun foo1(a: Any) = "some-result"
     
-    fun foo() = "some-result"
+    fun foo2() = "some-result"
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
-    fun foo( a : Any ) = "some-result"
-    fun foo(
+    fun foo2(a : Any) = "some-result"
+    // Reports violations below:
+    //    line 1, col 11: Unexpected whitespace [standard:parameter-list-spacing]
+
+    fun foo3( a: Any ) = "some-result"
+    // Reports violations below:
+    //    line 1, col 10: Unexpected whitespace [standard:parameter-list-spacing]
+    //    line 1, col 17: Unexpected whitespace [standard:parameter-list-spacing]
+
+    fun foo4(a: Any,b: Any) = "some-result"
+    // Reports violations below:
+    //    line 1, col 16: Whitespace after ',' is missing [standard:parameter-list-spacing]
+
+    fun foo5(a: Any,  b: Any) = "some-result"
+    // Reports violations below:
+    //    line 1, col 17: Expected a single space [standard:parameter-list-spacing]
+
+    fun foo6(
     ) = "some-result"
+    // Reports violations below:
+    //    line 1, col 10: Unexpected whitespace [standard:parameter-list-spacing]
     ```
 
 | Configuration setting                                                                                                                                                                                                         | ktlint_official | intellij_idea | android_studio |
@@ -3687,21 +4689,29 @@ Requires consistent spacing around parenthesis.
 
 === "[:material-heart:](#) Ktlint"
 
-    ```kotlin
+    ```kotlin 
+    val foo = ((1 + 2) / 3)
+
     class Foo : Bar {
         constructor(string: String) : super()
     }
-    
-    val foo1 = ((1 + 2) / 3)
     ```
+    
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
+    val foo = ( ( 1 + 2 ) / 3 )
+    // Reports violations below:
+    //    line 1, col 12: Unexpected spacing after "(" [standard:paren-spacing]
+    //    line 1, col 14: Unexpected spacing after "(" [standard:paren-spacing]
+    //    line 1, col 20: Unexpected spacing before ")" [standard:paren-spacing]
+    //    line 1, col 26: Unexpected spacing before ")" [standard:paren-spacing]
+
     class Foo : Bar {
         constructor(string: String) : super ()
     }
-
-    val foo1 = ( (1 + 2 ) / 3)
+    // Reports violations below:
+    //    line 2, col 40: Unexpected spacing before "(" [standard:paren-spacing]
     ```
 
 Rule id: `standard:paren-spacing`
@@ -3730,15 +4740,22 @@ Requires consistent spacing around range operators.
 
     ```kotlin
     val foo1 = (1..12 step 2).last
-    val foo2 = (1..12 step 2).last
-    val foo3 = (1..12 step 2).last
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
-    val foo1 = (1.. 12 step 2).last
-    val foo2 = (1 .. 12 step 2).last
-    val foo3 = (1 ..12 step 2).last
+    val foo2 = (1.. 12 step 2).last
+    // Reports violations below:
+    //    line 1, col 16: Unexpected spacing after ".." [standard:range-spacing]
+
+    val foo3 = (1 .. 12 step 2).last
+    // Reports violations below:
+    //    line 1, col 15: Unexpected spacing around ".." [standard:range-spacing]
+
+    val foo4 = (1 ..12 step 2).last
+    // Reports violations below:
+    //    line 1, col 14: Unexpected spacing before ".." [standard:range-spacing]
     ```
 
 Rule id: `standard:range-spacing`
@@ -3768,10 +4785,13 @@ Requires consistent spacing between function name and opening parenthesis.
     ```kotlin
     fun foo() = "foo"
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
     fun foo () = "foo"
+    // Reports violations below:
+    //    line 1, col 8: Unexpected whitespace [standard:spacing-between-function-name-and-opening-parenthesis]
     ```
 
 Rule id: `standard:spacing-between-function-name-and-opening-parenthesis`
@@ -3800,6 +4820,7 @@ Checks for spacing around square brackets.
 
     ```kotlin
     val foo1 = bar[1]
+
     val foo2 =
        bar[
            1,
@@ -3807,10 +4828,10 @@ Checks for spacing around square brackets.
        ]
 
     @Foo(
-        fooBar = ["foo", "bar"],
-        fooBaz = [
+        fooBar1 = ["foo", "bar"],
+        fooBar2 = [
             "foo",
-            "baz",
+            "bar",
         ],
     )
     fun foo() {}
@@ -3819,9 +4840,30 @@ Checks for spacing around square brackets.
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
-    val foo1 = bar [1]
-    val foo2 = bar[ 1]
-    val foo3 = bar[1 ]
+    val foo1a = bar [ 1]
+    // Reports violations below:
+    //    line 1, col 17: Unexpected spacing around '[' [standard:square-brackets-spacing]
+
+    val foo1b = bar[1 ]
+    // Reports violations below:
+    //    line 1, col 18: Unexpected spacing before ']' [standard:square-brackets-spacing]
+
+    val foo1c = bar[ 1 ]
+    // Reports violations below:
+    //    line 1, col 17: Unexpected spacing after '[' [standard:square-brackets-spacing]
+    //    line 1, col 19: Unexpected spacing before ']' [standard:square-brackets-spacing]
+
+    @Foo(
+        fooBar1 = [ "foo", "bar"],
+        fooBar2 = ["foo", "baz" ],
+        fooBar3 = [ "foo", "baz" ],
+    )
+    fun foo() {}
+    // Reports violations below:
+    //    line 2, col 16: Unexpected spacing after '[' [standard:square-brackets-spacing]
+    //    line 3, col 28: Unexpected spacing before ']' [standard:square-brackets-spacing]
+    //    line 4, col 16: Unexpected spacing after '[' [standard:square-brackets-spacing]
+    //    line 4, col 29: Unexpected spacing before ']' [standard:square-brackets-spacing]
     ```
 
 Rule id: `standard:square-brackets-spacing`
@@ -3854,6 +4896,7 @@ Enforces consistent spacing around the `then` block in an `if`-statement.
         if (true) print(0) else (1)
     }
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
@@ -3862,6 +4905,12 @@ Enforces consistent spacing around the `then` block in an `if`-statement.
         if (true)(0)else (1)
         if (true)print(0)else (1)
     }
+    // Reports violations below:
+    //    line 2, col 14: Expected a whitespace before 'then' block [standard:then-spacing]
+    //    line 3, col 14: Expected a whitespace before 'then' block [standard:then-spacing]
+    //    line 3, col 17: Expected a whitespace after 'then' block [standard:then-spacing]
+    //    line 4, col 14: Expected a whitespace before 'then' block [standard:then-spacing]
+    //    line 4, col 22: Expected a whitespace after 'then' block [standard:then-spacing]
     ```
 
 Rule id: `standard:then-spacing`
@@ -3889,7 +4938,7 @@ Enforces consistent spacing in `try { .. } catch { .. } finally { .. }`.
 === "[:material-heart:](#) Ktlint"
 
     ```kotlin
-    fun foo() =
+    fun foo1() =
         try {
             // do something
         } catch (exception: Exception) {
@@ -3898,11 +4947,21 @@ Enforces consistent spacing in `try { .. } catch { .. } finally { .. }`.
             // clean up
         }
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
-    fun foo1() = try { /* ... */ } catch (exception: Exception) { /* ... */ } finally { /* ... */ }
-    fun foo2() = 
+    fun foo2() =
+        try { /* ... */ } catch (exception: Exception) { /* ... */ } finally { /* ... */ }
+    // Reports violations below:
+    //    line 2, col 10: Expected a newline after '{' [standard:try-catch-finally-spacing]
+    //    line 2, col 21: Expected a newline before '}' [standard:try-catch-finally-spacing]
+    //    line 2, col 53: Expected a newline after '{' [standard:try-catch-finally-spacing]
+    //    line 2, col 64: Expected a newline before '}' [standard:try-catch-finally-spacing]
+    //    line 2, col 75: Expected a newline after '{' [standard:try-catch-finally-spacing]
+    //    line 2, col 86: Expected a newline before '}' [standard:try-catch-finally-spacing]
+
+    fun foo3() = 
         try {
             // do something
         }
@@ -3912,6 +4971,9 @@ Enforces consistent spacing in `try { .. } catch { .. } finally { .. }`.
         finally {
             // clean up
         }
+    // Reports violations below:
+    //    line 5, col 5: A single space is required before 'catch' [standard:try-catch-finally-spacing]
+    //    line 8, col 5: A single space is required before 'finally' [standard:try-catch-finally-spacing]
     ```
 
 Rule id: `standard:try-catch-finally-spacing`
@@ -3942,20 +5004,28 @@ Disallows spacing before and after the angle brackets of a type argument list.
 === "[:material-heart:](#) Ktlint"
 
     ```kotlin
-    val res = ArrayList<LintError>()
+    val foo = ArrayList<Foo>()
 
-    class B<T> : A<T>() {
-        override fun x() = super<A>.x()
+    class Foo<T> : Bar<T>() {
+      fun baz() = listOf<T>()
     }
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
-    val res = ArrayList < LintError > ()
+    val foo = ArrayList < Foo > ()
+    // Reports violations below:
+    //    line 1, col 20: No whitespace expected at this position [standard:type-argument-list-spacing]
+    //    line 1, col 22: No whitespace expected at this position [standard:type-argument-list-spacing]
+    //    line 1, col 26: No whitespace expected at this position [standard:type-argument-list-spacing]
+    //    line 1, col 28: No whitespace expected at this position [standard:type-argument-list-spacing]
 
-    class B<T> : A< T >() {
-        override fun x() = super< A >.x()
-    }
+    class Foo<T> : Bar < T >() {}
+    // Reports violations below:
+    //    line 1, col 19: No whitespace expected at this position [standard:type-argument-list-spacing]
+    //    line 1, col 21: No whitespace expected at this position [standard:type-argument-list-spacing]
+    //    line 1, col 23: No whitespace expected at this position [standard:type-argument-list-spacing]
     ```
 
 Rule id: `standard:type-argument-list-spacing`
@@ -3984,19 +5054,23 @@ Disallows spacing after a type parameter list in function and class declarations
 
     ```kotlin
     fun <T> foo1(t: T) = "some-result"
-    
-    fun <T> foo2(t: T) = "some-result"
-
-    fun <T> foo3(t: T) = "some-result"
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
-    fun<T> foo1(t: T) = "some-result"
+    fun<T> foo2(t: T) = "some-result"
+    // Reports violations below:
+    //    line 1, col 4: Expected a single space [standard:type-parameter-list-spacing]
 
-    fun <T>foo2(t: T) = "some-result"
+    fun <T>foo3(t: T) = "some-result"
+    // Reports violations below:
+    //    line 1, col 8: Expected a single space [standard:type-parameter-list-spacing]
 
-    fun<T>foo3(t: T) = "some-result"
+    fun<T>foo4(t: T) = "some-result"
+    // Reports violations below:
+    //    line 1, col 4: Expected a single space [standard:type-parameter-list-spacing]
+    //    line 1, col 7: Expected a single space [standard:type-parameter-list-spacing]
     ```
 
 Rule id: `standard:type-parameter-list-spacing`
@@ -4027,18 +5101,21 @@ Disallows spaces around unary operators.
     fun foo1(i: Int) = i++
 
     fun foo2(i: Int) = ++i
-
-    fun foo3(i: Int) = ++i
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
     fun foo1(i: Int) = i ++
+    // Reports violations below:
+    //    line 1, col 21: Unexpected spacing in i ++ [standard:unary-op-spacing]
 
-    fun foo2(i: Int) = ++ i
-
-    fun foo3(i: Int) = ++
+    fun foo2a(i: Int) = ++ i
+    fun foo2b(i: Int) = ++
         i
+    // Reports violations below:
+    //    line 1, col 23: Unexpected spacing in ++ i [standard:unary-op-spacing]
+    //    line 2, col 23: Unexpected spacing in ++\n    i [standard:unary-op-spacing]
     ```
 
 Rule id: `standard:unary-op-spacing`
@@ -4068,10 +5145,13 @@ Enforces consistent string templates (`$v` instead of `${v}`, `${p.v}` instead o
     ```kotlin
     val foo = "$foo hello"
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
     val foo = "${foo} hello"
+    // Reports violations below:
+    //    line 1, col 13: Redundant curly braces [standard:string-template]
     ```
 
 Rule id: `standard:string-template`
@@ -4113,6 +5193,7 @@ Enforces consistent string template indentation for multiline string templates w
             """.trimIndent()
     }
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
@@ -4120,6 +5201,27 @@ Enforces consistent string template indentation for multiline string templates w
               line1
               line2
               """.trimIndent()
+    // TODO: to be fixed in https://github.com/ktlint/ktlint/issues/3536
+    // Reports violations below:
+    //    line 1, col 11: Expected newline before multiline string template [standard:string-template-indent]
+    //    line 2, col 1: Unexpected indent inside raw string literal. Expected: 4. Found: 10 [standard:string-template-indent]
+    //    line 2, col 1: Unexpected indent inside raw string literal. Expected: 4. Found: 10 [standard:string-template-indent]
+    //    line 2, col 1: Unexpected indent inside raw string literal. Expected: 4. Found: 10 [standard:string-template-indent]
+    //    line 2, col 1: Unexpected indent inside raw string literal. Expected: 4. Found: 10 [standard:string-template-indent]
+    //    line 2, col 1: Unexpected indent inside raw string literal. Expected: 4. Found: 10 [standard:string-template-indent]
+    //    line 2, col 1: Unexpected indent inside raw string literal. Expected: 4. Found: 10 [standard:string-template-indent]
+    //    line 3, col 1: Unexpected indent inside raw string literal. Expected: 4. Found: 10 [standard:string-template-indent]
+    //    line 3, col 1: Unexpected indent inside raw string literal. Expected: 4. Found: 10 [standard:string-template-indent]
+    //    line 3, col 1: Unexpected indent inside raw string literal. Expected: 4. Found: 10 [standard:string-template-indent]
+    //    line 3, col 1: Unexpected indent inside raw string literal. Expected: 4. Found: 10 [standard:string-template-indent]
+    //    line 3, col 1: Unexpected indent inside raw string literal. Expected: 4. Found: 10 [standard:string-template-indent]
+    //    line 3, col 1: Unexpected indent inside raw string literal. Expected: 4. Found: 10 [standard:string-template-indent]
+    //    line 4, col 1: Unexpected indent inside raw string literal. Expected: 4. Found: 10 [standard:string-template-indent]
+    //    line 4, col 1: Unexpected indent inside raw string literal. Expected: 4. Found: 10 [standard:string-template-indent]
+    //    line 4, col 1: Unexpected indent inside raw string literal. Expected: 4. Found: 10 [standard:string-template-indent]
+    //    line 4, col 1: Unexpected indent inside raw string literal. Expected: 4. Found: 10 [standard:string-template-indent]
+    //    line 4, col 1: Unexpected indent inside raw string literal. Expected: 4. Found: 10 [standard:string-template-indent]
+    //    line 4, col 1: Unexpected indent inside raw string literal. Expected: 4. Found: 10 [standard:string-template-indent]
 
     fun foo() {
         return """
@@ -4127,6 +5229,14 @@ Enforces consistent string template indentation for multiline string templates w
             line2
         """.trimIndent()
     }
+    // TODO: to be fixed in https://github.com/ktlint/ktlint/issues/3536
+    // Reports violations below:
+    //    line 5, col 1: Unexpected indent inside raw string literal. Expected: 8. Found: 4 [standard:string-template-indent]
+    //    line 5, col 1: Unexpected indent inside raw string literal. Expected: 8. Found: 4 [standard:string-template-indent]
+    //    line 5, col 1: Unexpected indent inside raw string literal. Expected: 8. Found: 4 [standard:string-template-indent]
+    //    line 5, col 1: Unexpected indent inside raw string literal. Expected: 8. Found: 4 [standard:string-template-indent]
+    //    line 5, col 1: Unexpected indent inside raw string literal. Expected: 8. Found: 4 [standard:string-template-indent]
+    //    line 5, col 1: Unexpected indent inside raw string literal. Expected: 8. Found: 4 [standard:string-template-indent]
     ```
 
 Rule id: `standard:string-template-indent`
@@ -4154,7 +5264,7 @@ Suppress or disable rule (1)
 
 Enforces consistent removal (default) or adding of trailing commas on call site.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:](#) Ktlint (ktlint_official, intellij_idea)"
 
     ```kotlin
     val foo =
@@ -4165,14 +5275,42 @@ Enforces consistent removal (default) or adding of trailing commas on call site.
             ),
         )
     ```
-=== "[:material-heart-off-outline:](#) Disallowed"
+
+=== "[:material-heart-off-outline:](#) Disallowed (ktlint_official, intellij_idea)"
 
     ```kotlin
     val foo =
         FooWrapper(Foo(
             a = 3,
             b = 4,
-        ),) // it's weird to insert "," between unwrapped (continued) parenthesis
+        ),)
+    // Reports violations below:
+    //    line 5, col 6: Unnecessary trailing comma before ")" [standard:trailing-comma-on-call-site]
+    ```
+
+=== "[:material-heart:](#) Ktlint (android_studio)"
+
+    ```kotlin
+    val foo =
+        FooWrapper(
+            Foo(
+                a = 3,
+                b = 4
+            )
+        )
+    ```
+
+=== "[:material-heart-off-outline:](#) Disallowed (android_studio)"
+
+    ```kotlin
+    val foo =
+        FooWrapper(Foo(
+            a = 3,
+            b = 4,
+        ),)
+    // Reports violations below:
+    //    line 4, col 14: Unnecessary trailing comma before ")" [standard:trailing-comma-on-call-site]
+    //    line 5, col 6: Unnecessary trailing comma before ")" [standard:trailing-comma-on-call-site]
     ```
 
 | Configuration setting                                                                                                                                                                                                                                                                                                                                                                                                                               | ktlint_official | intellij_idea | android_studio |
@@ -4210,23 +5348,48 @@ Suppress or disable rule (1)
 
 Enforces consistent removal (default) or adding of trailing commas on declaration site.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:](#) Ktlint (ktlint_official, intellij_idea)"
 
     ```kotlin
     class FooWrapper(
-        val foo = Foo(
+        val foo: Foo = Foo(
             a = 3,
             b = 4,
         ),
     )
     ```
-=== "[:material-heart-off-outline:](#) Disallowed"
+
+=== "[:material-heart-off-outline:](#) Disallowed (ktlint_official, intellij_idea)"
 
     ```kotlin
-    class FooWrapper(val foo = Foo(
+    class FooWrapper(val foo: Foo = Foo(
+        a = 3,
+        b = 4
+    ))
+    // Reports violations below:
+    //    line 4, col 2: Missing trailing comma before ")" [standard:trailing-comma-on-declaration-site]
+    ```
+
+=== "[:material-heart:](#) Ktlint (android_studio)"
+
+    ```kotlin
+    class FooWrapper(
+        val foo: Foo = Foo(
+            a = 3,
+            b = 4,
+        )
+    )
+    ```
+
+=== "[:material-heart-off-outline:](#) Disallowed (android_studio)"
+
+    ```kotlin
+    class FooWrapper(val foo: Foo = Foo(
         a = 3,
         b = 4,
-    ),) // it's weird to insert "," between unwrapped (continued) parenthesis
+    ),)
+    // Reports violations below:
+    //    line 4, col 2: Unnecessary trailing comma before ")" [standard:trailing-comma-on-declaration-site]
     ```
 
 | Configuration setting                                                                                                                                                                                                                                                                                                                                                                                                                                      | ktlint_official | intellij_idea | android_studio |
@@ -4270,20 +5433,26 @@ Disallows comments to be placed at certain locations inside a type argument.
     fun Foo<
         /* some comment */ 
         out Any
-        >.foo() {}
+        >.foo1() {}
+
     fun Foo<
         // some comment 
         out Any
-        >.foo() {}
+        >.foo2() {}
     ```
 
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
-    fun Foo<out /* some comment */ Any>.foo() {}
+    fun Foo<out /* some comment */ Any>.foo1() {}
+    // Reports violations below:
+    //    line 1, col 13: A (block or EOL) comment inside or on same line after a 'type_projection' is not allowed. It may be placed on a separate line above. [standard:type-argument-comment]
+
     fun Foo<
         out Any, // some comment
-        >.foo() {}
+        >.foo2() {}
+    // Reports violations below:
+    //    line 2, col 14: A comment in a 'type_argument_list' is only allowed when placed on a separate line [standard:type-argument-comment]
     ```
 
 !!! note
@@ -4325,6 +5494,7 @@ Disallows comments to be placed at certain locations inside a type parameter.
         /* some comment */ 
         out Bar
         >
+
     class Foo2<
         // some comment 
         out Bar
@@ -4335,9 +5505,14 @@ Disallows comments to be placed at certain locations inside a type parameter.
 
     ```kotlin
     class Foo1<in /* some comment */ Bar>
+    // Reports violations below:
+    //    line 1, col 15: A (block or EOL) comment inside or on same line after a 'type_parameter' is not allowed. It may be placed on a separate line above. [standard:type-parameter-comment]
+
     class Foo2<
         in Bar, // some comment
         >
+    // Reports violations below:
+    //    line 2, col 13: A comment in a 'value_argument_list' is only allowed when placed on a separate line [standard:type-parameter-comment]
     ```
 
 !!! note
@@ -4382,6 +5557,8 @@ An empty parentheses block before a lambda is redundant.
 
     ```kotlin
     val foo = "some-string".count() { it == '-' }
+    // Reports violations below:
+    //    line 1, col 30: Empty parentheses in function call followed by lambda are unnecessary [standard:unnecessary-parentheses-before-trailing-lambda]
     ```
 
 Rule id: `standard:unnecessary-parentheses-before-trailing-lambda`
@@ -4414,6 +5591,7 @@ Disallows comments to be placed at certain locations inside a value argument.
             /* some comment */
             bar = "bar"
         )
+
     val foo2 =
         foo(
             // some comment
@@ -4425,11 +5603,16 @@ Disallows comments to be placed at certain locations inside a value argument.
 
     ```kotlin
     val foo1 = foo(bar /* some comment */ = "bar")
+    // Reports violations below:
+    //    line 1, col 20: A (block or EOL) comment inside or on same line after a 'value_argument' is not allowed. It may be placed on a separate line above. [standard:value-argument-comment]
+
     val foo2 = 
         foo(
             bar = // some comment
                 "bar"
         )
+    // Reports violations below:
+    //    line 3, col 15: A (block or EOL) comment inside or on same line after a 'value_argument' is not allowed. It may be placed on a separate line above. [standard:value-argument-comment]
     ```
 
 Rule id: `standard:value-argument-comment`
@@ -4459,15 +5642,17 @@ Disallows comments to be placed at certain locations inside a value argument.
     ```kotlin
     class Foo1(
         /** some kdoc */
-        bar = "bar"
+        bar: String = "bar"
     )
+
     class Foo2(
         /* some comment */
-        bar = "bar"
+        bar: String = "bar"
     )
+
     class Foo3(
         // some comment
-        bar = "bar"
+        bar: String = "bar"
     )
     ```
 
@@ -4475,16 +5660,24 @@ Disallows comments to be placed at certain locations inside a value argument.
 
     ```kotlin
     class Foo1(
-       bar = /** some kdoc */ "bar"
+       bar: String = /** some kdoc */ "bar"
     )
+    // Reports violations below:
+    //    line 2, col 18: A comment inside or on same line after a 'value_parameter' is not allowed. It may be placed on a separate line above. [standard:value-parameter-comment]
+
     class Foo2(
-       bar = /* some comment */ "bar"
+       bar: String = /* some comment */ "bar"
     )
+    // Reports violations below:
+    //    line 2, col 18: A comment inside or on same line after a 'value_parameter' is not allowed. It may be placed on a separate line above. [standard:value-parameter-comment]
+
     class Foo3(
-        bar =
+        bar: String =
            // some comment
            "bar"
     )
+    // Reports violations below:
+    //    line 3, col 8: A comment inside or on same line after a 'value_parameter' is not allowed. It may be placed on a separate line above. [standard:value-parameter-comment]
     ```
 
 Rule id: `standard:value-parameter-comment`
@@ -4549,6 +5742,9 @@ Braces are helpful for following reasons:
             }
             else -> null
         }
+    // Reports violations below:
+    //    line 3, col 17: Body of when entry should be surrounded by braces if any when entry body is surrounded by braces or has a multiline body [standard:when-entry-bracing]
+    //    line 7, col 17: Body of when entry should be surrounded by braces if any when entry body is surrounded by braces or has a multiline body [standard:when-entry-bracing]
 
     val foo4 =
         when (bar) {
@@ -4557,6 +5753,10 @@ Braces are helpful for following reasons:
                 "bar2"
             else -> null
         }
+    // Reports violations below:
+    //    line 3, col 17: Body of when entry should be surrounded by braces if any when entry body is surrounded by braces or has a multiline body [standard:when-entry-bracing]
+    //    line 5, col 13: Body of when entry should be surrounded by braces if any when entry body is surrounded by braces or has a multiline body [standard:when-entry-bracing]
+    //    line 6, col 17: Body of when entry should be surrounded by braces if any when entry body is surrounded by braces or has a multiline body [standard:when-entry-bracing]
     ```
 
 Rule id: `standard:when-entry-bracing`
@@ -4596,6 +5796,7 @@ All arguments should either be on the same line, or on a separate line.
             c,
         )
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
@@ -4604,6 +5805,8 @@ All arguments should either be on the same line, or on a separate line.
             a,
             b, c,
         )
+    // Reports violations below:
+    //    line 4, col 12: Argument should be on a separate line (unless all arguments can fit a single line) [standard:argument-list-wrapping]
     ```
 
 | Configuration setting                                                                                                                                                                                                         | ktlint_official | intellij_idea | android_studio |
@@ -4636,26 +5839,35 @@ When wrapping chained calls `.`, `?.` and `?:` should be placed on the next line
 === "[:material-heart:](#) Ktlint"
 
     ```kotlin
-    val foo =
+    val foo1 =
         listOf(1, 2, 3)
             .filter { it > 2 }!!
             .takeIf { it.count() > 100 }
             ?.sum()
-    val foobar =
+
+    val foo2 =
         foo()
             ?: bar
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
-    val foo =
+    val foo1 =
         listOf(1, 2, 3).
             filter { it > 2 }!!.
             takeIf { it.count() > 100 }?.
             sum()
-    val foobar =
+    // Reports violations below:
+    //    line 2, col 20: Line must not end with "." [standard:chain-wrapping]
+    //    line 3, col 28: Line must not end with "." [standard:chain-wrapping]
+    //    line 4, col 36: Line must not end with "?." [standard:chain-wrapping]
+
+    val foo2 =
         foo() ?:
             bar
+    // Reports violations below:
+    //    line 2, col 11: Line must not end with "?:" [standard:chain-wrapping]
     ```
 
 Rule id: `standard:chain-wrapping`
@@ -4678,24 +5890,29 @@ Suppress or disable rule (1)
 
 ### Comment wrapping
 
-A block comment must start and end on a line that does not contain any other element.
+A block comment cannot precede other code on the same line. No multiline block comment can start after code on the same line.
 
 === "[:material-heart:](#) Ktlint"
 
     ```kotlin
     // Some comment 1
     val foo1 = "foo1"
-    val foo2 = "foo" // Some comment
-    val foo3 = { /* no-op */ } 
+
+    val foo2 = { /* no-op */ } 
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
     /* Some comment 1 */ val foo1 = "foo1"
-    val foo2 = "foo" /* Block comment instead of end-of-line comment */
+    // Reports violations below:
+    //    line 1, col 22: A block comment may not be followed by any other element on that same line [standard:comment-wrapping]
+
     val foo3 = "foo" /* Some comment
                       * with a newline
                       */
+    // Reports violations below:
+    //    line 1, col 18: A block comment after any other element on the same line must be separated by a new line [standard:comment-wrapping]
     ```
 
 Rule id: `standard:comment-wrapping`
@@ -4729,49 +5946,59 @@ Wraps the context receiver list containing a context receiver to a separate line
 === "[:material-heart:](#) Ktlint"
 
     ```kotlin
-    // Always wrap regardless of whether max line length is set
+    // Context receiver fits on single line
     context(Foo)
-    fun fooBar()
+    fun foo1()
     
-    // Wrap each context receiver to a separate line when the
-    // entire context receiver list does not fit on a single line
+    // Context receiver does not fit on single line
+    // Assume that the last allowed character is
+    // at the X character on the right                            X
     context(
         Fooooooooooooooooooo1,
         Foooooooooooooooooooooooooooooo2
     )
-    fun fooBar()
+    fun foo2()
     
-    // Wrap each context receiver to a separate line when the
-    // entire context receiver list does not fit on a single line.
-    // Also, wrap each of it projection types in case a context
-    // receiver does not fit on a single line after it has been
-    // wrapped.
+    // Context receiver with an argument having a type argument list does not fit on single line
+    // Assume that the last allowed character is
+    // at the X character on the right      X
     context(
-        Foooooooooooooooo<
+      Fooooooooooooooooooooooo<
             Foo,
             Bar,
             >
     )
-    fun fooBar()
+    fun foo3()
     ```
 
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
     // Should be wrapped regardless of whether max line length is set
-    context(Foo) fun fooBar()
+    context(Foo) fun foo1()
+    // Reports violations below:
+    //    line 2, col 14: Expected a newline after the context receiver [standard:context-receiver-wrapping]
 
-    // Should be wrapped when the entire context receiver list does not
-    // fit on a single line
+    // Context receiver does not fit onsingle line
+    // Assume that the last allowed character is
+    // at the X character on the right                            X
     context(Fooooooooooooooooooo1, Foooooooooooooooooooooooooooooo2)
-    fun fooBar()
+    fun foo2()
+    // Reports violations below:
+    //    line 4, col 9: Newline expected before context receiver as max line length is violated [standard:context-receiver-wrapping]
+    //    line 4, col 32: Newline expected before context receiver as max line length is violated [standard:context-receiver-wrapping]
+    //    line 4, col 64: Newline expected before closing parenthesis as max line length is violated [standard:context-receiver-wrapping]
+    //    line 4, col 64: Exceeded max line length (63) [standard:max-line-length]
 
-    // Should be wrapped when the entire context receiver list does not
-    // fit on a single line. Also, it should wrap each of it projection
-    // type in case a context receiver does not fit on a single line 
-    // after it has been wrapped.
-    context(Foooooooooooooooo<Foo, Bar>)
-    fun fooBar()
+    // Context receiver with an argument having a type argument list does not fit on single line
+    // Assume that the last allowed character is
+    // at the X character on the right      X
+    context(Fooooooooooooooooooooooo<Foo, Bar>)
+    fun foo3()
+    // Reports violations below:
+    //    line 4, col 9: Newline expected before context receiver as max line length is violated [standard:context-receiver-wrapping]
+    //    line 4, col 42: Exceeded max line length (41) [standard:max-line-length]
+    //    line 4, col 43: Newline expected before closing parenthesis as max line length is violated [standard:context-receiver-wrapping]
     ```
 
 | Configuration setting                                                                                                                                                                                                         | ktlint_official | intellij_idea | android_studio |
@@ -4809,49 +6036,59 @@ Wraps the context receiver list containing a context parameter to a separate lin
 === "[:material-heart:](#) Ktlint"
 
     ```kotlin
-    // Always wrap regardless of whether max line length is set
+    // Context parameter list fits on single line
     context(_: Foo)
-    fun fooBar()
+    fun foo1()
     
-    // Wrap each context receiver to a separate line when the
-    // entire context receiver list does not fit on a single line
+    // Context parameter list does not fit on single line
+    // Assume that the last allowed character is
+    // at the X character on the right                                        X
     context(
         foo1: Fooooooooooooooooooo1,
         foo2: Foooooooooooooooooooooooooooooo2
     )
-    fun fooBar()
+    fun foo2()
     
-    // Wrap each context receiver to a separate line when the
-    // entire context receiver list does not fit on a single line.
-    // Also, wrap each of it projection types in case a context
-    // receiver does not fit on a single line after it has been
-    // wrapped.
+    // Context parameter list with an argument having a type argument list does not fit on single line
+    // Assume that the last allowed character is
+    // at the X character on the right      X
     context(
-        _: Foooooooooooooooo<
+        _: Foooooooooooooooooooo<
             Foo,
             Bar,
             >
     )
-    fun fooBar()
+    fun foo3()
     ```
 
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
     // Should be wrapped regardless of whether max line length is set
-    context(_: Foo) fun fooBar()
+    context(_: Foo) fun foo1()
+    // Reports violations below:
+    //    line 2, col 17: Expected a newline after the context parameter [standard:context-parameter-list-wrapping]
 
-    // Should be wrapped when the entire context receiver list does not
-    // fit on a single line
+    // Context parameter list does not fit onsingle line
+    // Assume that the last allowed character is
+    // at the X character on the right                                        X
     context(foo1: Fooooooooooooooooooo1, foo2: Foooooooooooooooooooooooooooooo2)
-    fun fooBar()
+    fun foo2()
+    // Reports violations below:
+    //    line 4, col 9: Newline expected before context parameter as max line length is violated [standard:context-parameter-list-wrapping]
+    //    line 4, col 38: Newline expected before context parameter as max line length is violated [standard:context-parameter-list-wrapping]
+    //    line 4, col 76: Newline expected before closing parenthesis as max line length is violated [standard:context-parameter-list-wrapping]
+    //    line 4, col 76: Exceeded max line length (75) [standard:max-line-length]
 
-    // Should be wrapped when the entire context receiver list does not
-    // fit on a single line. Also, it should wrap each of it projection
-    // type in case a context receiver does not fit on a single line 
-    // after it has been wrapped.
-    context(_: Foooooooooooooooo<Foo, Bar>)
-    fun fooBar()
+    // Context parameter list with an argument having a type argument list does not fit on single line
+    // Assume that the last allowed character is
+    // at the X character on the right      X
+    context(_: Foooooooooooooooooooo<Foo, Bar>)
+    fun foo3()
+    // Reports violations below:
+    //    line 4, col 9: Newline expected before context parameter as max line length is violated [standard:context-parameter-list-wrapping]
+    //    line 4, col 42: Exceeded max line length (41) [standard:max-line-length]
+    //    line 4, col 43: Newline expected before closing parenthesis as max line length is violated [standard:context-parameter-list-wrapping]
     ```
 
 | Configuration setting                                                                                                                                                                                                         | ktlint_official | intellij_idea | android_studio |
@@ -4883,9 +6120,9 @@ Each individual enum entry should be on a separate line. Multiple enums cannot b
 === "[:material-heart:](#) Ktlint"
 
     ```kotlin
-    enum class Foo { A, B, C, D }
+    enum class Foo1 { A, B, C, D }
 
-    enum class Foo {
+    enum class Foo2 {
         A,
         B,
         C,
@@ -4899,16 +6136,20 @@ Each individual enum entry should be on a separate line. Multiple enums cannot b
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
-    enum class Foo {
+    enum class Foo1 {
         A,
         B, C,
         D
     }
+    // Reports violations below:
+    //    line 3, col 8: Enum entry should start on a separate line [standard:enum-wrapping]
 
-    enum class Foo {
+    enum class Foo2 {
         A;
         fun foo() = "foo"
     }
+    // Reports violations below:
+    //    line 3, col 1: Expected blank line between enum entries and other declaration(s) [standard:enum-wrapping]
     ```
 
 Rule id: `standard:enum-wrapping`
@@ -4936,21 +6177,33 @@ A single line if-statement should be kept simple. It may contain no more than on
 === "[:material-heart:](#) Ktlint"
 
     ```kotlin
-    fun foobar() {
-        if (true) foo()
-        if (true) foo() else bar()
+    fun foo1() {
+        if (true) foo2()
+        if (true) foo2() else foo3()
     }
     ```
 
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
-    fun foobar() {
-        if (true) if (false) foo() else bar()
-        if (true) bar() else if (false) foo() else bar()
-        if (true) { foo() } else bar()
-        if (true) bar() else { if (false) foo() else bar() }
+    fun foo1() {
+        if (true) if (false) foo2() else foo3()
+        if (true) foo2() else if (false) foo3() else foo4()
+        if (true) { foo2() } else foo3()
+        if (true) foo2() else { if (false) foo3() else foo4() }
     }
+    // Reports violations below:
+    //    line 2, col 15: Expected a newline [standard:if-else-wrapping]
+    //    line 2, col 26: Expected a newline [standard:if-else-wrapping]
+    //    line 2, col 33: Expected a newline [standard:if-else-wrapping]
+    //    line 2, col 38: Expected a newline [standard:if-else-wrapping]
+    //    line 3, col 15: Expected a newline [standard:if-else-wrapping]
+    //    line 3, col 22: Expected a newline [standard:if-else-wrapping]
+    //    line 3, col 38: Expected a newline [standard:if-else-wrapping]
+    //    line 3, col 45: Expected a newline [standard:if-else-wrapping]
+    //    line 3, col 50: Expected a newline [standard:if-else-wrapping]
+    //    line 4, col 15: A single line if-statement should be kept simple. The 'THEN' may not be wrapped in a block. [standard:if-else-wrapping]
+    //    line 5, col 27: A single line if-statement should be kept simple. The 'ELSE' may not be wrapped in a block. [standard:if-else-wrapping]
     ```
 
 Rule id: `standard:if-else-wrapping`
@@ -5000,6 +6253,9 @@ Setting `ktlint_function_signature_body_expression_wrapping` of the `function-si
             .plus("jumps ")
             .plus("over the lazy dog"),
     )
+    // Reports violations below:
+    //    line 1, col 11: A multiline expression should start on a new line [standard:multiline-expression-wrapping]
+    //    line 2, col 21: A multiline expression should start on a new line [standard:multiline-expression-wrapping]
     ```
 
 Rule id: `standard:multiline-expression-wrapping`
@@ -5030,60 +6286,90 @@ When class/function signature doesn't fit on a single line, each parameter must 
 !!! Note
     Wrapping of parameters is also influenced by the `function-signature` rule.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:](#) Ktlint (ktlint_official)"
 
     ```kotlin
-    // If `ktlint_class_signature_rule_force_multiline_when_parameter_count_greater_or_equal_than` equals
-    // `unset` the parameters are not wrapped as long as they fit on a single line
-    class ClassA(paramA: String, paramB: String, paramC: String)
-    
-    class ClassA(
-        paramA: String,
-        paramB: String,
-        paramC: String
+    class Foo1a(a: String, b: String, c: String)
+    class Foo1b(
+        a: String,
+        b: String,
+        c: String
     )
     
-    // If `ktlint_function_signature_rule_force_multiline_when_parameter_count_greater_or_equal_than` equals
-    // `unset` the parameters are not wrapped as long as they fit on a single line
-    fun f(a: Any, b: Any, c: Any)
-    
-    fun f(
+    fun foo1a(a: Any, b: Any, c: Any)
+    fun foo1b(
         a: Any,
         b: Any,
         c: Any
     )
     
-    fun foo(
+    fun foo2(
         @Bar fooBar: FooBar
     )
     ```
+    
 === "[:material-heart-off-outline:](#) Disallowed (ktlint_official)"
 
     ```kotlin
-    class ClassA(
-        paramA: String, paramB: String,
-        paramC: String
+    class Foo(
+        a: String, b: String,
+        c: String
     )
+    // Reports violations below:
+    //    line 2, col 16: Parameter should start on a newline [standard:parameter-list-wrapping]
 
-    fun f(
+    fun foo1(
         a: Any,
         b: Any, c: Any
     )
+    // Reports violations below:
+    //    line 3, col 13: Parameter should start on a newline [standard:parameter-list-wrapping]
 
-    fun foo(@Bar fooBar: FooBar)
+    fun foo2(@Bar fooBar: FooBar)
+    // Reports violations below:
+    //    line 1, col 10: Parameter should start on a newline [standard:parameter-list-wrapping]
+    //    line 1, col 29: Missing newline before ")" [standard:parameter-list-wrapping]
     ```
-=== "[:material-heart-off-outline:](#) Disallowed (non ktlint_official)"
+
+=== "[:material-heart:](#) Ktlint (android_studio, intellij_idea)"
 
     ```kotlin
-    class ClassA(
-        paramA: String, paramB: String,
-        paramC: String
+    class Foo1a(a: String, b: String, c: String)
+    class Foo1b(
+        a: String,
+        b: String,
+        c: String
     )
+    
+    fun foo1a(a: Any, b: Any, c: Any)
+    fun foo1b(
+        a: Any,
+        b: Any,
+        c: Any
+    )
+    
+    fun foo2a(@Bar fooBar: FooBar)
+    fun foo2b(
+        @Bar fooBar: FooBar
+    )
+    ```
 
-    fun f(
+=== "[:material-heart-off-outline:](#) Disallowed (android_studio, intellij_idea)"
+
+    ```kotlin
+    class Foo(
+        a: String, b: String,
+        c: String
+    )
+    // Reports violations below:
+    //    line 2, col 16: Parameter should start on a newline [standard:parameter-list-wrapping]
+
+    fun foo1(
         a: Any,
         b: Any, c: Any
     )
+    // Reports violations below:
+    //    line 3, col 13: Parameter should start on a newline [standard:parameter-list-wrapping]
     ```
 
 | Configuration setting                                                                                                                                                                                                         | ktlint_official | intellij_idea | android_studio |
@@ -5115,45 +6401,89 @@ When a function or class parameter doesn't fit on a single line, wrap the type o
 === "[:material-heart:](#) Ktlint (ktlint_official)"
 
     ```kotlin
+    // Class parameter is too long to fit on single line
     // Assume that the last allowed character is
     // at the X character on the right           X
     class Bar(
-        val fooooooooooooooooooooooooTooLong:
+        val foooooooooooooooooooooooooTooLong:
             Foo,
     )
 
+    // Function parameter is too long to fit on single line
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     fun bar(
-        fooooooooooooooooooooooooTooLong:
+      foooooooooooooooooooooooooooooTooLong:
             Foo,
     )
     ```
-=== "[:material-heart:](#) Ktlint (non ktlint_official)"
+
+=== "[:material-heart-off-outline:](#) Disallowed (ktlint_official)"
 
     ```kotlin
+    // Class parameter is too long to fit on single line
     // Assume that the last allowed character is
     // at the X character on the right           X
     class Bar(
-        val fooooooooooooooooooooooooTooLong:
+        val foooooooooooooooooooooooooTooLong: Foo,
+    )
+    // Reports violations below:
+    //    line 5, col 43: Missing newline before "Foo" [standard:parameter-wrapping]
+    //    line 5, col 47: Exceeded max line length (46) [standard:max-line-length]
+
+    // Function parameter is too long to fit on single line
+    // Assume that the last allowed character is
+    // at the X character on the right           X
+    fun bar(
+        foooooooooooooooooooooooooooooTooLong: Foo,
+    )
+    // Reports violations below:
+    //    line 5, col 43: Missing newline before "Foo" [standard:parameter-wrapping]
+    //    line 5, col 47: Exceeded max line length (46) [standard:max-line-length]
+    ```
+
+=== "[:material-heart:](#) Ktlint (android_studio, intellij_idea)"
+
+    ```kotlin
+    // Class parameter is too long to fit on single line
+    // Assume that the last allowed character is
+    // at the X character on the right           X
+    class Bar(
+        val foooooooooooooooooooooooooTooLong:
         Foo,
     )
 
+    // Function parameter is too long to fit on single line
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     fun bar(
-        fooooooooooooooooooooooooTooLong:
-        Foo,
+      foooooooooooooooooooooooooooooTooLong:
+      Foo,
     )
     ```
-=== "[:material-heart-off-outline:](#) Disallowed"
+
+=== "[:material-heart-off-outline:](#) Disallowed (android_studio, intellij_idea)"
 
     ```kotlin
+    // Class parameter is too long to fit on single line
     // Assume that the last allowed character is
     // at the X character on the right           X
     class Bar(
-        val fooooooooooooooooooooooooTooLong: Foo,
+        val foooooooooooooooooooooooooTooLong: Foo,
     )
+    // Reports violations below:
+    //    line 5, col 43: Missing newline before "Foo" [standard:parameter-wrapping]
+    //    line 5, col 47: Exceeded max line length (46) [standard:max-line-length]
 
+    // Function parameter is too long to fit on single line
+    // Assume that the last allowed character is
+    // at the X character on the right           X
     fun bar(
-        fooooooooooooooooooooooooooooTooLong: Foo,
+        foooooooooooooooooooooooooooooTooLong: Foo,
     )
+    // Reports violations below:
+    //    line 5, col 43: Missing newline before "Foo" [standard:parameter-wrapping]
+    //    line 5, col 47: Exceeded max line length (46) [standard:max-line-length]
     ```
 
 | Configuration setting                                                                                                                                                                                                         | ktlint_official | intellij_idea | android_studio |
@@ -5186,16 +6516,20 @@ When a property doesn't fit on a single line, wrap the type or value to a separa
 
     ```kotlin
     // Assume that the last allowed character is
-    // at the X character on the right           X
+    // at the X character on the right          X
     val aVariableWithALooooooooooooongName:
         String
     ```
+
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
     // Assume that the last allowed character is
-    // at the X character on the right           X
+    // at the X character on the right          X
     val aVariableWithALooooooooooooongName: String
+    // Reports violations below:
+    //    line 3, col 40: Missing newline before "String" [standard:property-wrapping]
+    //    line 3, col 46: Exceeded max line length (45) [standard:max-line-length]
     ```
 
 | Configuration setting                                                                                                                                                                                                         | ktlint_official | intellij_idea | android_studio |
@@ -5233,14 +6567,14 @@ A function, class/object body or other block body statement has to be placed on 
         }
     }
 
-    class A {
+    class Foo1 {
         val a = 0
         val b = 1
     }
 
-    enum class FooBar1 { FOO, BAR }
+    enum class Foo2 { FOO, BAR }
 
-    enum class FooBar2 {
+    enum class Foo3 {
         FOO,
         BAR,
     }
@@ -5253,9 +6587,14 @@ A function, class/object body or other block body statement has to be placed on 
             // do something
         }
     }
+    // Reports violations below:
+    //    line 1, col 13: Missing newline after '{' [standard:statement-wrapping]
 
     class A { val a = 0
         val b = 1 }
+    // Reports violations below:
+    //    line 1, col 11: Missing newline after '{' [standard:statement-wrapping]
+    //    line 2, col 15: Missing newline before '}' [standard:statement-wrapping]
     ```
 
 Rule id: `standard:statement-wrapping`
@@ -5298,6 +6637,8 @@ Inserts missing newlines (for example, between parentheses of a multi-line funct
         a,
         b,
         c)
+    // Reports violations below:
+    //    line 4, col 5: Missing newline before ")" [standard:wrapping]
     ```
 
 | Configuration setting                                                                                                                                                                                                         | ktlint_official | intellij_idea | android_studio |

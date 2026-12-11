@@ -399,7 +399,7 @@ class SimpleCLITest {
                 arguments = listOf("--stdin"),
                 stdin = ByteArrayInputStream("fun foo() = 42".toByteArray()),
             ) {
-                assertThat(normalOutput).containsLineMatching(Regex(".*ktlint_standard_filename: disabled.*"))
+                assertThat(normalOutput).containsLineMatching(Regex(".*ktlint_standard_filename = disabled.*"))
             }
     }
 
@@ -432,10 +432,10 @@ class SimpleCLITest {
                 SoftAssertions()
                     .apply {
                         // Check properties overridden in "foo/.editorconfig"
-                        assertThat(normalOutput).containsLineMatching(Regex(".*indent_size: 6.*"))
-                        assertThat(normalOutput).containsLineMatching(Regex(".*ktlint_code_style: intellij_idea.*"))
+                        assertThat(normalOutput).containsLineMatching(Regex(".*indent_size = 6.*"))
+                        assertThat(normalOutput).containsLineMatching(Regex(".*ktlint_code_style = intellij_idea.*"))
                         // Check properties not overridden in "foo/.editorconfig" but defined in root ".editorconfig"
-                        assertThat(normalOutput).containsLineMatching(Regex(".*end_of_line: crlf.*"))
+                        assertThat(normalOutput).containsLineMatching(Regex(".*end_of_line = crlf.*"))
                     }.assertAll()
             }
     }

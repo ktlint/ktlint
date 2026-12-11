@@ -1,0 +1,36 @@
+name: Documentation validation
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: ['master']
+    paths:
+      - 'documentation/snapshot/docs/rules/*.md'
+      - '**/*.kt'
+      - '**/*.kts'
+      - '.github/workflows/documentation-validation.yml'
+  pull_request:
+    paths:
+      - 'documentation/snapshot/docs/rules/*.md'
+      - '**/*.kt'
+      - '**/*.kts'
+      - '.github/workflows/documentation-validation.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    name: "Validate documentation examples"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: ./.github/actions/setup-gradle-build
+
+      - name: Validate Kotlin code examples in snapshot documentation
+        run: ./gradlew :ktlint-ruleset-standard:verifyDocumentationExamples

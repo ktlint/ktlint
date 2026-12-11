@@ -103,9 +103,22 @@ class FunctionLiteralRuleTest {
                     foo.repeat(2)
                 }
             """.trimIndent()
+        val formattedCode =
+            """
+            // $MAX_LINE_LENGTH_MARKER  $EOL_CHAR
+            val foobar =
+                {
+                    fooooooooooooooo: Foo
+                    ->
+                    foo.repeat(2)
+                }
+            """.trimIndent()
         functionLiteralRuleAssertThat(code)
             .setMaxLineLength()
-            .hasNoLintViolationsExceptInAdditionalRules()
+            .hasLintViolations(
+                LintViolation(3, 7, "Newline expected before parameter"),
+                LintViolation(3, 29, "Newline expected before arrow"),
+            ).isFormattedAs(formattedCode)
     }
 
     @Test
@@ -134,6 +147,41 @@ class FunctionLiteralRuleTest {
                 LintViolation(3, 20, "Newline expected before parameter"),
                 LintViolation(3, 39, "Newline expected before arrow"),
             ).isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Given a call expression followed by a lambda with a single parameter, and arrow not fitting on the same line as the opening brace then do not rewrite the parameter list to same line as opening brace`() {
+        val code =
+            """
+            // $MAX_LINE_LENGTH_MARKER            $EOL_CHAR
+            val foobar1 =
+                barrrrrrrrrr {
+                    foooooooooooo: Foo ->
+                    foo.repeat(2)
+                }
+            val foobar2 =
+                barrrrrrrrrr {
+                    fooooooooooo: Foo ->
+                    foo.repeat(2)
+                }
+            """.trimIndent()
+        val formattedCode =
+            """
+            // $MAX_LINE_LENGTH_MARKER            $EOL_CHAR
+            val foobar1 =
+                barrrrrrrrrr {
+                    foooooooooooo: Foo ->
+                    foo.repeat(2)
+                }
+            val foobar2 =
+                barrrrrrrrrr { fooooooooooo: Foo ->
+                    foo.repeat(2)
+                }
+            """.trimIndent()
+        functionLiteralRuleAssertThat(code)
+            .setMaxLineLength()
+            .hasLintViolation(9, 9, "No newline expected before parameter")
+            .isFormattedAs(formattedCode)
     }
 
     @Test

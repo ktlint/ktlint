@@ -56,6 +56,36 @@ internal class EditorConfigDefaultsLoader(
         }
     }
 
+    /**
+     * This function is meant for internal use in Ktlint unit testing. This function is not guaranteed to be kept backwards compatible.
+     */
+    fun loadFromString(config: String): EditorConfigDefaults =
+        THREAD_SAFE_EDITOR_CONFIG_CACHE
+            .also {
+                // Clear the cache so that each time this function is called the provided config is parsed instead of returning a cached
+                // value from the previous invocation.
+                it.clear()
+            }.get(
+                Resource.Resources.ofString(
+                    "InMemory.kt",
+                    """
+                    [*.{kt,kts}]
+                    $config
+                    """.trimIndent(),
+                ),
+                editorConfigLoaderEc4j.editorConfigLoader,
+            ).also {
+                LOGGER.debug {
+                    it
+                        .toString()
+                        .split("\n")
+                        .joinToString(
+                            prefix = "Loaded .editorconfig-properties from config string':\n\t",
+                            separator = "\n\t",
+                        )
+                }
+            }.let { EditorConfigDefaults(it) }
+
     private fun Path.editorConfigFilePath() =
         if (isDirectory()) {
             pathString
