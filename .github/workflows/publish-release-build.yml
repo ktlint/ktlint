@@ -13,11 +13,11 @@ jobs:
     if: github.repository == 'ktlint/ktlint'
 
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@v7.0.1
         with:
           ref: '1.9.0-FINAL'
 
-      - uses: ./.github/actions/setup-gradle-build
+      - uses: $/.github/actions/setup-gradle-build
 
       - name: Publish to Maven
         run: ./gradlew ktlintCliFiles publishMavenPublicationToMavenCentralRepository
