@@ -72,6 +72,7 @@ internal object DocumentationExampleExtractor {
     private const val REPORTS_VIOLATIONS_MARKER = "// Reports violations below:"
     private val EXPECTED_VIOLATION_REGEX = Regex("""^//\s+line (\d+), col (\d+): (.*) \[([^]]+)]$""")
     private val EDITORCONFIG_PROPERTY_REGEX = Regex("""^//\s+((?:ij_|ktlint_)\w+)\s*=\s*(.+)$""")
+    private val DO_NOT_SPLIT_MARKER = Regex("""^\s*<!-- ktlint-doc: do-not-split-in-sub-examples-on-blank-line -->\s*$""")
     private val CODE_STYLE_STRINGS = CodeStyleValue.entries.map { it.name }
 
     fun extractFrom(markdownFile: File): List<DocumentationExample> {
@@ -81,6 +82,7 @@ internal object DocumentationExampleExtractor {
         var currentTabLabel: String? = null
         var currentTabLine = 0
         var currentLintResultExpectation: LintResultExpectation? = null
+        var doNotSplit = false
         var inCodeBlock = false
         val currentCodeLines = mutableListOf<String>()
         var codeStartLine = 0
@@ -118,6 +120,13 @@ internal object DocumentationExampleExtractor {
                 currentTabLabel = label
                 currentTabLine = index + 1
                 currentLintResultExpectation = lintResultExpectation(label)
+                doNotSplit = false
+                continue
+            }
+
+            // Invisible (HTML comment) marker between the tab header and the code fence: do not split the code into sub-examples
+            if (!inCodeBlock && currentLintResultExpectation != null && DO_NOT_SPLIT_MARKER.matches(line)) {
+                doNotSplit = true
                 continue
             }
 
@@ -138,7 +147,12 @@ internal object DocumentationExampleExtractor {
                 val code = currentCodeLines.joinToString("\n")
                 if (code.isNotBlank()) {
                     val tabLabel = currentTabLabel!!
-                    val subExamples = splitIntoSubExamples(code, codeStartLine)
+                    val subExamples =
+                        if (doNotSplit) {
+                            listOf(singleSubExample(code, codeStartLine))
+                        } else {
+                            splitIntoSubExamples(code, codeStartLine)
+                        }
                     val codeStyles =
                         try {
                             codeStylesFor(tabLabel)
@@ -164,6 +178,7 @@ internal object DocumentationExampleExtractor {
                 currentCodeLines.clear()
                 currentTabLabel = null
                 currentLintResultExpectation = null
+                doNotSplit = false
                 continue
             }
 
@@ -273,16 +288,24 @@ internal object DocumentationExampleExtractor {
 
         return sections
             .filter { (_, section) -> section.isNotBlank() }
-            .map { (startLine, section) ->
-                val (subCode, expectedViolations) = splitOffExpectedViolations(section)
-                SubExample(
-                    code = subCode,
-                    maxLineLength = detectMaxLineLength(subCode),
-                    lineNumber = startLine,
-                    editorConfigProperties = extractEditorConfigProperties(subCode),
-                    expectedViolations = expectedViolations,
-                )
-            }
+            .map { (startLine, section) -> singleSubExample(section, startLine) }
+    }
+
+    /**
+     * Creates a [SubExample] from [section] without any trimming of leading blank lines, so that such lines remain part of the code.
+     */
+    private fun singleSubExample(
+        section: String,
+        startLine: Int,
+    ): SubExample {
+        val (subCode, expectedViolations) = splitOffExpectedViolations(section)
+        return SubExample(
+            code = subCode,
+            maxLineLength = detectMaxLineLength(subCode),
+            lineNumber = startLine,
+            editorConfigProperties = extractEditorConfigProperties(subCode),
+            expectedViolations = expectedViolations,
+        )
     }
 
     /**

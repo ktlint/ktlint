@@ -387,6 +387,7 @@ Don't allow whitespace at the start of the file.
     ```
 
 === "[:material-heart-off-outline:](#) Disallowed"
+    <!-- ktlint-doc: do-not-split-in-sub-examples-on-blank-line -->
 
     ```kotlin
     
