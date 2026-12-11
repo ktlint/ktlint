@@ -327,7 +327,6 @@ internal object DocumentationExampleExtractor {
 /**
  * A single validatable code snippet within a [DocumentationExample], separated from others by a blank line. Each [SubExample] can have its
  * own `.editconfig` settings that are relevant for the code snippet.
- *
  */
 internal data class SubExample(
     val code: String,
