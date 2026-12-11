@@ -218,10 +218,6 @@ internal object DocumentationExampleExtractor {
                         CodeStyleValue.entries
                     }
 
-                    "non ktlint_official" -> {
-                        CodeStyleValue.entries.filterNot { it == CodeStyleValue.KTLINT_OFFICIAL }
-                    }
-
                     else -> {
                         codeStyleString
                             .split(",")
