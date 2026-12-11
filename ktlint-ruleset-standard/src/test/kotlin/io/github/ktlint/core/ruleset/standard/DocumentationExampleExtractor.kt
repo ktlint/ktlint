@@ -159,6 +159,11 @@ internal object DocumentationExampleExtractor {
                         )
                     }
                 }
+                // A tab section ends with the end for the first code block. Any code block found between the end of the current tab and the
+                // next tab has to be ignored as we won't know whether this code should or should not produce any lint violation.
+                currentCodeLines.clear()
+                currentTabLabel = null
+                currentLintResultExpectation = null
                 continue
             }
 
