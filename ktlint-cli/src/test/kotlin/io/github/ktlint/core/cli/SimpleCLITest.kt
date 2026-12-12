@@ -571,7 +571,7 @@ class SimpleCLITest {
     @Nested
     inner class `Autocorrect violations` {
         @Test
-        fun `Issue 3539 - Report the same unfixable violation only once across format passes`(
+        fun `Issue 3539 - Report unfixable violations only from the first pass even when their positions change`(
             @TempDir
             tempDir: Path,
         ) {
@@ -582,6 +582,7 @@ class SimpleCLITest {
                 ) {
                     assertErrorExitCode()
                     assertThat(normalOutput.filter { it.contains("(standard:filename)") }).hasSize(1)
+                    assertThat(normalOutput.filter { it.contains("(standard:max-line-length)") }).hasSize(3)
                 }
         }
 

@@ -31,6 +31,7 @@ internal class CodeFormatter(
         autocorrectHandler: AutocorrectHandler,
         onLintAfterMaxFormatRuns: (LintError) -> Unit = { _ -> },
         maxFormatRunsPerFile: Int,
+        reportUnfixableErrorsOnRerun: Boolean = true,
     ): String {
         LOGGER.debug { "Starting with processing file '${code.fileNameOrStdin()}'" }
 
@@ -45,7 +46,8 @@ internal class CodeFormatter(
             @Suppress("LoopWithTooManyJumpStatements")
             do {
                 LOGGER.trace { "Start formatting round ${formatRunCount + 1} on file '${code.fileNameOrStdin()}'" }
-                val newErrors = format(autocorrectHandler, code)
+                val handler = autocorrectHandler.forFormatRound(formatRunCount, reportUnfixableErrorsOnRerun)
+                val newErrors = format(handler, code)
                 if (newErrors.none { it.first.canBeAutoCorrected && it.second }) {
                     // No errors found which can and may be autocorrected
                     break
@@ -88,6 +90,18 @@ internal class CodeFormatter(
             }
         }
     }
+
+    private fun AutocorrectHandler.forFormatRound(
+        completedRounds: Int,
+        reportUnfixableErrorsOnRerun: Boolean,
+    ): AutocorrectHandler =
+        if (completedRounds == 0 || reportUnfixableErrorsOnRerun) {
+            this
+        } else {
+            CustomAutocorrectHandler { error ->
+                if (error.canBeAutoCorrected) autocorrectDecision(error) else NO_AUTOCORRECT
+            }
+        }
 
     private fun Code.utf8Bom() =
         if (content.startsWith(KtLintRuleEngine.UTF8_BOM)) {

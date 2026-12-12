@@ -128,6 +128,7 @@ internal class LintAndFormatProcessor(
                 .format(
                     code,
                     rerunAfterAutocorrect = rerunFormatAfterAutocorrect,
+                    reportUnfixableErrorsOnRerun = false,
                     onLintAfterMaxFormatRuns = createOnLintAfterMaxFormatRunsCallback(baselineLintErrors, ktlintCliErrors),
                     onAutocorrectDecision = createOnAutocorrectDecisionCallback(baselineLintErrors, ktlintCliErrors),
                 ).also { formattedCode -> processFormatResults(code, formattedCode, ktlintCliErrors) }
@@ -190,9 +191,7 @@ internal class LintAndFormatProcessor(
             }
         }
 
-        // A formatting pass can report the same unfixable error again after another rule corrected the file.
-        val reported = mutableSetOf<KtlintCliError>()
-        return ktlintCliErrors.filter { it.status != LINT_CAN_NOT_BE_AUTOCORRECTED || reported.add(it) }
+        return ktlintCliErrors.toList()
     }
 
     private fun processFormatResults(
