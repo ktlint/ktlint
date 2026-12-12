@@ -218,4 +218,16 @@ class SpacingAroundCommaRuleTest {
             .hasLintViolation(2, 28, "Missing spacing after ','")
             .isFormattedAs(formattedCode)
     }
+
+    @Test
+    fun `Issue 3521 - Given a KDoc with commas inside code spans then do not report missing or unexpected spacing`() {
+        val code =
+            """
+            /**
+             * `,` separates the columns, as in `a,b` or `a ,b`
+             */
+            interface A
+            """.trimIndent()
+        spacingAroundCommaRuleAssertThat(code).hasNoLintViolations()
+    }
 }
