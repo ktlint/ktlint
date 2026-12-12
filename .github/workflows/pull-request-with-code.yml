@@ -46,7 +46,9 @@ jobs:
     outputs:
       kotlin-is-rc: ${{ steps.check.outputs.kotlin-is-rc }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
       - id: check
         run: |
           version=$(grep '^kotlin = ' gradle/libs.versions.toml | sed 's/kotlin = "\(.*\)"/\1/')
@@ -68,9 +70,11 @@ jobs:
     runs-on: ${{ matrix.os }}
     name: "[build] OS=${{ matrix.os }} Kotlin=stable"
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: ./.github/actions/setup-gradle-build
+      - uses: $/.github/actions/setup-gradle-build
 
       - name: Build with release Kotlin version
         run: ./gradlew ktlintCheck detekt build
@@ -103,9 +107,11 @@ jobs:
     runs-on: ${{ matrix.os }}
     name: "[build] OS=${{ matrix.os }}, Kotlin=dev"
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: ./.github/actions/setup-gradle-build
+      - uses: $/.github/actions/setup-gradle-build
 
       - name: Build with assemble Kotlin version
         run: ./gradlew -PkotlinDev ktlintCheck build
@@ -119,9 +125,11 @@ jobs:
     runs-on: ${{ matrix.os }}
     name: "[tests] OS=${{ matrix.os }}, Java=${{ matrix.jdk }}"
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: ./.github/actions/setup-gradle-build
+      - uses: $/.github/actions/setup-gradle-build
         with:
           additional-java-versions: ${{ matrix.jdk }}
 
@@ -139,8 +147,10 @@ jobs:
     runs-on: ${{ matrix.os }}
     name: "[native-image] OS=${{ matrix.os }}"
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: ./.github/actions/build-native-image
+      - uses: $/.github/actions/build-native-image
         with:
           output-name: ktlint
