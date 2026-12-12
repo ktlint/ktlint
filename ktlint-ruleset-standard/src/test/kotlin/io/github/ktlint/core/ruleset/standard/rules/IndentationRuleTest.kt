@@ -6318,7 +6318,7 @@ internal class IndentationRuleTest {
         }
 
         @ParameterizedTest(name = "Comment: {0}")
-        @ValueSource(strings = ["//endregion", "//endregion Foo", "// endregion", "// endregion Foo"])
+        @ValueSource(strings = ["//endregion", "// endregion"])
         fun `Issue 3525 - Given an endregion comment directly below a function body expression then do not indent that comment`(
             endRegionComment: String,
         ) {
@@ -6332,10 +6332,20 @@ internal class IndentationRuleTest {
                             else -> "bar"
                         }
                     $endRegionComment
+                }
+                """.trimIndent()
 
-                    //region Bar
-                    fun foo2() = "bar"
-                    $endRegionComment
+            indentationRuleAssertThat(code).hasNoLintViolations()
+        }
+
+        @Test
+        fun `Issue 3525 - Trailing text after 'endregion' is ignored`() {
+            val code =
+                """
+                class Foo {
+                    //region Foo
+                    fun foo() = "foo"
+                    //endregion Bar
                 }
                 """.trimIndent()
 
