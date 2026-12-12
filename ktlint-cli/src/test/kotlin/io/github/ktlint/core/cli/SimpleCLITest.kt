@@ -571,6 +571,21 @@ class SimpleCLITest {
     @Nested
     inner class `Autocorrect violations` {
         @Test
+        fun `Issue 3539 - Report the same unfixable violation only once across format passes`(
+            @TempDir
+            tempDir: Path,
+        ) {
+            CommandLineTestRunner(tempDir)
+                .run(
+                    "format-multiple-passes",
+                    arguments = listOf("--format"),
+                ) {
+                    assertErrorExitCode()
+                    assertThat(normalOutput.filter { it.contains("(standard:filename)") }).hasSize(1)
+                }
+        }
+
+        @Test
         fun `Issue 3150 - Report violations that cannot be auto-corrected`(
             @TempDir
             tempDir: Path,

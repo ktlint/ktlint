@@ -189,7 +189,10 @@ internal class LintAndFormatProcessor(
                 code.content // making sure `cat file | ktlint --stdin > file` is (relatively) safe
             }
         }
-        return ktlintCliErrors.toList()
+
+        // A formatting pass can report the same unfixable error again after another rule corrected the file.
+        val reported = mutableSetOf<KtlintCliError>()
+        return ktlintCliErrors.filter { it.status != LINT_CAN_NOT_BE_AUTOCORRECTED || reported.add(it) }
     }
 
     private fun processFormatResults(
