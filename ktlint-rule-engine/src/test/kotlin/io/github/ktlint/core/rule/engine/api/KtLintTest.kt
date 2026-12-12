@@ -109,6 +109,38 @@ class KtLintTest {
         @Nested
         inner class `Given that format is invoked via the KtLintRuleEngine` {
             @Test
+            fun `Only suppress unfixable violations on reruns when requested`() {
+                val code =
+                    Code.fromSnippet(
+                        """
+                        val a = "$STRING_VALUE_NOT_TO_BE_CORRECTED"
+                        val b = "$STRING_VALUE_TO_BE_AUTOCORRECTED"
+                        """.trimIndent(),
+                    )
+                val engine = KtLintRuleEngine(ruleProviders = setOf(RuleV2Provider { AutoCorrectErrorRule() }))
+                val callbacks = mutableListOf<Boolean>()
+                val collect: (LintError) -> AutocorrectDecision = {
+                    callbacks.add(it.canBeAutoCorrected)
+                    AutocorrectDecision.ALLOW_AUTOCORRECT
+                }
+
+                val expected = engine.format(code, onAutocorrectDecision = collect)
+                assertThat(callbacks).containsExactly(false, true, false)
+
+                callbacks.clear()
+                val actual =
+                    engine.format(
+                        code = code,
+                        rerunAfterAutocorrect = true,
+                        reportUnfixableErrorsOnRerun = false,
+                        onLintAfterMaxFormatRuns = {},
+                        onAutocorrectDecision = collect,
+                    )
+                assertThat(callbacks).containsExactly(false, true)
+                assertThat(actual).isEqualTo(expected)
+            }
+
+            @Test
             fun `Given a non empty rule providers and empty userData then do not throw an error`() {
                 var numberOfRootNodesVisited = 0
                 KtLintRuleEngine(

@@ -128,6 +128,7 @@ internal class LintAndFormatProcessor(
                 .format(
                     code,
                     rerunAfterAutocorrect = rerunFormatAfterAutocorrect,
+                    reportUnfixableErrorsOnRerun = false,
                     onLintAfterMaxFormatRuns = createOnLintAfterMaxFormatRunsCallback(baselineLintErrors, ktlintCliErrors),
                     onAutocorrectDecision = createOnAutocorrectDecisionCallback(baselineLintErrors, ktlintCliErrors),
                 ).also { formattedCode -> processFormatResults(code, formattedCode, ktlintCliErrors) }
@@ -189,6 +190,7 @@ internal class LintAndFormatProcessor(
                 code.content // making sure `cat file | ktlint --stdin > file` is (relatively) safe
             }
         }
+
         return ktlintCliErrors.toList()
     }
 

@@ -111,10 +111,31 @@ public class KtLintRuleEngine(
         onLintAfterMaxFormatRuns: (LintError) -> Unit = { _ -> },
         onAutocorrectDecision: (LintError) -> AutocorrectDecision,
     ): String =
+        format(
+            code = code,
+            rerunAfterAutocorrect = rerunAfterAutocorrect,
+            reportUnfixableErrorsOnRerun = true,
+            onLintAfterMaxFormatRuns = onLintAfterMaxFormatRuns,
+            onAutocorrectDecision = onAutocorrectDecision,
+        )
+
+    /**
+     * Like [format], but allows consumers to receive non-autocorrectable violations only in the first round by setting
+     * [reportUnfixableErrorsOnRerun] to false. Corrections can move a violation between rounds, so its position is not a stable
+     * identifier. Violations that can be autocorrected are always passed to [onAutocorrectDecision].
+     */
+    public fun format(
+        code: Code,
+        rerunAfterAutocorrect: Boolean,
+        reportUnfixableErrorsOnRerun: Boolean,
+        onLintAfterMaxFormatRuns: (LintError) -> Unit,
+        onAutocorrectDecision: (LintError) -> AutocorrectDecision,
+    ): String =
         codeFormatter
             .format(
                 code = code,
                 autocorrectHandler = CustomAutocorrectHandler(onAutocorrectDecision),
+                reportUnfixableErrorsOnRerun = reportUnfixableErrorsOnRerun,
                 onLintAfterMaxFormatRuns = onLintAfterMaxFormatRuns,
                 maxFormatRunsPerFile =
                     if (rerunAfterAutocorrect) {
