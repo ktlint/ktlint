@@ -8,6 +8,17 @@ class BlockCommentInitialStarAlignmentRuleTest {
     private val blockCommentInitialStarAlignmentRuleAssertThat = assertThatRule { BlockCommentInitialStarAlignmentRule() }
 
     @Test
+    fun `Given a block comment that starts after code on the same line then leave its stars in place`() {
+        val code =
+            """
+            val foo = "foo" /* Some comment
+                             * with a newline
+                             */
+            """.trimIndent()
+        blockCommentInitialStarAlignmentRuleAssertThat(code).hasNoLintViolations()
+    }
+
+    @Test
     fun `Given a block comment for which the indentation followed by the star already aligns with the star in the first line of the block comment then do not reformat`() {
         val code =
             """
