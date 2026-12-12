@@ -30,15 +30,14 @@ public class SpacingAroundCommaRule : StandardRule("comma-spacing") {
         (node as? LeafPsiElement)
             ?.takeIf { it.textMatches(",") }
             ?.takeUnless { it.isPartOfString || it.isPartOfComment }
-            ?.let { visitComma(it) }
+            ?.visitComma()
     }
 
-    private fun visitComma(node: LeafPsiElement) {
-        node
-            .prevLeaf
+    private fun LeafPsiElement.visitComma() {
+        prevLeaf
             .takeIf { it.isWhiteSpace }
             ?.let { prevLeaf ->
-                emit(prevLeaf.startOffset, "Unexpected spacing before '${node.text}'") {
+                emit(prevLeaf.startOffset, "Unexpected spacing before '${this.text}'") {
                     val isPrecededByComment =
                         prevLeaf
                             .prevLeaf { !it.isWhiteSpace }
@@ -47,21 +46,20 @@ public class SpacingAroundCommaRule : StandardRule("comma-spacing") {
                     if (isPrecededByComment && prevLeaf.isWhiteSpaceWithNewline) {
                         // If comma is on new line and preceded by a comment, it should be moved before this comment
                         // https://github.com/ktlint/ktlint/issues/367
-                        val previousStatement = node.prevCodeLeaf!!
-                        previousStatement.parent?.addChild(node.clone(), previousStatement.nextSibling)
-                        node.nextLeaf.takeIf { it.isWhiteSpace }?.remove()
-                        node.remove()
+                        val previousStatement = prevCodeLeaf!!
+                        previousStatement.parent?.addChild(clone(), previousStatement.nextSibling)
+                        nextLeaf.takeIf { it.isWhiteSpace }?.remove()
+                        remove()
                     } else {
                         prevLeaf.remove()
                     }
                 }
             }
-        node
-            .nextLeaf
+        nextLeaf
             .takeUnless { it.isWhiteSpace }
             ?.takeUnless { it.elementType in rTokenSet }
             ?.let {
-                emit(node.startOffset + 1, "Missing spacing after '${node.text}'") { node.upsertWhitespaceAfterMe(" ") }
+                emit(this.startOffset + 1, "Missing spacing after '${this.text}'") { upsertWhitespaceAfterMe(" ") }
             }
     }
 }
