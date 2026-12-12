@@ -24,6 +24,7 @@ import java.io.PrintWriter
 import java.nio.file.FileSystems
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
+import java.nio.file.attribute.PosixFileAttributeView
 import java.util.Locale
 import java.util.concurrent.Callable
 import java.util.concurrent.atomic.AtomicBoolean
@@ -315,6 +316,9 @@ internal class LintAndFormatProcessor(
                 val tmp = File(target.parent, "${target.name}.tmp")
                 try {
                     tmp.writeText(formattedFileContent, UTF_8)
+                    if (Files.getFileStore(target.toPath()).supportsFileAttributeView(PosixFileAttributeView::class.java)) {
+                        Files.setPosixFilePermissions(tmp.toPath(), Files.getPosixFilePermissions(target.toPath()))
+                    }
                     Files.move(
                         tmp.toPath(),
                         target.toPath(),
