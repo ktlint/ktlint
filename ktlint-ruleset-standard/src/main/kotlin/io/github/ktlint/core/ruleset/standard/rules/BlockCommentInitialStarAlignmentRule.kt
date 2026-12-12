@@ -6,8 +6,11 @@ import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint.Status.STABLE
 import io.github.ktlint.core.rule.engine.core.api.indentWithoutNewlinePrefix
+import io.github.ktlint.core.rule.engine.core.api.isWhiteSpaceWithNewline
+import io.github.ktlint.core.rule.engine.core.api.isWhiteSpaceWithoutNewline
 import io.github.ktlint.core.rule.engine.core.api.replaceTextWith
 import io.github.ktlint.core.ruleset.standard.StandardRule
+import org.jetbrains.kotlin.psi.psiUtil.leaves
 
 /**
  * When present, align the initial star in a block comment.
@@ -15,7 +18,7 @@ import io.github.ktlint.core.ruleset.standard.StandardRule
 @SinceKtlint("0.45", STABLE)
 public class BlockCommentInitialStarAlignmentRule : StandardRule("block-comment-initial-star-alignment") {
     override fun beforeVisitChildNodes(node: ASTNode) {
-        if (node.elementType == BLOCK_COMMENT) {
+        if (node.elementType == BLOCK_COMMENT && node.startsLine()) {
             val expectedIndentForLineWithInitialStar = node.indentWithoutNewlinePrefix + " *"
             val lines = node.text.split("\n")
             var offset = node.startOffset
@@ -45,6 +48,11 @@ public class BlockCommentInitialStarAlignmentRule : StandardRule("block-comment-
                 }
             }
         }
+    }
+
+    private fun ASTNode.startsLine(): Boolean {
+        val previousLeaf = leaves(forward = false).firstOrNull { !it.isWhiteSpaceWithoutNewline }
+        return previousLeaf == null || previousLeaf.isWhiteSpaceWithNewline
     }
 
     private companion object {
