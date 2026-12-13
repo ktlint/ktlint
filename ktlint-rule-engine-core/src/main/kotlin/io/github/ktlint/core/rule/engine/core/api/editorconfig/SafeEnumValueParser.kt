@@ -32,7 +32,7 @@ public class SafeEnumValueParser<T : Enum<T>>(
                             // itself is removed but not the space. This results in the enum value not being parsed
                             // correctly.
                             .trim()
-                            .uppercase(Locale.getDefault()),
+                            .uppercase(Locale.ROOT),
                     ) as T,
                 )
             } catch (e: IllegalArgumentException) {
