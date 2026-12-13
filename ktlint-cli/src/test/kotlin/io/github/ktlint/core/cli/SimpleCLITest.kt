@@ -607,6 +607,30 @@ class SimpleCLITest {
                         }.assertAll()
                 }
         }
+
+        @Test
+        fun `Issue 3539 - Given a file with a violation which can not be autocorrected and a violation which is autocorrected then report the violation which can not be autocorrected once`(
+            @TempDir
+            tempDir: Path,
+        ) {
+            val cannotBeAutocorrected =
+                Regex(""".*Exceeded max line length.*\(cannot be auto-corrected\) \(standard:max-line-length\).*""")
+            CommandLineTestRunner(tempDir)
+                .run(
+                    "format-report-non-autocorrectable-once",
+                    arguments = listOf("--format", "--relative"),
+                ) {
+                    SoftAssertions()
+                        .apply {
+                            assertErrorExitCode()
+                            assertThat(normalOutput.count { it.matches(cannotBeAutocorrected) })
+                                .withFailMessage {
+                                    "Expected the max-line-length violation to be reported exactly once, but output was:\n" +
+                                        normalOutput.joinToString(separator = "\n")
+                                }.isEqualTo(1)
+                        }.assertAll()
+                }
+        }
     }
 
     @Nested

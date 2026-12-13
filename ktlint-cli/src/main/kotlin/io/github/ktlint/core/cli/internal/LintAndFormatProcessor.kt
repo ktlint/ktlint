@@ -252,10 +252,17 @@ internal class LintAndFormatProcessor(
                     .toFormatKtlintCliError()
                     .takeIf { baselineLintErrors.doesNotContain(it) }
                     ?.let { ktlintCliError ->
-                        ktlintCliErrors.add(ktlintCliError)
                         if (lintError.canBeAutoCorrected) {
+                            ktlintCliErrors.add(ktlintCliError)
                             ALLOW_AUTOCORRECT
                         } else {
+                            // A lint error that is not autocorrected is not removed from the code and is therefore
+                            // offered to this callback again in each subsequent format round that is triggered by
+                            // autocorrecting another violation. Record it only the first time so that it is reported
+                            // and counted a single time.
+                            if (ktlintCliError !in ktlintCliErrors) {
+                                ktlintCliErrors.add(ktlintCliError)
+                            }
                             containsUnfixedLintErrors.set(true)
                             NO_AUTOCORRECT
                         }
