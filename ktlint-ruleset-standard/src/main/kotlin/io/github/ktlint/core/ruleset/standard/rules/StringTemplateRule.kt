@@ -102,7 +102,7 @@ public class StringTemplateRule : StandardRule("string-template") {
         text.startsWith($$"${") &&
             text.substring(2, text.length - 1).isPartOfIdentifier()
 
-    private fun String.isPartOfIdentifier() = this == "_" || this.all { it.isLetterOrDigit() }
+    private fun String.isPartOfIdentifier() = all { it == '_' || it.isLetterOrDigit() }
 
     private fun toShortStringTemplateNode(text: String): ASTNode =
         KtlintKotlinCompiler
