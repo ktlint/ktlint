@@ -3,6 +3,7 @@ package io.github.ktlint.core.ruleset.standard.rules
 import io.github.ktlint.core.test.KtLintAssertThat.Companion.EOL_CHAR
 import io.github.ktlint.core.test.KtLintAssertThat.Companion.MAX_LINE_LENGTH_MARKER
 import io.github.ktlint.core.test.KtLintAssertThat.Companion.assertThatRuleBuilder
+import io.github.ktlint.core.test.LintViolation
 import org.junit.jupiter.api.Test
 
 class FunctionReturnTypeSpacingRuleTest {
@@ -127,5 +128,18 @@ class FunctionReturnTypeSpacingRuleTest {
         functionReturnTypeSpacingRuleAssertThat(code)
             .setMaxLineLength()
             .hasNoLintViolations()
+    }
+
+    @Test
+    fun `Given a function signature with an EOL comment between the closing parenthesis and the colon then do not join the colon with the comment`() {
+        val code =
+            """
+            fun foo() // some comment
+                : String = "some-result"
+            """.trimIndent()
+        functionReturnTypeSpacingRuleAssertThat(code)
+            .hasLintViolations(
+                LintViolation(1, 26, "Unexpected whitespace", false),
+            )
     }
 }
