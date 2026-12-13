@@ -125,6 +125,20 @@ class NoWildcardImportsRuleTest {
         }
 
         @Test
+        fun `Given that the property contains whitespace around the packages then wildcard imports for those packages are not detected`() {
+            val code =
+                """
+                import a.b
+                import kotlinx.android.synthetic.main.layout_name.*
+                import react.*
+                import react.dom.*
+                """.trimIndent()
+            noWildcardImportsRuleAssertThat(code)
+                .withEditorConfigOverride(IJ_KOTLIN_PACKAGES_TO_USE_IMPORT_ON_DEMAND to "react.*, react.dom.*")
+                .hasLintViolationWithoutAutoCorrect(2, 1, "Wildcard import")
+        }
+
+        @Test
         fun `Given that property is set without a value then the packages which otherwise would be accepted by IntelliJ Default are detected`() {
             val code =
                 """
