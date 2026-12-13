@@ -235,4 +235,37 @@ class FunctionStartOfBodySpacingRuleTest {
                 ).isFormattedAs(formattedCode)
         }
     }
+
+    @Nested
+    inner class `Given an EOL comment before the start of the function body` {
+        @Test
+        fun `Given an EOL comment before the equals sign of a body expression then do not join the equals sign with the comment`() {
+            val code =
+                """
+                fun foo(): Int
+                    // some comment
+                    = 1
+                """.trimIndent()
+            functionStartOfBodySpacingRuleAssertThat(code)
+                .hasLintViolations(
+                    LintViolation(2, 20, "Unexpected whitespace", false),
+                )
+        }
+
+        @Test
+        fun `Given an EOL comment before the body block then do not join the body block with the comment`() {
+            val code =
+                """
+                fun foo(): Int
+                    // some comment
+                {
+                    return 1
+                }
+                """.trimIndent()
+            functionStartOfBodySpacingRuleAssertThat(code)
+                .hasLintViolations(
+                    LintViolation(3, 1, "Expected a single white space before start of function body", false),
+                )
+        }
+    }
 }
