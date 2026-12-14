@@ -128,9 +128,12 @@ internal class CodeFormatter(
         executeRules(VisitorProvider(ruleProviders).rules, lintAutocorrectHandler) { offset, ruleId, errorMessage, canBeAutoCorrected ->
             if (canBeAutoCorrected) {
                 hasLintErrorsThatCanBeAutocorrected = true
+                val (line, col) = positionInTextLocator(offset)
+                lintAutocorrectHandler.autocorrectDecision(LintError(line, col, ruleId, errorMessage, canBeAutoCorrected))
+            } else {
+                // Do not report errors that cannot be autocorrected. They have already been reported in the first format round.
+                NO_AUTOCORRECT
             }
-            val (line, col) = positionInTextLocator(offset)
-            lintAutocorrectHandler.autocorrectDecision(LintError(line, col, ruleId, errorMessage, canBeAutoCorrected))
         }
         return hasLintErrorsThatCanBeAutocorrected
     }
