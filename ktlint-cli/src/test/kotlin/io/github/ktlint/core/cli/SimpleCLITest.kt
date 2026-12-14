@@ -571,7 +571,7 @@ class SimpleCLITest {
     @Nested
     inner class `Autocorrect violations` {
         @Test
-        fun `Issue 3539 - Report unfixable violations only from the first pass even when their positions change`(
+        fun `Issue 3539 - Report violations having no autocorrect only once, even when the offset of the violation change due to fixing another violation`(
             @TempDir
             tempDir: Path,
         ) {
@@ -581,6 +581,10 @@ class SimpleCLITest {
                     arguments = listOf("--format"),
                 ) {
                     assertErrorExitCode()
+                    // The code which needs to be formatted contains 4 errors that cannot be autocorrected. After the first format round, 3
+                    // of those errors remain. One of the max-line-length errors has been resolved because the `indent` rule fixed a
+                    // violation that leads to disappearance of a max-line-length error. The output only contains the non-autocorrect-able
+                    // errors from the first round.
                     assertThat(normalOutput.filter { it.contains("(standard:filename)") }).hasSize(1)
                     assertThat(normalOutput.filter { it.contains("(standard:max-line-length)") }).hasSize(3)
                 }

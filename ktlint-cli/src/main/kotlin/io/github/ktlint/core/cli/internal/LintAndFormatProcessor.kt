@@ -149,7 +149,7 @@ internal class LintAndFormatProcessor(
                     exitKtLintProcess(ExitCode.PARSE_EXCEPTION_STDIN)
                 } else {
                     // When reading from stdin, it is first assumed that the provided code is pure Kotlin instead of Kotlin script. If
-                    // parsing fails, retry parsing at Kotlin script.
+                    // parsing fails, retry parsing as Kotlin script.
                     logger.warn {
                         """
                         Can not parse input from <stdin> as Kotlin, due to error below:
@@ -190,9 +190,7 @@ internal class LintAndFormatProcessor(
             }
         }
 
-        // A formatting pass can report the same unfixable error again after another rule corrected the file.
-        val reported = mutableSetOf<KtlintCliError>()
-        return ktlintCliErrors.filter { it.status != LINT_CAN_NOT_BE_AUTOCORRECTED || reported.add(it) }
+        return ktlintCliErrors
     }
 
     private fun processFormatResults(
