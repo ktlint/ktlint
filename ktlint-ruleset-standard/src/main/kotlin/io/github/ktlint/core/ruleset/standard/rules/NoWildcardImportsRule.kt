@@ -43,7 +43,7 @@ public class NoWildcardImportsRule :
         private const val WILDCARD_WITH_SUBPACKAGES = "**"
 
         private fun parseAllowedWildcardImports(allowedWildcardImports: String): List<PatternEntry> {
-            val importsList = allowedWildcardImports.split(",").onEach { it.trim() }
+            val importsList = allowedWildcardImports.split(",").map { it.trim() }
 
             return importsList.map { import ->
                 if (import.endsWith(WILDCARD_WITH_SUBPACKAGES)) { // java.**

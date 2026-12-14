@@ -44,7 +44,11 @@ class FunctionNamingRuleTest {
                 """.trimIndent()
             @Suppress("ktlint:standard:max-line-length")
             functionNamingRuleAssertThat(code)
-                .hasLintViolationWithoutAutoCorrect(1, 5, "Function name should start with a lowercase letter (except factory methods) and use camel case")
+                .hasLintViolationWithoutAutoCorrect(
+                    1,
+                    5,
+                    "Function name should start with a lowercase letter (except factory methods) and use camel case",
+                )
         }
 
         @ParameterizedTest(name = "Junit import: {0}")
@@ -80,7 +84,11 @@ class FunctionNamingRuleTest {
                 """.trimIndent()
             @Suppress("ktlint:standard:max-line-length")
             functionNamingRuleAssertThat(code)
-                .hasLintViolationWithoutAutoCorrect(1, 5, "Function name should start with a lowercase letter (except factory methods) and use camel case")
+                .hasLintViolationWithoutAutoCorrect(
+                    1,
+                    5,
+                    "Function name should start with a lowercase letter (except factory methods) and use camel case",
+                )
         }
 
         @ParameterizedTest(name = "Junit import: {0}")
@@ -123,7 +131,11 @@ class FunctionNamingRuleTest {
             """.trimIndent()
         @Suppress("ktlint:standard:max-line-length")
         functionNamingRuleAssertThat(code)
-            .hasLintViolationWithoutAutoCorrect(1, 5, "Function name should start with a lowercase letter (except factory methods) and use camel case")
+            .hasLintViolationWithoutAutoCorrect(
+                1,
+                5,
+                "Function name should start with a lowercase letter (except factory methods) and use camel case",
+            )
     }
 
     @ParameterizedTest(name = "Suppression annotation: {0}")
@@ -219,6 +231,31 @@ class FunctionNamingRuleTest {
             """.trimIndent()
         functionNamingRuleAssertThat(code)
             .withEditorConfigOverride(IGNORE_WHEN_ANNOTATED_WITH_PROPERTY to "Composable, Foo")
+            .hasNoLintViolations()
+    }
+
+    @ParameterizedTest(name = "ktlint_function_naming_ignore_when_annotated_with: {0}")
+    @ValueSource(
+        strings = [
+            "Composable,Foo",
+            " Composable , Foo ",
+            "Composable,,Foo,",
+            "Composable, ,Foo",
+        ],
+    )
+    fun `Given a list of annotations with redundant whitespace or empty entries then functions annotated with any of them are ignored`(
+        commaSeparatedList: String,
+    ) {
+        val code =
+            """
+            @Composable
+            fun SomeComposable()
+
+            @Foo
+            fun SomeFoo()
+            """.trimIndent()
+        functionNamingRuleAssertThat(code)
+            .withEditorConfigOverride(IGNORE_WHEN_ANNOTATED_WITH_PROPERTY to commaSeparatedList)
             .hasNoLintViolations()
     }
 

@@ -5,6 +5,8 @@ import io.github.ktlint.core.test.KtlintDocumentationTest
 import io.github.ktlint.core.test.LintViolation
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 
 class AnnotationOrderRuleTest {
     private val annotationOrderRuleAssertThat = assertThatRule { AnnotationOrderRule() }
@@ -186,6 +188,30 @@ class AnnotationOrderRuleTest {
                 """.trimIndent()
             annotationOrderRuleAssertThat(code)
                 .withEditorConfigOverride(KTLINT_ANNOTATION_ORDERING_PROPERTY to "Suppress,Deprecated")
+                .hasNoLintViolations()
+        }
+
+        @ParameterizedTest(name = "ktlint_annotation_ordering: {0}")
+        @ValueSource(
+            strings = [
+                "Suppress, Deprecated",
+                " Suppress,Deprecated ",
+                "Suppress,,Deprecated,",
+                "Suppress, ,Deprecated",
+            ],
+        )
+        fun `Given an annotation ordering with redundant whitespace or empty entries then the ordering is still applied`(
+            commaSeparatedList: String,
+        ) {
+            val code =
+                """
+                @Suppress("FOO")
+                @Deprecated("Use bar instead")
+                @Alpha
+                fun foo() {}
+                """.trimIndent()
+            annotationOrderRuleAssertThat(code)
+                .withEditorConfigOverride(KTLINT_ANNOTATION_ORDERING_PROPERTY to commaSeparatedList)
                 .hasNoLintViolations()
         }
 
