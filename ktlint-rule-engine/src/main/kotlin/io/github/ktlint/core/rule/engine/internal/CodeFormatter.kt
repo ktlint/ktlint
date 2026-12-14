@@ -76,12 +76,7 @@ internal class CodeFormatter(
                 // It is unknown if the last format run introduces new lint violations which can be autocorrected. So run lint once more
                 // so that the user can be informed about this correctly. The lint errors are added to the format errors so that the
                 // report can indicate how many errors will be fixed when ktlint is run again.
-                if (hasLintErrorsThatCanBeAutocorrectedAfterFormat(LintAutocorrectHandler(onLintAfterMaxFormatRuns))) {
-                    LOGGER.warn {
-                        "Format was not able to resolve all violations which (theoretically) can be autocorrected in file " +
-                            "${code.filePathOrStdin()} in $maxFormatRunsPerFile consecutive runs of format."
-                    }
-                }
+                checkForNewLintErrorsAfterLastFormatRound(onLintAfterMaxFormatRuns, code, maxFormatRunsPerFile)
             }
 
             return if (mutated) {
@@ -111,6 +106,19 @@ internal class CodeFormatter(
         val errors: MutableSet<Pair<LintError, Boolean>> = mutableSetOf()
         format(VisitorProvider(ruleProviders).rules, autocorrectHandler, code).let { ruleErrors -> errors.addAll(ruleErrors) }
         return errors
+    }
+
+    private fun RuleExecutionContext.checkForNewLintErrorsAfterLastFormatRound(
+        onLintAfterMaxFormatRuns: (LintError) -> Unit,
+        code: Code,
+        maxFormatRunsPerFile: Int,
+    ) {
+        if (hasLintErrorsThatCanBeAutocorrectedAfterFormat(LintAutocorrectHandler(onLintAfterMaxFormatRuns))) {
+            LOGGER.warn {
+                "Format was not able to resolve all violations which (theoretically) can be autocorrected in file " +
+                    "${code.filePathOrStdin()} in $maxFormatRunsPerFile consecutive runs of format."
+            }
+        }
     }
 
     private fun RuleExecutionContext.hasLintErrorsThatCanBeAutocorrectedAfterFormat(
