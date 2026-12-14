@@ -2,15 +2,38 @@ package io.github.ktlint.core.cli
 
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.SoftAssertions
+import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
 import java.io.ByteArrayInputStream
+import java.nio.file.Files
 import java.nio.file.Path
+import java.nio.file.attribute.PosixFileAttributeView
+import java.nio.file.attribute.PosixFilePermissions
 
 class SimpleCLITest {
+    @Test
+    fun `Given an executable Kotlin script then formatting preserves its permissions`(
+        @TempDir
+        tempDir: Path,
+    ) {
+        assumeTrue(Files.getFileStore(tempDir).supportsFileAttributeView(PosixFileAttributeView::class.java))
+        val script = tempDir.resolve("example.main.kts")
+        val permissions = PosixFilePermissions.fromString("rwxr-x---")
+        Files.writeString(script, "#!/usr/bin/env kotlin\nprintln( 42 )\n")
+        Files.setPosixFilePermissions(script, permissions)
+
+        CommandLineTestRunner(tempDir)
+            .run("no-code-style-error", listOf("--format", "../example.main.kts")) {
+                assertNormalExitCode()
+                assertThat(Files.readString(script)).isEqualTo("#!/usr/bin/env kotlin\nprintln(42)\n")
+                assertThat(Files.getPosixFilePermissions(script)).isEqualTo(permissions)
+            }
+    }
+
     @Test
     fun `Given CLI argument --help then return the help output`(
         @TempDir
