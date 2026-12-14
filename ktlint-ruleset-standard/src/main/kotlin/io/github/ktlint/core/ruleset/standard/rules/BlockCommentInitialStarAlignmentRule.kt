@@ -7,10 +7,9 @@ import io.github.ktlint.core.rule.engine.core.api.SinceKtlint
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint.Status.STABLE
 import io.github.ktlint.core.rule.engine.core.api.indentWithoutNewlinePrefix
 import io.github.ktlint.core.rule.engine.core.api.isWhiteSpaceWithNewline
-import io.github.ktlint.core.rule.engine.core.api.isWhiteSpaceWithoutNewline
+import io.github.ktlint.core.rule.engine.core.api.prevLeaf
 import io.github.ktlint.core.rule.engine.core.api.replaceTextWith
 import io.github.ktlint.core.ruleset.standard.StandardRule
-import org.jetbrains.kotlin.psi.psiUtil.leaves
 
 /**
  * When present, align the initial star in a block comment.
@@ -50,10 +49,7 @@ public class BlockCommentInitialStarAlignmentRule : StandardRule("block-comment-
         }
     }
 
-    private fun ASTNode.startsLine(): Boolean {
-        val previousLeaf = leaves(forward = false).firstOrNull { !it.isWhiteSpaceWithoutNewline }
-        return previousLeaf == null || previousLeaf.isWhiteSpaceWithNewline
-    }
+    private fun ASTNode.startsLine(): Boolean = prevLeaf == null || prevLeaf.isWhiteSpaceWithNewline
 
     private companion object {
         val CONTINUATION_COMMENT_REGEX = Regex("^([\t ]+\\*)(.*)$")
