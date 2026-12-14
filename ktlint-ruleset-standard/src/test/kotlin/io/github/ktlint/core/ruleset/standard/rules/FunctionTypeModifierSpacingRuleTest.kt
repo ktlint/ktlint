@@ -132,4 +132,14 @@ class FunctionTypeModifierSpacingRuleTest {
                 .isFormattedAs(formattedCode)
         }
     }
+
+    @Test
+    fun `Given an EOL comment between the modifier list and the function type then do not join the comment and the function type as this leads to a compilation error`() {
+        val code =
+            """
+            val foo: suspend // some comment
+                () -> Unit = {}
+            """.trimIndent()
+        assertThatRule(code).hasNoLintViolations()
+    }
 }

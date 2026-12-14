@@ -590,6 +590,8 @@ public class ClassSignatureRule :
         var whiteSpaceCorrection = 0
 
         findChildByType(CLASS_BODY)
+            // Replacing the newline after an EOL comment would move the class body into that comment
+            ?.takeUnless { it.prevLeaf?.prevLeaf?.elementType == EOL_COMMENT }
             ?.let { classBody ->
                 if (classBody.prevLeaf?.text != " ") {
                     if (dryRun) {

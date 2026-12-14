@@ -1,6 +1,7 @@
 package io.github.ktlint.core.ruleset.standard.rules
 
 import com.intellij.lang.ASTNode
+import io.github.ktlint.core.rule.engine.core.api.ElementType.EOL_COMMENT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.FUNCTION_TYPE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.MODIFIER_LIST
 import io.github.ktlint.core.rule.engine.core.api.RuleId
@@ -9,6 +10,7 @@ import io.github.ktlint.core.rule.engine.core.api.SinceKtlint.Status.EXPERIMENTA
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint.Status.STABLE
 import io.github.ktlint.core.rule.engine.core.api.isWhiteSpace
 import io.github.ktlint.core.rule.engine.core.api.nextCodeSibling
+import io.github.ktlint.core.rule.engine.core.api.prevLeaf
 import io.github.ktlint.core.rule.engine.core.api.prevSibling
 import io.github.ktlint.core.rule.engine.core.api.upsertWhitespaceBeforeMe
 import io.github.ktlint.core.ruleset.standard.StandardRule
@@ -25,6 +27,8 @@ public class FunctionTypeModifierSpacingRule : StandardRule("function-type-modif
             ?.nextCodeSibling
             ?.takeIf { it.elementType == FUNCTION_TYPE }
             ?.takeUnless { it.isPrecededBySingleSpace() }
+            // Replacing the newline after an EOL comment would move the function type into that comment
+            ?.takeUnless { it.prevLeaf?.prevLeaf?.elementType == EOL_COMMENT }
             ?.let { functionTypeNode ->
                 emit(functionTypeNode.startOffset, "Expected a single space between the modifier list and the function type") {
                     functionTypeNode.upsertWhitespaceBeforeMe(" ")
