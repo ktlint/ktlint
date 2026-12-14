@@ -8,6 +8,8 @@ import io.github.ktlint.core.test.KtLintAssertThat.Companion.assertThatRule
 import io.github.ktlint.core.test.LintViolation
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 
 class NoWildcardImportsRuleTest {
     private val noWildcardImportsRuleAssertThat = assertThatRule { NoWildcardImportsRule() }
@@ -96,8 +98,18 @@ class NoWildcardImportsRuleTest {
                 )
         }
 
-        @Test
-        fun `Given that the property is set to some packages exclusive subpackages then wildcard imports for those directories are not detected`() {
+        @ParameterizedTest(name = "ij_kotlin_packages_to_use_import_on_demand: {0}")
+        @ValueSource(
+            strings = [
+                "react.*,react.dom.*",
+                "react.*, react.dom.*",
+                " react.*,react.dom.*",
+                "react.*,react.dom.* ",
+            ],
+        )
+        fun `Given that the property is set to some packages exclusive subpackages then wildcard imports for those directories are not detected`(
+            editorConfigSetting: String,
+        ) {
             val code =
                 """
                 import a.b
@@ -106,7 +118,7 @@ class NoWildcardImportsRuleTest {
                 import react.dom.*
                 """.trimIndent()
             noWildcardImportsRuleAssertThat(code)
-                .withEditorConfigOverride(IJ_KOTLIN_PACKAGES_TO_USE_IMPORT_ON_DEMAND to "react.*,react.dom.*")
+                .withEditorConfigOverride(IJ_KOTLIN_PACKAGES_TO_USE_IMPORT_ON_DEMAND to editorConfigSetting)
                 .hasLintViolationWithoutAutoCorrect(2, 1, "Wildcard import")
         }
 
@@ -121,20 +133,6 @@ class NoWildcardImportsRuleTest {
                 """.trimIndent()
             noWildcardImportsRuleAssertThat(code)
                 .withEditorConfigOverride(IJ_KOTLIN_PACKAGES_TO_USE_IMPORT_ON_DEMAND to "react.**")
-                .hasLintViolationWithoutAutoCorrect(2, 1, "Wildcard import")
-        }
-
-        @Test
-        fun `Given that the property contains whitespace around the packages then wildcard imports for those packages are not detected`() {
-            val code =
-                """
-                import a.b
-                import kotlinx.android.synthetic.main.layout_name.*
-                import react.*
-                import react.dom.*
-                """.trimIndent()
-            noWildcardImportsRuleAssertThat(code)
-                .withEditorConfigOverride(IJ_KOTLIN_PACKAGES_TO_USE_IMPORT_ON_DEMAND to "react.*, react.dom.*")
                 .hasLintViolationWithoutAutoCorrect(2, 1, "Wildcard import")
         }
 
