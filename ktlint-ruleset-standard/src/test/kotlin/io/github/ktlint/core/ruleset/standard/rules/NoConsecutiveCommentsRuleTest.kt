@@ -60,7 +60,7 @@ class NoConsecutiveCommentsRuleTest {
                 LintViolation(2, 1, "a block comment may not be preceded by an EOL comment unless separated by a blank line"),
                 LintViolation(3, 1, "a KDoc may not be preceded by a block comment unless separated by a blank line"),
                 LintViolation(4, 1, "a block comment may not be preceded by a KDoc. Reversed order is allowed though when separated by a newline."),
-            )
+            ).doesNotChangeOriginalCode()
     }
 
     @Test
@@ -83,7 +83,7 @@ class NoConsecutiveCommentsRuleTest {
                 LintViolation(5, 23, "a block comment may not be preceded by a block comment"),
                 LintViolation(6, 1, "a block comment may not be preceded by a block comment"),
                 LintViolation(6, 22, "a block comment may not be preceded by a block comment"),
-            )
+            ).doesNotChangeOriginalCode()
     }
 
     @Test
@@ -106,7 +106,7 @@ class NoConsecutiveCommentsRuleTest {
                 LintViolation(5, 15, "a KDoc may not be preceded by a KDoc"),
                 LintViolation(6, 1, "a KDoc may not be preceded by a KDoc"),
                 LintViolation(6, 14, "a KDoc may not be preceded by a KDoc"),
-            )
+            ).doesNotChangeOriginalCode()
     }
 
     @Nested
@@ -122,6 +122,7 @@ class NoConsecutiveCommentsRuleTest {
             noConsecutiveBlankLinesRuleAssertThat(code)
                 .withEditorConfigOverride(CODE_STYLE_PROPERTY to KTLINT_OFFICIAL)
                 .hasLintViolationWithoutAutoCorrect(2, 1, "a block comment may not be preceded by a KDoc. Reversed order is allowed though when separated by a newline.")
+                .doesNotChangeOriginalCode()
         }
 
         @Test
@@ -134,6 +135,7 @@ class NoConsecutiveCommentsRuleTest {
             noConsecutiveBlankLinesRuleAssertThat(code)
                 .withEditorConfigOverride(CODE_STYLE_PROPERTY to KTLINT_OFFICIAL)
                 .hasLintViolationWithoutAutoCorrect(2, 1, "a KDoc may not be preceded by a block comment unless separated by a blank line")
+                .doesNotChangeOriginalCode()
         }
 
         @Test
@@ -163,6 +165,7 @@ class NoConsecutiveCommentsRuleTest {
             noConsecutiveBlankLinesRuleAssertThat(code)
                 .withEditorConfigOverride(CODE_STYLE_PROPERTY to KTLINT_OFFICIAL)
                 .hasLintViolationWithoutAutoCorrect(2, 1, "an EOL comment may not be preceded by a KDoc. Reversed order is allowed though when separated by a newline.")
+                .doesNotChangeOriginalCode()
         }
 
         @Test
@@ -175,6 +178,7 @@ class NoConsecutiveCommentsRuleTest {
             noConsecutiveBlankLinesRuleAssertThat(code)
                 .withEditorConfigOverride(CODE_STYLE_PROPERTY to KTLINT_OFFICIAL)
                 .hasLintViolationWithoutAutoCorrect(2, 1, "a KDoc may not be preceded by an EOL comment unless separated by a blank line")
+                .doesNotChangeOriginalCode()
         }
 
         @Test
@@ -204,6 +208,7 @@ class NoConsecutiveCommentsRuleTest {
             noConsecutiveBlankLinesRuleAssertThat(code)
                 .withEditorConfigOverride(CODE_STYLE_PROPERTY to KTLINT_OFFICIAL)
                 .hasLintViolationWithoutAutoCorrect(2, 1, "a block comment may not be preceded by an EOL comment unless separated by a blank line")
+                .doesNotChangeOriginalCode()
         }
 
         @Test
@@ -230,6 +235,7 @@ class NoConsecutiveCommentsRuleTest {
             noConsecutiveBlankLinesRuleAssertThat(code)
                 .withEditorConfigOverride(CODE_STYLE_PROPERTY to KTLINT_OFFICIAL)
                 .hasLintViolationWithoutAutoCorrect(2, 1, "an EOL comment may not be preceded by a block comment unless separated by a blank line")
+                .doesNotChangeOriginalCode()
         }
 
         @Test

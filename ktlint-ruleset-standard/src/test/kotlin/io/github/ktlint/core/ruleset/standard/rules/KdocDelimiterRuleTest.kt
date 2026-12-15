@@ -116,7 +116,9 @@ class KdocDelimiterRuleTest {
                 /***/
                 class Foo
                 """.trimIndent()
-            kdocDelimiterRuleAssertThat(code).hasLintViolationWithoutAutoCorrect(1, 4, "An empty KDoc comment is not allowed")
+            kdocDelimiterRuleAssertThat(code)
+                .hasLintViolationWithoutAutoCorrect(1, 4, "An empty KDoc comment is not allowed")
+                .doesNotChangeOriginalCode()
         }
 
         @Test
@@ -126,7 +128,9 @@ class KdocDelimiterRuleTest {
                 /** */
                 class Foo
                 """.trimIndent()
-            kdocDelimiterRuleAssertThat(code).hasLintViolationWithoutAutoCorrect(1, 4, "An empty KDoc comment is not allowed")
+            kdocDelimiterRuleAssertThat(code)
+                .hasLintViolationWithoutAutoCorrect(1, 4, "An empty KDoc comment is not allowed")
+                .doesNotChangeOriginalCode()
         }
 
         @Test
@@ -137,7 +141,9 @@ class KdocDelimiterRuleTest {
                  */
                 class Foo
                 """.trimIndent()
-            kdocDelimiterRuleAssertThat(code).hasLintViolationWithoutAutoCorrect(1, 4, "An empty KDoc comment is not allowed")
+            kdocDelimiterRuleAssertThat(code)
+                .hasLintViolationWithoutAutoCorrect(1, 4, "An empty KDoc comment is not allowed")
+                .doesNotChangeOriginalCode()
         }
 
         @Test
@@ -149,7 +155,9 @@ class KdocDelimiterRuleTest {
                  */
                 class Foo
                 """.trimIndent()
-            kdocDelimiterRuleAssertThat(code).hasLintViolationWithoutAutoCorrect(1, 4, "An empty KDoc comment is not allowed")
+            kdocDelimiterRuleAssertThat(code)
+                .hasLintViolationWithoutAutoCorrect(1, 4, "An empty KDoc comment is not allowed")
+                .doesNotChangeOriginalCode()
         }
     }
 
@@ -169,6 +177,7 @@ class KdocDelimiterRuleTest {
             @Suppress("ktlint:standard:max-line-length")
             kdocDelimiterRuleAssertThat(code)
                 .hasLintViolationWithoutAutoCorrect(1, 4, "Opening '/**' of a multi-line KDoc comment should not be followed by any other text on the same line")
+                .doesNotChangeOriginalCode()
         }
 
         @Test
@@ -183,6 +192,7 @@ class KdocDelimiterRuleTest {
             @Suppress("ktlint:standard:max-line-length")
             kdocDelimiterRuleAssertThat(code)
                 .hasLintViolationWithoutAutoCorrect(1, 4, "Opening '/**' of a multi-line KDoc comment should not be followed by any other text on the same line")
+                .doesNotChangeOriginalCode()
         }
 
         @Test
@@ -218,6 +228,7 @@ class KdocDelimiterRuleTest {
             @Suppress("ktlint:standard:max-line-length")
             kdocDelimiterRuleAssertThat(code)
                 .hasLintViolationWithoutAutoCorrect(1, 4, "Opening '/**' of a multi-line KDoc comment should not be followed by any other text on the same line")
+                .doesNotChangeOriginalCode()
         }
 
         @Test
@@ -232,6 +243,7 @@ class KdocDelimiterRuleTest {
             @Suppress("ktlint:standard:max-line-length")
             kdocDelimiterRuleAssertThat(code)
                 .hasLintViolationWithoutAutoCorrect(3, 71, "Closing '*/' of a multi-line KDoc comment should not be preceded by any other text on the same line")
+                .doesNotChangeOriginalCode()
         }
 
         @Test
@@ -245,6 +257,7 @@ class KdocDelimiterRuleTest {
             @Suppress("ktlint:standard:max-line-length")
             kdocDelimiterRuleAssertThat(code)
                 .hasLintViolationWithoutAutoCorrect(1, 4, "Opening '/**' of a multi-line KDoc comment should not be followed by any other text on the same line")
+                .doesNotChangeOriginalCode()
         }
 
         @Test
@@ -258,6 +271,7 @@ class KdocDelimiterRuleTest {
             @Suppress("ktlint:standard:max-line-length")
             kdocDelimiterRuleAssertThat(code)
                 .hasLintViolationWithoutAutoCorrect(1, 4, "Opening '/**' of a multi-line KDoc comment should not be followed by any other text on the same line")
+                .doesNotChangeOriginalCode()
         }
 
         @Test
@@ -271,6 +285,7 @@ class KdocDelimiterRuleTest {
             @Suppress("ktlint:standard:max-line-length")
             kdocDelimiterRuleAssertThat(code)
                 .hasLintViolationWithoutAutoCorrect(1, 4, "Opening '/**' of a multi-line KDoc comment should not be followed by any other text on the same line")
+                .doesNotChangeOriginalCode()
         }
     }
 
@@ -413,6 +428,7 @@ class KdocDelimiterRuleTest {
             @Suppress("ktlint:standard:max-line-length")
             kdocDelimiterRuleAssertThat(code)
                 .hasLintViolationWithoutAutoCorrect(4, 9, "Each line of a multi-line KDoc comment should start with a leading asterisk")
+                .doesNotChangeOriginalCode()
         }
 
         @Test
@@ -430,6 +446,7 @@ class KdocDelimiterRuleTest {
             @Suppress("ktlint:standard:max-line-length")
             kdocDelimiterRuleAssertThat(code)
                 .hasLintViolationWithoutAutoCorrect(4, 1, "Each line of a multi-line KDoc comment should start with a leading asterisk")
+                .doesNotChangeOriginalCode()
         }
 
         @Test
@@ -447,6 +464,7 @@ class KdocDelimiterRuleTest {
             @Suppress("ktlint:standard:max-line-length")
             kdocDelimiterRuleAssertThat(code)
                 .hasLintViolationWithoutAutoCorrect(4, 3, "Each line of a multi-line KDoc comment should start with a leading asterisk")
+                .doesNotChangeOriginalCode()
         }
 
         @Test
@@ -466,7 +484,7 @@ class KdocDelimiterRuleTest {
                 .hasLintViolationsWithoutAutoCorrect(
                     LintViolation(4, 9, "Each line of a multi-line KDoc comment should start with a leading asterisk"),
                     LintViolation(5, 13, "Each line of a multi-line KDoc comment should start with a leading asterisk"),
-                )
+                ).doesNotChangeOriginalCode()
         }
 
         @Test
@@ -489,7 +507,7 @@ class KdocDelimiterRuleTest {
                 .hasLintViolationsWithoutAutoCorrect(
                     LintViolation(4, 13, "Leading asterisk is not properly aligned with the first asterisk of the KDoc opening '/**'"),
                     LintViolation(5, 13, "Leading asterisk is not properly aligned with the first asterisk of the KDoc opening '/**'"),
-                )
+                ).doesNotChangeOriginalCode()
         }
 
         @Test
@@ -512,7 +530,7 @@ class KdocDelimiterRuleTest {
                 .hasLintViolationsWithoutAutoCorrect(
                     LintViolation(4, 4, "Leading asterisk is not properly aligned with the first asterisk of the KDoc opening '/**'"),
                     LintViolation(5, 4, "Leading asterisk is not properly aligned with the first asterisk of the KDoc opening '/**'"),
-                )
+                ).doesNotChangeOriginalCode()
         }
     }
 
@@ -810,12 +828,19 @@ class KdocDelimiterRuleTest {
                     fun bar() {}
                 }
                 """.trimIndent()
+            val formattedCode =
+                """
+                class Bar {
+                    /** A group of *members* */
+                    fun bar() {}
+                }
+                """.trimIndent()
             kdocDelimiterRuleAssertThat(code)
                 .addAdditionalRuleProviders({ IndentationRule() })
                 .hasLintViolations(
                     LintViolation(2, 28, "Unexpected '*' before closing delimiter '*/' in a single-line KDoc comment"),
                     LintViolation(2, 29, "Expected a single space before '*/' in a single-line KDoc comment"),
-                )
+                ).isFormattedAs(formattedCode)
         }
     }
 

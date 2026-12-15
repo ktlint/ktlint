@@ -34,6 +34,7 @@ class PackageNameRuleTest {
             """.trimIndent()
         packageNameRuleAssertThat(code)
             .hasLintViolationWithoutAutoCorrect(1, 9, "Package name must not contain underscore")
+            .doesNotChangeOriginalCode()
     }
 
     @Test
@@ -44,6 +45,7 @@ class PackageNameRuleTest {
             """.trimIndent()
         packageNameRuleAssertThat(code)
             .hasLintViolationWithoutAutoCorrect(1, 9, "Package name must not contain underscore")
+            .doesNotChangeOriginalCode()
     }
 
     @ParameterizedTest(name = ": {0}")
@@ -62,6 +64,7 @@ class PackageNameRuleTest {
             """.trimIndent()
         packageNameRuleAssertThat(code)
             .hasLintViolationWithoutAutoCorrect(1, 9, "Package name contains a disallowed character")
+            .doesNotChangeOriginalCode()
     }
 
     @ParameterizedTest(name = "Suppression annotation: {0}")

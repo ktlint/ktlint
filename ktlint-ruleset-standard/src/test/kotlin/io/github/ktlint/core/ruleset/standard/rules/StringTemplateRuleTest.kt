@@ -385,8 +385,14 @@ class StringTemplateRuleTest {
             const val packageName = "some.package.name"
             val foo = "${packageName}"
             """.trimIndent()
+        val formattedCode =
+            $$"""
+            const val packageName = "some.package.name"
+            val foo = "$packageName"
+            """.trimIndent()
         stringTemplateRuleAssertThat(code)
             .addAdditionalRuleProvider { IndentationRule() }
             .hasLintViolation(2, 13, "Redundant curly braces")
+            .isFormattedAs(formattedCode)
     }
 }

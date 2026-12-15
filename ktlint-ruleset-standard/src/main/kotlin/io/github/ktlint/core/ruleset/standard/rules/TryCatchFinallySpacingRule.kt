@@ -99,7 +99,7 @@ public class TryCatchFinallySpacingRule :
         prevLeaf { !it.isPartOfComment }
             ?.takeIf { it.text != " " }
             ?.let { prevLeaf ->
-                if (prevLeaf.elementType == EOL_COMMENT) {
+                if (prevLeaf.prevLeaf?.elementType == EOL_COMMENT) {
                     // Replacing the newline after an EOL comment with a space would move the clause into that comment
                     emit(startOffset, "A single space is required before '${elementTypeName()}'")
                 } else {

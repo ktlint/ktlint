@@ -431,13 +431,29 @@ class SemicolonRuleTest {
                     ;
                 }
                 """.trimIndent()
+            val formattedCode =
+                """
+                enum class E1 {
+                    A,
+                    B
+                }
+                enum class E2 {
+                    A,
+                    B // comment
+                }
+                enum class E3 {
+                }
+                enum class E4 {
+                    // comment
+                }
+                """.trimIndent()
             semicolonRuleAssertThat(code)
                 .hasLintViolations(
                     LintViolation(3, 6, "Unnecessary semicolon"),
                     LintViolation(8, 5, "Unnecessary semicolon"),
                     LintViolation(11, 5, "Unnecessary semicolon"),
                     LintViolation(15, 5, "Unnecessary semicolon"),
-                )
+                ).isFormattedAs(formattedCode)
         }
 
         @Test
@@ -461,13 +477,29 @@ class SemicolonRuleTest {
                     ;
                 }
                 """.trimIndent()
+            val formattedCode =
+                """
+                enum class Foo1(bar: String) {
+                    A(1),
+                    B(2)
+                }
+                enum class Foo2(bar: String) {
+                    A(1),
+                    B(2) // comment
+                }
+                enum class Foo3(bar: String) {
+                }
+                enum class Foo4(bar: String) {
+                    // comment
+                }
+                """.trimIndent()
             semicolonRuleAssertThat(code)
                 .hasLintViolations(
                     LintViolation(3, 9, "Unnecessary semicolon"),
                     LintViolation(8, 5, "Unnecessary semicolon"),
                     LintViolation(11, 5, "Unnecessary semicolon"),
                     LintViolation(15, 5, "Unnecessary semicolon"),
-                )
+                ).isFormattedAs(formattedCode)
         }
     }
 

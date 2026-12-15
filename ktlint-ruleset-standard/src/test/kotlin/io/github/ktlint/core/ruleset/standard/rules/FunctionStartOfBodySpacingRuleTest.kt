@@ -246,7 +246,9 @@ class FunctionStartOfBodySpacingRuleTest {
                     // some comment
                     = 1
                 """.trimIndent()
-            functionStartOfBodySpacingRuleAssertThat(code).hasLintViolationWithoutAutoCorrect(2, 20, "Unexpected whitespace")
+            functionStartOfBodySpacingRuleAssertThat(code)
+                .hasLintViolationWithoutAutoCorrect(2, 20, "Unexpected whitespace")
+                .doesNotChangeOriginalCode()
         }
 
         @Test
@@ -261,6 +263,7 @@ class FunctionStartOfBodySpacingRuleTest {
                 """.trimIndent()
             functionStartOfBodySpacingRuleAssertThat(code)
                 .hasLintViolationWithoutAutoCorrect(3, 1, "Expected a single white space before start of function body")
+                .doesNotChangeOriginalCode()
         }
     }
 }

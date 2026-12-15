@@ -238,12 +238,22 @@ class ContextReceiverWrappingRuleTest {
             context(Foooooooooooooooo<Foo, Bar>) fun fooBar()
             context(_: Foooooooooooooooo<Foo, Bar>) fun fooBar()
             """.trimIndent()
+        val formattedCode =
+            """
+            context(Foo)
+            fun foo()
+            context(_: Foo) fun foo()
+
+            context(Foooooooooooooooo<Foo, Bar>)
+            fun fooBar()
+            context(_: Foooooooooooooooo<Foo, Bar>) fun fooBar()
+            """.trimIndent()
         contextReceiverWrappingRuleAssertThat(code)
             // Find violations on the context receivers, but skip the context parameters
             .hasLintViolations(
                 LintViolation(1, 14, "Expected a newline after the context receiver"),
                 LintViolation(4, 38, "Expected a newline after the context receiver"),
-            )
+            ).isFormattedAs(formattedCode)
     }
 
     @Test

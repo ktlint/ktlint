@@ -747,7 +747,7 @@ class ChainMethodContinuationRuleTest {
                     filter { it > 2 }
                 """.trimIndent()
             chainMethodContinuationRuleAssertThat(code)
-                .hasLintViolations(
+                .hasLintViolationsWithoutAutoCorrect(
                     LintViolation(2, 6, "No comment expected at this location in method chain", false),
                     LintViolation(4, 6, "No comment expected at this location in method chain", false),
                     LintViolation(6, 6, "No comment expected at this location in method chain", false),
@@ -757,7 +757,7 @@ class ChainMethodContinuationRuleTest {
                     LintViolation(14, 6, "No comment expected at this location in method chain", false),
                     LintViolation(17, 6, "No comment expected at this location in method chain", false),
                     LintViolation(20, 6, "No comment expected at this location in method chain", false),
-                ).hasNoLintViolationsForRuleId(CHAIN_WRAPPING_RULE_ID)
+                ).doesNotChangeOriginalCode()
         }
 
         @Test
@@ -787,17 +787,17 @@ class ChainMethodContinuationRuleTest {
                     filter { it > 2 }
                 """.trimIndent()
             chainMethodContinuationRuleAssertThat(code)
-                .hasLintViolations(
-                    LintViolation(2, 7, "No comment expected at this location in method chain", false),
-                    LintViolation(4, 7, "No comment expected at this location in method chain", false),
-                    LintViolation(6, 7, "No comment expected at this location in method chain", false),
-                    LintViolation(8, 7, "No comment expected at this location in method chain", false),
-                    LintViolation(10, 7, "No comment expected at this location in method chain", false),
-                    LintViolation(12, 7, "No comment expected at this location in method chain", false),
-                    LintViolation(14, 7, "No comment expected at this location in method chain", false),
-                    LintViolation(17, 7, "No comment expected at this location in method chain", false),
-                    LintViolation(20, 7, "No comment expected at this location in method chain", false),
-                ).hasNoLintViolationsForRuleId(CHAIN_WRAPPING_RULE_ID)
+                .hasLintViolationsWithoutAutoCorrect(
+                    LintViolation(2, 7, "No comment expected at this location in method chain"),
+                    LintViolation(4, 7, "No comment expected at this location in method chain"),
+                    LintViolation(6, 7, "No comment expected at this location in method chain"),
+                    LintViolation(8, 7, "No comment expected at this location in method chain"),
+                    LintViolation(10, 7, "No comment expected at this location in method chain"),
+                    LintViolation(12, 7, "No comment expected at this location in method chain"),
+                    LintViolation(14, 7, "No comment expected at this location in method chain"),
+                    LintViolation(17, 7, "No comment expected at this location in method chain"),
+                    LintViolation(20, 7, "No comment expected at this location in method chain"),
+                ).doesNotChangeOriginalCode()
         }
 
         @Test
