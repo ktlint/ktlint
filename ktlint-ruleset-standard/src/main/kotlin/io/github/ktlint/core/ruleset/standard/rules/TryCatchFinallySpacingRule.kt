@@ -96,17 +96,18 @@ public class TryCatchFinallySpacingRule :
     }
 
     private fun ASTNode.visitClause() {
-        val prevLeaf = prevLeaf { !it.isPartOfComment }!!
-        if (prevLeaf.text != " ") {
-            if (this.prevLeaf?.prevLeaf?.elementType == EOL_COMMENT) {
-                // Replacing the newline after an EOL comment with a space would move the clause into that comment
-                emit(startOffset, "A single space is required before '${elementTypeName()}'")
-            } else {
-                emit(startOffset, "A single space is required before '${elementTypeName()}'") {
-                    upsertWhitespaceBeforeMe(" ")
+        prevLeaf { !it.isPartOfComment }
+            ?.takeIf { it.text != " " }
+            ?.let { prevLeaf ->
+                if (prevLeaf.elementType == EOL_COMMENT) {
+                    // Replacing the newline after an EOL comment with a space would move the clause into that comment
+                    emit(startOffset, "A single space is required before '${elementTypeName()}'")
+                } else {
+                    emit(startOffset, "A single space is required before '${elementTypeName()}'") {
+                        upsertWhitespaceBeforeMe(" ")
+                    }
                 }
             }
-        }
     }
 
     private fun ASTNode.elementTypeName() = elementType.toString().lowercase()
