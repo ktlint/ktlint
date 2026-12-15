@@ -88,4 +88,15 @@ class BlockCommentInitialStarAlignmentRuleTest {
                 LintViolation(5, 10, "Initial star should align with start of block comment"),
             ).isFormattedAs(formattedCode)
     }
+
+    @Test
+    fun `Issue 3537 - Given a block comment that starts after code on the same line then leave its stars in place`() {
+        val code =
+            """
+            val foo = "foo" /* Some comment
+                             * with a newline
+                             */
+            """.trimIndent()
+        blockCommentInitialStarAlignmentRuleAssertThat(code).hasNoLintViolations()
+    }
 }
