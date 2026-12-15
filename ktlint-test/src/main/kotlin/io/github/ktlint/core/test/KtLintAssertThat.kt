@@ -446,6 +446,7 @@ public class KtLintAssertThat(
  * Immutable assertable. Once the first assertion is made on [KtLintAssertThat] it is converted to the [KtLintAssertThatAssertable] which
  * allows no further modifications of the internal state. This guarantees that all assertions operate on the same state.
  */
+@Suppress("TooManyFunctions")
 public class KtLintAssertThatAssertable(
     /** The provider of the rule which is the subject of the test, e.g. the rule for which the AssertThat is created. */
     private val ruleProvider: RuleV2Provider,
