@@ -6,7 +6,7 @@ workflows:
     '.github/workflows/code-scanning.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-java@v6'
-        - 'github/codeql-action@v4.39.6'
+        - 'github/codeql-action@v4.39.7'
         - 'gradle/actions@v6'
     '.github/workflows/generate-changelog.yml':
         - 'actions/checkout@v7.0.1'
@@ -54,9 +54,9 @@ dependencies:
         commit: 'sha1-6d4fd22b20465ccc0f7354476588e8df7c9ca0e0'
         owner_id: 44036562
         repo_id: 192625525
-    'github/codeql-action@v4.39.6':
-        ref: 'v4.39.6'
-        commit: 'sha1-819595899d1cfe1cc8699600736abce75d59edb3'
+    'github/codeql-action@v4.39.7':
+        ref: 'v4.39.7'
+        commit: 'sha1-536ab0cf61cdc964bbc218ac93b5274e7c297b2c'
         owner_id: 9919
         repo_id: 259445878
     'graalvm/setup-graalvm@v1':
