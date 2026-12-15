@@ -24,7 +24,6 @@ import java.io.PrintWriter
 import java.nio.file.FileSystems
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
-import java.util.Locale
 import java.util.concurrent.Callable
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
@@ -338,7 +337,7 @@ internal class LintAndFormatProcessor(
                         line = e.line,
                         col = e.col,
                         ruleId = "",
-                        detail = "Not a valid Kotlin file (${e.message?.lowercase(Locale.getDefault())})",
+                        detail = "Not a valid Kotlin file (${e.message?.lowercase()})",
                         status = KOTLIN_PARSE_EXCEPTION,
                     )
                 }

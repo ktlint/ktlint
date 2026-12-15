@@ -2,7 +2,6 @@ package io.github.ktlint.core.rule.engine.core.api.editorconfig
 
 import org.ec4j.core.model.PropertyType
 import org.ec4j.core.model.PropertyType.PropertyValueParser
-import java.util.Locale
 
 /**
  * A [PropertyValueParser] implementation that allows only members of a given [Enum] type. This class is almost identical to the original
@@ -32,7 +31,7 @@ public class SafeEnumValueParser<T : Enum<T>>(
                             // itself is removed but not the space. This results in the enum value not being parsed
                             // correctly.
                             .trim()
-                            .uppercase(Locale.ROOT),
+                            .uppercase(),
                     ) as T,
                 )
             } catch (e: IllegalArgumentException) {
