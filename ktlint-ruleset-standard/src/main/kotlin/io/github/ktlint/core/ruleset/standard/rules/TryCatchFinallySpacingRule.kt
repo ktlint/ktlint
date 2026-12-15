@@ -4,6 +4,7 @@ import com.intellij.lang.ASTNode
 import com.intellij.psi.tree.TokenSet
 import io.github.ktlint.core.rule.engine.core.api.ElementType.BLOCK
 import io.github.ktlint.core.rule.engine.core.api.ElementType.CATCH
+import io.github.ktlint.core.rule.engine.core.api.ElementType.EOL_COMMENT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.FINALLY
 import io.github.ktlint.core.rule.engine.core.api.ElementType.LBRACE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.RBRACE
@@ -95,12 +96,18 @@ public class TryCatchFinallySpacingRule :
     }
 
     private fun ASTNode.visitClause() {
-        val prevLeaf = prevLeaf { !it.isPartOfComment }!!
-        if (prevLeaf.text != " ") {
-            emit(startOffset, "A single space is required before '${elementTypeName()}'") {
-                upsertWhitespaceBeforeMe(" ")
+        prevLeaf { !it.isPartOfComment }
+            ?.takeIf { it.text != " " }
+            ?.let { prevLeaf ->
+                if (prevLeaf.prevLeaf?.elementType == EOL_COMMENT) {
+                    // Replacing the newline after an EOL comment with a space would move the clause into that comment
+                    emit(startOffset, "A single space is required before '${elementTypeName()}'")
+                } else {
+                    emit(startOffset, "A single space is required before '${elementTypeName()}'") {
+                        upsertWhitespaceBeforeMe(" ")
+                    }
+                }
             }
-        }
     }
 
     private fun ASTNode.elementTypeName() = elementType.toString().lowercase()

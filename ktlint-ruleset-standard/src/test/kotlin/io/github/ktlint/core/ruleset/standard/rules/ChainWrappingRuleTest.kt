@@ -66,8 +66,21 @@ class ChainWrappingRuleTest {
             val foo4 = (1
                 $operator 2)
             """.trimIndent()
+        val formattedCode =
+            """
+            val foo1 = 1 $operator
+                2
+            val foo2 = (1 $operator
+                2)
+            // Invalid Kotlin code
+            // val foo3 = 1
+            //    $operator 2
+            val foo4 = (1 $operator
+                2)
+            """.trimIndent()
         chainWrappingRuleAssertThat(code)
             .hasLintViolation(9, 5, "Line must not begin with '$operator'")
+            .isFormattedAs(formattedCode)
     }
 
     @Test

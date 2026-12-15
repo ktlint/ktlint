@@ -8,6 +8,8 @@ import io.github.ktlint.core.test.KtLintAssertThat.Companion.assertThatRule
 import io.github.ktlint.core.test.LintViolation
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 
 class NoWildcardImportsRuleTest {
     private val noWildcardImportsRuleAssertThat = assertThatRule { NoWildcardImportsRule() }
@@ -33,7 +35,7 @@ class NoWildcardImportsRuleTest {
                     LintViolation(4, 1, "Wildcard import"),
                     LintViolation(6, 1, "Wildcard import"),
                     LintViolation(7, 1, "Wildcard import"),
-                )
+                ).doesNotChangeOriginalCode()
         }
 
         @Test
@@ -53,7 +55,7 @@ class NoWildcardImportsRuleTest {
                 .hasLintViolationsWithoutAutoCorrect(
                     LintViolation(2, 1, "Wildcard import"),
                     LintViolation(4, 1, "Wildcard import"),
-                )
+                ).doesNotChangeOriginalCode()
         }
     }
 
@@ -75,7 +77,7 @@ class NoWildcardImportsRuleTest {
                     LintViolation(2, 1, "Wildcard import"),
                     LintViolation(3, 1, "Wildcard import"),
                     LintViolation(4, 1, "Wildcard import"),
-                )
+                ).doesNotChangeOriginalCode()
         }
 
         @Test
@@ -93,11 +95,21 @@ class NoWildcardImportsRuleTest {
                 .hasLintViolationsWithoutAutoCorrect(
                     LintViolation(3, 1, "Wildcard import"),
                     LintViolation(4, 1, "Wildcard import"),
-                )
+                ).doesNotChangeOriginalCode()
         }
 
-        @Test
-        fun `Given that the property is set to some packages exclusive subpackages then wildcard imports for those directories are not detected`() {
+        @ParameterizedTest(name = "ij_kotlin_packages_to_use_import_on_demand: {0}")
+        @ValueSource(
+            strings = [
+                "react.*,react.dom.*",
+                "react.*, react.dom.*",
+                " react.*,react.dom.*",
+                "react.*,react.dom.* ",
+            ],
+        )
+        fun `Given that the property is set to some packages exclusive subpackages then wildcard imports for those directories are not detected`(
+            editorConfigSetting: String,
+        ) {
             val code =
                 """
                 import a.b
@@ -106,8 +118,9 @@ class NoWildcardImportsRuleTest {
                 import react.dom.*
                 """.trimIndent()
             noWildcardImportsRuleAssertThat(code)
-                .withEditorConfigOverride(IJ_KOTLIN_PACKAGES_TO_USE_IMPORT_ON_DEMAND to "react.*,react.dom.*")
+                .withEditorConfigOverride(IJ_KOTLIN_PACKAGES_TO_USE_IMPORT_ON_DEMAND to editorConfigSetting)
                 .hasLintViolationWithoutAutoCorrect(2, 1, "Wildcard import")
+                .doesNotChangeOriginalCode()
         }
 
         @Test
@@ -122,6 +135,7 @@ class NoWildcardImportsRuleTest {
             noWildcardImportsRuleAssertThat(code)
                 .withEditorConfigOverride(IJ_KOTLIN_PACKAGES_TO_USE_IMPORT_ON_DEMAND to "react.**")
                 .hasLintViolationWithoutAutoCorrect(2, 1, "Wildcard import")
+                .doesNotChangeOriginalCode()
         }
 
         @Test
@@ -134,6 +148,7 @@ class NoWildcardImportsRuleTest {
             noWildcardImportsRuleAssertThat(code)
                 .withEditorConfigOverride(IJ_KOTLIN_PACKAGES_TO_USE_IMPORT_ON_DEMAND to "")
                 .hasLintViolationWithoutAutoCorrect(2, 1, "Wildcard import")
+                .doesNotChangeOriginalCode()
         }
     }
 }

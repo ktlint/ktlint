@@ -374,9 +374,17 @@ class ArgumentListWrappingRuleTest {
                     1, 2
                 )
                 """.trimIndent()
+            val formattedCode =
+                """
+                val foo = foo(
+                    1,
+                    2
+                )
+                """.trimIndent()
             argumentListWrappingRuleAssertThat(code)
                 .withEditorConfigOverride(IGNORE_WHEN_PARAMETER_COUNT_GREATER_OR_EQUAL_THAN_PROPERTY to "unset")
                 .hasLintViolation(2, 8, "Argument should be on a separate line (unless all arguments can fit a single line)")
+                .isFormattedAs(formattedCode)
         }
     }
 

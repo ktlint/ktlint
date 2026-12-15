@@ -45,6 +45,7 @@ class PropertyNamingRuleTest {
             """.trimIndent()
         propertyNamingRuleAssertThat(code)
             .hasLintViolationWithoutAutoCorrect(1, 5, "Property name should start with a lowercase letter and use camel case")
+            .doesNotChangeOriginalCode()
     }
 
     @Test
@@ -65,7 +66,7 @@ class PropertyNamingRuleTest {
                 LintViolation(5, 11, "Property name should use the screaming snake case notation when the value can not be changed"),
                 LintViolation(6, 11, "Property name should use the screaming snake case notation when the value can not be changed"),
                 LintViolation(7, 11, "Property name should use the screaming snake case notation when the value can not be changed"),
-            )
+            ).doesNotChangeOriginalCode()
     }
 
     @Test
@@ -88,7 +89,7 @@ class PropertyNamingRuleTest {
                 // starting with 'F', 'O' and 'O' respectively
                 LintViolation(3, 11, "Property name should use the pascal case notation when the value can not be changed"),
                 LintViolation(4, 11, "Property name should use the pascal case notation when the value can not be changed"),
-            )
+            ).doesNotChangeOriginalCode()
     }
 
     @Test
@@ -210,6 +211,7 @@ class PropertyNamingRuleTest {
             """.trimIndent()
         propertyNamingRuleAssertThat(code)
             .hasLintViolationWithoutAutoCorrect(3, 13, "Property name should start with a lowercase letter and use camel case")
+            .doesNotChangeOriginalCode()
     }
 
     @Nested
@@ -302,11 +304,11 @@ class PropertyNamingRuleTest {
             """.trimIndent()
         @Suppress("ktlint:standard:max-line-length")
         propertyNamingRuleAssertThat(code)
-            .hasLintViolations(
-                LintViolation(1, 11, "Property name should use the screaming snake case notation when the value can not be changed", canBeAutoCorrected = false),
-                LintViolation(3, 5, "Property name should start with a lowercase letter and use camel case", canBeAutoCorrected = false),
-                LintViolation(6, 9, "Property name should start with a lowercase letter and use camel case", canBeAutoCorrected = false),
-            )
+            .hasLintViolationsWithoutAutoCorrect(
+                LintViolation(1, 11, "Property name should use the screaming snake case notation when the value can not be changed"),
+                LintViolation(3, 5, "Property name should start with a lowercase letter and use camel case"),
+                LintViolation(6, 9, "Property name should start with a lowercase letter and use camel case"),
+            ).doesNotChangeOriginalCode()
     }
 
     @Test

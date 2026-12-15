@@ -9,7 +9,7 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: ./.github/actions/setup-gradle-build
+    - uses: $/.github/actions/setup-gradle-build
 
     - name: Set up GraalVM
       uses: graalvm/setup-graalvm@v1

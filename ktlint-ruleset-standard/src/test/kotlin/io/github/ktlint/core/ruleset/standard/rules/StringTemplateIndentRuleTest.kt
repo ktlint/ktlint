@@ -87,11 +87,19 @@ class StringTemplateIndentRuleTest {
                 ${TAB} line2
                     $MULTILINE_STRING_QUOTE.trimIndent()
                 """.trimIndent()
+            val formattedCode =
+                """
+                val foo =
+                    $MULTILINE_STRING_QUOTE
+                      line1
+                ${TAB} line2
+                    $MULTILINE_STRING_QUOTE.trimIndent()
+                """.trimIndent()
             stringTemplateIndentRuleAssertThat(code)
                 .hasLintViolations(
                     LintViolation(1, 11, "Expected newline before multiline string template"),
                     LintViolation(1, 11, "Indentation of multiline raw string literal should not contain both tab(s) and space(s)", false),
-                )
+                ).isFormattedAs(formattedCode)
         }
 
         @Test
@@ -102,11 +110,18 @@ class StringTemplateIndentRuleTest {
                     ${TAB} line2
                     $MULTILINE_STRING_QUOTE.trimIndent()
                 """.trimIndent()
+            val formattedCode =
+                """
+                val foo =
+                    $MULTILINE_STRING_QUOTE${TAB}line1
+                    ${TAB} line2
+                    $MULTILINE_STRING_QUOTE.trimIndent()
+                """.trimIndent()
             stringTemplateIndentRuleAssertThat(code)
                 .hasLintViolations(
                     LintViolation(1, 11, "Expected newline before multiline string template"),
                     LintViolation(1, 11, "Indentation of multiline raw string literal should not contain both tab(s) and space(s)", false),
-                )
+                ).isFormattedAs(formattedCode)
         }
 
         @Test
@@ -117,11 +132,18 @@ class StringTemplateIndentRuleTest {
                     ${TAB}line1
                     ${TAB} line2$MULTILINE_STRING_QUOTE.trimIndent()
                 """.trimIndent()
+            val formattedCode =
+                """
+                val foo =
+                    $MULTILINE_STRING_QUOTE
+                    ${TAB}line1
+                    ${TAB} line2$MULTILINE_STRING_QUOTE.trimIndent()
+                """.trimIndent()
             stringTemplateIndentRuleAssertThat(code)
                 .hasLintViolations(
                     LintViolation(1, 11, "Expected newline before multiline string template"),
                     LintViolation(1, 11, "Indentation of multiline raw string literal should not contain both tab(s) and space(s)", false),
-                )
+                ).isFormattedAs(formattedCode)
         }
     }
 

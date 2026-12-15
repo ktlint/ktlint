@@ -15,6 +15,7 @@ class MixedConditionOperatorsRuleTest {
         @Suppress("ktlint:standard:max-line-length")
         mixedConditionOperatorsRuleAssertThat(code)
             .hasLintViolationWithoutAutoCorrect(1, 11, "A condition with mixed usage of '&&' and '||' is hard to read. Use parenthesis to clarify the (sub)condition.")
+            .doesNotChangeOriginalCode()
     }
 
     @Test
@@ -28,6 +29,7 @@ class MixedConditionOperatorsRuleTest {
         @Suppress("ktlint:standard:max-line-length")
         mixedConditionOperatorsRuleAssertThat(code)
             .hasLintViolationWithoutAutoCorrect(1, 11, "A condition with mixed usage of '&&' and '||' is hard to read. Use parenthesis to clarify the (sub)condition.")
+            .doesNotChangeOriginalCode()
     }
 
     @Test
@@ -48,6 +50,7 @@ class MixedConditionOperatorsRuleTest {
         @Suppress("ktlint:standard:max-line-length")
         mixedConditionOperatorsRuleAssertThat(code)
             .hasLintViolationWithoutAutoCorrect(1, 20, "A condition with mixed usage of '&&' and '||' is hard to read. Use parenthesis to clarify the (sub)condition.")
+            .doesNotChangeOriginalCode()
     }
 
     @Test
