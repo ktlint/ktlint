@@ -45,6 +45,7 @@ class FunctionNamingRuleTest {
             @Suppress("ktlint:standard:max-line-length")
             functionNamingRuleAssertThat(code)
                 .hasLintViolationWithoutAutoCorrect(1, 5, "Function name should start with a lowercase letter (except factory methods) and use camel case")
+                .doesNotChangeOriginalCode()
         }
 
         @ParameterizedTest(name = "Junit import: {0}")
@@ -81,6 +82,7 @@ class FunctionNamingRuleTest {
             @Suppress("ktlint:standard:max-line-length")
             functionNamingRuleAssertThat(code)
                 .hasLintViolationWithoutAutoCorrect(1, 5, "Function name should start with a lowercase letter (except factory methods) and use camel case")
+                .doesNotChangeOriginalCode()
         }
 
         @ParameterizedTest(name = "Junit import: {0}")
@@ -124,6 +126,7 @@ class FunctionNamingRuleTest {
         @Suppress("ktlint:standard:max-line-length")
         functionNamingRuleAssertThat(code)
             .hasLintViolationWithoutAutoCorrect(1, 5, "Function name should start with a lowercase letter (except factory methods) and use camel case")
+            .doesNotChangeOriginalCode()
     }
 
     @ParameterizedTest(name = "Suppression annotation: {0}")

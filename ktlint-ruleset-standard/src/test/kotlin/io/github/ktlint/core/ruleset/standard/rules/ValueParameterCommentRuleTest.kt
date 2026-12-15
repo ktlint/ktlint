@@ -85,7 +85,7 @@ class ValueParameterCommentRuleTest {
                 LintViolation(3, 9, "A comment inside or on same line after a 'value_parameter' is not allowed. It may be placed on a separate line above."),
                 LintViolation(7, 14, "A comment inside or on same line after a 'value_parameter' is not allowed. It may be placed on a separate line above."),
                 LintViolation(10, 14, "A comment inside or on same line after a 'value_parameter' is not allowed. It may be placed on a separate line above."),
-            )
+            ).doesNotChangeOriginalCode()
     }
 
     @Test
@@ -108,7 +108,7 @@ class ValueParameterCommentRuleTest {
                 LintViolation(2, 18, "A comment inside or on same line after a 'value_parameter' is not allowed. It may be placed on a separate line above."),
                 LintViolation(5, 18, "A comment inside or on same line after a 'value_parameter' is not allowed. It may be placed on a separate line above."),
                 LintViolation(8, 18, "A comment inside or on same line after a 'value_parameter' is not allowed. It may be placed on a separate line above."),
-            )
+            ).doesNotChangeOriginalCode()
     }
 
     @Test

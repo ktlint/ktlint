@@ -183,6 +183,7 @@ class IfElseWrappingRuleTest {
             @Suppress("ktlint:standard:max-line-length")
             ifElseWrappingRuleAssertThat(code)
                 .hasLintViolationWithoutAutoCorrect(2, 15, "A single line if-statement should be kept simple. The 'THEN' may not be wrapped in a block.")
+                .doesNotChangeOriginalCode()
         }
 
         @Test
@@ -196,6 +197,7 @@ class IfElseWrappingRuleTest {
             @Suppress("ktlint:standard:max-line-length")
             ifElseWrappingRuleAssertThat(code)
                 .hasLintViolationWithoutAutoCorrect(2, 26, "A single line if-statement should be kept simple. The 'ELSE' may not be wrapped in a block.")
+                .doesNotChangeOriginalCode()
         }
     }
 
@@ -240,6 +242,7 @@ class IfElseWrappingRuleTest {
                 """.trimIndent()
             ifElseWrappingRuleAssertThat(code)
                 .hasLintViolationWithoutAutoCorrect(2, 15, "No comment expected at this location")
+                .doesNotChangeOriginalCode()
         }
 
         @Test
@@ -254,6 +257,7 @@ class IfElseWrappingRuleTest {
                 """.trimIndent()
             ifElseWrappingRuleAssertThat(code)
                 .hasLintViolationWithoutAutoCorrect(3, 9, "No comment expected at this location")
+                .doesNotChangeOriginalCode()
         }
 
         @Test
@@ -267,6 +271,7 @@ class IfElseWrappingRuleTest {
                 """.trimIndent()
             ifElseWrappingRuleAssertThat(code)
                 .hasLintViolationWithoutAutoCorrect(2, 15, "No comment expected at this location")
+                .doesNotChangeOriginalCode()
         }
 
         @Test
@@ -281,6 +286,7 @@ class IfElseWrappingRuleTest {
                 """.trimIndent()
             ifElseWrappingRuleAssertThat(code)
                 .hasLintViolationWithoutAutoCorrect(3, 9, "No comment expected at this location")
+                .doesNotChangeOriginalCode()
         }
 
         @Test
@@ -294,6 +300,7 @@ class IfElseWrappingRuleTest {
                 """.trimIndent()
             ifElseWrappingRuleAssertThat(code)
                 .hasLintViolationWithoutAutoCorrect(2, 15, "No comment expected at this location")
+                .doesNotChangeOriginalCode()
         }
 
         @Test
@@ -308,6 +315,7 @@ class IfElseWrappingRuleTest {
                 """.trimIndent()
             ifElseWrappingRuleAssertThat(code)
                 .hasLintViolationWithoutAutoCorrect(3, 9, "No comment expected at this location")
+                .doesNotChangeOriginalCode()
         }
     }
 
@@ -327,6 +335,7 @@ class IfElseWrappingRuleTest {
                 """.trimIndent()
             ifElseWrappingRuleAssertThat(code)
                 .hasLintViolationWithoutAutoCorrect(3, 15, "No comment expected at this location")
+                .doesNotChangeOriginalCode()
         }
 
         @Test
@@ -344,6 +353,7 @@ class IfElseWrappingRuleTest {
                 """.trimIndent()
             ifElseWrappingRuleAssertThat(code)
                 .hasLintViolationWithoutAutoCorrect(4, 5, "No comment expected at this location")
+                .doesNotChangeOriginalCode()
         }
 
         @Test
@@ -360,6 +370,7 @@ class IfElseWrappingRuleTest {
                 """.trimIndent()
             ifElseWrappingRuleAssertThat(code)
                 .hasLintViolationWithoutAutoCorrect(3, 15, "No comment expected at this location")
+                .doesNotChangeOriginalCode()
         }
 
         @Test
@@ -377,6 +388,7 @@ class IfElseWrappingRuleTest {
                 """.trimIndent()
             ifElseWrappingRuleAssertThat(code)
                 .hasLintViolationWithoutAutoCorrect(4, 5, "No comment expected at this location")
+                .doesNotChangeOriginalCode()
         }
 
         @Test
@@ -393,6 +405,7 @@ class IfElseWrappingRuleTest {
                 """.trimIndent()
             ifElseWrappingRuleAssertThat(code)
                 .hasLintViolationWithoutAutoCorrect(3, 15, "No comment expected at this location")
+                .doesNotChangeOriginalCode()
         }
 
         @Test
@@ -410,6 +423,7 @@ class IfElseWrappingRuleTest {
                 """.trimIndent()
             ifElseWrappingRuleAssertThat(code)
                 .hasLintViolationWithoutAutoCorrect(4, 5, "No comment expected at this location")
+                .doesNotChangeOriginalCode()
         }
     }
 
@@ -428,6 +442,7 @@ class IfElseWrappingRuleTest {
                 """.trimIndent()
             ifElseWrappingRuleAssertThat(code)
                 .hasLintViolationWithoutAutoCorrect(4, 10, "No comment expected at this location")
+                .doesNotChangeOriginalCode()
         }
 
         @Test
@@ -438,12 +453,13 @@ class IfElseWrappingRuleTest {
                     if (true)
                         foo()
                     else
-                    // some comment
+                        // some comment
                         bar()
                 }
                 """.trimIndent()
             ifElseWrappingRuleAssertThat(code)
-                .hasLintViolationWithoutAutoCorrect(5, 5, "No comment expected at this location")
+                .hasLintViolationWithoutAutoCorrect(5, 9, "No comment expected at this location")
+                .doesNotChangeOriginalCode()
         }
 
         @Test
@@ -459,6 +475,7 @@ class IfElseWrappingRuleTest {
                 """.trimIndent()
             ifElseWrappingRuleAssertThat(code)
                 .hasLintViolationWithoutAutoCorrect(4, 10, "No comment expected at this location")
+                .doesNotChangeOriginalCode()
         }
 
         @Test
@@ -469,12 +486,13 @@ class IfElseWrappingRuleTest {
                     if (true)
                         foo()
                     else
-                    /* some comment */
+                        /* some comment */
                         bar()
                 }
                 """.trimIndent()
             ifElseWrappingRuleAssertThat(code)
-                .hasLintViolationWithoutAutoCorrect(5, 5, "No comment expected at this location")
+                .hasLintViolationWithoutAutoCorrect(5, 9, "No comment expected at this location")
+                .doesNotChangeOriginalCode()
         }
 
         @Test
@@ -490,6 +508,7 @@ class IfElseWrappingRuleTest {
                 """.trimIndent()
             ifElseWrappingRuleAssertThat(code)
                 .hasLintViolationWithoutAutoCorrect(4, 10, "No comment expected at this location")
+                .doesNotChangeOriginalCode()
         }
 
         @Test
@@ -500,12 +519,13 @@ class IfElseWrappingRuleTest {
                     if (true)
                         foo()
                     else
-                    /** some comment */
+                        /** some comment */
                         bar()
                 }
                 """.trimIndent()
             ifElseWrappingRuleAssertThat(code)
-                .hasLintViolationWithoutAutoCorrect(5, 5, "No comment expected at this location")
+                .hasLintViolationWithoutAutoCorrect(5, 9, "No comment expected at this location")
+                .doesNotChangeOriginalCode()
         }
     }
 }

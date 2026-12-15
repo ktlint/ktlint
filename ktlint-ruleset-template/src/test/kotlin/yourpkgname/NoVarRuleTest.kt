@@ -16,5 +16,6 @@ class NoVarRuleTest {
             """.trimIndent()
         wrappingRuleAssertThat(code)
             .hasLintViolationWithoutAutoCorrect(2, 5, "Unexpected var, use val instead")
+            .doesNotChangeOriginalCode()
     }
 }

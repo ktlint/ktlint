@@ -67,6 +67,7 @@ class KdocWrappingRuleTest {
         @Suppress("ktlint:standard:max-line-length")
         kdocWrappingRuleAssertThat(code)
             .hasLintViolationWithoutAutoCorrect(1, 17, "A KDoc comment after any other element on the same line must be separated by a new line")
+            .doesNotChangeOriginalCode()
     }
 
     @Test

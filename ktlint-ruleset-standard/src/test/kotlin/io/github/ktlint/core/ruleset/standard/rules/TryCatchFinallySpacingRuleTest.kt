@@ -233,6 +233,6 @@ class TryCatchFinallySpacingRuleTest {
                 LintViolation(5, 5, "A single space is required before 'catch'"),
                 LintViolation(7, 7, "No comment expected at this location"),
                 LintViolation(8, 5, "A single space is required before 'finally'"),
-            )
+            ).doesNotChangeOriginalCode()
     }
 }

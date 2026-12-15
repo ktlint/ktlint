@@ -529,9 +529,23 @@ class TrailingCommaOnCallSiteRuleTest {
                     )
                 }
                 """.trimIndent()
+            val formattedCode =
+                """
+                fun main() {
+                    bar(
+                        "foo",
+                        object : Foo {
+                            override fun foo() {
+                                TODO("Not yet implemented")
+                            }
+                        },
+                    )
+                }
+                """.trimIndent()
             trailingCommaOnCallSiteRuleAssertThat(code)
                 .withEditorConfigOverride(TRAILING_COMMA_ON_CALL_SITE_PROPERTY to true)
                 .hasLintViolation(8, 10, "Missing trailing comma before ')'")
+                .isFormattedAs(formattedCode)
         }
 
         @Test
@@ -549,9 +563,23 @@ class TrailingCommaOnCallSiteRuleTest {
                     )
                 }
                 """.trimIndent()
+            val formattedCode =
+                """
+                fun main() {
+                    bar(
+                        object : Foo {
+                            override fun foo() {
+                                TODO("Not yet implemented")
+                            }
+                        },
+                        "foo",
+                    )
+                }
+                """.trimIndent()
             trailingCommaOnCallSiteRuleAssertThat(code)
                 .withEditorConfigOverride(TRAILING_COMMA_ON_CALL_SITE_PROPERTY to true)
                 .hasLintViolation(8, 14, "Missing trailing comma before ')'")
+                .isFormattedAs(formattedCode)
         }
     }
 

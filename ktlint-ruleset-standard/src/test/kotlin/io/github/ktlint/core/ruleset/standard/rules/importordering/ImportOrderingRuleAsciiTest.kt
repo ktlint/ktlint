@@ -125,6 +125,7 @@ class ImportOrderingRuleAsciiTest {
         importOrderingRuleAssertThat(code)
             .withEditorConfigOverride(ASCII_IMPORT_ORDERING)
             .hasLintViolationWithoutAutoCorrect(1, 1, "Imports must be ordered in lexicographic order without any empty lines in-between -- no autocorrection due to comments in the import list")
+            .doesNotChangeOriginalCode()
     }
 
     @Test
@@ -140,6 +141,7 @@ class ImportOrderingRuleAsciiTest {
         importOrderingRuleAssertThat(code)
             .withEditorConfigOverride(ASCII_IMPORT_ORDERING)
             .hasLintViolationWithoutAutoCorrect(1, 1, "Imports must be ordered in lexicographic order without any empty lines in-between -- no autocorrection due to comments in the import list")
+            .doesNotChangeOriginalCode()
     }
 
     @Test

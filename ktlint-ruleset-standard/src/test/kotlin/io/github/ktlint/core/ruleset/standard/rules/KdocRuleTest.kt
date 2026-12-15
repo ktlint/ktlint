@@ -95,7 +95,9 @@ class KdocRuleTest {
              * Some Foo Kdoc
              */
             """.trimIndent()
-        kdocRuleAssertThat(code).hasLintViolationWithoutAutoCorrect(1, 1, "A dangling toplevel KDoc is not allowed")
+        kdocRuleAssertThat(code)
+            .hasLintViolationWithoutAutoCorrect(1, 1, "A dangling toplevel KDoc is not allowed")
+            .doesNotChangeOriginalCode()
     }
 
     @Test
@@ -104,7 +106,9 @@ class KdocRuleTest {
             """
             val foo /** Some KDoc comment */ = "foo"
             """.trimIndent()
-        kdocRuleAssertThat(code).hasLintViolationWithoutAutoCorrect(1, 9, "A KDoc is allowed only at start of 'property'")
+        kdocRuleAssertThat(code)
+            .hasLintViolationWithoutAutoCorrect(1, 9, "A KDoc is allowed only at start of 'property'")
+            .doesNotChangeOriginalCode()
     }
 
     @Test
@@ -115,7 +119,9 @@ class KdocRuleTest {
             some KDoc comment
             */ = "foo"
             """.trimIndent()
-        kdocRuleAssertThat(code).hasLintViolationWithoutAutoCorrect(1, 9, "A KDoc is allowed only at start of 'property'")
+        kdocRuleAssertThat(code)
+            .hasLintViolationWithoutAutoCorrect(1, 9, "A KDoc is allowed only at start of 'property'")
+            .doesNotChangeOriginalCode()
     }
 
     @Test
@@ -126,7 +132,9 @@ class KdocRuleTest {
                 /** some comment */
                 Foo, Bar>
             """.trimIndent()
-        kdocRuleAssertThat(code).hasLintViolationWithoutAutoCorrect(2, 5, "A KDoc is not allowed inside 'type_argument_list'")
+        kdocRuleAssertThat(code)
+            .hasLintViolationWithoutAutoCorrect(2, 5, "A KDoc is not allowed inside 'type_argument_list'")
+            .doesNotChangeOriginalCode()
     }
 
     @Test
@@ -135,7 +143,9 @@ class KdocRuleTest {
             """
             fun Foo<out /** some comment */ Any>.foo() {}
             """.trimIndent()
-        kdocRuleAssertThat(code).hasLintViolationWithoutAutoCorrect(1, 13, "A KDoc is not allowed inside 'type_projection'")
+        kdocRuleAssertThat(code)
+            .hasLintViolationWithoutAutoCorrect(1, 13, "A KDoc is not allowed inside 'type_projection'")
+            .doesNotChangeOriginalCode()
     }
 
     @Test
@@ -146,7 +156,9 @@ class KdocRuleTest {
                 /** some comment */
                 Bar>
             """.trimIndent()
-        kdocRuleAssertThat(code).hasLintViolationWithoutAutoCorrect(2, 5, "A KDoc is not allowed inside 'type_parameter_list'")
+        kdocRuleAssertThat(code)
+            .hasLintViolationWithoutAutoCorrect(2, 5, "A KDoc is not allowed inside 'type_parameter_list'")
+            .doesNotChangeOriginalCode()
     }
 
     @Test
@@ -155,7 +167,9 @@ class KdocRuleTest {
             """
             class Foo<in /** some comment */ Bar>
             """.trimIndent()
-        kdocRuleAssertThat(code).hasLintViolationWithoutAutoCorrect(1, 14, "A KDoc is not allowed inside 'type_parameter'")
+        kdocRuleAssertThat(code)
+            .hasLintViolationWithoutAutoCorrect(1, 14, "A KDoc is not allowed inside 'type_parameter'")
+            .doesNotChangeOriginalCode()
     }
 
     @Test
@@ -166,7 +180,9 @@ class KdocRuleTest {
                 /** some comment */
             )
             """.trimIndent()
-        kdocRuleAssertThat(code).hasLintViolationWithoutAutoCorrect(2, 5, "A KDoc is not allowed inside 'value_argument_list'")
+        kdocRuleAssertThat(code)
+            .hasLintViolationWithoutAutoCorrect(2, 5, "A KDoc is not allowed inside 'value_argument_list'")
+            .doesNotChangeOriginalCode()
     }
 
     @Test
@@ -177,7 +193,9 @@ class KdocRuleTest {
                 bar /** some comment */ = "bar"
             )
             """.trimIndent()
-        kdocRuleAssertThat(code).hasLintViolationWithoutAutoCorrect(2, 9, "A KDoc is not allowed inside 'value_argument'")
+        kdocRuleAssertThat(code)
+            .hasLintViolationWithoutAutoCorrect(2, 9, "A KDoc is not allowed inside 'value_argument'")
+            .doesNotChangeOriginalCode()
     }
 
     @Test
@@ -196,7 +214,9 @@ class KdocRuleTest {
                 val bar: /** some comment */ Bar
             )
             """.trimIndent()
-        kdocRuleAssertThat(code).hasLintViolationWithoutAutoCorrect(10, 14, "A KDoc is allowed only at start of 'value_parameter'")
+        kdocRuleAssertThat(code)
+            .hasLintViolationWithoutAutoCorrect(10, 14, "A KDoc is allowed only at start of 'value_parameter'")
+            .doesNotChangeOriginalCode()
     }
 
     @Test
@@ -207,6 +227,8 @@ class KdocRuleTest {
                 /** some comment */
             )
             """.trimIndent()
-        kdocRuleAssertThat(code).hasLintViolationWithoutAutoCorrect(2, 5, "A KDoc is not allowed inside 'value_parameter_list'")
+        kdocRuleAssertThat(code)
+            .hasLintViolationWithoutAutoCorrect(2, 5, "A KDoc is not allowed inside 'value_parameter_list'")
+            .doesNotChangeOriginalCode()
     }
 }

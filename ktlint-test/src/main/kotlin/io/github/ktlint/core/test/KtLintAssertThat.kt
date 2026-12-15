@@ -25,6 +25,9 @@ import org.assertj.core.api.AbstractAssert
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatNoException
 import org.junit.jupiter.api.assertAll
+import org.junit.jupiter.api.extension.AfterEachCallback
+import org.junit.jupiter.api.extension.BeforeEachCallback
+import org.junit.jupiter.api.extension.ExtensionContext
 import kotlin.io.path.pathString
 
 // When system and/or environment variables below are enabled, the unit tests provide additional logging information.
@@ -52,7 +55,10 @@ private val LOGGER =
 private val KTLINT_TEST_FILE_SYSTEM = KtlintTestFileSystem()
 
 /**
- * AssertJ style assertion for verifying KtLint rules. This class is intended to be used as follows:
+ * AssertJ style assertion for verifying KtLint rules. Each [KtLintAssertThat] chain ends with a terminal operator like [isFormattedAs].
+ * An incomplete chain results in a runtime error.
+ *
+ * This class is intended to be used as follows:
  *
  * ```
  * // Create an assertThat assertion for a specific rule or set of rules. If possible define it at the class level
@@ -98,6 +104,8 @@ public class KtLintAssertThat(
     /**
      * Set the [EditorConfigOverride] properties to be used by the rule. This function can be called multiple times. Properties which have
      * been set before, are silently overwritten with the new vale.
+     *
+     * This is a non-terminal operator (e.g. it should not be the last chain of the KtlintAssertThat).
      */
     public fun withEditorConfigOverride(vararg properties: Pair<EditorConfigProperty<*>, *>): KtLintAssertThat {
         editorConfigProperties.addAll(properties)
@@ -109,6 +117,8 @@ public class KtLintAssertThat(
      * Set the [EditorConfigOverride] "max_line_length" property based on the EOL Marker which is places at the first line of the code
      * sample. If the property has been set before via [withEditorConfigOverride] then that value is silently overwritten.
      *
+     * This is a non-terminal operator (e.g. it should not be the last chain of the KtlintAssertThat).
+     *
      * Example of usage:
      * ```
      *  val code =
@@ -119,6 +129,7 @@ public class KtLintAssertThat(
      *  maxLineLengthRuleAssertThat(code)
      *      .setMaxLineLength()
      *      .hasLintViolation(2, 1, "Exceeded max line length (46)")
+     *      ...
      * ```
      */
     @Throws(MissingEolMarker::class)
@@ -136,6 +147,8 @@ public class KtLintAssertThat(
     /**
      * Handle the code as if it was specified in file on the given path. Only to be used when the [filePath] is absolutely needed. It
      * results in creating a file cause a slight performance decrease of the test.
+     *
+     * This is a non-terminal operator (e.g. it should not be the last chain of the KtlintAssertThat).
      */
     public fun asFileWithPath(filePath: String): KtLintAssertThat {
         this.filePath = filePath
@@ -144,6 +157,8 @@ public class KtLintAssertThat(
 
     /**
      * Handle the code as Kotlin script (kts).
+     *
+     * This is a non-terminal operator (e.g. it should not be the last chain of the KtlintAssertThat).
      */
     public fun asKotlinScript(kotlinScript: Boolean = true): KtLintAssertThat {
         this.kotlinScript = kotlinScript
@@ -153,6 +168,8 @@ public class KtLintAssertThat(
     /**
      * KtLintAssertThat disables the default behavior of KtlintRuleEngine to rerun format when a lint violation has been corrected. In rare
      * cases it is still needed to run a unit test with the default behavior enabled for given [reason].
+     *
+     * This is a non-terminal operator (e.g. it should not be the last chain of the KtlintAssertThat).
      */
     public fun withRerunFormatAfterAutocorrect(reason: String): KtLintAssertThat {
         LOGGER.debug { "Enable rerun of format when not all violations can be fixed in a single round: $reason" }
@@ -172,6 +189,8 @@ public class KtLintAssertThat(
      * executed later than the additional rule.
      *
      * Prefer to use [addAdditionalRuleProviders] when adding multiple providers of rules.
+     *
+     * This is a non-terminal operator (e.g. it should not be the last chain of the KtlintAssertThat).
      */
     public fun addAdditionalRuleProvider(provider: () -> RuleV2): KtLintAssertThat {
         additionalRuleProviders.add(RuleV2Provider(provider))
@@ -193,6 +212,8 @@ public class KtLintAssertThat(
      * executed later than the additional rule.
      *
      * Prefer to use [addAdditionalRuleProvider] when only a single provider of a rule is to be added.
+     *
+     * This is a non-terminal operator (e.g. it should not be the last chain of the KtlintAssertThat).
      */
     public fun addAdditionalRuleProviders(vararg providers: (() -> RuleV2)): KtLintAssertThat {
         additionalRuleProviders.addAll(
@@ -203,7 +224,20 @@ public class KtLintAssertThat(
     }
 
     /**
-     * Builds the [KtLintAssertThat] lambda from that is able to lint or format a given piece of code.
+     * Builds the [KtLintAssertThat] lambda for a Rule with additional settings. This is typically used for a group of tests that all
+     * require the same setup.
+     *
+     * Example of usage:
+     * ```
+     *     private val someRuleAssertThat =
+     *         assertThatRuleBuilder { SomeRule() }
+     *             .addAdditionalRuleProvider { SomeOtherRule() }
+     *             ...
+     *             .assertThat()
+     * ```
+     *
+     * This is a non-terminal operator (e.g. it should not be the last chain of the KtlintAssertThat). Note that the `assertThat` typically
+     * is set up outside a test, and inside the test is extended with non-terminal operators and a terminal operator.
      */
     public fun assertThat(): (String) -> KtLintAssertThat =
         { code ->
@@ -219,11 +253,15 @@ public class KtLintAssertThat(
      * Asserts that the code does not contain any [LintViolation]s in the rule associated with the KtLintAssertThat.
      *
      * Note: When linting succeeds without errors, formatting is also checked.
+     *
+     * This is a terminal operator (e.g. it should be the last chain of the KtlintAssertThat).
      */
     public fun hasNoLintViolations(): Unit = ktLintAssertThatAssertable().hasNoLintViolations()
 
     /**
      * Asserts that the code does not contain any [LintViolation]s for a given rule id.
+     *
+     * This is a non-terminal operator (e.g. it should not be the last chain of the KtlintAssertThat).
      */
     public fun hasNoLintViolationsForRuleId(ruleId: RuleId): KtLintAssertThatAssertable =
         ktLintAssertThatAssertable().hasNoLintViolationsForRuleId(ruleId)
@@ -232,6 +270,8 @@ public class KtLintAssertThat(
      * Asserts that the code does not contain any [LintViolation]s except in the additional formatting rules.
      *
      * Note: When linting succeeds without errors, formatting is also checked.
+     *
+     * This is a non-terminal operator (e.g. it should not be the last chain of the KtlintAssertThat).
      */
     public fun hasNoLintViolationsExceptInAdditionalRules(): KtLintAssertThatAssertable =
         ktLintAssertThatAssertable().hasNoLintViolationsExceptInAdditionalRules()
@@ -239,6 +279,8 @@ public class KtLintAssertThat(
     /**
      * Asserts that the code does contain given [LintViolation] which automatically can be corrected. This is a sugar-coated version of
      * [hasLintViolations] for the case that the code contains exactly one lint violation.
+     *
+     * This is a non-terminal operator (e.g. it should not be the last chain of the KtlintAssertThat).
      */
     public fun hasLintViolation(
         line: Int,
@@ -249,6 +291,8 @@ public class KtLintAssertThat(
     /**
      * Asserts that the code does contain given [LintViolation]s which can be automatically corrected. Note that tests resulting in only one
      * (type of) [LintViolation] are usually easier to comprehend.
+     *
+     * This is a non-terminal operator (e.g. it should not be the last chain of the KtlintAssertThat).
      */
     public fun hasLintViolations(vararg expectedErrors: LintViolation): KtLintAssertThatAssertable =
         ktLintAssertThatAssertable().hasLintViolations(*expectedErrors)
@@ -256,6 +300,8 @@ public class KtLintAssertThat(
     /**
      * Asserts that the code does contain given [LintViolation] caused by an additional rule which automatically can be corrected. This is a
      * sugar-coated version of [hasLintViolations] for the case that the code contains exactly one lint violation.
+     *
+     * This is a non-terminal operator (e.g. it should not be the last chain of the KtlintAssertThat).
      */
     public fun hasLintViolationForAdditionalRule(
         line: Int,
@@ -266,6 +312,8 @@ public class KtLintAssertThat(
     /**
      * Asserts that the code does contain given [LintViolation] caused by an additional rule which automatically can be corrected. This is a
      * sugar-coated version of [hasLintViolations] for the case that the code contains exactly one lint violation.
+     *
+     * This is a non-terminal operator (e.g. it should not be the last chain of the KtlintAssertThat).
      */
     public fun hasLintViolationForAdditionalRule(
         line: Int,
@@ -277,30 +325,43 @@ public class KtLintAssertThat(
     /**
      * Asserts that the code does contain given [LintViolation]s caused by an additional rules which can be automatically corrected. Note
      * that tests resulting in only one (type of) [LintViolation] are usually easier to comprehend.
+     *
+     * This is a non-terminal operator (e.g. it should not be the last chain of the KtlintAssertThat).
      */
     public fun hasLintViolationsForAdditionalRule(vararg expectedErrors: LintViolation): KtLintAssertThatAssertable =
         ktLintAssertThatAssertable().hasLintViolationsForAdditionalRules(*expectedErrors)
 
     /**
      * Asserts that the code is formatted as given.
+     *
+     * This is a terminal operator (e.g. it should be the last chain of the KtlintAssertThat).
      */
     public fun isFormattedAs(formattedCode: String): KtLintAssertThatAssertable = ktLintAssertThatAssertable().isFormattedAs(formattedCode)
 
     /**
      * Asserts that the code does contain the given [LintViolation] which can not be automatically corrected.
+     *
+     * This is a terminal operator (e.g. it should be the last chain of the KtlintAssertThat).
      */
     public fun hasLintViolationWithoutAutoCorrect(
         line: Int,
         col: Int,
         detail: String,
-    ): Unit = ktLintAssertThatAssertable().hasLintViolationWithoutAutoCorrect(line, col, detail)
+    ): KtLintAssertThatAssertable = ktLintAssertThatAssertable().hasLintViolationWithoutAutoCorrect(line, col, detail)
 
     /**
      * Asserts that the code does contain the given [LintViolation]s which can not be automatically corrected. Note that tests resulting in
      * only one [LintViolation] are usually easier to comprehend.
+     *
+     * This is a terminal operator (e.g. it should be the last chain of the KtlintAssertThat).
      */
-    public fun hasLintViolationsWithoutAutoCorrect(vararg expectedErrors: LintViolation): Unit =
+    public fun hasLintViolationsWithoutAutoCorrect(vararg expectedErrors: LintViolation): KtLintAssertThatAssertable =
         ktLintAssertThatAssertable().hasLintViolationsWithoutAutocorrect(*expectedErrors)
+
+    /**
+     * Asserts that formatting does not change the original code.
+     */
+    public fun doesNotChangeOriginalCode(): Unit = ktLintAssertThatAssertable().doesNotChangeOriginalCode()
 
     private fun ktLintAssertThatAssertable(): KtLintAssertThatAssertable =
         KtLintAssertThatAssertable(
@@ -397,12 +458,30 @@ public class KtLintAssertThatAssertable(
     private val additionalRuleProviders: Set<RuleV2Provider>,
     private val rerunAfterAutocorrect: Boolean,
 ) : AbstractAssert<KtLintAssertThatAssertable, String>(code.content, KtLintAssertThatAssertable::class.java) {
+    init {
+        PendingAssertions.checkExtensionIsActive()
+    }
+
+    /**
+     * Marks this assertable as not yet completed by a terminal operation ([isFormattedAs], [hasNoLintViolations] or
+     * [doesNotChangeOriginalCode]). See [PendingAssertions].
+     */
+    private fun pending(): KtLintAssertThatAssertable {
+        PendingAssertions.add(this)
+        return this
+    }
+
+    private fun terminal() {
+        PendingAssertions.remove(this)
+    }
+
     /**
      * Asserts that the code does not contain any [LintViolation]s caused by the rule associated with the KtLintAssertThat.
      *
      * Note: When linting succeeds without errors, formatting is also checked.
      */
     public fun hasNoLintViolations() {
+        terminal()
         assertThat(lint().filterCurrentRuleOnly()).isEmpty()
 
         // Also format the code to be absolutely sure that codes does not get changed
@@ -460,7 +539,7 @@ public class KtLintAssertThatAssertable(
             },
         )
 
-        return this
+        return pending()
     }
 
     /**
@@ -481,7 +560,13 @@ public class KtLintAssertThatAssertable(
         assertThat(lintErrors.filterCurrentRuleOnly()).isEmpty()
         assertThat(lintErrors.filterAdditionalRulesOnly()).isNotEmpty
 
-        return this
+        // When none of the violations in the additional rules can be autocorrected, the code is not changed by format
+        return if (lintErrors.filterAdditionalRulesOnly().none { it.canBeAutoCorrected }) {
+            terminal()
+            this
+        } else {
+            pending()
+        }
     }
 
     /**
@@ -543,7 +628,7 @@ public class KtLintAssertThatAssertable(
         assertThat(actualLintViolationFields)
             .describedAs("Lint errors which can be automatically corrected")
             .containsExactlyInAnyOrder(*expectedErrors.toLintViolationsFields())
-        return this
+        return pending()
     }
 
     /**
@@ -559,15 +644,22 @@ public class KtLintAssertThatAssertable(
         assertThat(actualLintViolationFields)
             .describedAs("Lint errors which can be automatically corrected")
             .containsExactlyInAnyOrder(*expectedErrors.toLintViolationsFields())
-        return this
+        // When none of the violations can be autocorrected, the code is not changed by format
+        return if (expectedErrors.none { it.canBeAutoCorrected }) {
+            terminal()
+            this
+        } else {
+            pending()
+        }
     }
 
     /**
      * Asserts that the code is formatted as given.
      */
     public fun isFormattedAs(formattedCode: String): KtLintAssertThatAssertable {
+        terminal()
         check(formattedCode != code.content) {
-            "Use '.hasNoLintViolations()' instead of '.isFormattedAs(<original code>)'"
+            "Use '.hasNoLintViolations()', or '.doesNotChangeOriginalCode()', instead of '.isFormattedAs(<original code>)'"
         }
 
         // Also format the code to be absolutely sure that codes does not get changed
@@ -598,7 +690,7 @@ public class KtLintAssertThatAssertable(
         line: Int,
         col: Int,
         detail: String,
-    ): Unit =
+    ): KtLintAssertThatAssertable =
         hasLintViolationsWithoutAutocorrect(
             LintViolation(
                 line = line,
@@ -610,7 +702,7 @@ public class KtLintAssertThatAssertable(
     /**
      * Asserts that the code does contain the given [LintViolation]s and that those violations can not be automatically corrected.
      */
-    public fun hasLintViolationsWithoutAutocorrect(vararg expectedLintViolations: LintViolation) {
+    public fun hasLintViolationsWithoutAutocorrect(vararg expectedLintViolations: LintViolation): KtLintAssertThatAssertable {
         check(expectedLintViolations.isNotEmpty())
 
         val actualLintViolationFields =
@@ -638,6 +730,31 @@ public class KtLintAssertThatAssertable(
         assertThat(actualLintViolationFields)
             .describedAs("Lint errors which can not be automatically corrected")
             .containsExactlyInAnyOrder(*expectedLintViolationFields.toTypedArray())
+
+        return pending()
+    }
+
+    /**
+     * Asserts that formatting does not change the original code. Use this to complete a chain of which the lint violations can not be
+     * automatically corrected.
+     */
+    public fun doesNotChangeOriginalCode() {
+        terminal()
+
+        val (actualFormattedCode, _) = format()
+
+        assertAll(
+            {
+                assertThat(actualFormattedCode)
+                    .describedAs("Code is not changed by format")
+                    .isEqualTo(code.content)
+            },
+            {
+                assertThatNoException()
+                    .describedAs("After reformat of code, it can no longer be successfully parsed")
+                    .isThrownBy { createKtLintRuleEngine().lint(Code.fromSnippet(actualFormattedCode, code.script)) }
+            },
+        )
     }
 
     private fun Array<out LintViolation>.toLintViolationsFields(): Array<LintViolationFields> =
@@ -710,6 +827,74 @@ public class KtLintAssertThatAssertable(
         val detail: String,
         val canBeAutoCorrected: Boolean,
     )
+}
+
+/**
+ * Keeps track of [KtLintAssertThatAssertable]s on which a non-terminal assertion (e.g. `hasLintViolation`) was made but which have not
+ * been completed by a terminal operation (`isFormattedAs`, `hasNoLintViolations` or `doesNotChangeOriginalCode`). Such a chain
+ * does not verify the formatted code. The [KtLintAssertThatExtension] fails the test when this happens.
+ */
+internal object PendingAssertions {
+    private val pending = ThreadLocal.withInitial { mutableListOf<KtLintAssertThatAssertable>() }
+
+    private val extensionActive = ThreadLocal.withInitial { false }
+
+    fun setExtensionActive(active: Boolean) = extensionActive.set(active)
+
+    /**
+     * Fails when the [KtLintAssertThatExtension] is not active for the current test, as chains which do not end with a terminal operation
+     * can not be detected then.
+     */
+    fun checkExtensionIsActive() {
+        check(extensionActive.get()) {
+            """
+            KtLintAssertThat requires the JUnit extension '${KtLintAssertThatExtension::class.qualifiedName}' to be active, but it is not.
+            It verifies that every KtLintAssertThat chain ends with a terminal operation. To enable it, enable JUnit extension autodetection
+            by setting the property below, either in 'src/test/resources/junit-platform.properties':
+                junit.jupiter.extensions.autodetection.enabled=true
+            or in the Gradle build file:
+                tasks.withType<Test> { systemProperty("junit.jupiter.extensions.autodetection.enabled", "true") }
+            """.trimIndent()
+        }
+    }
+
+    fun add(assertable: KtLintAssertThatAssertable) {
+        pending.get().takeIf { list -> list.none { it === assertable } }?.add(assertable)
+    }
+
+    fun remove(assertable: KtLintAssertThatAssertable) {
+        pending.get().removeAll { it === assertable }
+    }
+
+    /** Returns and clears the pending assertables of the current thread. */
+    fun drain(): List<KtLintAssertThatAssertable> =
+        pending
+            .get()
+            .toList()
+            .also { pending.get().clear() }
+}
+
+/**
+ * JUnit extension which fails a test in case a [KtLintAssertThat] chain does not end with a terminal operation. It is registered via the
+ * ServiceLoader and is only active when `junit.jupiter.extensions.autodetection.enabled=true`.
+ */
+public class KtLintAssertThatExtension :
+    BeforeEachCallback,
+    AfterEachCallback {
+    override fun beforeEach(context: ExtensionContext) {
+        PendingAssertions.setExtensionActive(true)
+    }
+
+    override fun afterEach(context: ExtensionContext) {
+        PendingAssertions.setExtensionActive(false)
+        val pending = PendingAssertions.drain()
+        if (pending.isNotEmpty() && context.executionException.isEmpty) {
+            throw AssertionError(
+                "${pending.size} KtLintAssertThat chain(s) did not end with a terminal operation. Chains must end with 'isFormattedAs', " +
+                    "'hasNoLintViolations' or 'doesNotChangeOriginalCode'.",
+            )
+        }
+    }
 }
 
 internal class MissingEolMarker :

@@ -1127,6 +1127,17 @@ class KtlintSuppressionRuleTest {
                 /* ktlint-enable standard:SOME-INVALID-RULE-ID-3 */
             }
             """.trimIndent()
+        val formattedCode =
+            """
+            @file:Suppress("ktlint:standard:SOME-INVALID-RULE-ID-1")
+
+            @Suppress("ktlint:standard:SOME-INVALID-RULE-ID-2")
+            class Foo {
+                fun bar() {
+                    val bar = "bar"
+                }
+            }
+            """.trimIndent()
         ktlintSuppressionRuleAssertThat(code)
             .hasLintViolations(
                 LintViolation(1, 17, "Ktlint rule with id 'ktlint:standard:SOME-INVALID-RULE-ID-1' is unknown or not loaded", false),
@@ -1136,7 +1147,7 @@ class KtlintSuppressionRuleTest {
                 LintViolation(7, 28, "Directive 'ktlint-disable' is deprecated. Replace with @Suppress annotation"),
                 LintViolation(7, 43, "Ktlint rule with id 'standard:SOME-INVALID-RULE-ID-4' is unknown or not loaded", false),
                 LintViolation(9, 8, "Directive 'ktlint-enable' is obsolete after migrating to suppress annotations"),
-            )
+            ).isFormattedAs(formattedCode)
     }
 
     @Test

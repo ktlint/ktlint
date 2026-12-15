@@ -48,6 +48,12 @@ public final class io/github/ktlint/core/test/KtLintAssertThatAssertable : org/a
 	public final fun isFormattedAs (Ljava/lang/String;)Lio/github/ktlint/core/test/KtLintAssertThatAssertable;
 }
 
+public final class io/github/ktlint/core/test/KtLintAssertThatExtension : org/junit/jupiter/api/extension/AfterEachCallback, org/junit/jupiter/api/extension/BeforeEachCallback {
+	public fun <init> ()V
+	public fun afterEach (Lorg/junit/jupiter/api/extension/ExtensionContext;)V
+	public fun beforeEach (Lorg/junit/jupiter/api/extension/ExtensionContext;)V
+}
+
 public abstract interface annotation class io/github/ktlint/core/test/KtlintDocumentationTest : java/lang/annotation/Annotation {
 }
 
