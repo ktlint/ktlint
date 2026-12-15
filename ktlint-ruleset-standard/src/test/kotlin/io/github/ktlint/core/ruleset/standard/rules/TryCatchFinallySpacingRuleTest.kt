@@ -212,7 +212,7 @@ class TryCatchFinallySpacingRuleTest {
     }
 
     @Test
-    fun `Issue 2427 - Given a try-catch with a comment at an unexpected location`() {
+    fun `Issue 2427 - Given a try-catch with a comment at an unexpected location then do not format`() {
         val code =
             """
             fun foo() {
@@ -228,10 +228,10 @@ class TryCatchFinallySpacingRuleTest {
             }
             """.trimIndent()
         tryCatchRuleAssertThat(code)
-            .hasLintViolations(
-                LintViolation(4, 7, "No comment expected at this location", false),
+            .hasLintViolationsWithoutAutoCorrect(
+                LintViolation(4, 7, "No comment expected at this location"),
                 LintViolation(5, 5, "A single space is required before 'catch'"),
-                LintViolation(7, 7, "No comment expected at this location", false),
+                LintViolation(7, 7, "No comment expected at this location"),
                 LintViolation(8, 5, "A single space is required before 'finally'"),
             )
     }
