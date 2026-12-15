@@ -551,16 +551,16 @@ class ClassSignatureRuleTest {
                 class Foo12$UNEXPECTED_SPACES: Bar()
                 class Foo13 :${UNEXPECTED_SPACES}Bar()
                 class Foo14<${UNEXPECTED_SPACES}Any>
-                class Foo15<Any${UNEXPECTED_SPACES}>
-                class Foo16<A${UNEXPECTED_SPACES}: Any>
+                class Foo15<Any$UNEXPECTED_SPACES>
+                class Foo16<A$UNEXPECTED_SPACES: Any>
                 class Foo17<A :${UNEXPECTED_SPACES}Any>
-                class Foo18<Any${UNEXPECTED_SPACES}, Any>
+                class Foo18<Any$UNEXPECTED_SPACES, Any>
                 class Foo19<Any,${UNEXPECTED_SPACES}Any>
-                class Foo20<Any, Any${UNEXPECTED_SPACES}>
+                class Foo20<Any, Any$UNEXPECTED_SPACES>
                 class Foo21<M : Map<${UNEXPECTED_SPACES}Any, Any>>(map: M)
-                class Foo22<M : Map<Any${UNEXPECTED_SPACES}, Any>>(map: M)
+                class Foo22<M : Map<Any$UNEXPECTED_SPACES, Any>>(map: M)
                 class Foo23<M : Map<Any,${UNEXPECTED_SPACES}Any>>(map: M)
-                class Foo24<M : Map<Any, Any${UNEXPECTED_SPACES}>>(map: M)
+                class Foo24<M : Map<Any, Any$UNEXPECTED_SPACES>>(map: M)
                 """.trimIndent()
             val formattedCode =
                 """
@@ -615,7 +615,7 @@ class ClassSignatureRuleTest {
                 class Foo2(a: Any,${NO_SPACE}b: Any)
                 class Foo3$NO_SPACE: Bar()
                 class Foo4 :${NO_SPACE}Bar()
-                class Foo5<A${NO_SPACE}: Any>
+                class Foo5<A$NO_SPACE: Any>
                 class Foo6<A :${NO_SPACE}Any>
                 class Foo7<Any,${NO_SPACE}Any>
                 class Foo8<M : Map<Any,${NO_SPACE}Any>>(map: M)
