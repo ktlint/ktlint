@@ -2,15 +2,38 @@ package io.github.ktlint.core.cli
 
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.SoftAssertions
+import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
 import java.io.ByteArrayInputStream
+import java.nio.file.Files
 import java.nio.file.Path
+import java.nio.file.attribute.PosixFileAttributeView
+import java.nio.file.attribute.PosixFilePermissions
 
 class SimpleCLITest {
+    @Test
+    fun `Given an executable Kotlin script then formatting preserves its permissions`(
+        @TempDir
+        tempDir: Path,
+    ) {
+        assumeTrue(Files.getFileStore(tempDir).supportsFileAttributeView(PosixFileAttributeView::class.java))
+        val script = tempDir.resolve("example.main.kts")
+        val permissions = PosixFilePermissions.fromString("rwxr-x---")
+        Files.writeString(script, "#!/usr/bin/env kotlin\nprintln( 42 )\n")
+        Files.setPosixFilePermissions(script, permissions)
+
+        CommandLineTestRunner(tempDir)
+            .run("no-code-style-error", listOf("--format", "../example.main.kts")) {
+                assertNormalExitCode()
+                assertThat(Files.readString(script)).isEqualTo("#!/usr/bin/env kotlin\nprintln(42)\n")
+                assertThat(Files.getPosixFilePermissions(script)).isEqualTo(permissions)
+            }
+    }
+
     @Test
     fun `Given CLI argument --help then return the help output`(
         @TempDir
@@ -570,6 +593,26 @@ class SimpleCLITest {
 
     @Nested
     inner class `Autocorrect violations` {
+        @Test
+        fun `Issue 3539 - Report violations having no autocorrect only once, even when the offset of the violation change due to fixing another violation`(
+            @TempDir
+            tempDir: Path,
+        ) {
+            CommandLineTestRunner(tempDir)
+                .run(
+                    "format-multiple-passes",
+                    arguments = listOf("--format"),
+                ) {
+                    assertErrorExitCode()
+                    // The code which needs to be formatted contains 4 errors that cannot be autocorrected. After the first format round, 3
+                    // of those errors remain. One of the max-line-length errors has been resolved because the `indent` rule fixed a
+                    // violation that leads to disappearance of a max-line-length error. The output only contains the non-autocorrect-able
+                    // errors from the first round.
+                    assertThat(normalOutput.filter { it.contains("(standard:filename)") }).hasSize(1)
+                    assertThat(normalOutput.filter { it.contains("(standard:max-line-length)") }).hasSize(3)
+                }
+        }
+
         @Test
         fun `Issue 3150 - Report violations that cannot be auto-corrected`(
             @TempDir

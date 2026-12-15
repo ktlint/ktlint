@@ -65,17 +65,18 @@ internal class CodeFormatter(
                 codeContent = updatedCodeContent
                 mutated = true
                 formatRunCount++
+                if (autocorrectHandler is FormatAutocorrectHandler) {
+                    // After the first round, the lint errors that cannot be autocorrected should be swallowed silently. Due to handling
+                    // preceding lint violations, the offset of the error might change in the next format round, which would lead to
+                    // duplicate reporting of the same error.
+                    autocorrectHandler.swallowLintErrorsThatCannotBeAutocorrected()
+                }
             } while (formatRunCount < maxFormatRunsPerFile)
-            if (mutated && formatRunCount == maxFormatRunsPerFile && autocorrectHandler !is NoAutocorrectHandler) {
+            if (mutated && formatRunCount == maxFormatRunsPerFile && autocorrectHandler is FormatAutocorrectHandler) {
                 // It is unknown if the last format run introduces new lint violations which can be autocorrected. So run lint once more
                 // so that the user can be informed about this correctly. The lint errors are added to the format errors so that the
                 // report can indicate how many errors will be fixed when ktlint is run again.
-                if (hasLintErrorsThatCanBeAutocorrectedAfterFormat(NoAutocorrectHandler(onLintAfterMaxFormatRuns))) {
-                    LOGGER.warn {
-                        "Format was not able to resolve all violations which (theoretically) can be autocorrected in file " +
-                            "${code.filePathOrStdin()} in $maxFormatRunsPerFile consecutive runs of format."
-                    }
-                }
+                checkForNewLintErrorsAfterLastFormatRound(onLintAfterMaxFormatRuns, code, maxFormatRunsPerFile)
             }
 
             return if (mutated) {
@@ -107,14 +108,32 @@ internal class CodeFormatter(
         return errors
     }
 
-    private fun RuleExecutionContext.hasLintErrorsThatCanBeAutocorrectedAfterFormat(noAutocorrectHandler: NoAutocorrectHandler): Boolean {
+    private fun RuleExecutionContext.checkForNewLintErrorsAfterLastFormatRound(
+        onLintAfterMaxFormatRuns: (LintError) -> Unit,
+        code: Code,
+        maxFormatRunsPerFile: Int,
+    ) {
+        if (hasLintErrorsThatCanBeAutocorrectedAfterFormat(LintAutocorrectHandler(onLintAfterMaxFormatRuns))) {
+            LOGGER.warn {
+                "Format was not able to resolve all violations which (theoretically) can be autocorrected in file " +
+                    "${code.filePathOrStdin()} in $maxFormatRunsPerFile consecutive runs of format."
+            }
+        }
+    }
+
+    private fun RuleExecutionContext.hasLintErrorsThatCanBeAutocorrectedAfterFormat(
+        lintAutocorrectHandler: LintAutocorrectHandler,
+    ): Boolean {
         var hasLintErrorsThatCanBeAutocorrected = false
-        executeRules(VisitorProvider(ruleProviders).rules, noAutocorrectHandler) { offset, ruleId, errorMessage, canBeAutoCorrected ->
+        executeRules(VisitorProvider(ruleProviders).rules, lintAutocorrectHandler) { offset, ruleId, errorMessage, canBeAutoCorrected ->
             if (canBeAutoCorrected) {
                 hasLintErrorsThatCanBeAutocorrected = true
+                val (line, col) = positionInTextLocator(offset)
+                lintAutocorrectHandler.autocorrectDecision(LintError(line, col, ruleId, errorMessage, canBeAutoCorrected))
+            } else {
+                // Do not report errors that cannot be autocorrected. They have already been reported in the first format round.
+                NO_AUTOCORRECT
             }
-            val (line, col) = positionInTextLocator(offset)
-            noAutocorrectHandler.autocorrectDecision(LintError(line, col, ruleId, errorMessage, canBeAutoCorrected))
         }
         return hasLintErrorsThatCanBeAutocorrected
     }

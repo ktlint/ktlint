@@ -316,6 +316,7 @@ Suppress or disable rule (1)
 ## Block comment initial star alignment
 
 Lines in a block comment which (excluding the indentation) start with a `*` should have this `*` aligned with the `*` in the opening of the block comment.
+This rule only applies when the opening `/*` is the first non-whitespace element on its line.
 
 === "[:material-heart:](#) Ktlint"
 

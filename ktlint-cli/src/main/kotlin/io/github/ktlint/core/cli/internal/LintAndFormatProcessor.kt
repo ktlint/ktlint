@@ -24,6 +24,7 @@ import java.io.PrintWriter
 import java.nio.file.FileSystems
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
+import java.nio.file.attribute.PosixFileAttributeView
 import java.util.concurrent.Callable
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
@@ -148,7 +149,7 @@ internal class LintAndFormatProcessor(
                     exitKtLintProcess(ExitCode.PARSE_EXCEPTION_STDIN)
                 } else {
                     // When reading from stdin, it is first assumed that the provided code is pure Kotlin instead of Kotlin script. If
-                    // parsing fails, retry parsing at Kotlin script.
+                    // parsing fails, retry parsing as Kotlin script.
                     logger.warn {
                         """
                         Can not parse input from <stdin> as Kotlin, due to error below:
@@ -188,7 +189,8 @@ internal class LintAndFormatProcessor(
                 code.content // making sure `cat file | ktlint --stdin > file` is (relatively) safe
             }
         }
-        return ktlintCliErrors.toList()
+
+        return ktlintCliErrors
     }
 
     private fun processFormatResults(
@@ -314,6 +316,9 @@ internal class LintAndFormatProcessor(
                 val tmp = File(target.parent, "${target.name}.tmp")
                 try {
                     tmp.writeText(formattedFileContent, UTF_8)
+                    if (Files.getFileStore(target.toPath()).supportsFileAttributeView(PosixFileAttributeView::class.java)) {
+                        Files.setPosixFilePermissions(tmp.toPath(), Files.getPosixFilePermissions(target.toPath()))
+                    }
                     Files.move(
                         tmp.toPath(),
                         target.toPath(),
