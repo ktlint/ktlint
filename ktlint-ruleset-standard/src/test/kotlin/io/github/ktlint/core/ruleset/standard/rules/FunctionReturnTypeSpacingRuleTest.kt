@@ -128,4 +128,16 @@ class FunctionReturnTypeSpacingRuleTest {
             .setMaxLineLength()
             .hasNoLintViolations()
     }
+
+    @Test
+    fun `Issue 3552 - Given a function signature with an EOL comment between the closing parenthesis and the colon then do not join the colon with the comment`() {
+        val code =
+            """
+            fun foo() // some comment
+                : String = "some-result"
+            """.trimIndent()
+        functionReturnTypeSpacingRuleAssertThat(code)
+            .hasLintViolationWithoutAutoCorrect(1, 26, "Unexpected whitespace")
+            .doesNotChangeOriginalCode()
+    }
 }

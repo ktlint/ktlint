@@ -2,6 +2,7 @@ package io.github.ktlint.core.ruleset.standard.rules
 
 import com.intellij.lang.ASTNode
 import io.github.ktlint.core.rule.engine.core.api.ElementType.COLON
+import io.github.ktlint.core.rule.engine.core.api.ElementType.EOL_COMMENT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.FUN
 import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint
@@ -47,7 +48,12 @@ public class FunctionReturnTypeSpacingRule :
         prevLeaf
             ?.takeIf { it.isWhiteSpace }
             ?.let { whitespaceBeforeColonNode ->
-                emit(whitespaceBeforeColonNode.startOffset, "Unexpected whitespace") { whitespaceBeforeColonNode.remove() }
+                if (whitespaceBeforeColonNode.prevLeaf?.elementType == EOL_COMMENT) {
+                    // Removing the newline after an EOL comment would move the colon and return type into that comment
+                    emit(whitespaceBeforeColonNode.startOffset, "Unexpected whitespace")
+                } else {
+                    emit(whitespaceBeforeColonNode.startOffset, "Unexpected whitespace") { whitespaceBeforeColonNode.remove() }
+                }
             }
     }
 

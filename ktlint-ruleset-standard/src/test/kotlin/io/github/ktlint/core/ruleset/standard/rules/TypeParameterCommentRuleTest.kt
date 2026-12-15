@@ -16,6 +16,7 @@ class TypeParameterCommentRuleTest {
         @Suppress("ktlint:standard:max-line-length")
         typeParameterCommentRuleAssertThat(code)
             .hasLintViolationWithoutAutoCorrect(1, 14, "A (block or EOL) comment inside or on same line after a 'type_parameter' is not allowed. It may be placed on a separate line above.")
+            .doesNotChangeOriginalCode()
     }
 
     @Test
@@ -28,6 +29,7 @@ class TypeParameterCommentRuleTest {
         @Suppress("ktlint:standard:max-line-length")
         typeParameterCommentRuleAssertThat(code)
             .hasLintViolationWithoutAutoCorrect(1, 14, "A (block or EOL) comment inside or on same line after a 'type_parameter' is not allowed. It may be placed on a separate line above.")
+            .doesNotChangeOriginalCode()
     }
 
     @Test
@@ -57,7 +59,7 @@ class TypeParameterCommentRuleTest {
             .hasLintViolationsWithoutAutoCorrect(
                 LintViolation(2, 9, "A comment in a 'value_argument_list' is only allowed when placed on a separate line"),
                 LintViolation(4, 16, "A comment in a 'value_argument_list' is only allowed when placed on a separate line"),
-            )
+            ).doesNotChangeOriginalCode()
     }
 
     @Test
@@ -73,7 +75,7 @@ class TypeParameterCommentRuleTest {
             .hasLintViolationsWithoutAutoCorrect(
                 LintViolation(2, 10, "A comment in a 'value_argument_list' is only allowed when placed on a separate line"),
                 LintViolation(4, 20, "A comment in a 'value_argument_list' is only allowed when placed on a separate line"),
-            )
+            ).doesNotChangeOriginalCode()
     }
 
     @Test

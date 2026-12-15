@@ -54,6 +54,7 @@ class FilenameRuleTest {
         fileNameRuleAssertThat(code)
             .asFileWithPath("/some/path/$NON_PASCAL_CASE_NAME")
             .hasLintViolationWithoutAutoCorrect(1, 1, "File name '$NON_PASCAL_CASE_NAME' should conform PascalCase")
+            .doesNotChangeOriginalCode()
     }
 
     @ParameterizedTest(name = "Class type: {0}")
@@ -76,6 +77,7 @@ class FilenameRuleTest {
         fileNameRuleAssertThat(code)
             .asFileWithPath("/some/path/$UNEXPECTED_FILE_NAME")
             .hasLintViolationWithoutAutoCorrect(1, 1, "File '$UNEXPECTED_FILE_NAME' contains a single class, and possibly related top level declarations for that class. The file should be named after the class, 'Foo.kt'")
+            .doesNotChangeOriginalCode()
     }
 
     @ParameterizedTest(name = "Top level declaration: {0}")
@@ -90,6 +92,7 @@ class FilenameRuleTest {
         fileNameRuleAssertThat(code)
             .asFileWithPath(UNEXPECTED_FILE_NAME)
             .hasLintViolationWithoutAutoCorrect(1, 1, "File '$UNEXPECTED_FILE_NAME' contains a single top level declaration and should be named 'Foo.kt'")
+            .doesNotChangeOriginalCode()
     }
 
     @ParameterizedTest(name = "Top level declaration: {0}")
@@ -106,6 +109,7 @@ class FilenameRuleTest {
         fileNameRuleAssertThat(code)
             .asFileWithPath(NON_PASCAL_CASE_NAME)
             .hasLintViolationWithoutAutoCorrect(1, 1, "File name '$NON_PASCAL_CASE_NAME' should conform PascalCase")
+            .doesNotChangeOriginalCode()
     }
 
     @ParameterizedTest(name = "Top level declaration: {0}")
@@ -127,6 +131,7 @@ class FilenameRuleTest {
         fileNameRuleAssertThat(code)
             .asFileWithPath(NON_PASCAL_CASE_NAME)
             .hasLintViolationWithoutAutoCorrect(1, 1, "File name '$NON_PASCAL_CASE_NAME' should conform PascalCase")
+            .doesNotChangeOriginalCode()
     }
 
     @ParameterizedTest(name = "Other top level declaration: {0}")
@@ -150,6 +155,7 @@ class FilenameRuleTest {
         fileNameRuleAssertThat(code)
             .asFileWithPath(NON_PASCAL_CASE_NAME)
             .hasLintViolationWithoutAutoCorrect(1, 1, "File name '$NON_PASCAL_CASE_NAME' should conform PascalCase")
+            .doesNotChangeOriginalCode()
     }
 
     @ParameterizedTest(name = "Other top level declaration: {0}")
@@ -171,6 +177,7 @@ class FilenameRuleTest {
         fileNameRuleAssertThat(code)
             .asFileWithPath(UNEXPECTED_FILE_NAME)
             .hasLintViolationWithoutAutoCorrect(1, 1, "File '$UNEXPECTED_FILE_NAME' contains a single class, and possibly related top level declarations for that class. The file should be named after the class, 'Foo.kt'")
+            .doesNotChangeOriginalCode()
     }
 
     @Test

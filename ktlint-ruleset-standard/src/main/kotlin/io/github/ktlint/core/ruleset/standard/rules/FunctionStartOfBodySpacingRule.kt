@@ -2,6 +2,7 @@ package io.github.ktlint.core.ruleset.standard.rules
 
 import com.intellij.lang.ASTNode
 import io.github.ktlint.core.rule.engine.core.api.ElementType.BLOCK
+import io.github.ktlint.core.rule.engine.core.api.ElementType.EOL_COMMENT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.EQ
 import io.github.ktlint.core.rule.engine.core.api.ElementType.FUN
 import io.github.ktlint.core.rule.engine.core.api.ElementType.WHITE_SPACE
@@ -51,8 +52,13 @@ public class FunctionStartOfBodySpacingRule : StandardRule("function-start-of-bo
                                 assignmentExpression.upsertWhitespaceBeforeMe(" ")
                             }
                         } else if (whiteSpaceBeforeAssignment.text != " ") {
-                            emit(whiteSpaceBeforeAssignment.startOffset, "Unexpected whitespace") {
-                                assignmentExpression.upsertWhitespaceBeforeMe(" ")
+                            if (whiteSpaceBeforeAssignment.isPrecededByEolComment()) {
+                                // Replacing the newline after an EOL comment would move the assignment into that comment
+                                emit(whiteSpaceBeforeAssignment.startOffset, "Unexpected whitespace")
+                            } else {
+                                emit(whiteSpaceBeforeAssignment.startOffset, "Unexpected whitespace") {
+                                    assignmentExpression.upsertWhitespaceBeforeMe(" ")
+                                }
                             }
                         }
                     }
@@ -86,16 +92,23 @@ public class FunctionStartOfBodySpacingRule : StandardRule("function-start-of-bo
                     ?.takeIf { it.elementType == WHITE_SPACE }
                     .let { whiteSpaceBeforeExpressionBlock ->
                         if (whiteSpaceBeforeExpressionBlock?.text != " ") {
-                            emit(block.startOffset, "Expected a single white space before start of function body") {
-                                block
-                                    .firstChildNode
-                                    .prevLeaf
-                                    ?.upsertWhitespaceAfterMe(" ")
+                            if (whiteSpaceBeforeExpressionBlock?.isPrecededByEolComment() == true) {
+                                // Replacing the newline after an EOL comment would move the start of the body block into that comment
+                                emit(block.startOffset, "Expected a single white space before start of function body")
+                            } else {
+                                emit(block.startOffset, "Expected a single white space before start of function body") {
+                                    block
+                                        .firstChildNode
+                                        .prevLeaf
+                                        ?.upsertWhitespaceAfterMe(" ")
+                                }
                             }
                         }
                     }
             }
     }
+
+    private fun ASTNode.isPrecededByEolComment() = prevLeaf?.elementType == EOL_COMMENT
 }
 
 public val FUNCTION_START_OF_BODY_SPACING_RULE_ID: RuleId = FunctionStartOfBodySpacingRule().ruleId

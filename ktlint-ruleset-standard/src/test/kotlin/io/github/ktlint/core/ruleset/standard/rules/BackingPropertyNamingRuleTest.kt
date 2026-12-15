@@ -133,6 +133,7 @@ class BackingPropertyNamingRuleTest {
                 backingPropertyNamingRuleAssertThat(code)
                     .withEditorConfigOverride(CODE_STYLE_PROPERTY to codeStyleValue)
                     .hasLintViolationWithoutAutoCorrect(2, 17, "Backing property is only allowed when the matching property or function is not private")
+                    .doesNotChangeOriginalCode()
             }
 
             @ParameterizedTest(name = "Modifier: {0}")
@@ -268,6 +269,7 @@ class BackingPropertyNamingRuleTest {
                 backingPropertyNamingRuleAssertThat(code)
                     .withEditorConfigOverride(CODE_STYLE_PROPERTY to codeStyleValue)
                     .hasLintViolationWithoutAutoCorrect(2, 17, "Backing property is only allowed when the matching property or function is not private")
+                    .doesNotChangeOriginalCode()
             }
 
             @ParameterizedTest(name = "Modifier: {0}")
@@ -305,6 +307,7 @@ class BackingPropertyNamingRuleTest {
                 @Suppress("ktlint:standard:max-line-length")
                 backingPropertyNamingRuleAssertThat(code)
                     .hasLintViolationWithoutAutoCorrect(2, 17, "Backing property is only allowed when a matching property or function exists")
+                    .doesNotChangeOriginalCode()
             }
         }
     }
@@ -435,6 +438,7 @@ class BackingPropertyNamingRuleTest {
                 backingPropertyNamingRuleAssertThat(code)
                     .withEditorConfigOverride(CODE_STYLE_PROPERTY to codeStyleValue)
                     .hasLintViolationWithoutAutoCorrect(6, 21, "Backing property is only allowed when the matching property or function is not private")
+                    .doesNotChangeOriginalCode()
             }
 
             @ParameterizedTest(name = "Modifier: {0}")
@@ -584,6 +588,7 @@ class BackingPropertyNamingRuleTest {
                 backingPropertyNamingRuleAssertThat(code)
                     .withEditorConfigOverride(CODE_STYLE_PROPERTY to codeStyleValue)
                     .hasLintViolationWithoutAutoCorrect(5, 21, "Backing property is only allowed when the matching property or function is not private")
+                    .doesNotChangeOriginalCode()
             }
 
             @ParameterizedTest(name = "Modifier: {0}")
@@ -625,6 +630,7 @@ class BackingPropertyNamingRuleTest {
                 @Suppress("ktlint:standard:max-line-length")
                 backingPropertyNamingRuleAssertThat(code)
                     .hasLintViolationWithoutAutoCorrect(5, 21, "Backing property is only allowed when a matching property or function exists")
+                    .doesNotChangeOriginalCode()
             }
         }
     }
@@ -755,6 +761,7 @@ class BackingPropertyNamingRuleTest {
                 backingPropertyNamingRuleAssertThat(code)
                     .withEditorConfigOverride(CODE_STYLE_PROPERTY to codeStyleValue)
                     .hasLintViolationWithoutAutoCorrect(6, 13, "Backing property is only allowed when the matching property or function is not private")
+                    .doesNotChangeOriginalCode()
             }
 
             @ParameterizedTest(name = "Modifier: {0}")
@@ -904,6 +911,7 @@ class BackingPropertyNamingRuleTest {
                 backingPropertyNamingRuleAssertThat(code)
                     .withEditorConfigOverride(CODE_STYLE_PROPERTY to codeStyleValue)
                     .hasLintViolationWithoutAutoCorrect(5, 13, "Backing property is only allowed when the matching property or function is not private")
+                    .doesNotChangeOriginalCode()
             }
 
             @ParameterizedTest(name = "Modifier: {0}")
@@ -945,6 +953,7 @@ class BackingPropertyNamingRuleTest {
                 @Suppress("ktlint:standard:max-line-length")
                 backingPropertyNamingRuleAssertThat(code)
                     .hasLintViolationWithoutAutoCorrect(5, 13, "Backing property is only allowed when a matching property or function exists")
+                    .doesNotChangeOriginalCode()
             }
         }
     }
@@ -1012,11 +1021,11 @@ class BackingPropertyNamingRuleTest {
             """.trimIndent()
         @Suppress("ktlint:standard:max-line-length")
         backingPropertyNamingRuleAssertThat(code)
-            .hasLintViolations(
-                LintViolation(3, 17, "Backing property is only allowed when a matching property or function exists", canBeAutoCorrected = false),
-                LintViolation(7, 9, "Backing property not allowed when 'private' modifier is missing", canBeAutoCorrected = false),
-                LintViolation(14, 17, "Backing property is only allowed when the matching property or function is not private", canBeAutoCorrected = false),
-            )
+            .hasLintViolationsWithoutAutoCorrect(
+                LintViolation(3, 17, "Backing property is only allowed when a matching property or function exists"),
+                LintViolation(7, 9, "Backing property not allowed when 'private' modifier is missing"),
+                LintViolation(14, 17, "Backing property is only allowed when the matching property or function is not private"),
+            ).doesNotChangeOriginalCode()
     }
 
     @Test

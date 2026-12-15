@@ -102,6 +102,8 @@ abstract class KotlinCommonPlugin : Plugin<Project> {
         project.tasks.withType<Test>().configureEach {
             if (skipTests == "false") {
                 useJUnitPlatform()
+                // Required for KtLintAssertThatExtension which verifies that every KtLintAssertThat chain ends with a terminal operation
+                systemProperty("junit.jupiter.extensions.autodetection.enabled", "true")
             } else {
                 logger.warn("Skipping tests for task '$name' as system property 'skipTests=$skipTests'")
             }

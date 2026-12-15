@@ -81,6 +81,25 @@ class StringTemplateRuleTest {
     }
 
     @Test
+    fun `Given some redundant curly braces around an identifier containing an underscore`() {
+        val code =
+            $$"""
+            val foo1 = "${foo_bar}.hello"
+            val foo2 = "${_foo}"
+            """.trimIndent()
+        val formattedCode =
+            $$"""
+            val foo1 = "$foo_bar.hello"
+            val foo2 = "$_foo"
+            """.trimIndent()
+        stringTemplateRuleAssertThat(code)
+            .hasLintViolations(
+                LintViolation(1, 14, "Redundant curly braces"),
+                LintViolation(2, 14, "Redundant curly braces"),
+            ).isFormattedAs(formattedCode)
+    }
+
+    @Test
     fun `Given some string template not wrapped in curly braces`() {
         val code =
             $$"""
@@ -366,8 +385,14 @@ class StringTemplateRuleTest {
             const val packageName = "some.package.name"
             val foo = "${packageName}"
             """.trimIndent()
+        val formattedCode =
+            $$"""
+            const val packageName = "some.package.name"
+            val foo = "$packageName"
+            """.trimIndent()
         stringTemplateRuleAssertThat(code)
             .addAdditionalRuleProvider { IndentationRule() }
             .hasLintViolation(2, 13, "Redundant curly braces")
+            .isFormattedAs(formattedCode)
     }
 }

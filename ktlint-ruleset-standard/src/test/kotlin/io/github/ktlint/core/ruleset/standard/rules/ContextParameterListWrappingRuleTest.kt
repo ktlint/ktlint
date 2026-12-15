@@ -238,11 +238,21 @@ class ContextParameterListWrappingRuleTest {
             context(Foooooooooooooooo<Foo, Bar>) fun fooBar()
             context(_: Foooooooooooooooo<Foo, Bar>) fun fooBar()
             """.trimIndent()
+        val formattedCode =
+            """
+            context(Foo) fun foo()
+            context(_: Foo)
+            fun foo()
+
+            context(Foooooooooooooooo<Foo, Bar>) fun fooBar()
+            context(_: Foooooooooooooooo<Foo, Bar>)
+            fun fooBar()
+            """.trimIndent()
         contextParameterListWrappingRuleAssertThat(code)
             // Find violations on the context parameter, but skip the context receivers
             .hasLintViolations(
                 LintViolation(2, 17, "Expected a newline after the context parameter"),
                 LintViolation(5, 41, "Expected a newline after the context parameter"),
-            )
+            ).isFormattedAs(formattedCode)
     }
 }

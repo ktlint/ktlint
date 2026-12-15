@@ -5,7 +5,6 @@ package com.pinterest.ktlint.rule.engine.core.api.editorconfig
 import org.ec4j.core.model.PropertyType
 import org.ec4j.core.model.PropertyType.PropertyValueParser
 import org.ec4j.core.model.PropertyType.PropertyValueParser.EnumValueParser
-import java.util.Locale
 
 /**
  * A [PropertyValueParser] implementation that allows only members of a given [Enum] type. This class is almost identical to the original
@@ -29,12 +28,7 @@ public class SafeEnumValueParser<T : Enum<T>>(
             try {
                 PropertyType.PropertyValue.valid(
                     value,
-                    java.lang.Enum.valueOf(
-                        enumType,
-                        value
-                            .trim()
-                            .lowercase(Locale.getDefault()),
-                    ) as T,
+                    java.lang.Enum.valueOf(enumType, value.trim().lowercase()) as T,
                 )
             } catch (_: IllegalArgumentException) {
                 PropertyType.PropertyValue.invalid(

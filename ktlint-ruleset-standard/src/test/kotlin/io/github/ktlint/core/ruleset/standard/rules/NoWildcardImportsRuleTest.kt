@@ -35,7 +35,7 @@ class NoWildcardImportsRuleTest {
                     LintViolation(4, 1, "Wildcard import"),
                     LintViolation(6, 1, "Wildcard import"),
                     LintViolation(7, 1, "Wildcard import"),
-                )
+                ).doesNotChangeOriginalCode()
         }
 
         @Test
@@ -55,7 +55,7 @@ class NoWildcardImportsRuleTest {
                 .hasLintViolationsWithoutAutoCorrect(
                     LintViolation(2, 1, "Wildcard import"),
                     LintViolation(4, 1, "Wildcard import"),
-                )
+                ).doesNotChangeOriginalCode()
         }
     }
 
@@ -77,7 +77,7 @@ class NoWildcardImportsRuleTest {
                     LintViolation(2, 1, "Wildcard import"),
                     LintViolation(3, 1, "Wildcard import"),
                     LintViolation(4, 1, "Wildcard import"),
-                )
+                ).doesNotChangeOriginalCode()
         }
 
         @Test
@@ -95,7 +95,7 @@ class NoWildcardImportsRuleTest {
                 .hasLintViolationsWithoutAutoCorrect(
                     LintViolation(3, 1, "Wildcard import"),
                     LintViolation(4, 1, "Wildcard import"),
-                )
+                ).doesNotChangeOriginalCode()
         }
 
         @ParameterizedTest(name = "ij_kotlin_packages_to_use_import_on_demand: {0}")
@@ -122,6 +122,7 @@ class NoWildcardImportsRuleTest {
             noWildcardImportsRuleAssertThat(code)
                 .withEditorConfigOverride(IJ_KOTLIN_PACKAGES_TO_USE_IMPORT_ON_DEMAND to commaSeparatedList)
                 .hasLintViolationWithoutAutoCorrect(2, 1, "Wildcard import")
+                .doesNotChangeOriginalCode()
         }
 
         @Test
@@ -136,6 +137,7 @@ class NoWildcardImportsRuleTest {
             noWildcardImportsRuleAssertThat(code)
                 .withEditorConfigOverride(IJ_KOTLIN_PACKAGES_TO_USE_IMPORT_ON_DEMAND to "react.**")
                 .hasLintViolationWithoutAutoCorrect(2, 1, "Wildcard import")
+                .doesNotChangeOriginalCode()
         }
 
         @Test
@@ -148,6 +150,7 @@ class NoWildcardImportsRuleTest {
             noWildcardImportsRuleAssertThat(code)
                 .withEditorConfigOverride(IJ_KOTLIN_PACKAGES_TO_USE_IMPORT_ON_DEMAND to "")
                 .hasLintViolationWithoutAutoCorrect(2, 1, "Wildcard import")
+                .doesNotChangeOriginalCode()
         }
     }
 }

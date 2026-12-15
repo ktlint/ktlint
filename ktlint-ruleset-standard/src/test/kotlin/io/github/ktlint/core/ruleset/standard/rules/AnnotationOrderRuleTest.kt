@@ -444,6 +444,7 @@ class AnnotationOrderRuleTest {
             """.trimIndent()
         annotationOrderRuleAssertThat(code)
             .hasLintViolationWithoutAutoCorrect(1, 1, "Annotation '@Beta' should be sorted after '@Alpha'")
+            .doesNotChangeOriginalCode()
     }
 
     @Test
@@ -506,7 +507,7 @@ class AnnotationOrderRuleTest {
         annotationOrderRuleAssertThat(code)
             .hasLintViolationsWithoutAutoCorrect(
                 LintViolation(1, 1, "Annotation '@Beta' should be sorted after '@Alpha'"),
-            )
+            ).doesNotChangeOriginalCode()
     }
 
     @Test
@@ -938,6 +939,7 @@ class AnnotationOrderRuleTest {
             """.trimIndent()
         annotationOrderRuleAssertThat(code)
             .hasLintViolationWithoutAutoCorrect(2, 1, "Unexpected EOL_COMMENT '// Comment' found before annotation '@Beta'")
+            .doesNotChangeOriginalCode()
     }
 
     @KtlintDocumentationTest
