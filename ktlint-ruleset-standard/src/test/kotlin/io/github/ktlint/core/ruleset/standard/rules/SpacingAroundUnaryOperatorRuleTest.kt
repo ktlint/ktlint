@@ -259,6 +259,8 @@ class SpacingAroundUnaryOperatorRuleTest {
                     $MULTILINE_STRING_QUOTE.trimIndent()
                 }
             """.trimIndent()
+
+        @Suppress("ktlint:standard:max-line-length")
         spacingAroundUnaryOperatorRuleAssertThat(code)
             .hasLintViolation(
                 3,
@@ -289,8 +291,8 @@ class SpacingAroundUnaryOperatorRuleTest {
             """.trimIndent()
         spacingAroundUnaryOperatorRuleAssertThat(code)
             .hasLintViolations(
-                LintViolation(3, 10, "Unexpected spacing in +\\n            ${MULTILINE_STRING_QUOTE}bar$MULTILINE_STRING_QUOTE"),
-                LintViolation(5, 10, "Unexpected spacing in +\\n            \"bar\""),
+                LintViolation(3, 10, """Unexpected spacing in +\n            ${MULTILINE_STRING_QUOTE}bar$MULTILINE_STRING_QUOTE"""),
+                LintViolation(5, 10, """Unexpected spacing in +\n            "bar""""),
             ).isFormattedAs(formattedCode)
     }
 

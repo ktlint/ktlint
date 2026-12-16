@@ -2,6 +2,7 @@ package io.github.ktlint.core.ruleset.standard.rules
 
 import com.intellij.lang.ASTNode
 import io.github.ktlint.core.rule.engine.core.api.ElementType.OPEN_QUOTE
+import io.github.ktlint.core.rule.engine.core.api.ElementType.OPERATION_REFERENCE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.POSTFIX_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.PREFIX_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.STRING_TEMPLATE
@@ -14,6 +15,8 @@ import io.github.ktlint.core.rule.engine.core.api.firstChildLeafOrSelf
 import io.github.ktlint.core.rule.engine.core.api.isPartOfComment
 import io.github.ktlint.core.rule.engine.core.api.isWhiteSpace
 import io.github.ktlint.core.rule.engine.core.api.isWhiteSpaceWithNewline
+import io.github.ktlint.core.rule.engine.core.api.nextCodeSibling
+import io.github.ktlint.core.rule.engine.core.api.parent
 import io.github.ktlint.core.rule.engine.core.api.remove
 import io.github.ktlint.core.ruleset.standard.StandardRule
 
@@ -27,43 +30,46 @@ import io.github.ktlint.core.ruleset.standard.StandardRule
 public class SpacingAroundUnaryOperatorRule : StandardRule("unary-op-spacing") {
     override fun beforeVisitChildNodes(node: ASTNode) {
         if (node.elementType == PREFIX_EXPRESSION || node.elementType == POSTFIX_EXPRESSION) {
-            val children = node.children.toList()
-
-            // ignore: var a = + /* comment */ 1
-            if (children.any { it.isPartOfComment }) {
-                return
-            }
-
-            children
-                .firstOrNull { it.isWhiteSpace }
-                ?.takeUnless { it.isNewlineBeforeMultilineRawStringOperand(node) }
-                ?.let { whiteSpace ->
-                    emit(whiteSpace.startOffset, "Unexpected spacing in ${node.text.replace("\n", "\\n")}") { whiteSpace.remove() }
-                }
+            node.visitUnaryExpression()
         }
     }
 
-    /**
-     * Allow a newline between a prefix operator and a multiline raw string literal operand, as in the kotlinx.html idiom below:
-     * ```
-     * +
-     *     """
-     *     bar
-     *     """.trimIndent()
-     * ```
-     * This is valid code, and it is the layout that the `string-template-indent` rule produces when wrapping the opening quotes of
-     * such a string template. Removing the newline would cause both rules to undo each other's changes.
-     */
-    private fun ASTNode.isNewlineBeforeMultilineRawStringOperand(unaryExpression: ASTNode): Boolean =
-        unaryExpression.elementType == PREFIX_EXPRESSION &&
-            isWhiteSpaceWithNewline &&
-            treeNext
-                ?.firstChildLeafOrSelf
-                ?.takeIf { it.elementType == OPEN_QUOTE && it.text == "\"\"\"" }
-                ?.treeParent
-                ?.takeIf { it.elementType == STRING_TEMPLATE }
-                ?.text
-                ?.contains('\n') == true
+    private fun ASTNode.visitUnaryExpression() {
+        children
+            .takeUnless {
+                // ignore: var a = + /* comment */ 1
+                it.containsComment()
+            }?.firstOrNull { it.isWhiteSpace }
+            ?.takeUnless {
+                /*
+                 * Allow a newline between a prefix operator and a multiline raw string literal operand to avoid conflict with the
+                 * 'string-template-indent' rule:
+                 * ```
+                 * +
+                 *     """
+                 *     bar
+                 *     """.trimIndent()
+                 * ```
+
+                 */
+                it.isWhiteSpaceWithNewline && isPrefixOperationOnMultilineStringTemplate()
+            }?.let { whiteSpace ->
+                emit(whiteSpace.startOffset, "Unexpected spacing in ${text.replace("\n", "\\n")}") { whiteSpace.remove() }
+            }
+    }
+
+    private fun Sequence<ASTNode>.containsComment(): Boolean = any { it.isPartOfComment }
+
+    private fun ASTNode.isPrefixOperationOnMultilineStringTemplate(): Boolean =
+        takeIf { it.elementType == PREFIX_EXPRESSION }
+            ?.findChildByType(OPERATION_REFERENCE)
+            ?.nextCodeSibling
+            ?.firstChildLeafOrSelf
+            ?.takeIf { it.elementType == OPEN_QUOTE }
+            ?.parent
+            ?.takeIf { it.elementType == STRING_TEMPLATE }
+            ?.textContains('\n')
+            ?: false
 }
 
 public val SPACING_AROUND_UNARY_OPERATOR_RULE_ID: RuleId = SpacingAroundUnaryOperatorRule().ruleId
