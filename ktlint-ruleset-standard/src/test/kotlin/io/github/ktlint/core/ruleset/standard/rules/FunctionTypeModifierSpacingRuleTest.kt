@@ -134,12 +134,14 @@ class FunctionTypeModifierSpacingRuleTest {
     }
 
     @Test
-    fun `Given an EOL comment between the modifier list and the function type then do not join the comment and the function type as this leads to a compilation error`() {
+    fun `Issue 3554 - Given an EOL comment between the modifier list and the function type then do not join the comment and the function type as this leads to a compilation error`() {
         val code =
             """
             val foo: suspend // some comment
                 () -> Unit = {}
             """.trimIndent()
-        assertThatRule(code).hasNoLintViolations()
+        assertThatRule(code)
+            .hasLintViolationWithoutAutoCorrect(2, 5, "Expected a single space between the modifier list and the function type")
+            .doesNotChangeOriginalCode()
     }
 }

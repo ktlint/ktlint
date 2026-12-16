@@ -27,11 +27,15 @@ public class FunctionTypeModifierSpacingRule : StandardRule("function-type-modif
             ?.nextCodeSibling
             ?.takeIf { it.elementType == FUNCTION_TYPE }
             ?.takeUnless { it.isPrecededBySingleSpace() }
-            // Replacing the newline after an EOL comment would move the function type into that comment
-            ?.takeUnless { it.prevLeaf?.prevLeaf?.elementType == EOL_COMMENT }
             ?.let { functionTypeNode ->
-                emit(functionTypeNode.startOffset, "Expected a single space between the modifier list and the function type") {
-                    functionTypeNode.upsertWhitespaceBeforeMe(" ")
+                if (functionTypeNode.prevLeaf?.prevLeaf?.elementType == EOL_COMMENT) {
+                    // Replacing the newline after an EOL comment would move the function type into that comment, so it can
+                    // not be autocorrected
+                    emit(functionTypeNode.startOffset, "Expected a single space between the modifier list and the function type")
+                } else {
+                    emit(functionTypeNode.startOffset, "Expected a single space between the modifier list and the function type") {
+                        functionTypeNode.upsertWhitespaceBeforeMe(" ")
+                    }
                 }
             }
     }
