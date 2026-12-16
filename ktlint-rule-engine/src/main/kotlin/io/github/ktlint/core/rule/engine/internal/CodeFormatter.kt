@@ -1,6 +1,6 @@
 package io.github.ktlint.core.rule.engine.internal
 
-import io.github.ktlint.core.logger.api.ktLintLogger
+import io.github.ktlint.core.logger.api.ktlintLogger
 import io.github.ktlint.core.rule.engine.api.Code
 import io.github.ktlint.core.rule.engine.api.KtLintRuleEngine
 import io.github.ktlint.core.rule.engine.api.LintError
@@ -11,7 +11,7 @@ import io.github.ktlint.core.rule.engine.core.api.editorconfig.END_OF_LINE_PROPE
 import org.ec4j.core.model.PropertyType
 import org.jetbrains.kotlin.util.prefixIfNot
 
-private val LOGGER = ktLintLogger {}
+private val LOGGER = ktlintLogger {}
 
 internal class CodeFormatter(
     val ktLintRuleEngine: KtLintRuleEngine,

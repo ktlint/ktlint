@@ -5,7 +5,7 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import io.github.oshai.kotlinlogging.KotlinLoggingConfiguration
 
 /**
- * Default modifier for the KLogger. It can be set via [ktLintLogger] (preferred) or via [setDefaultLoggerModifier]. Make sure to set it on
+ * Default modifier for the KLogger. It can be set via [ktlintLogger] (preferred) or via [setDefaultLoggerModifier]. Make sure to set it on
  * the first Logger that is initialized to ensure that all loggers are modified in the same way.
  */
 private lateinit var defaultLoggerModifier: (KLogger) -> Unit
@@ -64,7 +64,7 @@ public fun KLogger.initKtLintKLogger(): KLogger {
  * 'ch.qos.logback:logback-classic' as it allows the log level to be changed at run time. See the 'ktlint-api-consumer' module for an
  * example that uses 'org.slf4j:slf4j-simple' that is configured via a properties file.
  */
-public fun ktLintLogger(
+public fun ktlintLogger(
     /**
      * Disables the startup message of kotlin-logging `kotlin-logging: initializing... active logger factory: ...`.
      */

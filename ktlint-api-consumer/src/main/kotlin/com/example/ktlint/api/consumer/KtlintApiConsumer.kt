@@ -2,7 +2,7 @@ package com.example.ktlint.api.consumer
 
 import com.example.ktlint.api.consumer.rules.KTLINT_API_CONSUMER_RULE_PROVIDERS
 import io.github.ktlint.core.cli.ruleset.core.api.RuleSetV2Provider
-import io.github.ktlint.core.logger.api.ktLintLogger
+import io.github.ktlint.core.logger.api.ktlintLogger
 import io.github.ktlint.core.rule.engine.api.Code
 import io.github.ktlint.core.rule.engine.api.EditorConfigDefaults
 import io.github.ktlint.core.rule.engine.api.EditorConfigOverride
@@ -24,7 +24,7 @@ import java.util.ServiceConfigurationError
 import java.util.ServiceLoader
 import kotlin.collections.toSet
 
-private val LOGGER = ktLintLogger {}
+private val LOGGER = ktlintLogger {}
 
 /**
  * This API Consumer shows how the [KtLintRuleEngine] can be invoked and how the amount and format of the logging can be configured.

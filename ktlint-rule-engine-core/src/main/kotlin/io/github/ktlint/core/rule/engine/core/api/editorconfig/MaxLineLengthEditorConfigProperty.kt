@@ -1,6 +1,6 @@
 package io.github.ktlint.core.rule.engine.core.api.editorconfig
 
-import io.github.ktlint.core.logger.api.ktLintLogger
+import io.github.ktlint.core.logger.api.ktlintLogger
 import org.ec4j.core.model.PropertyType
 
 private const val MAX_LINE_LENGTH_PROPERTY_ANDROID_STUDIO_CODE_STYLE = 100 // https://developer.android.com/kotlin/style-guide#line_wrapping
@@ -12,7 +12,7 @@ private const val MAX_LINE_LENGTH_PROPERTY_OFF_EDITOR_CONFIG = "off"
  */
 public const val MAX_LINE_LENGTH_PROPERTY_OFF: Int = Int.MAX_VALUE
 
-private val LOGGER = ktLintLogger {}
+private val LOGGER = ktlintLogger {}
 private var isInvalidValueLoggedBefore = false
 
 public val MAX_LINE_LENGTH_PROPERTY: EditorConfigProperty<Int> =

@@ -1,6 +1,6 @@
 package io.github.ktlint.core.cli.internal
 
-import io.github.ktlint.core.logger.api.ktLintLogger
+import io.github.ktlint.core.logger.api.ktlintLogger
 import io.github.ktlint.core.test.KtlintTestFileSystem
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.AfterEach
@@ -14,7 +14,7 @@ import org.junit.jupiter.params.provider.ValueSource
 import java.nio.file.Path
 import kotlin.io.path.absolutePathString
 
-private val LOGGER = ktLintLogger {}
+private val LOGGER = ktlintLogger {}
 
 /**
  * Tests for [fileSequence] method.

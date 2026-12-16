@@ -1,6 +1,6 @@
 package io.github.ktlint.core.rule.engine.internal
 
-import io.github.ktlint.core.logger.api.ktLintLogger
+import io.github.ktlint.core.logger.api.ktlintLogger
 import io.github.ktlint.core.rule.engine.api.EditorConfigDefaults
 import io.github.ktlint.core.rule.engine.api.EditorConfigDefaults.Companion.EMPTY_EDITOR_CONFIG_DEFAULTS
 import io.github.ktlint.core.rule.engine.api.EditorConfigOverride
@@ -30,7 +30,7 @@ import java.nio.file.FileSystem
 import java.nio.file.FileSystems
 import java.nio.file.Path
 
-private val LOGGER = ktLintLogger {}
+private val LOGGER = ktlintLogger {}
 
 /**
  * Loader for `.editorconfig` properties for files on [fileSystem].

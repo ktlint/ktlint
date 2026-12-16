@@ -1,6 +1,6 @@
 package io.github.ktlint.core.cli.internal
 
-import io.github.ktlint.core.logger.api.ktLintLogger
+import io.github.ktlint.core.logger.api.ktlintLogger
 import org.jetbrains.kotlin.util.prefixIfNot
 import java.io.File
 import java.nio.file.FileSystem
@@ -20,7 +20,7 @@ import kotlin.io.path.pathString
 import kotlin.io.path.relativeToOrSelf
 import kotlin.system.measureTimeMillis
 
-private val LOGGER = ktLintLogger {}
+private val LOGGER = ktlintLogger {}
 
 private val ROOT_DIR_PATH: Path = Paths.get("").toAbsolutePath()
 

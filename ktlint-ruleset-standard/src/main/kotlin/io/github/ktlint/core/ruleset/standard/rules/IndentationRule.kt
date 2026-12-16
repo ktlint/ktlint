@@ -2,7 +2,7 @@ package io.github.ktlint.core.ruleset.standard.rules
 
 import com.intellij.lang.ASTNode
 import com.intellij.psi.impl.source.tree.LeafPsiElement
-import io.github.ktlint.core.logger.api.ktLintLogger
+import io.github.ktlint.core.logger.api.ktlintLogger
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ANNOTATED_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ANNOTATION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ANNOTATION_ENTRY
@@ -130,7 +130,7 @@ import org.jetbrains.kotlin.psi.psiUtil.siblings
 import java.util.Deque
 import java.util.LinkedList
 
-private val LOGGER = ktLintLogger {}
+private val LOGGER = ktlintLogger {}
 private const val RAW_STRING_LITERAL_QUOTES = "\"\"\""
 
 @SinceKtlint("0.1", STABLE)

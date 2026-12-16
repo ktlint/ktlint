@@ -1,6 +1,6 @@
 package io.github.ktlint.core.rule.engine.internal.rulefilter
 
-import io.github.ktlint.core.logger.api.ktLintLogger
+import io.github.ktlint.core.logger.api.ktlintLogger
 import io.github.ktlint.core.rule.engine.api.KtLintRuleEngine
 import io.github.ktlint.core.rule.engine.core.api.RuleV2
 import io.github.ktlint.core.rule.engine.core.api.RuleV2Provider
@@ -16,7 +16,7 @@ import io.github.ktlint.core.rule.engine.core.api.editorconfig.ktLintRuleExecuti
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.ktLintRuleSetExecutionPropertyName
 import io.github.ktlint.core.rule.engine.internal.rules.KTLINT_SUPPRESSION_RULE_ID
 
-private val LOGGER = ktLintLogger {}
+private val LOGGER = ktlintLogger {}
 
 /**
  * Filters the [RuleV2Provider]s defined in the [KtLintRuleEngine] for [RuleV2]s which are enabled for the given [EditorConfig].

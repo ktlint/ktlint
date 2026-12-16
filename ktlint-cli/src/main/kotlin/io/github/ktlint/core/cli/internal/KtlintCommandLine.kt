@@ -22,7 +22,7 @@ import io.github.ktlint.core.cli.reporter.baseline.BaselineErrorHandling
 import io.github.ktlint.core.cli.reporter.baseline.loadBaseline
 import io.github.ktlint.core.cli.reporter.core.api.ReporterV2
 import io.github.ktlint.core.cli.reporter.plain.Color
-import io.github.ktlint.core.logger.api.ktLintLogger
+import io.github.ktlint.core.logger.api.ktlintLogger
 import io.github.ktlint.core.rule.engine.api.Code
 import io.github.ktlint.core.rule.engine.api.EditorConfigDefaults
 import io.github.ktlint.core.rule.engine.api.EditorConfigOverride
@@ -329,7 +329,7 @@ internal class KtlintCommandLine : CliktCommand(name = "ktlint") {
     }
 
     private fun configureLogger() =
-        ktLintLogger(
+        ktlintLogger(
             loggerModifier = { logger -> logger.level = minLogLevel },
         ) {}
 

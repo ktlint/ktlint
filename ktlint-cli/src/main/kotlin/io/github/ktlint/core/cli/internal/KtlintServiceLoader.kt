@@ -2,13 +2,13 @@ package io.github.ktlint.core.cli.internal
 
 import io.github.ktlint.core.cli.internal.CustomJarProviderCheck.ERROR_WHEN_REQUIRED_PROVIDER_IS_MISSING
 import io.github.ktlint.core.cli.internal.CustomJarProviderCheck.WARN_WHEN_DEPRECATED_PROVIDER_IS_FOUND
-import io.github.ktlint.core.logger.api.ktLintLogger
+import io.github.ktlint.core.logger.api.ktlintLogger
 import java.net.URL
 import java.net.URLClassLoader
 import java.util.ServiceConfigurationError
 import java.util.ServiceLoader
 
-private val LOGGER = ktLintLogger {}
+private val LOGGER = ktlintLogger {}
 
 private const val KTLINT_JAR = "ktlint"
 

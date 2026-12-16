@@ -6,13 +6,13 @@ import io.github.ktlint.core.cli.reporter.baseline.Baseline
 import io.github.ktlint.core.cli.reporter.core.api.KtlintCliError
 import io.github.ktlint.core.cli.reporter.core.api.ReporterProviderV2
 import io.github.ktlint.core.cli.reporter.core.api.ReporterV2
-import io.github.ktlint.core.logger.api.ktLintLogger
+import io.github.ktlint.core.logger.api.ktlintLogger
 import java.io.File
 import java.io.IOException
 import java.io.PrintStream
 import java.net.URLDecoder
 
-private val LOGGER = ktLintLogger {}
+private val LOGGER = ktlintLogger {}
 
 internal class ReporterAggregator(
     private val baseline: Baseline,

@@ -1,7 +1,7 @@
 package io.github.ktlint.core.test
 
 import dev.drewhamilton.poko.Poko
-import io.github.ktlint.core.logger.api.ktLintLogger
+import io.github.ktlint.core.logger.api.ktlintLogger
 import io.github.ktlint.core.rule.engine.api.Code
 import io.github.ktlint.core.rule.engine.api.EditorConfigOverride
 import io.github.ktlint.core.rule.engine.api.EditorConfigOverride.Companion.EMPTY_EDITOR_CONFIG_OVERRIDE
@@ -33,7 +33,7 @@ private const val KTLINT_UNIT_TEST_TRACE = "KTLINT_UNIT_TEST_TRACE" // Keep valu
 
 @Suppress("unused")
 private val LOGGER =
-    ktLintLogger(
+    ktlintLogger(
         loggerModifier = { logger ->
             if (!logger.isTraceEnabled() || !logger.isDebugEnabled()) {
                 logger.info {
