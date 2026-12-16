@@ -1,7 +1,6 @@
 package io.github.ktlint.core.rule.engine.internal
 
-import io.github.ktlint.core.logger.api.initKtLintKLogger
-import io.github.oshai.kotlinlogging.KotlinLogging
+import io.github.ktlint.core.logger.api.ktLintKLogger
 import org.ec4j.core.Resource
 import org.ec4j.core.ResourcePropertiesService
 import java.nio.charset.StandardCharsets
@@ -17,7 +16,7 @@ import kotlin.io.path.isDirectory
 import kotlin.io.path.name
 import kotlin.system.measureTimeMillis
 
-private val LOGGER = KotlinLogging.logger {}.initKtLintKLogger()
+private val LOGGER = ktLintKLogger {}
 
 internal class EditorConfigFinder(
     private val editorConfigLoaderEc4j: EditorConfigLoaderEc4j,

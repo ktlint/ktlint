@@ -1,7 +1,7 @@
 package io.github.ktlint.core.ruleset.standard.rules
 
 import com.intellij.lang.ASTNode
-import io.github.ktlint.core.logger.api.initKtLintKLogger
+import io.github.ktlint.core.logger.api.ktLintKLogger
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ARROW
 import io.github.ktlint.core.rule.engine.core.api.ElementType.BLOCK
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ELSE
@@ -48,10 +48,9 @@ import io.github.ktlint.core.rule.engine.core.api.prevSibling
 import io.github.ktlint.core.rule.engine.core.api.upsertWhitespaceAfterMe
 import io.github.ktlint.core.rule.engine.core.api.upsertWhitespaceBeforeMe
 import io.github.ktlint.core.ruleset.standard.StandardRule
-import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jetbrains.kotlin.psi.psiUtil.siblings
 
-private val LOGGER = KotlinLogging.logger {}.initKtLintKLogger()
+private val LOGGER = ktLintKLogger {}
 
 /**
  * [Kotlin lang documentation](https://kotlinlang.org/docs/coding-conventions.html#lambdas):

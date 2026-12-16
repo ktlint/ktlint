@@ -1,6 +1,8 @@
 package io.github.ktlint.core.logger.api
 
 import io.github.oshai.kotlinlogging.KLogger
+import io.github.oshai.kotlinlogging.KotlinLogging
+import io.github.oshai.kotlinlogging.KotlinLoggingConfiguration
 
 /**
  * Default modifier for the KLogger. It can be set only once via [setDefaultLoggerModifier] but it should be set before the first invocation
@@ -40,4 +42,18 @@ public fun KLogger.initKtLintKLogger(): KLogger {
     }
 
     return apply { defaultLoggerModifier?.invoke(this) }
+}
+
+/**
+ * Creates a logger for the file in which [func] is defined, and initializes it with the [defaultLoggerModifier]. Use it as follows:
+ * ```
+ * private val LOGGER = ktLintKLogger {}
+ * ```
+ * Unlike `KotlinLogging.logger {}.initKtLintKLogger()`, the startup message of kotlin-logging (`kotlin-logging: initializing... active
+ * logger factory: ...`) is disabled before kotlin-logging is initialized. Otherwise, that message is printed to the console of each API
+ * Consumer, like a Gradle plugin, in which the ktlint loggers are the first to be initialized.
+ */
+public fun ktLintKLogger(func: () -> Unit): KLogger {
+    KotlinLoggingConfiguration.logStartupMessage = false
+    return KotlinLogging.logger(func).initKtLintKLogger()
 }

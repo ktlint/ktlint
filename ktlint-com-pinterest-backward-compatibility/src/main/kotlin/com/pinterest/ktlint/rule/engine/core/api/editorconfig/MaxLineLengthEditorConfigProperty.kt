@@ -2,8 +2,7 @@
 
 package com.pinterest.ktlint.rule.engine.core.api.editorconfig
 
-import io.github.ktlint.core.logger.api.initKtLintKLogger
-import io.github.oshai.kotlinlogging.KotlinLogging
+import io.github.ktlint.core.logger.api.ktLintKLogger
 import org.ec4j.core.model.PropertyType
 
 private const val MAX_LINE_LENGTH_PROPERTY_ANDROID_STUDIO_CODE_STYLE = 100
@@ -13,7 +12,7 @@ private const val MAX_LINE_LENGTH_PROPERTY_OFF_EDITOR_CONFIG = "off"
 @Deprecated(message = "Provides backwards compatibility of custom ruleset JARs created for Ktlint 1.x. Don't use for RuleV2")
 public const val MAX_LINE_LENGTH_PROPERTY_OFF: Int = Int.MAX_VALUE
 
-private val LOGGER = KotlinLogging.logger {}.initKtLintKLogger()
+private val LOGGER = ktLintKLogger {}
 private var isInvalidValueLoggedBefore = false
 
 @Deprecated(message = "Provides backwards compatibility of custom ruleset JARs created for Ktlint 1.x. Don't use for RuleV2")

@@ -5,8 +5,7 @@ import io.github.ktlint.core.cli.reporter.baseline.Baseline.Status.NOT_FOUND
 import io.github.ktlint.core.cli.reporter.baseline.Baseline.Status.VALID
 import io.github.ktlint.core.cli.reporter.core.api.KtlintCliError
 import io.github.ktlint.core.cli.reporter.core.api.KtlintCliError.Status.BASELINE_IGNORED
-import io.github.ktlint.core.logger.api.initKtLintKLogger
-import io.github.oshai.kotlinlogging.KotlinLogging
+import io.github.ktlint.core.logger.api.ktLintKLogger
 import org.w3c.dom.Element
 import org.xml.sax.SAXException
 import java.io.IOException
@@ -16,7 +15,7 @@ import javax.xml.XMLConstants
 import javax.xml.parsers.DocumentBuilderFactory
 import javax.xml.parsers.ParserConfigurationException
 
-private val LOGGER = KotlinLogging.logger {}.initKtLintKLogger()
+private val LOGGER = ktLintKLogger {}
 
 /**
  * Baseline of lint errors to be ignored in subsequent calls to ktlint.
