@@ -1,13 +1,7 @@
 package io.github.ktlint.core.cli.internal
 
-import ch.qos.logback.classic.Level
-import ch.qos.logback.classic.Logger
-import io.github.ktlint.core.logger.api.initKtLintKLogger
-import io.github.ktlint.core.logger.api.setDefaultLoggerModifier
+import io.github.ktlint.core.logger.api.ktLintLogger
 import io.github.ktlint.core.test.KtlintTestFileSystem
-import io.github.oshai.kotlinlogging.DelegatingKLogger
-import io.github.oshai.kotlinlogging.KLogger
-import io.github.oshai.kotlinlogging.KotlinLogging
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
@@ -20,22 +14,7 @@ import org.junit.jupiter.params.provider.ValueSource
 import java.nio.file.Path
 import kotlin.io.path.absolutePathString
 
-private val LOGGER =
-    KotlinLogging
-        .logger {}
-        .setDefaultLoggerModifier { it.level = Level.TRACE }
-        .initKtLintKLogger()
-
-private var KLogger.level: Level?
-    get() = underlyingLogger()?.level
-    set(value) {
-        underlyingLogger()?.level = value
-    }
-
-private fun KLogger.underlyingLogger(): Logger? =
-    @Suppress("UNCHECKED_CAST")
-    (this as? DelegatingKLogger<Logger>)
-        ?.underlyingLogger
+private val LOGGER = ktLintLogger {}
 
 /**
  * Tests for [fileSequence] method.

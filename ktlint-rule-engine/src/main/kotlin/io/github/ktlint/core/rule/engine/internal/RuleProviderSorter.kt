@@ -1,6 +1,6 @@
 package io.github.ktlint.core.rule.engine.internal
 
-import io.github.ktlint.core.logger.api.ktLintKLogger
+import io.github.ktlint.core.logger.api.ktLintLogger
 import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.RuleSetId
 import io.github.ktlint.core.rule.engine.core.api.RuleV2
@@ -8,7 +8,7 @@ import io.github.ktlint.core.rule.engine.core.api.RuleV2Provider
 import io.github.ktlint.core.rule.engine.internal.rules.InternalRule
 import io.github.ktlint.core.rule.engine.internal.rules.KTLINT_SUPPRESSION_RULE_ID
 
-private val LOGGER = ktLintKLogger {}
+private val LOGGER = ktLintLogger {}
 
 /**
  * Sorts the [RuleV2Provider]s alphabetically on rule id. Standard rules of Ktlint are executed before custom rules.

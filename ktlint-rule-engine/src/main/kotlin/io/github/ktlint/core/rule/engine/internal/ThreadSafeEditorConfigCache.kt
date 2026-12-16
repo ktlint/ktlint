@@ -1,6 +1,6 @@
 package io.github.ktlint.core.rule.engine.internal
 
-import io.github.ktlint.core.logger.api.ktLintKLogger
+import io.github.ktlint.core.logger.api.ktLintLogger
 import org.ec4j.core.Cache
 import org.ec4j.core.EditorConfigLoader
 import org.ec4j.core.Resource
@@ -10,7 +10,7 @@ import java.util.concurrent.locks.ReentrantReadWriteLock
 import kotlin.concurrent.read
 import kotlin.concurrent.write
 
-private val LOGGER = ktLintKLogger {}
+private val LOGGER = ktLintLogger {}
 
 /**
  * In-memory [Cache] implementation that could be safely accessed from any [Thread].

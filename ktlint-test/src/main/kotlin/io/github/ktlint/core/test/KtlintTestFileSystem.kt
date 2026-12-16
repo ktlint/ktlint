@@ -2,14 +2,14 @@ package io.github.ktlint.core.test
 
 import com.google.common.jimfs.Configuration
 import com.google.common.jimfs.Jimfs
-import io.github.ktlint.core.logger.api.ktLintKLogger
+import io.github.ktlint.core.logger.api.ktLintLogger
 import org.jetbrains.kotlin.util.suffixIfNot
 import java.nio.file.FileSystem
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.io.path.pathString
 
-private val LOGGER = ktLintKLogger {}
+private val LOGGER = ktLintLogger {}
 
 /**
  * Creates a file system based on [Jimfs] with helper methods to create and resolve files

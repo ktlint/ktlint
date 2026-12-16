@@ -1,13 +1,13 @@
 package io.github.ktlint.core.rule.engine.core.api.editorconfig
 
 import dev.drewhamilton.poko.Poko
-import io.github.ktlint.core.logger.api.ktLintKLogger
+import io.github.ktlint.core.logger.api.ktLintLogger
 import io.github.ktlint.core.rule.engine.core.api.RuleV2
 import org.ec4j.core.model.Property
 import org.ec4j.core.model.PropertyType
 import org.ec4j.core.model.PropertyType.PropertyValue
 
-private val LOGGER = ktLintKLogger {}
+private val LOGGER = ktLintLogger {}
 
 /**
  * Loaded [Property]s from `.editorconfig` files.

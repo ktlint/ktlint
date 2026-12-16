@@ -2,7 +2,7 @@ package com.example.ktlint.api.consumer
 
 import com.example.ktlint.api.consumer.rules.KTLINT_API_CONSUMER_RULE_PROVIDERS
 import io.github.ktlint.core.cli.ruleset.core.api.RuleSetV2Provider
-import io.github.ktlint.core.logger.api.initKtLintKLogger
+import io.github.ktlint.core.logger.api.ktLintLogger
 import io.github.ktlint.core.rule.engine.api.Code
 import io.github.ktlint.core.rule.engine.api.EditorConfigDefaults
 import io.github.ktlint.core.rule.engine.api.EditorConfigOverride
@@ -16,7 +16,6 @@ import io.github.ktlint.core.rule.engine.core.api.editorconfig.INDENT_SIZE_PROPE
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.INDENT_STYLE_PROPERTY
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.RuleExecution
 import io.github.ktlint.core.rule.engine.core.api.propertyTypes
-import io.github.oshai.kotlinlogging.KotlinLogging
 import java.io.File
 import java.net.URL
 import java.net.URLClassLoader
@@ -25,7 +24,7 @@ import java.util.ServiceConfigurationError
 import java.util.ServiceLoader
 import kotlin.collections.toSet
 
-private val LOGGER = KotlinLogging.logger {}.initKtLintKLogger()
+private val LOGGER = ktLintLogger {}
 
 /**
  * This API Consumer shows how the [KtLintRuleEngine] can be invoked and how the amount and format of the logging can be configured.
