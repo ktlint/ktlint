@@ -1,7 +1,7 @@
 public final class io/github/ktlint/core/logger/api/KtLintKLoggerInitializerKt {
 	public static final fun initKtLintKLogger (Lio/github/oshai/kotlinlogging/KLogger;)Lio/github/oshai/kotlinlogging/KLogger;
-	public static final fun ktLintLogger (Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;)Lio/github/oshai/kotlinlogging/KLogger;
-	public static synthetic fun ktLintLogger$default (Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)Lio/github/oshai/kotlinlogging/KLogger;
+	public static final fun ktlintLogger (Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;)Lio/github/oshai/kotlinlogging/KLogger;
+	public static synthetic fun ktlintLogger$default (Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)Lio/github/oshai/kotlinlogging/KLogger;
 	public static final fun setDefaultLoggerModifier (Lio/github/oshai/kotlinlogging/KLogger;Lkotlin/jvm/functions/Function1;)Lio/github/oshai/kotlinlogging/KLogger;
 }
 
