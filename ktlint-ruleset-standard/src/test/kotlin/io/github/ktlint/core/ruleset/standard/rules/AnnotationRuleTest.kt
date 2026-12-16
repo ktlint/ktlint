@@ -8,6 +8,8 @@ import io.github.ktlint.core.test.KtLintAssertThat.Companion.assertThatRule
 import io.github.ktlint.core.test.LintViolation
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 
 class AnnotationRuleTest {
     private val annotationRuleAssertThat = assertThatRule { AnnotationRule() }
@@ -1109,6 +1111,42 @@ class AnnotationRuleTest {
             """.trimIndent()
         annotationRuleAssertThat(code)
             .withEditorConfigOverride(ANNOTATIONS_WITH_PARAMETERS_NOT_TO_BE_WRAPPED_PROPERTY to "Annotation1, Annotation2")
+            .hasLintViolation(4, 31, "Expected newline after last annotation")
+            .isFormattedAs(formattedCode)
+    }
+
+    @ParameterizedTest(name = "ktlint_annotations_with_parameters_not_to_be_wrapped: {0}")
+    @ValueSource(
+        strings = [
+            "Annotation1,Annotation2",
+            "Annotation1, Annotation2",
+            " Annotation1 , Annotation2 ",
+            "Annotation1,,Annotation2,",
+            "Annotation1, ,Annotation2",
+        ],
+    )
+    fun `Given a list of annotations not to be wrapped with redundant whitespace or empty entries then all annotations in the list are ignored`(
+        commaSeparatedList: String,
+    ) {
+        val code =
+            """
+            val list: List<
+                @Annotation1(name = "foo") Foo,
+                @Annotation2(name = "bar") Bar,
+                @Annotation3(name = "baz") Baz,
+            >
+            """.trimIndent()
+        val formattedCode =
+            """
+            val list: List<
+                @Annotation1(name = "foo") Foo,
+                @Annotation2(name = "bar") Bar,
+                @Annotation3(name = "baz")
+                Baz,
+            >
+            """.trimIndent()
+        annotationRuleAssertThat(code)
+            .withEditorConfigOverride(ANNOTATIONS_WITH_PARAMETERS_NOT_TO_BE_WRAPPED_PROPERTY to commaSeparatedList)
             .hasLintViolation(4, 31, "Expected newline after last annotation")
             .isFormattedAs(formattedCode)
     }

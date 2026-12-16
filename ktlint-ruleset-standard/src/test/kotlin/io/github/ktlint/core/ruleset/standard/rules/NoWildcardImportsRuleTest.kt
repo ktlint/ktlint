@@ -105,10 +105,12 @@ class NoWildcardImportsRuleTest {
                 "react.*, react.dom.*",
                 " react.*,react.dom.*",
                 "react.*,react.dom.* ",
+                "react.*,,react.dom.*,",
+                "react.*, ,react.dom.*",
             ],
         )
         fun `Given that the property is set to some packages exclusive subpackages then wildcard imports for those directories are not detected`(
-            editorConfigSetting: String,
+            commaSeparatedList: String,
         ) {
             val code =
                 """
@@ -118,7 +120,7 @@ class NoWildcardImportsRuleTest {
                 import react.dom.*
                 """.trimIndent()
             noWildcardImportsRuleAssertThat(code)
-                .withEditorConfigOverride(IJ_KOTLIN_PACKAGES_TO_USE_IMPORT_ON_DEMAND to editorConfigSetting)
+                .withEditorConfigOverride(IJ_KOTLIN_PACKAGES_TO_USE_IMPORT_ON_DEMAND to commaSeparatedList)
                 .hasLintViolationWithoutAutoCorrect(2, 1, "Wildcard import")
                 .doesNotChangeOriginalCode()
         }

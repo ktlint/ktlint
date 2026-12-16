@@ -3,6 +3,8 @@ package io.github.ktlint.core.rule.engine.core.api.editorconfig
 import org.assertj.core.api.Assertions.assertThat
 import org.ec4j.core.model.PropertyType
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 
 class CommaSeparatedListValueParserTest {
     private val propertyType =
@@ -26,16 +28,24 @@ class CommaSeparatedListValueParserTest {
         assertThat(actual.parsed).containsExactlyInAnyOrder(SOME_VALUE_1)
     }
 
-    @Test
-    fun `Given a comma separated list property with a multiple values`() {
-        val actual = propertyType.parse("$SOME_VALUE_1,$SOME_VALUE_2")
-
-        assertThat(actual.parsed).containsExactlyInAnyOrder(SOME_VALUE_1, SOME_VALUE_2)
-    }
-
-    @Test
-    fun `Given a comma separated list property with a multiple values and redundant space before or after value`() {
-        val actual = propertyType.parse(" $SOME_VALUE_1 , $SOME_VALUE_2 ")
+    @ParameterizedTest
+    @ValueSource(
+        strings = [
+            "$SOME_VALUE_1,$SOME_VALUE_2",
+            " $SOME_VALUE_1,$SOME_VALUE_2",
+            "$SOME_VALUE_1 ,$SOME_VALUE_2",
+            "$SOME_VALUE_1, $SOME_VALUE_2",
+            "$SOME_VALUE_1,$SOME_VALUE_2 ",
+            ",$SOME_VALUE_1,$SOME_VALUE_2",
+            " ,$SOME_VALUE_1,$SOME_VALUE_2",
+            "$SOME_VALUE_1,,$SOME_VALUE_2",
+            "$SOME_VALUE_1, ,$SOME_VALUE_2,",
+            "$SOME_VALUE_1,$SOME_VALUE_2,",
+            "$SOME_VALUE_1,$SOME_VALUE_2, ",
+        ],
+    )
+    fun `Given a comma separated list property with a multiple values`(commaSeparatedList: String) {
+        val actual = propertyType.parse(commaSeparatedList)
 
         assertThat(actual.parsed).containsExactlyInAnyOrder(SOME_VALUE_1, SOME_VALUE_2)
     }
