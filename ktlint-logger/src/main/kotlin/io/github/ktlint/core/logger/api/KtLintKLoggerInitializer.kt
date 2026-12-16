@@ -5,15 +5,10 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import io.github.oshai.kotlinlogging.KotlinLoggingConfiguration
 
 /**
- * Default modifier for the KLogger. It can be set only once via [setDefaultLoggerModifier] but it should be set before the first invocation
- * of [initKtLintKLogger].
+ * Default modifier for the KLogger. It can be set via [ktLintLogger] (preferred) or via [setDefaultLoggerModifier]. Make sure to set it on
+ * the first Logger that is initialized to ensure that all loggers are modified in the same way.
  */
-@Deprecated(
-    "Kept for backward compatibility with functions setDefaultLoggerModifier and initKtLintKLogger. Use newDefaultLoggerModifier instead.",
-)
-private var defaultLoggerModifier: ((KLogger) -> Unit)? = null
-
-private lateinit var newDefaultLoggerModifier: (KLogger) -> Unit
+private lateinit var defaultLoggerModifier: (KLogger) -> Unit
 
 /**
  * Set the [defaultLoggerModifier]. Note that it can only be set once. It should be set before the first invocation to [initKtLintKLogger].
@@ -23,7 +18,7 @@ private lateinit var newDefaultLoggerModifier: (KLogger) -> Unit
  */
 @Deprecated("Initialize the logger as 'ktlintLogger { /* modifications */ }'")
 public fun KLogger.setDefaultLoggerModifier(loggerModifier: (KLogger) -> Unit): KLogger {
-    if (defaultLoggerModifier != null) {
+    if (::defaultLoggerModifier.isInitialized) {
         warn {
             """
             The defaultLoggerModifier has been set before and might already have been applied when initializing
@@ -45,13 +40,13 @@ public fun KLogger.setDefaultLoggerModifier(loggerModifier: (KLogger) -> Unit): 
     level = DeprecationLevel.WARNING,
 )
 public fun KLogger.initKtLintKLogger(): KLogger {
-    if (defaultLoggerModifier == null) {
+    if (!::defaultLoggerModifier.isInitialized) {
         // Initialize the defaultLoggerModifier on the first invocation of initKtlintLogger when it is not yet set.
         // In this way it can be ensured that all loggers are initialized with the exact same logger modifier.
         defaultLoggerModifier = { _ -> }
     }
 
-    return apply { defaultLoggerModifier?.invoke(this) }
+    return apply { defaultLoggerModifier.invoke(this) }
 }
 
 /**
@@ -80,7 +75,7 @@ public fun ktLintLogger(
         .logger(loggerNameReference)
         .apply {
             if (loggerModifier != null) {
-                if (::newDefaultLoggerModifier.isInitialized && loggerModifier != newDefaultLoggerModifier) {
+                if (::defaultLoggerModifier.isInitialized && loggerModifier != defaultLoggerModifier) {
                     warn {
                         """
                         The loggerModifier has been set before for another Logger. All loggers which will be initialized from this moment
@@ -91,10 +86,10 @@ public fun ktLintLogger(
                     }
                 }
                 // Current and future loggers will be initialized with this loggerModifier until it is changed again
-                newDefaultLoggerModifier = loggerModifier
+                defaultLoggerModifier = loggerModifier
             }
-            if (::newDefaultLoggerModifier.isInitialized) {
-                newDefaultLoggerModifier.invoke(this)
+            if (::defaultLoggerModifier.isInitialized) {
+                defaultLoggerModifier.invoke(this)
             }
         }
 }
