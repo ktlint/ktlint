@@ -11,12 +11,15 @@ import io.github.oshai.kotlinlogging.KotlinLoggingConfiguration
 private lateinit var defaultLoggerModifier: (KLogger) -> Unit
 
 /**
- * Set the [defaultLoggerModifier]. Note that it can only be set once. It should be set before the first invocation to [initKtLintKLogger].
- * Also note that it depends on the actual logging framework what capabilities can be set at runtime. The Ktlint CLI uses
- * 'ch.qos.logback:logback-classic' as it allows the log level to be changed at run time. See the 'ktlint-api-consumer' module for an
- * example that uses 'org.slf4j:slf4j-simple' that is configured via a properties file.
+ * This function is deprecated. Prefer to pass a "loggerModifier" in the initialization of the ktlintLogger:
+ * ```
+ * val LOGGER =
+ *    ktlintLogger(
+ *        loggerModifier = { logger -> ... },
+ *    ) {}
+ * ```
  */
-@Deprecated("Initialize the logger as 'ktlintLogger { /* modifications */ }'")
+@Deprecated("Initialize the logger as 'ktlintLogger(loggerModifier = { ... }) {}'")
 public fun KLogger.setDefaultLoggerModifier(loggerModifier: (KLogger) -> Unit): KLogger {
     if (::defaultLoggerModifier.isInitialized) {
         warn {
@@ -33,10 +36,13 @@ public fun KLogger.setDefaultLoggerModifier(loggerModifier: (KLogger) -> Unit): 
 }
 
 /**
- * Initializes the logger with the [defaultLoggerModifier].
+ * This function is deprecated. Prefer to initialize with ktlintLogger:
+ * ```
+ * val LOGGER = ktlintLogger {}
+ * ```
  */
 @Deprecated(
-    message = "Replace 'KotlinLogging.logger {}.initKtLintKLogger()' with 'ktlintLogger()'",
+    message = "Replace 'KotlinLogging.logger {}.initKtLintKLogger()' with 'ktlintLogger {}'",
     level = DeprecationLevel.WARNING,
 )
 public fun KLogger.initKtLintKLogger(): KLogger {
@@ -52,8 +58,11 @@ public fun KLogger.initKtLintKLogger(): KLogger {
 /**
  * Creates a logger for the file in which it is defined. Preferred usage:
  * ```
- * private val LOGGER = ktlintLogger { }
+ * private val LOGGER = ktlintLogger {}
  * ```
+ * Note that it depends on the actual logging framework what capabilities can be set at runtime. For example: Ktlint CLI uses
+ * 'ch.qos.logback:logback-classic' as it allows the log level to be changed at run time. See the 'ktlint-api-consumer' module for an
+ * example that uses 'org.slf4j:slf4j-simple' that is configured via a properties file.
  */
 public fun ktLintLogger(
     /**
