@@ -218,20 +218,32 @@ public class FunctionLiteralRule :
 
     private fun ASTNode.wrapFirstParameterToNewline() =
         if (isFunctionLiteralLambdaWithNonEmptyValueParameterList() && hasNoMaxLineLengthSuppression()) {
-            // Disallow when max line is exceeded:
-            //    val foo = someCallExpression { someLongParameterName ->
-            //        bar()
-            //    }
-            val stopAtLeaf =
-                children
-                    .first { it.elementType == VALUE_PARAMETER }
-                    .lastChildLeafOrSelf
-                    .nextLeaf { !it.isWhiteSpaceWithoutNewline && !it.isPartOfComment }
-            leavesOnLine
-                .dropTrailingEolComment()
-                .takeWhile { it.prevLeaf != stopAtLeaf }
-                .lineLength
-                .let { it > maxLineLength }
+            if (prevLeaf.isWhiteSpaceWithNewline) {
+                // Keep the parameter wrapped when it would exceed the max line length after joining it with the opening brace. Otherwise,
+                // it is joined in one format run, and wrapped again in the next:
+                //    val foo =
+                //        someCallExpression {
+                //            someLongParameterName
+                //            ->
+                //            bar()
+                //        }
+                doesNotFitOnSameLineAsStartOfFunctionLiteral()
+            } else {
+                // Disallow when max line is exceeded:
+                //    val foo = someCallExpression { someLongParameterName ->
+                //        bar()
+                //    }
+                val stopAtLeaf =
+                    children
+                        .first { it.elementType == VALUE_PARAMETER }
+                        .lastChildLeafOrSelf
+                        .nextLeaf { !it.isWhiteSpaceWithoutNewline && !it.isPartOfComment }
+                leavesOnLine
+                    .dropTrailingEolComment()
+                    .takeWhile { it.prevLeaf != stopAtLeaf }
+                    .lineLength
+                    .let { it > maxLineLength }
+            }
         } else {
             false
         }
