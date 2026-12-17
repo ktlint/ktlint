@@ -325,13 +325,13 @@ public class NoUnusedImportsRule :
                 // invoke
                 "invoke",
                 // (augmented) assignment
-                "assign", "plusAssign", "minusAssign", "timesAssign", "divAssign", "modAssign",
+                "assign", "plusAssign", "minusAssign", "timesAssign", "divAssign", "remAssign", "modAssign",
                 // (in)equality
                 "equals",
                 // comparison
                 "compareTo",
                 // iteration (https://github.com/shyiko/ktlint/issues/40)
-                "iterator",
+                "iterator", "hasNext", "next",
                 // by (https://github.com/shyiko/ktlint/issues/54)
                 "getValue", "setValue",
             )
