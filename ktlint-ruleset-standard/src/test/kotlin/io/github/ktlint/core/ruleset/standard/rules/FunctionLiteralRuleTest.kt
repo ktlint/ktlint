@@ -137,6 +137,29 @@ class FunctionLiteralRuleTest {
     }
 
     @Test
+    fun `Given a call expression followed by a lambda with a single wrapped parameter not fitting on the same line as the opening brace then keep it wrapped`() {
+        val code =
+            """
+            // $MAX_LINE_LENGTH_MARKER  $EOL_CHAR
+            val foobar =
+                barrrrrrrrrr {
+                    foooooooooooo: Foo
+                    ->
+                    foo.repeat(2)
+                }
+            val foobaz =
+                barrrrrrrrrr {
+                    foooooooooooo: Foo,
+                    ->
+                    foo.repeat(2)
+                }
+            """.trimIndent()
+        functionLiteralRuleAssertThat(code)
+            .setMaxLineLength()
+            .hasNoLintViolations()
+    }
+
+    @Test
     fun `Given a lambda with multiple parameters fitting on the first line`() {
         val code =
             """
