@@ -2,6 +2,8 @@ package io.github.ktlint.core.cli.reporter.baseline
 
 import ch.qos.logback.classic.Level
 import ch.qos.logback.classic.Logger
+import ch.qos.logback.classic.spi.ILoggingEvent
+import ch.qos.logback.core.read.ListAppender
 import io.github.ktlint.core.cli.reporter.core.api.KtlintCliError
 import io.github.ktlint.core.cli.reporter.core.api.KtlintCliError.Status.BASELINE_IGNORED
 import io.github.ktlint.core.logger.api.initKtLintKLogger
@@ -9,7 +11,6 @@ import io.github.ktlint.core.logger.api.setDefaultLoggerModifier
 import io.github.oshai.kotlinlogging.DelegatingKLogger
 import io.github.oshai.kotlinlogging.KLogger
 import io.github.oshai.kotlinlogging.KotlinLogging
-import nl.altindag.log.LogCaptor
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatExceptionOfType
 import org.junit.jupiter.api.AfterEach
@@ -19,6 +20,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.EnumSource
+import org.slf4j.LoggerFactory
 import org.xml.sax.SAXParseException
 import java.nio.file.Path
 import java.nio.file.Paths
@@ -142,11 +144,22 @@ class BaselineTest {
         ) {
             val path = "baseline-invalid.xml".copyResourceToFileIn(tempDir)
 
-            val logCaptor = LogCaptor.forClass(Baseline::class.java)
+            val listAppender = ListAppender<ILoggingEvent>()
+            val rootLogger = LoggerFactory.getLogger(Logger.ROOT_LOGGER_NAME) as Logger
+            listAppender.start()
+            rootLogger.addAppender(listAppender)
+            try {
+                loadBaseline(path, BaselineErrorHandling.LOG)
+            } finally {
+                rootLogger.detachAppender(listAppender)
+                listAppender.stop()
+            }
 
-            loadBaseline(path, BaselineErrorHandling.LOG)
-
-            assertThat(logCaptor.errorLogs).contains("Unable to parse baseline file: $path")
+            assertThat(
+                listAppender.list
+                    .filter { it.level == Level.ERROR }
+                    .map { it.formattedMessage },
+            ).contains("Unable to parse baseline file: $path")
         }
     }
 
