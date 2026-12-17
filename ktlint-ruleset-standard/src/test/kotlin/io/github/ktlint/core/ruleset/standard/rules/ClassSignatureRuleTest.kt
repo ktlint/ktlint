@@ -1890,6 +1890,46 @@ class ClassSignatureRuleTest {
         classSignatureWrappingRuleAssertThat(code).hasNoLintViolations()
     }
 
+    @Test
+    fun `Issue 3554 - Given an EOL comment between the super type and the class body then do not join comment and class body as this leads to a compilation error`() {
+        val code =
+            """
+            class Foo : Bar // some comment
+            {
+                override fun fooBar() = "foobar"
+            }
+            """.trimIndent()
+        classSignatureWrappingRuleAssertThat(code)
+            .hasLintViolationWithoutAutoCorrect(2, 1, "Expected a single space before class body")
+            .doesNotChangeOriginalCode()
+    }
+
+    @Test
+    fun `Issue 3554 - Given an EOL comment between the closing parenthesis of the primary constructor and the class body then do not join comment and class body as this leads to a compilation error`() {
+        val code =
+            """
+            class Foo(val a: Int) // some comment
+            {
+                fun foo() = a
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            class Foo(
+                val a: Int
+            ) { // some comment
+                fun foo() = a
+            }
+            """.trimIndent()
+        classSignatureWrappingRuleAssertThat(code)
+            .addAdditionalRuleProvider { SpacingAroundCurlyRule() }
+            .hasLintViolations(
+                LintViolation(1, 11, "Newline expected after opening parenthesis"),
+                LintViolation(1, 21, "Newline expected before closing parenthesis"),
+                LintViolation(2, 1, "Expected a single space before class body", canBeAutoCorrected = false),
+            ).isFormattedAs(formattedCode)
+    }
+
     private companion object {
         const val UNEXPECTED_SPACES = "  "
         const val NO_SPACE = ""
