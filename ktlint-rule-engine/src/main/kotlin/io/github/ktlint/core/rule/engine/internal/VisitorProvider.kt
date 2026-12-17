@@ -1,12 +1,11 @@
 package io.github.ktlint.core.rule.engine.internal
 
-import io.github.ktlint.core.logger.api.initKtLintKLogger
+import io.github.ktlint.core.logger.api.ktlintLogger
 import io.github.ktlint.core.rule.engine.core.api.RuleV2
 import io.github.ktlint.core.rule.engine.core.api.RuleV2Provider
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.EditorConfig
-import io.github.oshai.kotlinlogging.KotlinLogging
 
-private val LOGGER = KotlinLogging.logger {}.initKtLintKLogger()
+private val LOGGER = ktlintLogger {}
 
 /**
  * The VisitorProvider is created for each file being scanned. As the [RuleProviderSorter] logs the order in which the

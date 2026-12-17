@@ -1,6 +1,6 @@
 package io.github.ktlint.core.rule.engine.internal
 
-import io.github.ktlint.core.logger.api.initKtLintKLogger
+import io.github.ktlint.core.logger.api.ktlintLogger
 import io.github.ktlint.core.rule.engine.api.Code
 import io.github.ktlint.core.rule.engine.api.KtLintRuleEngine
 import io.github.ktlint.core.rule.engine.api.LintError
@@ -8,11 +8,10 @@ import io.github.ktlint.core.rule.engine.core.api.AutocorrectDecision.ALLOW_AUTO
 import io.github.ktlint.core.rule.engine.core.api.AutocorrectDecision.NO_AUTOCORRECT
 import io.github.ktlint.core.rule.engine.core.api.RuleV2
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.END_OF_LINE_PROPERTY
-import io.github.oshai.kotlinlogging.KotlinLogging
 import org.ec4j.core.model.PropertyType
 import org.jetbrains.kotlin.util.prefixIfNot
 
-private val LOGGER = KotlinLogging.logger {}.initKtLintKLogger()
+private val LOGGER = ktlintLogger {}
 
 internal class CodeFormatter(
     val ktLintRuleEngine: KtLintRuleEngine,

@@ -1,14 +1,7 @@
 package io.github.ktlint.core.cli.reporter.baseline
 
-import ch.qos.logback.classic.Level
-import ch.qos.logback.classic.Logger
 import io.github.ktlint.core.cli.reporter.core.api.KtlintCliError
 import io.github.ktlint.core.cli.reporter.core.api.KtlintCliError.Status.BASELINE_IGNORED
-import io.github.ktlint.core.logger.api.initKtLintKLogger
-import io.github.ktlint.core.logger.api.setDefaultLoggerModifier
-import io.github.oshai.kotlinlogging.DelegatingKLogger
-import io.github.oshai.kotlinlogging.KLogger
-import io.github.oshai.kotlinlogging.KotlinLogging
 import nl.altindag.log.LogCaptor
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatExceptionOfType
@@ -26,24 +19,6 @@ import java.util.Locale
 import kotlin.io.path.Path
 import kotlin.io.path.copyTo
 import kotlin.io.path.pathString
-
-@Suppress("unused")
-private val LOGGER =
-    KotlinLogging
-        .logger {}
-        .setDefaultLoggerModifier { logger -> logger.level = Level.DEBUG }
-        .initKtLintKLogger()
-
-private var KLogger.level: Level?
-    get() = underlyingLogger()?.level
-    set(value) {
-        underlyingLogger()?.level = value
-    }
-
-private fun KLogger.underlyingLogger(): Logger? =
-    @Suppress("UNCHECKED_CAST")
-    (this as? DelegatingKLogger<Logger>)
-        ?.underlyingLogger
 
 class BaselineTest {
     private val currentLocale = Locale.getDefault()

@@ -3,7 +3,7 @@ package io.github.ktlint.core.ruleset.standard.rules
 import com.intellij.lang.ASTNode
 import com.intellij.psi.PsiWhiteSpace
 import com.intellij.psi.impl.source.tree.PsiWhiteSpaceImpl
-import io.github.ktlint.core.logger.api.initKtLintKLogger
+import io.github.ktlint.core.logger.api.ktlintLogger
 import io.github.ktlint.core.rule.engine.core.api.ElementType.IMPORT_DIRECTIVE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.IMPORT_LIST
 import io.github.ktlint.core.rule.engine.core.api.RuleId
@@ -22,11 +22,10 @@ import io.github.ktlint.core.ruleset.standard.rules.ImportOrderingRule.Companion
 import io.github.ktlint.core.ruleset.standard.rules.internal.importordering.ImportSorter
 import io.github.ktlint.core.ruleset.standard.rules.internal.importordering.PatternEntry
 import io.github.ktlint.core.ruleset.standard.rules.internal.importordering.parseImportsLayout
-import io.github.oshai.kotlinlogging.KotlinLogging
 import org.ec4j.core.model.PropertyType
 import org.jetbrains.kotlin.psi.KtImportDirective
 
-private val LOGGER = KotlinLogging.logger {}.initKtLintKLogger()
+private val LOGGER = ktlintLogger {}
 
 /**
  * Import ordering is configured via EditorConfig's property `ij_kotlin_imports_layout`, so the Kotlin IDE plugin also recognizes it. Supported values:

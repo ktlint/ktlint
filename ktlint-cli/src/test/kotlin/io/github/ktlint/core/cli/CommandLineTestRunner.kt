@@ -1,8 +1,7 @@
 package io.github.ktlint.core.cli
 
 import io.github.ktlint.core.cli.environment.OsEnvironment
-import io.github.ktlint.core.logger.api.initKtLintKLogger
-import io.github.oshai.kotlinlogging.KotlinLogging
+import io.github.ktlint.core.logger.api.ktlintLogger
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.ListAssert
 import org.junit.jupiter.api.fail
@@ -19,7 +18,7 @@ import kotlin.io.path.copyTo
 import kotlin.io.path.createDirectories
 import kotlin.io.path.relativeToOrSelf
 
-private val LOGGER = KotlinLogging.logger {}.initKtLintKLogger()
+private val LOGGER = ktlintLogger {}
 
 class CommandLineTestRunner(
     private val tempDir: Path,
