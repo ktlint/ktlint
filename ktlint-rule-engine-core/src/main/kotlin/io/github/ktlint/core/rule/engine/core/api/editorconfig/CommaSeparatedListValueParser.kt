@@ -20,6 +20,7 @@ public class CommaSeparatedListValueParser : PropertyValueParser<Set<String>> {
                     .orEmpty()
                     .split(",")
                     .map { it.trim() }
+                    .filter { it.isNotEmpty() }
                     .toSet(),
             )
         }

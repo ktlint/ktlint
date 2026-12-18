@@ -52,7 +52,7 @@ public class SpacingAroundKeywordRule : StandardRule("keyword-spacing") {
 
     override fun beforeVisitChildNodes(node: ASTNode) {
         if (node.elementType in tokenSet && node.parent?.elementType != KDOC_NAME && !node.nextLeaf.isWhiteSpace) {
-            emit(node.startOffset + node.text.length, "Missing spacing after \"${node.text}\"") { node.upsertWhitespaceAfterMe(" ") }
+            emit(node.startOffset + node.text.length, "Missing spacing after '${node.text}'") { node.upsertWhitespaceAfterMe(" ") }
         }
         node
             .takeIf { keywordsWithoutSpaces.contains(it.elementType) }
@@ -60,7 +60,7 @@ public class SpacingAroundKeywordRule : StandardRule("keyword-spacing") {
             ?.nextLeaf
             ?.takeIf { it.isWhiteSpace }
             ?.also { nextLeaf ->
-                emit(node.startOffset, "Unexpected spacing after \"${node.text}\"") { nextLeaf.remove() }
+                emit(node.startOffset, "Unexpected spacing after '${node.text}'") { nextLeaf.remove() }
             }
         if (noLFBeforeSet.contains(node.elementType)) {
             val prevLeaf = node.prevLeaf
@@ -74,7 +74,7 @@ public class SpacingAroundKeywordRule : StandardRule("keyword-spacing") {
                     ?.takeIf { it.elementType == BLOCK }
                     ?.takeIf { !isElseKeyword || it.parent?.parent == node.parent }
                     ?.run {
-                        emit(node.startOffset, "Unexpected newline before \"${node.text}\"") { prevLeaf.replaceTextWith(" ") }
+                        emit(node.startOffset, "Unexpected newline before '${node.text}'") { prevLeaf.replaceTextWith(" ") }
                     }
             }
         }

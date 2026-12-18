@@ -3,20 +3,19 @@
 package com.pinterest.ktlint.rule.engine.core.api.editorconfig
 
 import dev.drewhamilton.poko.Poko
-import io.github.ktlint.core.logger.api.initKtLintKLogger
+import io.github.ktlint.core.logger.api.ktlintLogger
 import io.github.ktlint.core.rule.engine.core.api.RuleV2
-import io.github.oshai.kotlinlogging.KotlinLogging
 import org.ec4j.core.model.Property
 import org.ec4j.core.model.PropertyType
 import org.ec4j.core.model.PropertyType.PropertyValue
 
-private val LOGGER = KotlinLogging.logger {}.initKtLintKLogger()
+private val LOGGER = ktlintLogger {}
 
 /**
  * Loaded [Property]s from `.editorconfig` files.
  */
-@Poko
 @Deprecated(message = "Provides backwards compatibility of custom ruleset JARs created for Ktlint 1.x. Don't use for RuleV2")
+@Poko
 public class EditorConfig(
     private val properties: Map<String, Property> = emptyMap(),
 ) {

@@ -30,7 +30,7 @@ class NoLineBreakAfterElseRuleTest {
             }
             """.trimIndent()
         noLineBreakAfterElseRuleAssertThat(code)
-            .hasLintViolation(5, 1, "Unexpected line break after \"else\"")
+            .hasLintViolation(5, 1, "Unexpected line break after 'else'")
             .isFormattedAs(formattedCode)
     }
 
@@ -88,7 +88,7 @@ class NoLineBreakAfterElseRuleTest {
             }
             """.trimIndent()
         noLineBreakAfterElseRuleAssertThat(code)
-            .hasLintViolation(5, 1, "Unexpected line break after \"else\"")
+            .hasLintViolation(5, 1, "Unexpected line break after 'else'")
             .isFormattedAs(formattedCode)
     }
 

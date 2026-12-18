@@ -52,20 +52,20 @@ public class SpacingAroundDoubleColonRule : StandardRule("double-colon-spacing")
             val spacingAfter = nextLeaf.isWhiteSpace
             when {
                 spacingBefore && spacingAfter -> {
-                    emit(node.startOffset, "Unexpected spacing around \"${node.text}\"") {
+                    emit(node.startOffset, "Unexpected spacing around '${node.text}'") {
                         prevLeaf!!.removeSelf(removeSingleWhiteSpace)
                         nextLeaf!!.remove()
                     }
                 }
 
                 spacingBefore -> {
-                    emit(prevLeaf!!.startOffset, "Unexpected spacing before \"${node.text}\"") {
+                    emit(prevLeaf!!.startOffset, "Unexpected spacing before '${node.text}'") {
                         prevLeaf.removeSelf(removeSingleWhiteSpace)
                     }
                 }
 
                 spacingAfter -> {
-                    emit(nextLeaf!!.startOffset, "Unexpected spacing after \"${node.text}\"") { nextLeaf.remove() }
+                    emit(nextLeaf!!.startOffset, "Unexpected spacing after '${node.text}'") { nextLeaf.remove() }
                 }
             }
         }

@@ -215,8 +215,17 @@ class NoConsecutiveBlankLinesRuleTest {
 
     @Test
     fun `Issue 1987 - Class without body but followed by multiple blank lines until end of file should not throw exception`() {
-        val code = "class Foo\n\n\n"
-        val formattedCode = "class Foo\n"
+        val code =
+            """
+            |class Foo
+            |
+            |
+            """.trimMargin()
+        val formattedCode =
+            """
+            |class Foo
+            |
+            """.trimMargin()
         noConsecutiveBlankLinesRuleAssertThat(code)
             .hasLintViolations(LintViolation(3, 1, "Needless blank line(s)"))
             .isFormattedAs(formattedCode)
@@ -224,8 +233,17 @@ class NoConsecutiveBlankLinesRuleTest {
 
     @Test
     fun `Issue 3396 - Given consecutive blank lines at end of file, should not result in exception thrown in 'indent' rule`() {
-        val code = "class Foo\n\n\n"
-        val formattedCode = "class Foo\n"
+        val code =
+            """
+            |class Foo
+            |
+            |
+            """.trimMargin()
+        val formattedCode =
+            """
+            |class Foo
+            |
+            """.trimMargin()
         noConsecutiveBlankLinesRuleAssertThat(code)
             .addAdditionalRuleProvider { IndentationRule() }
             .hasLintViolations(LintViolation(3, 1, "Needless blank line(s)"))

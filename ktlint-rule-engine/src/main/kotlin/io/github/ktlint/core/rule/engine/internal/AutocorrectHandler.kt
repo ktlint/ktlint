@@ -14,7 +14,7 @@ internal sealed interface AutocorrectHandler {
 /**
  * Invokes the [onLint] is for every [LintError], and returns the [NO_AUTOCORRECT] decision.
  */
-internal class NoAutocorrectHandler(
+internal class LintAutocorrectHandler(
     private val onLint: (LintError) -> Unit,
 ) : AutocorrectHandler {
     override fun autocorrectDecision(lintError: LintError): AutocorrectDecision {
@@ -24,10 +24,21 @@ internal class NoAutocorrectHandler(
 }
 
 /**
- * Invokes the [onAutocorrect] is for every [LintError], and let API Consumer determine the [AutocorrectDecision].
+ * Initially, invokes the [onAutocorrect] is for every [LintError], and let API Consumer determine the [AutocorrectDecision]. When [swallowLintErrorsThatCannotBeAutocorrected] has been called, an error which cannot be autocorrected is no longer being forwarded to the [onAutocorrect] but directly answered with [NO_AUTOCORRECT].
  */
-internal class CustomAutocorrectHandler(
+internal class FormatAutocorrectHandler(
     private val onAutocorrect: (LintError) -> AutocorrectDecision,
 ) : AutocorrectHandler {
-    override fun autocorrectDecision(lintError: LintError) = onAutocorrect(lintError)
+    var swallowLintErrorThatCannotBeAutocorrected = false
+
+    override fun autocorrectDecision(lintError: LintError) =
+        if (swallowLintErrorThatCannotBeAutocorrected && !lintError.canBeAutoCorrected) {
+            NO_AUTOCORRECT
+        } else {
+            onAutocorrect(lintError)
+        }
+
+    fun swallowLintErrorsThatCannotBeAutocorrected() {
+        swallowLintErrorThatCannotBeAutocorrected = true
+    }
 }

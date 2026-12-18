@@ -20,7 +20,7 @@ import io.github.ktlint.core.ruleset.standard.StandardRule
 public class NoUnitReturnRule : StandardRule("no-unit-return") {
     override fun beforeVisitChildNodes(node: ASTNode) {
         if (node.isUnitReturnTypeInFunWithBlockBody()) {
-            emit(node.startOffset, "Unnecessary \"Unit\" return type") {
+            emit(node.startOffset, "Unnecessary 'Unit' return type") {
                 node
                     .parent
                     ?.findChildByType(COLON)

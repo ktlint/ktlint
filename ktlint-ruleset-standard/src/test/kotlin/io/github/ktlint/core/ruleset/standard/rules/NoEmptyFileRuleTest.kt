@@ -24,6 +24,7 @@ class NoEmptyFileRuleTest {
         noEmptyFileRuleAssertThat(code)
             .asFileWithPath("/some/path/Tmp.kt")
             .hasLintViolationWithoutAutoCorrect(1, 1, "File 'Tmp.kt' should not be empty")
+            .doesNotChangeOriginalCode()
     }
 
     @Test
@@ -33,6 +34,7 @@ class NoEmptyFileRuleTest {
             .asFileWithPath("/some/path/Tmp.kts")
             .asKotlinScript()
             .hasLintViolationWithoutAutoCorrect(1, 1, "File 'Tmp.kts' should not be empty")
+            .doesNotChangeOriginalCode()
     }
 
     @Test
@@ -45,6 +47,7 @@ class NoEmptyFileRuleTest {
         noEmptyFileRuleAssertThat(code)
             .asFileWithPath("/some/path/Tmp.kt")
             .hasLintViolationWithoutAutoCorrect(1, 1, "File 'Tmp.kt' should not be empty")
+            .doesNotChangeOriginalCode()
     }
 
     @Test
@@ -56,6 +59,7 @@ class NoEmptyFileRuleTest {
         noEmptyFileRuleAssertThat(code)
             .asFileWithPath("/some/path/Tmp.kt")
             .hasLintViolationWithoutAutoCorrect(1, 1, "File 'Tmp.kt' should not be empty")
+            .doesNotChangeOriginalCode()
     }
 
     @Test
@@ -68,6 +72,7 @@ class NoEmptyFileRuleTest {
         noEmptyFileRuleAssertThat(code)
             .asFileWithPath("/some/path/Tmp.kt")
             .hasLintViolationWithoutAutoCorrect(1, 1, "File 'Tmp.kt' should not be empty")
+            .doesNotChangeOriginalCode()
     }
 
     @Test
@@ -90,6 +95,7 @@ class NoEmptyFileRuleTest {
         noEmptyFileRuleAssertThat(code)
             .asFileWithPath("/some/path/Tmp.kt")
             .hasLintViolationWithoutAutoCorrect(1, 1, "File 'Tmp.kt' should not be empty")
+            .doesNotChangeOriginalCode()
     }
 
     @Test

@@ -251,7 +251,7 @@ public class TrailingCommaOnDeclarationSiteRule :
                             if (!lastNodeBeforeArrow.isWhiteSpaceWithNewline) {
                                 emit(
                                     trailingCommaNode!!.startOffset,
-                                    "Expected a newline between the trailing comma and  \"${inspectNode.text}\"",
+                                    "Expected a newline between the trailing comma and  '${inspectNode.text}'",
                                 ) {
                                     lastNodeBeforeArrow.upsertWhitespaceAfterMe(inspectNode.parent!!.indent)
                                 }
@@ -260,7 +260,7 @@ public class TrailingCommaOnDeclarationSiteRule :
                 } else {
                     emit(
                         trailingCommaNode!!.startOffset,
-                        "Unnecessary trailing comma before \"${inspectNode.text}\"",
+                        "Unnecessary trailing comma before '${inspectNode.text}'",
                     ) { trailingCommaNode.remove() }
                 }
             }
@@ -286,9 +286,9 @@ public class TrailingCommaOnDeclarationSiteRule :
         val prevNode = inspectNode.prevCodeLeaf!!
         val violationMessage =
             if (addNewLine) {
-                "Missing trailing comma and newline before \"${inspectNode.text}\""
+                "Missing trailing comma and newline before '${inspectNode.text}'"
             } else {
-                "Missing trailing comma before \"${inspectNode.text}\""
+                "Missing trailing comma before '${inspectNode.text}'"
             }
         emit(prevNode.startOffset + prevNode.textLength, violationMessage) {
             if (addNewLine) {
@@ -343,7 +343,7 @@ public class TrailingCommaOnDeclarationSiteRule :
     }
 
     private fun ASTNode.removeRedundantTrailingComma(inspectNode: ASTNode) {
-        emit(startOffset, "Unnecessary trailing comma before \"${inspectNode.text}\"") { remove() }
+        emit(startOffset, "Unnecessary trailing comma before '${inspectNode.text}'") { remove() }
     }
 
     private fun ASTNode.isMultiline(): Boolean =

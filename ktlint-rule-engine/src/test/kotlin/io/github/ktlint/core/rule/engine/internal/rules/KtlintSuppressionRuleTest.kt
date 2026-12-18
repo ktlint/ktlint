@@ -957,6 +957,34 @@ class KtlintSuppressionRuleTest {
     }
 
     @Test
+    fun `Issue 3510 - Given a pair of matching ktlint directives in block comments inside a nested block of a function body then do not throw an exception`() {
+        val code =
+            """
+            fun foo(x: Int) {
+                if (x < 1) {
+                    /* ktlint-disable standard:no-multi-spaces */
+                    println(x  or 1)
+                    /* ktlint-enable standard:no-multi-spaces */
+                }
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            fun foo(x: Int) {
+                @Suppress("ktlint:standard:no-multi-spaces")
+                if (x < 1) {
+                    println(x  or 1)
+                }
+            }
+            """.trimIndent()
+        ktlintSuppressionRuleAssertThat(code)
+            .hasLintViolations(
+                LintViolation(3, 12, "Directive 'ktlint-disable' is deprecated. Replace with @Suppress annotation"),
+                LintViolation(5, 12, "Directive 'ktlint-enable' is obsolete after migrating to suppress annotations"),
+            ).isFormattedAs(formattedCode)
+    }
+
+    @Test
     fun `Given a pair of matching ktlint directives in block comments as siblings in same parent node`() {
         val code =
             """
@@ -1099,6 +1127,17 @@ class KtlintSuppressionRuleTest {
                 /* ktlint-enable standard:SOME-INVALID-RULE-ID-3 */
             }
             """.trimIndent()
+        val formattedCode =
+            """
+            @file:Suppress("ktlint:standard:SOME-INVALID-RULE-ID-1")
+
+            @Suppress("ktlint:standard:SOME-INVALID-RULE-ID-2")
+            class Foo {
+                fun bar() {
+                    val bar = "bar"
+                }
+            }
+            """.trimIndent()
         ktlintSuppressionRuleAssertThat(code)
             .hasLintViolations(
                 LintViolation(1, 17, "Ktlint rule with id 'ktlint:standard:SOME-INVALID-RULE-ID-1' is unknown or not loaded", false),
@@ -1108,7 +1147,7 @@ class KtlintSuppressionRuleTest {
                 LintViolation(7, 28, "Directive 'ktlint-disable' is deprecated. Replace with @Suppress annotation"),
                 LintViolation(7, 43, "Ktlint rule with id 'standard:SOME-INVALID-RULE-ID-4' is unknown or not loaded", false),
                 LintViolation(9, 8, "Directive 'ktlint-enable' is obsolete after migrating to suppress annotations"),
-            )
+            ).isFormattedAs(formattedCode)
     }
 
     @Test

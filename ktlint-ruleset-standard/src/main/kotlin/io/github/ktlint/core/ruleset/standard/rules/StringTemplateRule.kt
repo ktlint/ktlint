@@ -53,7 +53,7 @@ public class StringTemplateRule : StandardRule("string-template") {
                             selector.elementType == CALL_EXPRESSION &&
                             selector.text == "toString()"
                         ) {
-                            emit(dot.startOffset, "Redundant \".toString()\" call in string template") {
+                            emit(dot.startOffset, "Redundant '.toString()' call in string template") {
                                 dotQualifiedExpression.parent?.addChild(receiver, dotQualifiedExpression)
                                 dotQualifiedExpression.remove()
                                 takeIf { it.isStringTemplate() }
@@ -102,7 +102,7 @@ public class StringTemplateRule : StandardRule("string-template") {
         text.startsWith($$"${") &&
             text.substring(2, text.length - 1).isPartOfIdentifier()
 
-    private fun String.isPartOfIdentifier() = this == "_" || this.all { it.isLetterOrDigit() }
+    private fun String.isPartOfIdentifier() = all { it == '_' || it.isLetterOrDigit() }
 
     private fun toShortStringTemplateNode(text: String): ASTNode =
         KtlintKotlinCompiler

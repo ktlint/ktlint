@@ -161,4 +161,30 @@ class BaselineCLITest {
                     }.assertAll()
             }
     }
+
+    @Test
+    fun `Given a  baseline file which cannot be parsed then fail fast`(
+        @TempDir
+        tempDir: Path,
+    ) {
+        val projectName = "baseline"
+        val baselinePath = "test-baseline-invalid.xml"
+
+        CommandLineTestRunner(tempDir)
+            .run(
+                projectName,
+                listOf("--baseline=$baselinePath"),
+            ) {
+                SoftAssertions()
+                    .apply {
+                        assertErrorExitCode()
+                        assertThat(errorOutput)
+                            .containsLineMatching("[Fatal Error] :5:33: XML document structures must start and end within the same entity.")
+                        assertThat(normalOutput)
+                            .containsLineMatching("Baseline file 'test-baseline-invalid.xml' has been deleted")
+                            .containsLineMatching("Unable to parse baseline file: test-baseline-invalid.xml")
+                            .containsLineMatching("Exit ktlint with exit code: 8")
+                    }.assertAll()
+            }
+    }
 }

@@ -20,7 +20,7 @@ class ModifierOrderRuleTest {
             }
             """.trimIndent()
         modifierOrderRuleAssertThat(code)
-            .hasLintViolation(1, 1, "Incorrect modifier order (should be \"@Annotation... open abstract\")")
+            .hasLintViolation(1, 1, "Incorrect modifier order (should be '@Annotation... open abstract')")
             .isFormattedAs(formattedCode)
     }
 
@@ -58,10 +58,10 @@ class ModifierOrderRuleTest {
             """.trimIndent()
         modifierOrderRuleAssertThat(code)
             .hasLintViolations(
-                LintViolation(2, 1, "Incorrect modifier order (should be \"@Annotation... context(Foo) private\")"),
-                LintViolation(3, 1, "Incorrect modifier order (should be \"@Annotation... context(Foo) private\")"),
-                LintViolation(5, 1, "Incorrect modifier order (should be \"@Annotation... context(_: Foo) private\")"),
-                LintViolation(6, 1, "Incorrect modifier order (should be \"@Annotation... context(_: Foo) private\")"),
+                LintViolation(2, 1, "Incorrect modifier order (should be '@Annotation... context(Foo) private')"),
+                LintViolation(3, 1, "Incorrect modifier order (should be '@Annotation... context(Foo) private')"),
+                LintViolation(5, 1, "Incorrect modifier order (should be '@Annotation... context(_: Foo) private')"),
+                LintViolation(6, 1, "Incorrect modifier order (should be '@Annotation... context(_: Foo) private')"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -85,9 +85,9 @@ class ModifierOrderRuleTest {
             """.trimIndent()
         modifierOrderRuleAssertThat(code)
             .hasLintViolations(
-                LintViolation(2, 5, "Incorrect modifier order (should be \"protected open\")"),
-                LintViolation(3, 5, "Incorrect modifier order (should be \"internal open suspend\")"),
-                LintViolation(4, 5, "Incorrect modifier order (should be \"protected lateinit\")"),
+                LintViolation(2, 5, "Incorrect modifier order (should be 'protected open')"),
+                LintViolation(3, 5, "Incorrect modifier order (should be 'internal open suspend')"),
+                LintViolation(4, 5, "Incorrect modifier order (should be 'protected lateinit')"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -106,7 +106,7 @@ class ModifierOrderRuleTest {
             }
             """.trimIndent()
         modifierOrderRuleAssertThat(code)
-            .hasLintViolation(2, 5, "Incorrect modifier order (should be \"protected tailrec\")")
+            .hasLintViolation(2, 5, "Incorrect modifier order (should be 'protected tailrec')")
             .isFormattedAs(formattedCode)
     }
 
@@ -134,11 +134,11 @@ class ModifierOrderRuleTest {
             """.trimIndent()
         modifierOrderRuleAssertThat(code)
             .hasLintViolations(
-                LintViolation(2, 5, "Incorrect modifier order (should be \"public override\")"),
-                LintViolation(3, 5, "Incorrect modifier order (should be \"override suspend\")"),
-                LintViolation(4, 5, "Incorrect modifier order (should be \"override tailrec\")"),
-                LintViolation(5, 5, "Incorrect modifier order (should be \"@Annotation... override\")"),
-                LintViolation(6, 5, "Incorrect modifier order (should be \"@Annotation... public override suspend\")"),
+                LintViolation(2, 5, "Incorrect modifier order (should be 'public override')"),
+                LintViolation(3, 5, "Incorrect modifier order (should be 'override suspend')"),
+                LintViolation(4, 5, "Incorrect modifier order (should be 'override tailrec')"),
+                LintViolation(5, 5, "Incorrect modifier order (should be '@Annotation... override')"),
+                LintViolation(6, 5, "Incorrect modifier order (should be '@Annotation... public override suspend')"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -167,7 +167,7 @@ class ModifierOrderRuleTest {
             public suspend fun returnsSomething() = ""
             """.trimIndent()
         modifierOrderRuleAssertThat(code)
-            .hasLintViolation(1, 1, "Incorrect modifier order (should be \"@Annotation... public suspend\")")
+            .hasLintViolation(1, 1, "Incorrect modifier order (should be '@Annotation... public suspend')")
             .isFormattedAs(formattedCode)
     }
 
@@ -190,7 +190,7 @@ class ModifierOrderRuleTest {
             }
             """.trimIndent()
         modifierOrderRuleAssertThat(code)
-            .hasLintViolation(3, 8, "Incorrect modifier order (should be \"internal const\")")
+            .hasLintViolation(3, 8, "Incorrect modifier order (should be 'internal const')")
             .isFormattedAs(formattedCode)
     }
 }

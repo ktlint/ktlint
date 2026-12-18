@@ -31,9 +31,9 @@ class SpacingAroundRangeOperatorRuleTest {
             """.trimIndent()
         spacingAroundRangeOperatorRuleAssertThat(code)
             .hasLintViolations(
-                LintViolation(2, 16, "Unexpected spacing after \"..\""),
-                LintViolation(3, 15, "Unexpected spacing around \"..\""),
-                LintViolation(4, 14, "Unexpected spacing before \"..\""),
+                LintViolation(2, 16, "Unexpected spacing after '..'"),
+                LintViolation(3, 15, "Unexpected spacing around '..'"),
+                LintViolation(4, 14, "Unexpected spacing before '..'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -59,9 +59,9 @@ class SpacingAroundRangeOperatorRuleTest {
             """.trimIndent()
         spacingAroundRangeOperatorRuleAssertThat(code)
             .hasLintViolations(
-                LintViolation(3, 18, "Unexpected spacing after \"..\""),
-                LintViolation(4, 17, "Unexpected spacing around \"..\""),
-                LintViolation(5, 16, "Unexpected spacing before \"..\""),
+                LintViolation(3, 18, "Unexpected spacing after '..'"),
+                LintViolation(4, 17, "Unexpected spacing around '..'"),
+                LintViolation(5, 16, "Unexpected spacing before '..'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -93,9 +93,9 @@ class SpacingAroundRangeOperatorRuleTest {
             """.trimIndent()
         spacingAroundRangeOperatorRuleAssertThat(code)
             .hasLintViolations(
-                LintViolation(5, 17, "Unexpected spacing after \"..<\""),
-                LintViolation(6, 15, "Unexpected spacing around \"..<\""),
-                LintViolation(7, 14, "Unexpected spacing before \"..<\""),
+                LintViolation(5, 17, "Unexpected spacing after '..<'"),
+                LintViolation(6, 15, "Unexpected spacing around '..<'"),
+                LintViolation(7, 14, "Unexpected spacing before '..<'"),
             ).isFormattedAs(formattedCode)
     }
 }

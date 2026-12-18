@@ -21,7 +21,7 @@ import io.github.ktlint.core.ruleset.standard.StandardRule
 public class NoEmptyClassBodyRule : StandardRule("no-empty-class-body") {
     override fun beforeVisitChildNodes(node: ASTNode) {
         if (node.isRemovableEmptyClassBody()) {
-            emit(node.startOffset, "Unnecessary block (\"{}\")") {
+            emit(node.startOffset, "Unnecessary block ('{}')") {
                 // remove space between declaration and block
                 node.prevSibling.takeIf { it.isWhiteSpace }?.remove()
                 // remove block

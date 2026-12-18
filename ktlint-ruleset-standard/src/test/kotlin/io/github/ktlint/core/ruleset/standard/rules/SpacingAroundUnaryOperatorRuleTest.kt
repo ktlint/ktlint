@@ -2,6 +2,7 @@ package io.github.ktlint.core.ruleset.standard.rules
 
 import io.github.ktlint.core.test.KtLintAssertThat.Companion.assertThatRule
 import io.github.ktlint.core.test.LintViolation
+import io.github.ktlint.core.test.MULTILINE_STRING_QUOTE
 import org.junit.jupiter.api.Test
 
 class SpacingAroundUnaryOperatorRuleTest {
@@ -217,5 +218,122 @@ class SpacingAroundUnaryOperatorRuleTest {
                 LintViolation(2, 26, "Unexpected spacing in - 1"),
                 LintViolation(3, 13, "Unexpected spacing in - 1"),
             ).isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Given a prefix operator followed by a newline and a multiline raw string literal then do not remove the newline`() {
+        val code =
+            """
+            val foo1 =
+                build {
+                    +
+                        $MULTILINE_STRING_QUOTE
+                        bar
+                        $MULTILINE_STRING_QUOTE.trimIndent()
+                    +
+                        $MULTILINE_STRING_QUOTE
+                        bar
+                        $MULTILINE_STRING_QUOTE
+                }
+            """.trimIndent()
+        spacingAroundUnaryOperatorRuleAssertThat(code).hasNoLintViolations()
+    }
+
+    @Test
+    fun `Given a prefix operator followed by a space and a multiline raw string literal then remove the space`() {
+        val code =
+            """
+            val foo1 =
+                build {
+                    + $MULTILINE_STRING_QUOTE
+                    bar
+                    $MULTILINE_STRING_QUOTE.trimIndent()
+                }
+            """.trimIndent()
+        val formattedCode =
+            """
+            val foo1 =
+                build {
+                    +$MULTILINE_STRING_QUOTE
+                    bar
+                    $MULTILINE_STRING_QUOTE.trimIndent()
+                }
+            """.trimIndent()
+
+        @Suppress("ktlint:standard:max-line-length")
+        spacingAroundUnaryOperatorRuleAssertThat(code)
+            .hasLintViolation(
+                3,
+                10,
+                "Unexpected spacing in + $MULTILINE_STRING_QUOTE\\n        bar\\n        $MULTILINE_STRING_QUOTE.trimIndent()",
+            ).isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Given a prefix operator followed by a newline and a single line string literal then remove the newline`() {
+        val code =
+            """
+            val foo1 =
+                build {
+                    +
+                        ${MULTILINE_STRING_QUOTE}bar$MULTILINE_STRING_QUOTE
+                    +
+                        "bar"
+                }
+            """.trimIndent()
+        val formattedCode =
+            """
+            val foo1 =
+                build {
+                    +${MULTILINE_STRING_QUOTE}bar$MULTILINE_STRING_QUOTE
+                    +"bar"
+                }
+            """.trimIndent()
+        spacingAroundUnaryOperatorRuleAssertThat(code)
+            .hasLintViolations(
+                LintViolation(3, 10, """Unexpected spacing in +\n            ${MULTILINE_STRING_QUOTE}bar$MULTILINE_STRING_QUOTE"""),
+                LintViolation(5, 10, """Unexpected spacing in +\n            "bar""""),
+            ).isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Issue 3557 - Given a prefix operator directly followed by a multiline raw string literal, and the string-template-indent rule enabled`() {
+        val code =
+            """
+            fun foo() {
+                +$MULTILINE_STRING_QUOTE
+                bar
+                $MULTILINE_STRING_QUOTE.trimIndent()
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            fun foo() {
+                +
+                    $MULTILINE_STRING_QUOTE
+                    bar
+                    $MULTILINE_STRING_QUOTE.trimIndent()
+            }
+            """.trimIndent()
+        spacingAroundUnaryOperatorRuleAssertThat(code)
+            .addAdditionalRuleProvider { StringTemplateIndentRule() }
+            .hasNoLintViolationsExceptInAdditionalRules()
+            .isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Issue 3557 - Given a prefix operator followed by a newline and a multiline raw string literal, and the string-template-indent rule enabled then neither rule changes the code`() {
+        val code =
+            """
+            fun foo() {
+                +
+                    $MULTILINE_STRING_QUOTE
+                    bar
+                    $MULTILINE_STRING_QUOTE.trimIndent()
+            }
+            """.trimIndent()
+        spacingAroundUnaryOperatorRuleAssertThat(code)
+            .addAdditionalRuleProvider { StringTemplateIndentRule() }
+            .hasNoLintViolations()
     }
 }

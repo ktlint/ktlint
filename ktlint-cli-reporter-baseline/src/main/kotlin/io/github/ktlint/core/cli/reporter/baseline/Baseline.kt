@@ -5,17 +5,17 @@ import io.github.ktlint.core.cli.reporter.baseline.Baseline.Status.NOT_FOUND
 import io.github.ktlint.core.cli.reporter.baseline.Baseline.Status.VALID
 import io.github.ktlint.core.cli.reporter.core.api.KtlintCliError
 import io.github.ktlint.core.cli.reporter.core.api.KtlintCliError.Status.BASELINE_IGNORED
-import io.github.ktlint.core.logger.api.initKtLintKLogger
-import io.github.oshai.kotlinlogging.KotlinLogging
+import io.github.ktlint.core.logger.api.ktlintLogger
 import org.w3c.dom.Element
 import org.xml.sax.SAXException
 import java.io.IOException
 import java.io.InputStream
 import java.nio.file.Paths
+import javax.xml.XMLConstants
 import javax.xml.parsers.DocumentBuilderFactory
 import javax.xml.parsers.ParserConfigurationException
 
-private val LOGGER = KotlinLogging.logger {}.initKtLintKLogger()
+private val LOGGER = ktlintLogger {}
 
 /**
  * Baseline of lint errors to be ignored in subsequent calls to ktlint.
@@ -80,6 +80,10 @@ public fun loadBaseline(
         try {
             load()
         } catch (e: BaselineLoaderException) {
+            if (errorHandling == BaselineErrorHandling.LOG) {
+                LOGGER.error { e.message }
+            }
+
             // Delete baseline as it contains an error
             try {
                 delete()
@@ -95,7 +99,6 @@ public fun loadBaseline(
             if (errorHandling == BaselineErrorHandling.EXCEPTION) {
                 throw e
             } else {
-                LOGGER.error { e.message }
                 Baseline(path = path, status = INVALID)
             }
         }
@@ -110,7 +113,11 @@ private class BaselineLoader(
             .toFile()
             .takeIf { it.exists() }
 
-    @Suppress("ThrowsCount") // Each catch clause wraps a distinct XML-parsing failure into the same exception type
+    @Suppress(
+        // Each catch clause wraps a distinct XML-parsing failure into the same exception type
+        "ThrowsCount",
+        "TooGenericExceptionCaught",
+    )
     fun load(): Baseline {
         require(path.isNotBlank()) { "Path for loading baseline may not be blank or empty" }
 
@@ -127,6 +134,8 @@ private class BaselineLoader(
                 } catch (e: ParserConfigurationException) {
                     throw BaselineLoaderException("Unable to parse baseline file: $path", e)
                 } catch (e: SAXException) {
+                    throw BaselineLoaderException("Unable to parse baseline file: $path", e)
+                } catch (e: Exception) {
                     throw BaselineLoaderException("Unable to parse baseline file: $path", e)
                 }
             }
@@ -153,7 +162,19 @@ private class BaselineLoader(
     private fun InputStream.parseDocument() =
         DocumentBuilderFactory
             .newInstance()
-            .newDocumentBuilder()
+            .apply {
+                // Disallow DOCTYPE declarations entirely, preventing DTD-based XXE and billion-laughs DoS attacks
+                setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)
+                // Enable JAXP secure processing: enforces implementation limits on entity expansion and resource use
+                setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true)
+                // Block all external DTD access; empty string means no protocol is permitted
+                setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "")
+                // Block all external schema access to prevent schema-based SSRF
+                setAttribute(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "")
+                // Disable XInclude (xi:include) processing; XInclude uses namespaces, not DOCTYPE, so the
+                // disallow-doctype-decl feature above does not block it, and it can be used for local file inclusion
+                isXIncludeAware = false
+            }.newDocumentBuilder()
             .parse(this)
 
     /**
@@ -189,6 +210,7 @@ private class BaselineLoader(
     fun delete() {
         try {
             baselinePath?.delete()
+            LOGGER.info { "Baseline file '$path' has been deleted" }
         } catch (e: IOException) {
             throw BaselineLoaderException("Unable to delete baseline file: $path", e)
         }

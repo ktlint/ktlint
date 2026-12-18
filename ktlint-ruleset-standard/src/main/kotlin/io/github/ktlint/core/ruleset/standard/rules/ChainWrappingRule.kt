@@ -78,7 +78,7 @@ public class ChainWrappingRule :
     private fun ASTNode.fixChainOperatorWhichMayNotBeUsedAtEndOfLine() {
         val leafBeforeNextCodeLeaf = nextCodeLeaf?.prevLeaf
         if (leafBeforeNextCodeLeaf.isWhiteSpaceWithNewline && !isElvisOperatorAndComment()) {
-            emit(startOffset, "Line must not end with \"$text\"") {
+            emit(startOffset, "Line must not end with '$text'") {
                 // rewriting
                 // <prevLeaf><node="."><nextLeaf="\n"> to
                 // <prevLeaf><delete space if any><nextLeaf="\n"><node="."><space if needed>
@@ -105,7 +105,7 @@ public class ChainWrappingRule :
         } else {
             val prevLeaf = prevLeaf
             if (prevLeaf != null && prevLeaf.isWhiteSpaceWithNewline) {
-                emit(startOffset, "Line must not begin with \"$text\"") {
+                emit(startOffset, "Line must not begin with '$text'") {
                     // rewriting
                     // <insertionPoint><prevLeaf="\n"><node="&&"><nextLeaf=" "> to
                     // <insertionPoint><prevLeaf=" "><node="&&"><nextLeaf="\n"><delete node="&&"><delete nextLeaf=" ">

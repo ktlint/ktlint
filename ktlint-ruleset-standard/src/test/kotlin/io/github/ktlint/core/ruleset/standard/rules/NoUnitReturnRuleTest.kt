@@ -42,14 +42,14 @@ class NoUnitReturnRuleTest {
             """.trimIndent()
         noUnitReturnRuleAssertThat(code)
             .hasLintViolations(
-                LintViolation(1, 12, "Unnecessary \"Unit\" return type"),
-                LintViolation(2, 12, "Unnecessary \"Unit\" return type"),
-                LintViolation(3, 23, "Unnecessary \"Unit\" return type"),
+                LintViolation(1, 12, "Unnecessary 'Unit' return type"),
+                LintViolation(2, 12, "Unnecessary 'Unit' return type"),
+                LintViolation(3, 23, "Unnecessary 'Unit' return type"),
             ).isFormattedAs(formattedCode)
     }
 
-    @Disabled("To be fixed")
     @Test
+    @Disabled("To be fixed")
     fun `Given a function that does have Unit as return type and is followed by a comment before the body then do return a lint error`() {
         val code =
             """
@@ -77,10 +77,10 @@ class NoUnitReturnRuleTest {
             """.trimIndent()
         noUnitReturnRuleAssertThat(code)
             .hasLintViolations(
-                LintViolation(1, 13, "Unnecessary \"Unit\" return type"),
-                LintViolation(2, 13, "Unnecessary \"Unit\" return type"),
-                LintViolation(3, 13, "Unnecessary \"Unit\" return type"),
-                LintViolation(5, 13, "Unnecessary \"Unit\" return type"),
+                LintViolation(1, 13, "Unnecessary 'Unit' return type"),
+                LintViolation(2, 13, "Unnecessary 'Unit' return type"),
+                LintViolation(3, 13, "Unnecessary 'Unit' return type"),
+                LintViolation(5, 13, "Unnecessary 'Unit' return type"),
             ).isFormattedAs(formattedCode)
     }
 

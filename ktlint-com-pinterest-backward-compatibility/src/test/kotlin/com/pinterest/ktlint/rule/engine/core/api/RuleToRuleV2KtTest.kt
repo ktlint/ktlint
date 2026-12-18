@@ -7,6 +7,7 @@ import com.pinterest.ktlint.rule.engine.core.api.editorconfig.EditorConfig
 import com.pinterest.ktlint.rule.engine.core.api.editorconfig.EditorConfigProperty
 import io.github.ktlint.core.rule.engine.api.Code
 import io.github.ktlint.core.rule.engine.api.KtLintRuleEngine
+import io.github.ktlint.core.rule.engine.api.LintError
 import io.github.ktlint.core.rule.engine.core.api.ElementType.EOL_COMMENT
 import io.github.ktlint.core.rule.engine.core.api.replaceTextWith
 import org.assertj.core.api.Assertions.assertThat
@@ -199,6 +200,39 @@ class RuleToRuleV2KtTest {
                     },
                 )
             assertThat(actual).isEqualTo(formattedCode)
+        }
+
+        @Test
+        fun `then a violation that can not be autocorrected is emitted`() {
+            val code =
+                """
+                fun bar() {
+                    // foo
+                    // bar
+                }
+                """.trimIndent()
+            val legacyRule =
+                object : LegacyRule() {
+                    override fun beforeVisitChildNodes(
+                        node: ASTNode,
+                        emit: (Int, String, Boolean) -> AutocorrectDecision,
+                    ) {
+                        if (node.elementType == EOL_COMMENT) {
+                            val canBeAutocorrected = node.text == "// bar"
+                            emit(node.startOffset, "Node: ${node.text}", canBeAutocorrected)
+                                .ifAutocorrectAllowed { node.replaceTextWith(node.text.uppercase()) }
+                        }
+                    }
+                }
+            val lintErrors = mutableListOf<LintError>()
+            KtLintRuleEngine(
+                ruleProviders = setOf(RuleProvider { legacyRule }.toRuleV2Provider()),
+            ).lint(Code.fromSnippet(code)) { lintErrors.add(it) }
+
+            assertThat(lintErrors.map { it.detail to it.canBeAutoCorrected }).containsExactly(
+                "Node: // foo" to false,
+                "Node: // bar" to true,
+            )
         }
 
         @Nested

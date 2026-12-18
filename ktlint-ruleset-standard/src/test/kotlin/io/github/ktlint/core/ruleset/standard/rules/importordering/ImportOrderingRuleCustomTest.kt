@@ -4,6 +4,8 @@ import io.github.ktlint.core.ruleset.standard.rules.ImportOrderingRule
 import io.github.ktlint.core.ruleset.standard.rules.ImportOrderingRule.Companion.IJ_KOTLIN_IMPORTS_LAYOUT_PROPERTY
 import io.github.ktlint.core.test.KtLintAssertThat.Companion.assertThatRule
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 
 class ImportOrderingRuleCustomTest {
     private val importOrderingRuleAssertThat = assertThatRule { ImportOrderingRule() }
@@ -248,8 +250,8 @@ class ImportOrderingRuleCustomTest {
             .isFormattedAs(formattedCode)
     }
 
-    @Suppress("DANGEROUS_CHARACTERS")
     @Test
+    @Suppress("DANGEROUS_CHARACTERS")
     fun `Issue 1845 - Given a list of pattern entries including a '|' pattern but no import exists that match any pattern before the first '|'`() {
         val code =
             """
@@ -266,6 +268,27 @@ class ImportOrderingRuleCustomTest {
             """.trimIndent()
         importOrderingRuleAssertThat(code)
             .withEditorConfigOverride(IJ_KOTLIN_IMPORTS_LAYOUT_PROPERTY to "*, |, javax.**, java.**, |, kotlinx.**, kotlin.**")
+            .hasNoLintViolations()
+    }
+
+    @ParameterizedTest(name = "ij_kotlin_imports_layout: {0}")
+    @ValueSource(
+        strings = [
+            "java.**, kotlin.**, *",
+            " java.**,kotlin.**,* ",
+            "java.**,,kotlin.**,*,",
+            "java.**, ,kotlin.**,*",
+        ],
+    )
+    fun `Given an imports layout with redundant whitespace or empty entries then the layout is still applied`(commaSeparatedList: String) {
+        val code =
+            """
+            import java.util.List
+            import kotlin.io.Closeable
+            import android.app.Activity
+            """.trimIndent()
+        importOrderingRuleAssertThat(code)
+            .withEditorConfigOverride(IJ_KOTLIN_IMPORTS_LAYOUT_PROPERTY to commaSeparatedList)
             .hasNoLintViolations()
     }
 }

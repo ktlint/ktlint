@@ -150,38 +150,72 @@ class FunctionLiteralRuleTest {
     }
 
     @Test
-    fun `Given a call expression followed by a lambda with a single parameter, and arrow not fitting on the same line as the opening brace then do not rewrite the parameter list to same line as opening brace`() {
+    fun `Issue 3570 - Given a call expression followed by a lambda with a single wrapped parameter not fitting on the same line as the opening brace then keep it wrapped`() {
         val code =
             """
-            // $MAX_LINE_LENGTH_MARKER            $EOL_CHAR
+            // $MAX_LINE_LENGTH_MARKER  $EOL_CHAR
             val foobar1 =
                 barrrrrrrrrr {
-                    foooooooooooo: Foo ->
+                    foo: Foo
+                    ->
                     foo.repeat(2)
                 }
             val foobar2 =
-                barrrrrrrrrr {
-                    fooooooooooo: Foo ->
+                barrrrrrrrr {
+                    foo: Foo
+                    ->
                     foo.repeat(2)
                 }
             """.trimIndent()
         val formattedCode =
             """
-            // $MAX_LINE_LENGTH_MARKER            $EOL_CHAR
+            // $MAX_LINE_LENGTH_MARKER  $EOL_CHAR
             val foobar1 =
                 barrrrrrrrrr {
-                    foooooooooooo: Foo ->
+                    foo: Foo
+                    ->
                     foo.repeat(2)
                 }
             val foobar2 =
-                barrrrrrrrrr { fooooooooooo: Foo ->
+                barrrrrrrrr { foo: Foo ->
                     foo.repeat(2)
                 }
             """.trimIndent()
         functionLiteralRuleAssertThat(code)
             .setMaxLineLength()
-            .hasLintViolation(9, 9, "No newline expected before parameter")
-            .isFormattedAs(formattedCode)
+            .hasLintViolations(
+                LintViolation(10, 9, "No newline expected before parameter"),
+                LintViolation(10, 17, "No newline expected after parameter"),
+            ).isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Issue 3570 - Given a call expression followed by a lambda with a single wrapped parameter with trailing comma fitting on the same line as the opening brace when the trailing comma is removed`() {
+        val code =
+            """
+            // $MAX_LINE_LENGTH_MARKER  $EOL_CHAR
+            val foobaz =
+                barrrrrrrrr {
+                    foo: Foo,
+                    ->
+                    foo.repeat(2)
+                }
+            """.trimIndent()
+        val formattedCode =
+            """
+            // $MAX_LINE_LENGTH_MARKER  $EOL_CHAR
+            val foobaz =
+                barrrrrrrrr { foo: Foo ->
+                    foo.repeat(2)
+                }
+            """.trimIndent()
+        functionLiteralRuleAssertThat(code)
+            .setMaxLineLength()
+            .hasLintViolations(
+                LintViolation(4, 9, "No newline expected before parameter"),
+                LintViolation(4, 17, "No comma expected after parameter"),
+                LintViolation(4, 18, "No newline expected after parameter"),
+            ).isFormattedAs(formattedCode)
     }
 
     @Test

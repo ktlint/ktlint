@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<baseline version="1.0">
+    <file name="TestBaselineExtraErrorFile.kt.test">
+        <error line="2" column="34" source="standard:no-empty-class-body" />
+this file is corrupt on purpose!

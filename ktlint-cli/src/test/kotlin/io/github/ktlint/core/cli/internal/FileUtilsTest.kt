@@ -1,13 +1,7 @@
 package io.github.ktlint.core.cli.internal
 
-import ch.qos.logback.classic.Level
-import ch.qos.logback.classic.Logger
-import io.github.ktlint.core.logger.api.initKtLintKLogger
-import io.github.ktlint.core.logger.api.setDefaultLoggerModifier
+import io.github.ktlint.core.logger.api.ktlintLogger
 import io.github.ktlint.core.test.KtlintTestFileSystem
-import io.github.oshai.kotlinlogging.DelegatingKLogger
-import io.github.oshai.kotlinlogging.KLogger
-import io.github.oshai.kotlinlogging.KotlinLogging
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
@@ -20,22 +14,7 @@ import org.junit.jupiter.params.provider.ValueSource
 import java.nio.file.Path
 import kotlin.io.path.absolutePathString
 
-private val LOGGER =
-    KotlinLogging
-        .logger {}
-        .setDefaultLoggerModifier { it.level = Level.TRACE }
-        .initKtLintKLogger()
-
-private var KLogger.level: Level?
-    get() = underlyingLogger()?.level
-    set(value) {
-        underlyingLogger()?.level = value
-    }
-
-private fun KLogger.underlyingLogger(): Logger? =
-    @Suppress("UNCHECKED_CAST")
-    (this as? DelegatingKLogger<Logger>)
-        ?.underlyingLogger
+private val LOGGER = ktlintLogger {}
 
 /**
  * Tests for [fileSequence] method.
@@ -256,8 +235,8 @@ internal class FileUtilsTest {
     }
 
     // Jimfs does not currently support the Windows syntax for an absolute path on the current drive (e.g. "\foo\bar")
-    @DisabledOnOs(OS.WINDOWS)
     @ParameterizedTest(name = "Pattern: {0}")
+    @DisabledOnOs(OS.WINDOWS)
     @ValueSource(
         strings = [
             "~/project/src/main/kotlin/One.kt",
@@ -324,10 +303,11 @@ internal class FileUtilsTest {
         LOGGER.info {
             val patterns = "src/main/kotlin"
             val dir = "/project1"
-            "`Given a (relative) directory path (but not a glob) from the workdir then find all files in that workdir and it " +
-                "subdirectories having the default kotlin extensions`\n" +
-                "\tpatterns = $patterns\n" +
-                "\trootDir = $dir"
+            """
+            Given a (relative) directory path (but not a glob) from the workdir then find all files in that workdir and it subdirectories having the default kotlin extensions
+             	patterns = $patterns
+                rootDir = $dir
+            """.trimIndent()
         }
         val foundFiles =
             getFiles(
@@ -344,15 +324,15 @@ internal class FileUtilsTest {
             )
     }
 
-    @EnabledOnOs(OS.WINDOWS)
     @Test
+    @EnabledOnOs(OS.WINDOWS)
     fun `Given the Windows OS and some globs using backslash as file separator the convert the globs to using a forward slash`() {
         val foundFiles =
             getFiles(
                 patterns =
                     listOf(
-                        "project1\\src\\**\\*.kt",
-                        "!project1\\src\\**\\example\\*.kt",
+                        """project1\src\**\*.kt""",
+                        """!project1\src\**\example\*.kt""",
                     ),
             )
 
@@ -361,8 +341,8 @@ internal class FileUtilsTest {
             .doesNotContain(ktFile2InProjectSubDirectory)
     }
 
-    @DisabledOnOs(OS.WINDOWS)
     @ParameterizedTest(name = "Pattern: {0}")
+    @DisabledOnOs(OS.WINDOWS)
     @ValueSource(
         strings = [
             "../**/*.kt",
@@ -383,8 +363,8 @@ internal class FileUtilsTest {
         assertThat(foundFiles).contains(ktFile1InProjectSubDirectory)
     }
 
-    @EnabledOnOs(OS.WINDOWS)
     @ParameterizedTest(name = "Pattern: {0}")
+    @EnabledOnOs(OS.WINDOWS)
     @ValueSource(
         strings = [
             "../**/*.kt",
@@ -410,8 +390,8 @@ internal class FileUtilsTest {
         assertThat(foundFiles).isEmpty()
     }
 
-    @DisabledOnOs(OS.WINDOWS)
     @ParameterizedTest(name = "Pattern: {0}")
+    @DisabledOnOs(OS.WINDOWS)
     @ValueSource(
         strings = [
             "**/../**/*.kt",
@@ -429,8 +409,8 @@ internal class FileUtilsTest {
         assertThat(foundFiles).contains(ktFile1InProjectSubDirectory)
     }
 
-    @EnabledOnOs(OS.WINDOWS)
     @ParameterizedTest(name = "Pattern: {0}")
+    @EnabledOnOs(OS.WINDOWS)
     @ValueSource(
         strings = [
             "**/../**/*.kt",
@@ -476,8 +456,8 @@ internal class FileUtilsTest {
             )
     }
 
-    @DisabledOnOs(OS.WINDOWS)
     @Test
+    @DisabledOnOs(OS.WINDOWS)
     fun `Issue 2002 - On non-Windows OS, find files in a sibling directory based on a relative path to the working directory`() {
         val foundFiles =
             getFiles(
@@ -498,8 +478,8 @@ internal class FileUtilsTest {
             )
     }
 
-    @DisabledOnOs(OS.WINDOWS)
     @Test
+    @DisabledOnOs(OS.WINDOWS)
     fun `Issue 2002 - On non-Windows OS, find files in a sibling directory based on a relative glob`() {
         val foundFiles =
             getFiles(

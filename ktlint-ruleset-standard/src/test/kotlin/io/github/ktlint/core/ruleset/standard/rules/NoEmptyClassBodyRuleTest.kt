@@ -41,18 +41,18 @@ class NoEmptyClassBodyRuleTest {
             """.trimIndent()
         noEmptyClassBodyRuleAssertThat(code)
             .hasLintViolations(
-                LintViolation(1, 9, "Unnecessary block (\"{}\")"),
-                LintViolation(2, 10, "Unnecessary block (\"{}\")"),
-                LintViolation(3, 10, "Unnecessary block (\"{}\")"),
-                LintViolation(4, 27, "Unnecessary block (\"{}\")"),
-                LintViolation(5, 28, "Unnecessary block (\"{}\")"),
-                LintViolation(6, 28, "Unnecessary block (\"{}\")"),
-                LintViolation(7, 13, "Unnecessary block (\"{}\")"),
-                LintViolation(8, 14, "Unnecessary block (\"{}\")"),
-                LintViolation(9, 14, "Unnecessary block (\"{}\")"),
-                LintViolation(10, 10, "Unnecessary block (\"{}\")"),
-                LintViolation(11, 11, "Unnecessary block (\"{}\")"),
-                LintViolation(12, 11, "Unnecessary block (\"{}\")"),
+                LintViolation(1, 9, "Unnecessary block ('{}')"),
+                LintViolation(2, 10, "Unnecessary block ('{}')"),
+                LintViolation(3, 10, "Unnecessary block ('{}')"),
+                LintViolation(4, 27, "Unnecessary block ('{}')"),
+                LintViolation(5, 28, "Unnecessary block ('{}')"),
+                LintViolation(6, 28, "Unnecessary block ('{}')"),
+                LintViolation(7, 13, "Unnecessary block ('{}')"),
+                LintViolation(8, 14, "Unnecessary block ('{}')"),
+                LintViolation(9, 14, "Unnecessary block ('{}')"),
+                LintViolation(10, 10, "Unnecessary block ('{}')"),
+                LintViolation(11, 11, "Unnecessary block ('{}')"),
+                LintViolation(12, 11, "Unnecessary block ('{}')"),
             ).isFormattedAs(formattedCode)
     }
 

@@ -34,7 +34,7 @@ internal class PropertyWrappingRuleTest {
             """.trimIndent()
         propertyWrappingRuleAssertThat(code)
             .setMaxLineLength()
-            .hasLintViolation(2, 34, "Missing newline after \":\"")
+            .hasLintViolation(2, 34, "Missing newline after ':'")
             .isFormattedAs(formattedCode)
     }
 
@@ -55,7 +55,7 @@ internal class PropertyWrappingRuleTest {
             """.trimIndent()
         propertyWrappingRuleAssertThat(code)
             .setMaxLineLength()
-            .hasLintViolation(2, 30, "Missing newline before \"TypeWithALongName\"")
+            .hasLintViolation(2, 30, "Missing newline before 'TypeWithALongName'")
             .isFormattedAs(formattedCode)
     }
 
@@ -78,8 +78,8 @@ internal class PropertyWrappingRuleTest {
         propertyWrappingRuleAssertThat(code)
             .setMaxLineLength()
             .hasLintViolations(
-                LintViolation(2, 50, "Missing newline after \"=\""),
-                LintViolation(3, 49, "Missing newline before \"TypeWithALongName(123)\""),
+                LintViolation(2, 50, "Missing newline after '='"),
+                LintViolation(3, 49, "Missing newline before 'TypeWithALongName(123)'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -100,7 +100,7 @@ internal class PropertyWrappingRuleTest {
             """.trimIndent()
         propertyWrappingRuleAssertThat(code)
             .setMaxLineLength()
-            .hasLintViolation(2, 50, "Missing newline before \"TypeWithALongName(123)\"")
+            .hasLintViolation(2, 50, "Missing newline before 'TypeWithALongName(123)'")
             .isFormattedAs(formattedCode)
     }
 
@@ -120,7 +120,7 @@ internal class PropertyWrappingRuleTest {
         propertyWrappingRuleAssertThat(code)
             .setMaxLineLength()
             .addAdditionalRuleProvider { ArgumentListWrappingRule() }
-            .hasLintViolation(2, 10, "Missing newline before \"Foo.foooooooooooo(1)\"")
+            .hasLintViolation(2, 10, "Missing newline before 'Foo.foooooooooooo(1)'")
             .isFormattedAs(formattedCode)
     }
 

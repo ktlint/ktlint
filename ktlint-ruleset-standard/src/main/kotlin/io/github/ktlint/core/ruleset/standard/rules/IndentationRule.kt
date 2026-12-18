@@ -2,7 +2,7 @@ package io.github.ktlint.core.ruleset.standard.rules
 
 import com.intellij.lang.ASTNode
 import com.intellij.psi.impl.source.tree.LeafPsiElement
-import io.github.ktlint.core.logger.api.initKtLintKLogger
+import io.github.ktlint.core.logger.api.ktlintLogger
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ANNOTATED_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ANNOTATION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ANNOTATION_ENTRY
@@ -28,6 +28,7 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.DOT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.DOT_QUALIFIED_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ELSE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ELVIS
+import io.github.ktlint.core.rule.engine.core.api.ElementType.EOL_COMMENT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.EQ
 import io.github.ktlint.core.rule.engine.core.api.ElementType.FINALLY
 import io.github.ktlint.core.rule.engine.core.api.ElementType.FOR
@@ -121,15 +122,16 @@ import io.github.ktlint.core.rule.engine.core.api.prevSibling
 import io.github.ktlint.core.rule.engine.core.api.remove
 import io.github.ktlint.core.rule.engine.core.api.replaceTextWith
 import io.github.ktlint.core.ruleset.standard.StandardRule
-import io.github.oshai.kotlinlogging.KotlinLogging
 import org.ec4j.core.model.PropertyType
 import org.ec4j.core.model.PropertyType.PropertyValueParser
 import org.jetbrains.kotlin.psi.psiUtil.leaves
 import org.jetbrains.kotlin.psi.psiUtil.parents
+import org.jetbrains.kotlin.psi.psiUtil.siblings
 import java.util.Deque
 import java.util.LinkedList
 
-private val LOGGER = KotlinLogging.logger {}.initKtLintKLogger()
+private val LOGGER = ktlintLogger {}
+private const val RAW_STRING_LITERAL_QUOTES = "\"\"\""
 
 @SinceKtlint("0.1", STABLE)
 public class IndentationRule :
@@ -656,18 +658,49 @@ public class IndentationRule :
     }
 
     private fun ASTNode.commentDirectlyAfterFunBodyExpression(): ASTNode? =
-        // Include the comment directly after a fun body expression in the indentContext of the function unless that comment is preceded by
-        // a blank line. So allow:
-        //     fun foo() =
-        //         """
-        //         """.trimIndent()
-        //         // Trailing comment belonging to function body expression
+        // Include the comment directly after a fun body expression in the indentContext of the function. The comment may not be separated
+        // from the function bode expression by a blank line. Also, the commment may not be followed by another code element unless it is
+        // separated from that code element with a blank line.
+        //
+        // Comment is part of body expression:
+        //     fun bar() {
+        //         fun foo() =
+        //             """
+        //             """.trimIndent()
+        //             // Trailing comment belonging to function body expression when followed by a blank line before the next code element.
+        //
+        //         println(foo())
+        //     }
+        //
+        // Comment is NOT part of body expression:
+        //     fun bar() {
+        //         fun foo() =
+        //             """
+        //             """.trimIndent()
+        //         // This comment is not separated from the next code element with a blank line. It is not clear whether the comment is
+        //         // part of the function bode expression above, or the code element below. So do not indent.
+        //         println(foo())
+        //     }
         takeIf { findChildByType(EQ) != null }
+            // Skip the function body expression itself
             ?.nextSibling
             ?.takeUnless { it.isBlankLine() }
-            .takeIf { it.isWhiteSpace }
-            ?.nextSibling
+            ?.findNextCodeElementOrBlankLineBeforeRbraceOrNull()
             ?.takeIf { it.isPartOfComment }
+
+    private fun ASTNode.findNextCodeElementOrBlankLineBeforeRbraceOrNull() =
+        siblings()
+            .takeWhile {
+                !it.isCode &&
+                    !it.isBlankLine() &&
+                    !it.isEndRegionComment() &&
+                    it.nextSibling?.elementType != RBRACE &&
+                    it.nextSibling?.isEndRegionComment() != true
+            }.lastOrNull()
+
+    private fun ASTNode.isEndRegionComment(): Boolean =
+        elementType == EOL_COMMENT &&
+            (text.startsWith("//endregion") || text.startsWith("// endregion"))
 
     private fun ASTNode.isBlankLine(): Boolean = elementType == WHITE_SPACE && text.count { it == '\n' } > 1
 
@@ -916,7 +949,7 @@ public class IndentationRule :
             ?.takeUnless {
                 // Should be resolved in IntelliJ IDEA default formatter:
                 // https://youtrack.jetbrains.com/issue/KTIJ-14859/Too-little-indentation-inside-the-brackets-in-multiple-annotations-with-the-same-target
-                it.elementType == ANNOTATION
+                it.elementType == ANNOTATION && codeStyle != KTLINT_OFFICIAL
             }?.findChildByType(RBRACKET)
             ?.let { rbracket ->
                 startIndentContext(
@@ -1172,7 +1205,8 @@ public class IndentationRule :
         // raw strings (""") are allowed at column 0
         text.endsWith("\n") && nextLeaf.isStartOfRawStringLiteral()
 
-    private fun ASTNode?.isStartOfRawStringLiteral(): Boolean = this != null && elementType == OPEN_QUOTE && text == "\"\"\""
+    private fun ASTNode?.isStartOfRawStringLiteral(): Boolean =
+        this != null && elementType == OPEN_QUOTE && text == RAW_STRING_LITERAL_QUOTES
 
     private fun ASTNode.processedButNoIndentationChangedNeeded() =
         LOGGER.trace { "No indentation change required for $elementType: ${textWithEscapedTabAndNewline()}" }
@@ -1507,8 +1541,8 @@ private class StringTemplateIndenter(
             this
                 .text
                 .split("\n")
-                .filterNot { it.startsWith("\"\"\"") }
-                .filterNot { it.endsWith("\"\"\"") }
+                .filterNot { it.startsWith(RAW_STRING_LITERAL_QUOTES) }
+                .filterNot { it.endsWith(RAW_STRING_LITERAL_QUOTES) }
                 .filterNot { it.isBlank() }
         val prefixLength = nonBlankLines.minOfOrNull { it.indentLength() } ?: 0
         val distinctIndentCharacters =

@@ -8,6 +8,82 @@ ktlint_experimental=enabled
 ```
 Also see [enable/disable specific rules](configuration-ktlint.md#disable-rules).
 
+## Annotation ordering
+
+Kotlin has a variety of annotation notation. Normally those would not be mixed together. But if they do, KtLint distinct them in the following groups (in order of most important to least important):
+
+1. Annotations without use-site target (e.g. `@Alpha`)
+2. Grouped annotations without use-site target  (e.g. `@[Beta Epsilon]`)
+3. Annotations with use-site target (e.g. `get:[Gamma Kappa]` or `set:[Lambda]`)
+
+Within each group the annotations are sorted alphabetically. Optionally, specific annotations can be pinned to a fixed position using the `.editorconfig` property `ktlint_annotation_ordering`. Pinned annotations appear first in the specified order; all remaining annotations follow in alphabetical order.
+
+If the `annotation` rule is configured to allow multiple annotations to be placed on the same line, those annotation are sorted in a similar way.
+
+=== "[:material-heart:](#) Ktlint"
+
+    ```kotlin
+    @Alpha
+    @Delta
+    @[Beta Epsilon]
+    @get:[Gamma Kappa]
+    @set:Lambda
+    val foo: String
+    
+    // With ktlint_annotation_ordering=Suppress,Deprecated
+    @Suppress("FOO")
+    @Deprecated("Use bar instead")
+    @Alpha
+    fun foo() {}
+    
+    // With `annotation` rule configured to allow multiple annotations on the same line
+    @Alpha @Beta fun foo()
+    @Alpha @Delta @[Beta Epsilon] @get:[Gamma Kappa] @set:Lambda val foo: String
+    ```
+
+=== "[:material-heart-off-outline:](#) Disallowed"
+
+    ```kotlin
+    @set:Lambda
+    @get:[Kappa Gamma]
+    @Delta
+    @[Epsilon Beta]
+    @Alpha
+    val foo: String
+
+    // With ktlint_annotation_ordering=Suppress,Deprecated
+    @Deprecated("Use bar instead")
+    @Suppress("FOO")
+    @Alpha
+    fun foo() {}
+
+    // With `annotation` rule configured to allow multiple annotations on the same line
+    @Beta @Alpha fun foo()
+    @set:Lambda @get:[Kappa Gamma] @Delta @[Epsilon Beta] @Alpha val foo: String
+    ```
+
+| Configuration setting                                                                                                                                                                                                                              | ktlint_official | intellij_idea | android_studio |
+|:---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:---------------:|:-------------:|:--------------:|
+| `ktlint_annotation_ordering`<br/><i>Comma-separated list of annotation names defining a fixed ordering. Listed annotations are placed first in the specified order; remaining annotations are sorted alphabetically. List the annotation names without the `@` prefix.</i> |     `unset`     |    `unset`    |    `unset`     |
+
+Rule id: `standard:annotation-ordering`
+
+Suppress or disable rule (1)
+{ .annotate }
+
+1. Suppress rule in code with annotation below:
+    ```kotlin
+    @Suppress("ktlint:standard:annotation-ordering")
+    ```
+   Enable rule via `.editorconfig`
+    ```editorconfig
+    ktlint_standard_annotation-ordering = enabled
+    ```
+   Disable rule via `.editorconfig`
+    ```editorconfig
+    ktlint_standard_annotation-ordering = disabled
+    ```
+
 ## Blank line before file annotation
 
 Requires a blank line before the file annotation unless that file annotation is on the first line of the file.

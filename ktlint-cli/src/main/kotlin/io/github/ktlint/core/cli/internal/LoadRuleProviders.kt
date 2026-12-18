@@ -4,12 +4,11 @@ import com.pinterest.ktlint.cli.ruleset.core.api.RuleSetProviderV3
 import com.pinterest.ktlint.rule.engine.core.api.RuleProvider
 import io.github.ktlint.core.cli.internal.CustomJarProviderCheck.ERROR_WHEN_REQUIRED_PROVIDER_IS_MISSING
 import io.github.ktlint.core.cli.ruleset.core.api.RuleSetV2Provider
-import io.github.ktlint.core.logger.api.initKtLintKLogger
+import io.github.ktlint.core.logger.api.ktlintLogger
 import io.github.ktlint.core.rule.engine.core.api.RuleV2Provider
-import io.github.oshai.kotlinlogging.KotlinLogging
 import java.net.URL
 
-private val LOGGER = KotlinLogging.logger {}.initKtLintKLogger()
+private val LOGGER = ktlintLogger {}
 
 /**
  * Loads given list of paths to jar files.

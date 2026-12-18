@@ -33,18 +33,18 @@ public class EnumEntryNameCaseRule :
         when (editorConfig[ENUM_ENTRY_NAME_CASING_PROPERTY]) {
             EnumEntryNameCasing.UPPER_CASES -> {
                 enumEntryCasingRegex = "[A-Z][A-Z_\\d]*".regExIgnoringDiacriticsAndStrokesOnLetters()
-                enumEntryCasingViolation = "Enum entry name should be uppercase underscore-separated names like \"ENUM_ENTRY\""
+                enumEntryCasingViolation = "Enum entry name should be uppercase underscore-separated names like 'ENUM_ENTRY'"
             }
 
             EnumEntryNameCasing.CAMEL_CASES -> {
                 enumEntryCasingRegex = "[A-Z]([A-Za-z\\d]*)".regExIgnoringDiacriticsAndStrokesOnLetters()
-                enumEntryCasingViolation = "Enum entry name should be upper camel-case like \"EnumEntry\""
+                enumEntryCasingViolation = "Enum entry name should be upper camel-case like 'EnumEntry'"
             }
 
             EnumEntryNameCasing.UPPER_OR_CAMEL_CASES -> {
                 enumEntryCasingRegex = "[A-Z]([A-Za-z\\d]*|[A-Z_\\d]*)".regExIgnoringDiacriticsAndStrokesOnLetters()
                 enumEntryCasingViolation =
-                    "Enum entry name should be uppercase underscore-separated names like \"ENUM_ENTRY\" or upper camel-case like \"EnumEntry\""
+                    "Enum entry name should be uppercase underscore-separated names like 'ENUM_ENTRY' or upper camel-case like 'EnumEntry'"
             }
         }
     }
@@ -83,8 +83,8 @@ public class EnumEntryNameCaseRule :
         public val ENUM_ENTRY_NAME_CASING_PROPERTY_TYPE: PropertyType.LowerCasingPropertyType<EnumEntryNameCasing> =
             PropertyType.LowerCasingPropertyType(
                 "ktlint_enum_entry_name_casing",
-                "Enforce all enum entry names to be uppercase underscore-separated names like \"ENUM_ENTRY\" and/or upper " +
-                    "camel-case like \"EnumEntry\". Digits, diacritics and strokes are always allowed.",
+                "Enforce all enum entry names to be uppercase underscore-separated names like 'ENUM_ENTRY' and/or upper " +
+                    "camel-case like 'EnumEntry'. Digits, diacritics and strokes are always allowed.",
                 SafeEnumValueParser(EnumEntryNameCasing::class.java),
                 EnumEntryNameCasing.entries.map { it.name.lowercase() }.toSet(),
             )

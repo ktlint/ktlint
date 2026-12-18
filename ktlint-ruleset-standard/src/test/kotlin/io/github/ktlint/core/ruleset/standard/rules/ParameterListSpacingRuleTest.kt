@@ -77,9 +77,15 @@ class ParameterListSpacingRuleTest {
             data class Foo @JvmOverloads constructor(// some comment
             )
             """.trimIndent()
+        val formattedCode =
+            """
+            data class Foo @JvmOverloads constructor( // some comment
+            )
+            """.trimIndent()
         parameterListSpacingRuleAssertThat(code)
             .addAdditionalRuleProvider { CommentSpacingRule() }
             .hasLintViolationForAdditionalRule(1, 42, "Missing space before //")
+            .isFormattedAs(formattedCode)
     }
 
     @Test

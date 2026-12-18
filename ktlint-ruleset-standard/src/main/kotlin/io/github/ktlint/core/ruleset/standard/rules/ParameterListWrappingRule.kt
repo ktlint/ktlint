@@ -311,9 +311,9 @@ public class ParameterListWrappingRule :
 
     private fun ASTNode.errorMessage() =
         when (elementType) {
-            LPAR -> """Unnecessary newline before "(""""
+            LPAR -> "Unnecessary newline before '('"
             VALUE_PARAMETER -> "Parameter should start on a newline"
-            RPAR -> """Missing newline before ")""""
+            RPAR -> "Missing newline before ')'"
             else -> throw UnsupportedOperationException()
         }
 

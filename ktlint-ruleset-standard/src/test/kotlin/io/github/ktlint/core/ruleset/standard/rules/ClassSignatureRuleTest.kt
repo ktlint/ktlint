@@ -241,8 +241,8 @@ class ClassSignatureRuleTest {
             ).isFormattedAs(formattedCode)
     }
 
-    @Disabled
     @Test
+    @Disabled
     fun `Given some class signatures containing at least one comment then do not reformat although the max line length is exceeded`() {
         val code =
             """
@@ -551,16 +551,16 @@ class ClassSignatureRuleTest {
                 class Foo12$UNEXPECTED_SPACES: Bar()
                 class Foo13 :${UNEXPECTED_SPACES}Bar()
                 class Foo14<${UNEXPECTED_SPACES}Any>
-                class Foo15<Any${UNEXPECTED_SPACES}>
-                class Foo16<A${UNEXPECTED_SPACES}: Any>
+                class Foo15<Any$UNEXPECTED_SPACES>
+                class Foo16<A$UNEXPECTED_SPACES: Any>
                 class Foo17<A :${UNEXPECTED_SPACES}Any>
-                class Foo18<Any${UNEXPECTED_SPACES}, Any>
+                class Foo18<Any$UNEXPECTED_SPACES, Any>
                 class Foo19<Any,${UNEXPECTED_SPACES}Any>
-                class Foo20<Any, Any${UNEXPECTED_SPACES}>
+                class Foo20<Any, Any$UNEXPECTED_SPACES>
                 class Foo21<M : Map<${UNEXPECTED_SPACES}Any, Any>>(map: M)
-                class Foo22<M : Map<Any${UNEXPECTED_SPACES}, Any>>(map: M)
+                class Foo22<M : Map<Any$UNEXPECTED_SPACES, Any>>(map: M)
                 class Foo23<M : Map<Any,${UNEXPECTED_SPACES}Any>>(map: M)
-                class Foo24<M : Map<Any, Any${UNEXPECTED_SPACES}>>(map: M)
+                class Foo24<M : Map<Any, Any$UNEXPECTED_SPACES>>(map: M)
                 """.trimIndent()
             val formattedCode =
                 """
@@ -615,7 +615,7 @@ class ClassSignatureRuleTest {
                 class Foo2(a: Any,${NO_SPACE}b: Any)
                 class Foo3$NO_SPACE: Bar()
                 class Foo4 :${NO_SPACE}Bar()
-                class Foo5<A${NO_SPACE}: Any>
+                class Foo5<A$NO_SPACE: Any>
                 class Foo6<A :${NO_SPACE}Any>
                 class Foo7<Any,${NO_SPACE}Any>
                 class Foo8<M : Map<Any,${NO_SPACE}Any>>(map: M)
@@ -1888,6 +1888,46 @@ class ClassSignatureRuleTest {
             }
             """.trimIndent()
         classSignatureWrappingRuleAssertThat(code).hasNoLintViolations()
+    }
+
+    @Test
+    fun `Issue 3554 - Given an EOL comment between the super type and the class body then do not join comment and class body as this leads to a compilation error`() {
+        val code =
+            """
+            class Foo : Bar // some comment
+            {
+                override fun fooBar() = "foobar"
+            }
+            """.trimIndent()
+        classSignatureWrappingRuleAssertThat(code)
+            .hasLintViolationWithoutAutoCorrect(2, 1, "Expected a single space before class body")
+            .doesNotChangeOriginalCode()
+    }
+
+    @Test
+    fun `Issue 3554 - Given an EOL comment between the closing parenthesis of the primary constructor and the class body then do not join comment and class body as this leads to a compilation error`() {
+        val code =
+            """
+            class Foo(val a: Int) // some comment
+            {
+                fun foo() = a
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            class Foo(
+                val a: Int
+            ) { // some comment
+                fun foo() = a
+            }
+            """.trimIndent()
+        classSignatureWrappingRuleAssertThat(code)
+            .addAdditionalRuleProvider { SpacingAroundCurlyRule() }
+            .hasLintViolations(
+                LintViolation(1, 11, "Newline expected after opening parenthesis"),
+                LintViolation(1, 21, "Newline expected before closing parenthesis"),
+                LintViolation(2, 1, "Expected a single space before class body", canBeAutoCorrected = false),
+            ).isFormattedAs(formattedCode)
     }
 
     private companion object {

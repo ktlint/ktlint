@@ -37,6 +37,7 @@ class ClassNamingRuleTest {
             @Suppress("ktlint:standard:max-line-length")
             classNamingRuleAssertThat(code)
                 .hasLintViolationWithoutAutoCorrect(1, 7, "Class or object name should start with an uppercase letter and use camel case")
+                .doesNotChangeOriginalCode()
         }
 
         @Nested
@@ -50,6 +51,7 @@ class ClassNamingRuleTest {
                 @Suppress("ktlint:standard:max-line-length")
                 classNamingRuleAssertThat(code)
                     .hasLintViolationWithoutAutoCorrect(1, 7, "Class or object name should start with an uppercase letter and use camel case")
+                    .doesNotChangeOriginalCode()
             }
 
             @Test
@@ -113,6 +115,7 @@ class ClassNamingRuleTest {
                 """.trimIndent()
             classNamingRuleAssertThat(code)
                 .hasLintViolationWithoutAutoCorrect(1, 8, "Class or object name should start with an uppercase letter and use camel case")
+                .doesNotChangeOriginalCode()
         }
 
         @ParameterizedTest(name = "Suppression annotation: {0}")
@@ -152,8 +155,8 @@ class ClassNamingRuleTest {
     }
 
     private companion object {
-        @Suppress("UnstableApiUsage", "UnusedPrivateMember")
         @JvmStatic
+        @Suppress("UnstableApiUsage", "UnusedPrivateMember")
         fun ktTokens() =
             KtTokens.KEYWORDS.types
                 .plus(KtTokens.SOFT_KEYWORDS.types)

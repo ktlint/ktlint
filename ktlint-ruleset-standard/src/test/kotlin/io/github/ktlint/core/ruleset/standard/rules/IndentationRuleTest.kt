@@ -1442,8 +1442,8 @@ internal class IndentationRuleTest {
                 .isFormattedAs(formattedCode)
         }
 
-        @Disabled("To be fixed")
         @Test
+        @Disabled("To be fixed")
         fun `Given some incorrectly indented block comment`() {
             val code =
                 """
@@ -1560,8 +1560,8 @@ internal class IndentationRuleTest {
                 ).isFormattedAs(formattedCode)
         }
 
-        @Disabled("To be fixed")
         @Test
+        @Disabled("To be fixed")
         fun `Given KDoc starting at position 0`() {
             val code =
                 """
@@ -3426,8 +3426,8 @@ internal class IndentationRuleTest {
                 ).isFormattedAs(formattedCode)
         }
 
-        @Disabled("to be fixed")
         @Test
+        @Disabled("to be fixed")
         fun `Given a multiline raw string literal in which the opening quotes are followed with some text on the same line`() {
             val code =
                 """
@@ -3573,6 +3573,7 @@ internal class IndentationRuleTest {
                 """.trimIndent()
             indentationRuleAssertThat(code)
                 .hasLintViolationWithoutAutoCorrect(1, 11, "Indentation of multiline string should not contain both tab(s) and space(s)")
+                .doesNotChangeOriginalCode()
         }
 
         @Test
@@ -4457,8 +4458,8 @@ internal class IndentationRuleTest {
         indentationRuleAssertThat(code).hasNoLintViolations()
     }
 
-    @Disabled("To be fixed as code as lambda with parameters on multiple line")
     @Test
+    @Disabled("To be fixed as code as lambda with parameters on multiple line")
     fun `Given a function with lambda parameters on multiple lines then align the parameters`() {
         val code =
             """
@@ -5119,8 +5120,11 @@ internal class IndentationRuleTest {
 
     // Should be resolved in IntelliJ IDEA default formatter:
     // https://youtrack.jetbrains.com/issue/KTIJ-14859/Too-little-indentation-inside-the-brackets-in-multiple-annotations-with-the-same-target
-    @Test
-    fun `Issue 1639 - Given an annotation entry within an annotation`() {
+    @ParameterizedTest(name = "CodeStyle: {0}")
+    @EnumSource(CodeStyleValue::class, mode = EnumSource.Mode.EXCLUDE, names = ["KTLINT_OFFICIAL"])
+    fun `Issue 1639 - Given a code style other than 'ktlint_officiation', and an annotation entry within an annotation`(
+        codeStyleValue: CodeStyleValue,
+    ) {
         val code =
             """
             package mypackage
@@ -5136,7 +5140,39 @@ internal class IndentationRuleTest {
                 val a: Int = 42
             }
             """.trimIndent()
-        indentationRuleAssertThat(code).hasNoLintViolations()
+        indentationRuleAssertThat(code)
+            .withEditorConfigOverride(CODE_STYLE_PROPERTY to codeStyleValue)
+            .hasNoLintViolations()
+    }
+
+    @Test
+    fun `Issue 1639 - Given 'ktlint_official' code style, and an annotation entry within an annotation`() {
+        val code =
+            """
+            private class C {
+                @field: [
+                A
+                        B
+                ]
+                val a: Int = 42
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            private class C {
+                @field: [
+                    A
+                    B
+                ]
+                val a: Int = 42
+            }
+            """.trimIndent()
+        indentationRuleAssertThat(code)
+            .withEditorConfigOverride(CODE_STYLE_PROPERTY to KTLINT_OFFICIAL)
+            .hasLintViolations(
+                LintViolation(3, 1, "Unexpected indentation (4) (should be 8)"),
+                LintViolation(4, 1, "Unexpected indentation (12) (should be 8)"),
+            ).isFormattedAs(formattedCode)
     }
 
     @Nested
@@ -5818,7 +5854,7 @@ internal class IndentationRuleTest {
             """.trimIndent()
         indentationRuleAssertThat(code)
             .addAdditionalRuleProvider { ChainWrappingRule() }
-            .hasLintViolationForAdditionalRule(3, 9, "Line must not begin with \"||\"")
+            .hasLintViolationForAdditionalRule(3, 9, "Line must not begin with '||'")
             .isFormattedAs(formattedCode)
     }
 
@@ -6209,21 +6245,22 @@ internal class IndentationRuleTest {
         fun `Given an EOL comment directly below a function body expression than indent that comment on same indent as expression`() {
             val code =
                 """
-                fun foo1() =
-                    $MULTILINE_STRING_QUOTE
-                    foo
+                fun bar() {
+                    fun foo1() =
+                        "foo1"
+                        // Some comment related to expression above
 
-                    $MULTILINE_STRING_QUOTE.trimIndent()
-                    // Some comment related to expression above
+                    fun foo2() =
+                        "foo2"
+                        // Some comment related to expression above
+                        // Some other comment related to expression above
 
-                fun foo2() =
-                    $MULTILINE_STRING_QUOTE
-                    foo
-
-                    $MULTILINE_STRING_QUOTE.trimIndent()
-                    /*
-                     * Some comment related to expression above
-                     */
+                    fun foo3() =
+                        "foo3"
+                        /*
+                         * Some comment related to expression above
+                         */
+                }
                 """.trimIndent()
 
             indentationRuleAssertThat(code).hasNoLintViolations()
@@ -6233,22 +6270,99 @@ internal class IndentationRuleTest {
         fun `Given an EOL comment below a function body or expression but separated with blank line than do not indent that comment at same level as fun keyword`() {
             val code =
                 """
-                class Bar {
+                fun bar() {
                     fun foo1() =
-                        $MULTILINE_STRING_QUOTE
-                        foo
-                        $MULTILINE_STRING_QUOTE.trimIndent()
+                        "foo1"
 
                     // Some comment not related to expression above because it is preceded by blank line
+                    // Some other comment not related to expression above because it is preceded by blank line
 
                     fun foo2() =
-                        $MULTILINE_STRING_QUOTE
-                        foo
-                        $MULTILINE_STRING_QUOTE.trimIndent()
+                        "foo2"
 
                     /*
                      * Some comment not related to expression above because it is preceded by blank line
                      */
+                }
+                """.trimIndent()
+
+            indentationRuleAssertThat(code).hasNoLintViolations()
+        }
+
+        @Test
+        fun `Given an EOL comment below a function body or expression but not separated with blank line than do not indent that comment at same level as fun keyword`() {
+            val code =
+                """
+                fun bar() {
+                    fun foo() = "foo"
+                    // this comment should not be indented further as it is not clear whether it belongs to the function body expression
+                    // or the next code element
+                    println("")
+                }
+                """.trimIndent()
+
+            indentationRuleAssertThat(code).hasNoLintViolations()
+        }
+
+        @Test
+        fun `Given an EOL comment below a function body or expression followed by RPAR`() {
+            val code =
+                """
+                class Bar {
+                    fun foo() = "foo"
+                        // this comment should not be indented further as it is not clear whether it belongs to the function body expression
+                        // or the next code element
+                }
+                """.trimIndent()
+
+            indentationRuleAssertThat(code).hasNoLintViolations()
+        }
+
+        @ParameterizedTest(name = "Comment: {0}")
+        @ValueSource(strings = ["//endregion", "// endregion"])
+        fun `Issue 3525 - Given an endregion comment directly below a function body expression then do not indent that comment`(
+            endRegionComment: String,
+        ) {
+            val code =
+                """
+                class Foo {
+                    //region Foo
+                    fun foo1(bar: Int) =
+                        when (bar) {
+                            0 -> "foo"
+                            else -> "bar"
+                        }
+                    $endRegionComment
+                }
+                """.trimIndent()
+
+            indentationRuleAssertThat(code).hasNoLintViolations()
+        }
+
+        @Test
+        fun `Issue 3525 - Trailing text after 'endregion' is ignored`() {
+            val code =
+                """
+                class Foo {
+                    //region Foo
+                    fun foo() = "foo"
+                    //endregion Bar
+                }
+                """.trimIndent()
+
+            indentationRuleAssertThat(code).hasNoLintViolations()
+        }
+
+        @Test
+        fun `Issue 3525 - Given a regular comment followed by an endregion comment directly below a function body expression`() {
+            val code =
+                """
+                class Foo {
+                    //region Foo
+                    fun foo() =
+                        "foo"
+                        // Some comment related to expression above
+                    //endregion
                 }
                 """.trimIndent()
 

@@ -53,15 +53,20 @@ public class HtmlReporter(
         html {
             head {
                 cssLink("https://fonts.googleapis.com/css?family=Source+Code+Pro")
-                text("<meta http-equiv=\"Content-Type\" Content=\"text/html; Charset=UTF-8\">${System.lineSeparator()}")
-                text("<style>${System.lineSeparator()}")
-                text("body {${System.lineSeparator()}")
-                text("    font-family: 'Source Code Pro', monospace;${System.lineSeparator()}")
-                text("}${System.lineSeparator()}")
-                text("h3 {${System.lineSeparator()}")
-                text("    font-size: 12pt;${System.lineSeparator()}")
-                text("}")
-                text("</style>${System.lineSeparator()}")
+                text(
+                    """
+                    |<meta http-equiv="Content-Type" Content="text/html; Charset=UTF-8">
+                    |<style>
+                    |body {
+                    |    font-family: 'Source Code Pro', monospace;
+                    |}
+                    |h3 {
+                    |    font-size: 12pt;
+                    |}
+                    |</style>
+                    |
+                    """.trimMargin().replace("\n", System.lineSeparator()),
+                )
             }
             body {
                 if (!acc.isEmpty()) {
@@ -141,9 +146,11 @@ public class HtmlReporter(
     }
 
     private fun cssLink(link: String) {
-        out.print("<link href=\"")
-        out.print(link)
-        out.println("\" rel=\"stylesheet\" />")
+        out.println(
+            """
+            <link href="$link" rel="stylesheet" />
+            """.trimIndent(),
+        )
     }
 
     private fun paragraph(body: () -> Unit) {

@@ -183,18 +183,18 @@ public class SpacingAroundParensRule : StandardRule("paren-spacing") {
             ?: false
 
     private fun ASTNode.fixUnexpectedSpacingAround() {
-        emit(startOffset, "Unexpected spacing around \"$text\"") {
+        emit(startOffset, "Unexpected spacing around '$text'") {
             prevLeaf!!.remove()
             nextLeaf!!.remove()
         }
     }
 
     private fun ASTNode.fixUnexpectedSpacingBefore() {
-        emit(prevLeaf!!.startOffset, "Unexpected spacing before \"$text\"") { prevLeaf?.remove() }
+        emit(prevLeaf!!.startOffset, "Unexpected spacing before '$text'") { prevLeaf?.remove() }
     }
 
     private fun ASTNode.fixUnexpectSpacingAfter() {
-        emit(startOffset + 1, "Unexpected spacing after \"$text\"") { nextLeaf!!.remove() }
+        emit(startOffset + 1, "Unexpected spacing after '$text'") { nextLeaf!!.remove() }
     }
 
     private companion object {

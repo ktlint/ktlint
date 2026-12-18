@@ -15,6 +15,7 @@ import io.github.ktlint.core.rule.engine.core.api.nextSibling
 import io.github.ktlint.core.test.KtLintAssertThat.Companion.assertThatRule
 import io.github.ktlint.core.test.LintViolation
 import io.github.ktlint.core.test.MULTILINE_STRING_QUOTE
+import io.github.ktlint.core.test.SPACE
 import io.github.ktlint.core.test.TAB
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Nested
@@ -86,11 +87,19 @@ class StringTemplateIndentRuleTest {
                 ${TAB} line2
                     $MULTILINE_STRING_QUOTE.trimIndent()
                 """.trimIndent()
+            val formattedCode =
+                """
+                val foo =
+                    $MULTILINE_STRING_QUOTE
+                      line1
+                ${TAB} line2
+                    $MULTILINE_STRING_QUOTE.trimIndent()
+                """.trimIndent()
             stringTemplateIndentRuleAssertThat(code)
                 .hasLintViolations(
                     LintViolation(1, 11, "Expected newline before multiline string template"),
                     LintViolation(1, 11, "Indentation of multiline raw string literal should not contain both tab(s) and space(s)", false),
-                )
+                ).isFormattedAs(formattedCode)
         }
 
         @Test
@@ -101,11 +110,18 @@ class StringTemplateIndentRuleTest {
                     ${TAB} line2
                     $MULTILINE_STRING_QUOTE.trimIndent()
                 """.trimIndent()
+            val formattedCode =
+                """
+                val foo =
+                    $MULTILINE_STRING_QUOTE${TAB}line1
+                    ${TAB} line2
+                    $MULTILINE_STRING_QUOTE.trimIndent()
+                """.trimIndent()
             stringTemplateIndentRuleAssertThat(code)
                 .hasLintViolations(
                     LintViolation(1, 11, "Expected newline before multiline string template"),
                     LintViolation(1, 11, "Indentation of multiline raw string literal should not contain both tab(s) and space(s)", false),
-                )
+                ).isFormattedAs(formattedCode)
         }
 
         @Test
@@ -116,11 +132,18 @@ class StringTemplateIndentRuleTest {
                     ${TAB}line1
                     ${TAB} line2$MULTILINE_STRING_QUOTE.trimIndent()
                 """.trimIndent()
+            val formattedCode =
+                """
+                val foo =
+                    $MULTILINE_STRING_QUOTE
+                    ${TAB}line1
+                    ${TAB} line2$MULTILINE_STRING_QUOTE.trimIndent()
+                """.trimIndent()
             stringTemplateIndentRuleAssertThat(code)
                 .hasLintViolations(
                     LintViolation(1, 11, "Expected newline before multiline string template"),
                     LintViolation(1, 11, "Indentation of multiline raw string literal should not contain both tab(s) and space(s)", false),
-                )
+                ).isFormattedAs(formattedCode)
         }
     }
 
@@ -815,5 +838,26 @@ class StringTemplateIndentRuleTest {
                 LintViolation(3, 12, "Missing newline after opening quotes. Expected indent: 8. Found: 0"),
                 LintViolation(4, 1, "Unexpected indent inside raw string literal. Expected: 8. Found: 0"),
             ).isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Given a multiline raw string with a space after the opening quotes but not followed by any other content on the same line`() {
+        val code =
+            """
+            val foo =
+                $MULTILINE_STRING_QUOTE$SPACE
+                Some text
+                $MULTILINE_STRING_QUOTE.trimIndent()
+            """.trimIndent()
+        val formattedCode =
+            """
+            val foo =
+                $MULTILINE_STRING_QUOTE
+                Some text
+                $MULTILINE_STRING_QUOTE.trimIndent()
+            """.trimIndent()
+        stringTemplateIndentRuleAssertThat(code)
+            .hasLintViolation(2, 8, "Unexpected spacing ' ' after opening quotes")
+            .isFormattedAs(formattedCode)
     }
 }

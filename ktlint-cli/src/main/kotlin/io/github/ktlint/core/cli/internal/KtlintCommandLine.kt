@@ -22,8 +22,7 @@ import io.github.ktlint.core.cli.reporter.baseline.BaselineErrorHandling
 import io.github.ktlint.core.cli.reporter.baseline.loadBaseline
 import io.github.ktlint.core.cli.reporter.core.api.ReporterV2
 import io.github.ktlint.core.cli.reporter.plain.Color
-import io.github.ktlint.core.logger.api.initKtLintKLogger
-import io.github.ktlint.core.logger.api.setDefaultLoggerModifier
+import io.github.ktlint.core.logger.api.ktlintLogger
 import io.github.ktlint.core.rule.engine.api.Code
 import io.github.ktlint.core.rule.engine.api.EditorConfigDefaults
 import io.github.ktlint.core.rule.engine.api.EditorConfigOverride
@@ -36,7 +35,6 @@ import io.github.ktlint.core.rule.engine.core.api.propertyTypes
 import io.github.ktlint.core.ruleset.standard.rules.FILENAME_RULE_ID
 import io.github.oshai.kotlinlogging.DelegatingKLogger
 import io.github.oshai.kotlinlogging.KLogger
-import io.github.oshai.kotlinlogging.KotlinLogging
 import io.github.oshai.kotlinlogging.KotlinLoggingConfiguration
 import org.jetbrains.kotlin.utils.addToStdlib.applyIf
 import java.io.File
@@ -272,6 +270,12 @@ internal class KtlintCommandLine : CliktCommand(name = "ktlint") {
             Baseline(status = Baseline.Status.DISABLED)
         } else {
             loadBaseline(baselinePath, BaselineErrorHandling.LOG)
+                .also { baseline ->
+                    if (baseline.status == Baseline.Status.INVALID) {
+                        // Error has already been printed
+                        exitKtLintProcess(ExitCode.INVALID_BASELINE)
+                    }
+                }
         }
 
     private fun buildStdinCode(): Code =
@@ -325,10 +329,9 @@ internal class KtlintCommandLine : CliktCommand(name = "ktlint") {
     }
 
     private fun configureLogger() =
-        KotlinLogging
-            .logger {}
-            .setDefaultLoggerModifier { logger -> logger.level = minLogLevel }
-            .initKtLintKLogger()
+        ktlintLogger(
+            loggerModifier = { logger -> logger.level = minLogLevel },
+        ) {}
 
     private var KLogger.level: Level?
         get() = underlyingLogger()?.level

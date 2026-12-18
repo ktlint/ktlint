@@ -7,6 +7,7 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.COMMA
 import io.github.ktlint.core.rule.engine.core.api.ElementType.FUNCTION_LITERAL
 import io.github.ktlint.core.rule.engine.core.api.ElementType.GT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.INDICES
+import io.github.ktlint.core.rule.engine.core.api.ElementType.LBRACKET
 import io.github.ktlint.core.rule.engine.core.api.ElementType.RBRACKET
 import io.github.ktlint.core.rule.engine.core.api.ElementType.RPAR
 import io.github.ktlint.core.rule.engine.core.api.ElementType.TYPE_ARGUMENT_LIST
@@ -63,9 +64,11 @@ public class TrailingCommaOnCallSiteRule :
 
     private fun ASTNode.visitEndOfCollectionLiteralExpression() {
         require(elementType == RBRACKET && parent!!.elementType == COLLECTION_LITERAL_EXPRESSION)
-        this.reportAndCorrectTrailingCommaNodeBefore(
-            isTrailingCommaAllowed = allowTrailingCommaOnCallSite,
-        )
+        if (prevCodeSibling?.elementType != LBRACKET) {
+            this.reportAndCorrectTrailingCommaNodeBefore(
+                isTrailingCommaAllowed = allowTrailingCommaOnCallSite,
+            )
+        }
     }
 
     private fun ASTNode.visitEndOfIndices() {
@@ -101,7 +104,7 @@ public class TrailingCommaOnCallSiteRule :
         when (trailingCommaState) {
             TrailingCommaState.EXISTS -> {
                 if (!isTrailingCommaAllowed) {
-                    emit(trailingCommaNode!!.startOffset, "Unnecessary trailing comma before \"${this.text}\"") {
+                    emit(trailingCommaNode!!.startOffset, "Unnecessary trailing comma before '${this.text}'") {
                         trailingCommaNode.remove()
                     }
                 }
@@ -110,7 +113,7 @@ public class TrailingCommaOnCallSiteRule :
             TrailingCommaState.MISSING -> {
                 if (isTrailingCommaAllowed) {
                     val prevNode = prevCodeLeaf!!
-                    emit(prevNode.startOffset + prevNode.textLength, "Missing trailing comma before \"${this.text}\"") {
+                    emit(prevNode.startOffset + prevNode.textLength, "Missing trailing comma before '${this.text}'") {
                         prevCodeSibling
                             ?.nextSibling
                             ?.let { before ->
@@ -121,7 +124,7 @@ public class TrailingCommaOnCallSiteRule :
             }
 
             TrailingCommaState.REDUNDANT -> {
-                emit(trailingCommaNode!!.startOffset, "Unnecessary trailing comma before \"${this.text}\"") {
+                emit(trailingCommaNode!!.startOffset, "Unnecessary trailing comma before '${this.text}'") {
                     trailingCommaNode.remove()
                 }
             }

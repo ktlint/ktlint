@@ -24,7 +24,7 @@ class SpacingAroundParensRuleTest {
             }
             """.trimIndent()
         spacingAroundParensRuleAssertThat(code)
-            .hasLintViolation(3, 40, "Unexpected spacing before \"(\"")
+            .hasLintViolation(3, 40, "Unexpected spacing before '('")
             .isFormattedAs(formattedCode)
     }
 
@@ -41,7 +41,7 @@ class SpacingAroundParensRuleTest {
             class Foo : Bar("test")
             """.trimIndent()
         spacingAroundParensRuleAssertThat(code)
-            .hasLintViolation(2, 16, "Unexpected spacing before \"(\"")
+            .hasLintViolation(2, 16, "Unexpected spacing before '('")
             .isFormattedAs(formattedCode)
     }
 
@@ -58,7 +58,7 @@ class SpacingAroundParensRuleTest {
             class Foo : Bar<String>("test")
             """.trimIndent()
         spacingAroundParensRuleAssertThat(code)
-            .hasLintViolation(2, 24, "Unexpected spacing before \"(\"")
+            .hasLintViolation(2, 24, "Unexpected spacing before '('")
             .isFormattedAs(formattedCode)
     }
 
@@ -84,7 +84,7 @@ class SpacingAroundParensRuleTest {
             val foo2 = ((1 + 2) / 3)
             """.trimIndent()
         spacingAroundParensRuleAssertThat(code)
-            .hasLintViolation(1, 13, "Unexpected spacing after \"(\"")
+            .hasLintViolation(1, 13, "Unexpected spacing after '('")
             .isFormattedAs(formattedCode)
     }
 
@@ -101,7 +101,7 @@ class SpacingAroundParensRuleTest {
             val foo2 = ((1 + 2) / 3)
             """.trimIndent()
         spacingAroundParensRuleAssertThat(code)
-            .hasLintViolation(1, 24, "Unexpected spacing before \")\"")
+            .hasLintViolation(1, 24, "Unexpected spacing before ')'")
             .isFormattedAs(formattedCode)
     }
 
@@ -116,7 +116,7 @@ class SpacingAroundParensRuleTest {
             val foo = fn("foo")
             """.trimIndent()
         spacingAroundParensRuleAssertThat(code)
-            .hasLintViolation(1, 13, "Unexpected spacing before \"(\"")
+            .hasLintViolation(1, 13, "Unexpected spacing before '('")
             .isFormattedAs(formattedCode)
     }
 
@@ -134,8 +134,8 @@ class SpacingAroundParensRuleTest {
             """.trimIndent()
         spacingAroundParensRuleAssertThat(code)
             .hasLintViolations(
-                LintViolation(1, 15, "Unexpected spacing around \"(\""),
-                LintViolation(2, 15, "Unexpected spacing after \"(\""),
+                LintViolation(1, 15, "Unexpected spacing around '('"),
+                LintViolation(2, 15, "Unexpected spacing after '('"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -153,8 +153,8 @@ class SpacingAroundParensRuleTest {
             """.trimIndent()
         spacingAroundParensRuleAssertThat(code)
             .hasLintViolations(
-                LintViolation(1, 19, "Unexpected spacing before \")\""),
-                LintViolation(2, 14, "Unexpected spacing after \"(\""),
+                LintViolation(1, 19, "Unexpected spacing before ')'"),
+                LintViolation(2, 14, "Unexpected spacing after '('"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -171,7 +171,7 @@ class SpacingAroundParensRuleTest {
             val foo = "foo"
             """.trimIndent()
         spacingAroundParensRuleAssertThat(code)
-            .hasLintViolation(1, 12, "Unexpected spacing before \"(\"")
+            .hasLintViolation(1, 12, "Unexpected spacing before '('")
             .isFormattedAs(formattedCode)
     }
 
@@ -186,7 +186,7 @@ class SpacingAroundParensRuleTest {
             val foo = fn()
             """.trimIndent()
         spacingAroundParensRuleAssertThat(code)
-            .hasLintViolation(1, 14, "Unexpected spacing after \"(\"")
+            .hasLintViolation(1, 14, "Unexpected spacing after '('")
             .isFormattedAs(formattedCode)
     }
 
@@ -202,7 +202,7 @@ class SpacingAroundParensRuleTest {
             val foo = fn()
             """.trimIndent()
         spacingAroundParensRuleAssertThat(code)
-            .hasLintViolation(1, 14, "Unexpected spacing after \"(\"")
+            .hasLintViolation(1, 14, "Unexpected spacing after '('")
             .isFormattedAs(formattedCode)
     }
 
@@ -265,7 +265,7 @@ class SpacingAroundParensRuleTest {
             class SomeClass constructor()
             """.trimIndent()
         spacingAroundParensRuleAssertThat(code)
-            .hasLintViolation(1, 28, "Unexpected spacing before \"(\"")
+            .hasLintViolation(1, 28, "Unexpected spacing before '('")
             .isFormattedAs(formattedCode)
     }
 
@@ -308,9 +308,9 @@ class SpacingAroundParensRuleTest {
             """.trimIndent()
         spacingAroundParensRuleAssertThat(code)
             .hasLintViolations(
-                LintViolation(2, 13, "Unexpected spacing before \")\""),
-                LintViolation(8, 16, "Unexpected spacing before \")\""),
-                LintViolation(12, 19, "Unexpected spacing before \")\""),
+                LintViolation(2, 13, "Unexpected spacing before ')'"),
+                LintViolation(8, 16, "Unexpected spacing before ')'"),
+                LintViolation(12, 19, "Unexpected spacing before ')'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -353,9 +353,9 @@ class SpacingAroundParensRuleTest {
             """.trimIndent()
         spacingAroundParensRuleAssertThat(code)
             .hasLintViolations(
-                LintViolation(2, 9, "Unexpected spacing after \"(\""),
-                LintViolation(8, 12, "Unexpected spacing after \"(\""),
-                LintViolation(12, 15, "Unexpected spacing after \"(\""),
+                LintViolation(2, 9, "Unexpected spacing after '('"),
+                LintViolation(8, 12, "Unexpected spacing after '('"),
+                LintViolation(12, 15, "Unexpected spacing after '('"),
             ).isFormattedAs(formattedCode)
     }
 

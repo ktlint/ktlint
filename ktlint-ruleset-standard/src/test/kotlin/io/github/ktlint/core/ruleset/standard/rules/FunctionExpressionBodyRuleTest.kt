@@ -158,8 +158,8 @@ class FunctionExpressionBodyRuleTest {
             fun foo(): Unit = throw IllegalArgumentException("some message")
             """.trimIndent()
         functionExpressionBodyRule(code)
-            .isFormattedAs(formattedCode)
             .hasLintViolation(1, 11, "Function body should be replaced with body expression")
+            .isFormattedAs(formattedCode)
     }
 
     @Test
@@ -175,8 +175,8 @@ class FunctionExpressionBodyRuleTest {
             fun foo(): Foo = throw IllegalArgumentException("some message")
             """.trimIndent()
         functionExpressionBodyRule(code)
-            .isFormattedAs(formattedCode)
             .hasLintViolation(1, 16, "Function body should be replaced with body expression")
+            .isFormattedAs(formattedCode)
     }
 
     @Test

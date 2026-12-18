@@ -1,12 +1,11 @@
 package io.github.ktlint.core.rule.engine.internal.rulefilter
 
-import io.github.ktlint.core.logger.api.initKtLintKLogger
+import io.github.ktlint.core.logger.api.ktlintLogger
 import io.github.ktlint.core.rule.engine.api.KtLintRuleEngine
 import io.github.ktlint.core.rule.engine.core.api.RuleV2Provider
 import io.github.ktlint.core.rule.engine.internal.rules.KtlintSuppressionRule
-import io.github.oshai.kotlinlogging.KotlinLogging
 
-private val LOGGER = KotlinLogging.logger {}.initKtLintKLogger()
+private val LOGGER = ktlintLogger {}
 
 /**
  * Add internal [RuleV2Provider]s. These rule providers always have to run regardless of the rules providers which are provided by the

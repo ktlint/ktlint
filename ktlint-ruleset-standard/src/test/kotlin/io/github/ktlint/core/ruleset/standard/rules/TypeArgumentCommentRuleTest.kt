@@ -16,6 +16,7 @@ class TypeArgumentCommentRuleTest {
         @Suppress("ktlint:standard:max-line-length")
         typeArgumentCommentRuleAssertThat(code)
             .hasLintViolationWithoutAutoCorrect(1, 13, "A (block or EOL) comment inside or on same line after a 'type_projection' is not allowed. It may be placed on a separate line above.")
+            .doesNotChangeOriginalCode()
     }
 
     @Test
@@ -28,6 +29,7 @@ class TypeArgumentCommentRuleTest {
         @Suppress("ktlint:standard:max-line-length")
         typeArgumentCommentRuleAssertThat(code)
             .hasLintViolationWithoutAutoCorrect(1, 13, "A (block or EOL) comment inside or on same line after a 'type_projection' is not allowed. It may be placed on a separate line above.")
+            .doesNotChangeOriginalCode()
     }
 
     @Test
@@ -57,7 +59,7 @@ class TypeArgumentCommentRuleTest {
             .hasLintViolationsWithoutAutoCorrect(
                 LintViolation(1, 26, "A comment in a 'type_argument_list' is only allowed when placed on a separate line"),
                 LintViolation(3, 26, "A comment in a 'type_argument_list' is only allowed when placed on a separate line"),
-            )
+            ).doesNotChangeOriginalCode()
     }
 
     @Test

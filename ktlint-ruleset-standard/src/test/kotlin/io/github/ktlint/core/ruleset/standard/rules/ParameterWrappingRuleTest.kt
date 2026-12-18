@@ -62,8 +62,8 @@ internal class ParameterWrappingRuleTest {
             .setMaxLineLength()
             .addAdditionalRuleProvider { IndentationRule() }
             .hasLintViolations(
-                LintViolation(3, 35, "Missing newline after \":\""),
-                LintViolation(12, 35, "Missing newline after \":\""),
+                LintViolation(3, 35, "Missing newline after ':'"),
+                LintViolation(12, 35, "Missing newline after ':'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -99,8 +99,8 @@ internal class ParameterWrappingRuleTest {
             .setMaxLineLength()
             .addAdditionalRuleProvider { IndentationRule() }
             .hasLintViolations(
-                LintViolation(3, 35, "Missing newline before \"Foo\""),
-                LintViolation(7, 35, "Missing newline before \"Foo\""),
+                LintViolation(3, 35, "Missing newline before 'Foo'"),
+                LintViolation(7, 35, "Missing newline before 'Foo'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -164,10 +164,10 @@ internal class ParameterWrappingRuleTest {
             .setMaxLineLength()
             .addAdditionalRuleProvider { IndentationRule() }
             .hasLintViolations(
-                LintViolation(3, 41, "Missing newline after \"=\""),
-                LintViolation(4, 40, "Missing newline before \"Foo()\""),
-                LintViolation(14, 41, "Missing newline after \"=\""),
-                LintViolation(15, 40, "Missing newline before \"Foo()\""),
+                LintViolation(3, 41, "Missing newline after '='"),
+                LintViolation(4, 40, "Missing newline before 'Foo()'"),
+                LintViolation(14, 41, "Missing newline after '='"),
+                LintViolation(15, 40, "Missing newline before 'Foo()'"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -203,8 +203,8 @@ internal class ParameterWrappingRuleTest {
             .setMaxLineLength()
             .addAdditionalRuleProvider { IndentationRule() }
             .hasLintViolations(
-                LintViolation(3, 41, "Missing newline before \"Foo()\""),
-                LintViolation(7, 41, "Missing newline before \"Foo()\""),
+                LintViolation(3, 41, "Missing newline before 'Foo()'"),
+                LintViolation(7, 41, "Missing newline before 'Foo()'"),
             ).isFormattedAs(formattedCode)
     }
 }
