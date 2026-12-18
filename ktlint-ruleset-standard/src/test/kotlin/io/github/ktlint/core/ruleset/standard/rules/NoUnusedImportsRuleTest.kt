@@ -864,6 +864,48 @@ class NoUnusedImportsRuleTest {
     }
 
     @Test
+    fun `Issue 3575 - Do not mark remAssign as unused import`() {
+        val code =
+            """
+            package foo
+
+            // Assume that "bar" defines a remAssign operator as follows:
+            //     operator fun Counter.remAssign(divisor: Int) { ... }
+            import bar.Counter
+            import bar.remAssign
+
+            fun reset(counter: Counter) {
+                counter %= 10
+            }
+            """.trimIndent()
+        noUnusedImportsRuleAssertThat(code).hasNoLintViolations()
+    }
+
+    @Test
+    fun `Issue 3575 - Do not mark the hasNext and next operators used by a for loop as unused imports`() {
+        val code =
+            """
+            package foo
+
+            // Assume that "bar" defines the iterator operators as follows:
+            //     operator fun Bag.iterator(): BagIterator = ...
+            //     operator fun BagIterator.hasNext(): Boolean = ...
+            //     operator fun BagIterator.next(): Int = ...
+            import bar.Bag
+            import bar.hasNext
+            import bar.iterator
+            import bar.next
+
+            fun printAll(bag: Bag) {
+                for (item in bag) {
+                    println(item)
+                }
+            }
+            """.trimIndent()
+        noUnusedImportsRuleAssertThat(code).hasNoLintViolations()
+    }
+
+    @Test
     fun `Issue 3397 - Given an usage of an import in a function body that is replaced with a function expression`() {
         val code =
             """
