@@ -1,8 +1,7 @@
 package io.github.ktlint.core.test
 
 import dev.drewhamilton.poko.Poko
-import io.github.ktlint.core.logger.api.initKtLintKLogger
-import io.github.ktlint.core.logger.api.setDefaultLoggerModifier
+import io.github.ktlint.core.logger.api.ktlintLogger
 import io.github.ktlint.core.rule.engine.api.Code
 import io.github.ktlint.core.rule.engine.api.EditorConfigOverride
 import io.github.ktlint.core.rule.engine.api.EditorConfigOverride.Companion.EMPTY_EDITOR_CONFIG_OVERRIDE
@@ -20,7 +19,6 @@ import io.github.ktlint.core.rule.engine.core.api.editorconfig.RuleExecution
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.createRuleSetExecutionEditorConfigProperty
 import io.github.ktlint.core.test.KtLintAssertThat.Companion.EOL_CHAR
 import io.github.ktlint.core.test.KtLintAssertThat.Companion.MAX_LINE_LENGTH_MARKER
-import io.github.oshai.kotlinlogging.KotlinLogging
 import org.assertj.core.api.AbstractAssert
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatNoException
@@ -35,9 +33,8 @@ private const val KTLINT_UNIT_TEST_TRACE = "KTLINT_UNIT_TEST_TRACE" // Keep valu
 
 @Suppress("unused")
 private val LOGGER =
-    KotlinLogging
-        .logger {}
-        .setDefaultLoggerModifier { logger ->
+    ktlintLogger(
+        loggerModifier = { logger ->
             if (!logger.isTraceEnabled() || !logger.isDebugEnabled()) {
                 logger.info {
                     """
@@ -46,7 +43,8 @@ private val LOGGER =
                     """.trimIndent()
                 }
             }
-        }.initKtLintKLogger()
+        },
+    ) {}
 
 // The execution of the unit tests may not be affected by the ".editorconfig" configuration of the Ktlint project itself. So each unit test
 // is to be run on a KtlintTestFileSystem not having any ".editorconfig" files. This variable should not be exposed, as unit tests should

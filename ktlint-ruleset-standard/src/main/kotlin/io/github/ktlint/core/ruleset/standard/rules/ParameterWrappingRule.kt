@@ -2,7 +2,7 @@ package io.github.ktlint.core.ruleset.standard.rules
 
 import com.intellij.lang.ASTNode
 import com.intellij.psi.tree.IElementType
-import io.github.ktlint.core.logger.api.initKtLintKLogger
+import io.github.ktlint.core.logger.api.ktlintLogger
 import io.github.ktlint.core.rule.engine.core.api.ElementType.CALL_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.COLON
 import io.github.ktlint.core.rule.engine.core.api.ElementType.COMMA
@@ -33,9 +33,8 @@ import io.github.ktlint.core.rule.engine.core.api.prevLeaf
 import io.github.ktlint.core.rule.engine.core.api.upsertWhitespaceAfterMe
 import io.github.ktlint.core.rule.engine.core.api.upsertWhitespaceBeforeMe
 import io.github.ktlint.core.ruleset.standard.StandardRule
-import io.github.oshai.kotlinlogging.KotlinLogging
 
-private val LOGGER = KotlinLogging.logger {}.initKtLintKLogger()
+private val LOGGER = ktlintLogger {}
 
 /**
  * This rule inserts missing newlines inside a value parameter.

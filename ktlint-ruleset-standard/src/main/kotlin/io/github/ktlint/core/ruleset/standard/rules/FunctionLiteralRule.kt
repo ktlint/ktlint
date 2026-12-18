@@ -1,9 +1,10 @@
 package io.github.ktlint.core.ruleset.standard.rules
 
 import com.intellij.lang.ASTNode
-import io.github.ktlint.core.logger.api.initKtLintKLogger
+import io.github.ktlint.core.logger.api.ktlintLogger
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ARROW
 import io.github.ktlint.core.rule.engine.core.api.ElementType.BLOCK
+import io.github.ktlint.core.rule.engine.core.api.ElementType.COMMA
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ELSE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.FUNCTION_LITERAL
 import io.github.ktlint.core.rule.engine.core.api.ElementType.LAMBDA_ARGUMENT
@@ -45,13 +46,13 @@ import io.github.ktlint.core.rule.engine.core.api.parent
 import io.github.ktlint.core.rule.engine.core.api.prevCodeSibling
 import io.github.ktlint.core.rule.engine.core.api.prevLeaf
 import io.github.ktlint.core.rule.engine.core.api.prevSibling
+import io.github.ktlint.core.rule.engine.core.api.remove
 import io.github.ktlint.core.rule.engine.core.api.upsertWhitespaceAfterMe
 import io.github.ktlint.core.rule.engine.core.api.upsertWhitespaceBeforeMe
 import io.github.ktlint.core.ruleset.standard.StandardRule
-import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jetbrains.kotlin.psi.psiUtil.siblings
 
-private val LOGGER = KotlinLogging.logger {}.initKtLintKLogger()
+private val LOGGER = ktlintLogger {}
 
 /**
  * [Kotlin lang documentation](https://kotlinlang.org/docs/coding-conventions.html#lambdas):
@@ -137,6 +138,7 @@ public class FunctionLiteralRule :
     }
 
     private fun ASTNode.visitValueParameterList() {
+        require(elementType == VALUE_PARAMETER_LIST)
         val valueParameters = children.filter { it.elementType == VALUE_PARAMETER }
         if (valueParameters.count() > 1 || wrapFirstParameterToNewline()) {
             if (textContains('\n') || doesNotFitOnSameLineAsStartOfFunctionLiteral()) {
@@ -191,7 +193,16 @@ public class FunctionLiteralRule :
 
     private fun ASTNode.lengthOfParameterListWhenOnSingleLine(): Int {
         require(elementType == VALUE_PARAMETER_LIST)
-        val stopAtLeaf = lastChildLeafOrSelf.nextLeaf
+        val stopAtLeaf =
+            lastChildLeafOrSelf
+                .let {
+                    if (it.elementType == COMMA) {
+                        // When parameter list is written as single line, it should not have a trailing comma
+                        it
+                    } else {
+                        it.nextLeaf
+                    }
+                }
         return firstChildLeafOrSelf
             .leavesForwardsIncludingSelf
             .takeWhile { it != stopAtLeaf }
@@ -216,8 +227,26 @@ public class FunctionLiteralRule :
                 .lineLength
     }
 
-    private fun ASTNode.wrapFirstParameterToNewline() =
-        if (isFunctionLiteralLambdaWithNonEmptyValueParameterList() && hasNoMaxLineLengthSuppression()) {
+    private fun ASTNode.wrapFirstParameterToNewline(): Boolean {
+        require(elementType == VALUE_PARAMETER_LIST)
+        return isNonEmptyValueParameterListInFunctionLiteralLambda() &&
+            hasNoMaxLineLengthSuppression() &&
+            wrapFirstParameterOfNonEmptyValueParameterListInFunctionLiteralLambda()
+    }
+
+    private fun ASTNode.wrapFirstParameterOfNonEmptyValueParameterListInFunctionLiteralLambda(): Boolean {
+        require(elementType == VALUE_PARAMETER_LIST && parent?.elementType == FUNCTION_LITERAL && children.count() > 0)
+        return if (prevLeaf.isWhiteSpaceWithNewline) {
+            // Keep the parameter wrapped when it would exceed the max line length after joining it with the opening brace. Otherwise,
+            // it is joined in one format run, and wrapped again in the next:
+            //    val foo =
+            //        someCallExpression {
+            //            someLongParameterName
+            //            ->
+            //            bar()
+            //        }
+            doesNotFitOnSameLineAsStartOfFunctionLiteral()
+        } else {
             // Disallow when max line is exceeded:
             //    val foo = someCallExpression { someLongParameterName ->
             //        bar()
@@ -232,11 +261,10 @@ public class FunctionLiteralRule :
                 .takeWhile { it.prevLeaf != stopAtLeaf }
                 .lineLength
                 .let { it > maxLineLength }
-        } else {
-            false
         }
+    }
 
-    private fun ASTNode.isFunctionLiteralLambdaWithNonEmptyValueParameterList() =
+    private fun ASTNode.isNonEmptyValueParameterListInFunctionLiteralLambda() =
         takeIf { it.elementType == VALUE_PARAMETER_LIST }
             ?.takeIf { it.findChildByType(VALUE_PARAMETER) != null }
             ?.takeIf { it.parent?.elementType == FUNCTION_LITERAL }
@@ -315,6 +343,13 @@ public class FunctionLiteralRule :
             ?.let { whitespaceBeforeParameterList ->
                 emit(startOffset, "No newline expected before parameter") {
                     whitespaceBeforeParameterList.upsertWhitespaceBeforeMe(" ")
+                }
+            }
+        lastChildLeafOrSelf
+            .takeIf { it.elementType == COMMA }
+            ?.let { comma ->
+                emit(comma.startOffset, "No comma expected after parameter") {
+                    comma.remove()
                 }
             }
         nextSibling { it.isWhiteSpace }

@@ -592,7 +592,13 @@ public class ClassSignatureRule :
         findChildByType(CLASS_BODY)
             ?.let { classBody ->
                 if (classBody.prevLeaf?.text != " ") {
-                    if (dryRun) {
+                    if (classBody.prevLeaf?.prevLeaf?.elementType == EOL_COMMENT) {
+                        // Replacing the newline after an EOL comment would move the class body into that comment, so it
+                        // can not be autocorrected
+                        if (!dryRun) {
+                            emit(classBody.startOffset, "Expected a single space before class body")
+                        }
+                    } else if (dryRun) {
                         whiteSpaceCorrection++
                     } else {
                         emit(classBody.startOffset, "Expected a single space before class body") {
