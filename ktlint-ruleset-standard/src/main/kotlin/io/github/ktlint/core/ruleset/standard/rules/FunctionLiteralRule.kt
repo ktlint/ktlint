@@ -137,6 +137,7 @@ public class FunctionLiteralRule :
     }
 
     private fun ASTNode.visitValueParameterList() {
+        require(elementType == VALUE_PARAMETER_LIST)
         val valueParameters = children.filter { it.elementType == VALUE_PARAMETER }
         if (valueParameters.count() > 1 || wrapFirstParameterToNewline()) {
             if (textContains('\n') || doesNotFitOnSameLineAsStartOfFunctionLiteral()) {
@@ -216,39 +217,44 @@ public class FunctionLiteralRule :
                 .lineLength
     }
 
-    private fun ASTNode.wrapFirstParameterToNewline() =
-        if (isFunctionLiteralLambdaWithNonEmptyValueParameterList() && hasNoMaxLineLengthSuppression()) {
-            if (prevLeaf.isWhiteSpaceWithNewline) {
-                // Keep the parameter wrapped when it would exceed the max line length after joining it with the opening brace. Otherwise,
-                // it is joined in one format run, and wrapped again in the next:
-                //    val foo =
-                //        someCallExpression {
-                //            someLongParameterName
-                //            ->
-                //            bar()
-                //        }
-                doesNotFitOnSameLineAsStartOfFunctionLiteral()
-            } else {
-                // Disallow when max line is exceeded:
-                //    val foo = someCallExpression { someLongParameterName ->
-                //        bar()
-                //    }
-                val stopAtLeaf =
-                    children
-                        .first { it.elementType == VALUE_PARAMETER }
-                        .lastChildLeafOrSelf
-                        .nextLeaf { !it.isWhiteSpaceWithoutNewline && !it.isPartOfComment }
-                leavesOnLine
-                    .dropTrailingEolComment()
-                    .takeWhile { it.prevLeaf != stopAtLeaf }
-                    .lineLength
-                    .let { it > maxLineLength }
-            }
-        } else {
-            false
-        }
+    private fun ASTNode.wrapFirstParameterToNewline(): Boolean {
+        require(elementType == VALUE_PARAMETER_LIST)
+        return isNonEmptyValueParameterListInFunctionLiteralLambda() &&
+            hasNoMaxLineLengthSuppression() &&
+            wrapFirstParameterOfNonEmptyValueParameterListInFunctionLiteralLambda()
+    }
 
-    private fun ASTNode.isFunctionLiteralLambdaWithNonEmptyValueParameterList() =
+    private fun ASTNode.wrapFirstParameterOfNonEmptyValueParameterListInFunctionLiteralLambda(): Boolean {
+        require(elementType == VALUE_PARAMETER_LIST && parent?.elementType == FUNCTION_LITERAL && children.count() > 0)
+        return if (prevLeaf.isWhiteSpaceWithNewline) {
+            // Keep the parameter wrapped when it would exceed the max line length after joining it with the opening brace. Otherwise,
+            // it is joined in one format run, and wrapped again in the next:
+            //    val foo =
+            //        someCallExpression {
+            //            someLongParameterName
+            //            ->
+            //            bar()
+            //        }
+            doesNotFitOnSameLineAsStartOfFunctionLiteral()
+        } else {
+            // Disallow when max line is exceeded:
+            //    val foo = someCallExpression { someLongParameterName ->
+            //        bar()
+            //    }
+            val stopAtLeaf =
+                children
+                    .first { it.elementType == VALUE_PARAMETER }
+                    .lastChildLeafOrSelf
+                    .nextLeaf { !it.isWhiteSpaceWithoutNewline && !it.isPartOfComment }
+            leavesOnLine
+                .dropTrailingEolComment()
+                .takeWhile { it.prevLeaf != stopAtLeaf }
+                .lineLength
+                .let { it > maxLineLength }
+        }
+    }
+
+    private fun ASTNode.isNonEmptyValueParameterListInFunctionLiteralLambda() =
         takeIf { it.elementType == VALUE_PARAMETER_LIST }
             ?.takeIf { it.findChildByType(VALUE_PARAMETER) != null }
             ?.takeIf { it.parent?.elementType == FUNCTION_LITERAL }
