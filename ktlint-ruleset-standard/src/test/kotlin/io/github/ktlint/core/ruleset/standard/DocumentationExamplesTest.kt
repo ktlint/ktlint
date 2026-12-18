@@ -1,6 +1,6 @@
 package io.github.ktlint.core.ruleset.standard
 
-import io.github.ktlint.core.logger.api.initKtLintKLogger
+import io.github.ktlint.core.logger.api.ktlintLogger
 import io.github.ktlint.core.rule.engine.api.Code
 import io.github.ktlint.core.rule.engine.api.EditorConfigDefaults
 import io.github.ktlint.core.rule.engine.api.EditorConfigDefaults.Companion.EMPTY_EDITOR_CONFIG_DEFAULTS
@@ -23,7 +23,6 @@ import io.github.ktlint.core.rule.engine.core.api.editorconfig.createRuleExecuti
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.createRuleSetExecutionEditorConfigProperty
 import io.github.ktlint.core.rule.engine.core.api.propertyTypes
 import io.github.ktlint.core.ruleset.standard.rules.MAX_LINE_LENGTH_RULE_ID
-import io.github.oshai.kotlinlogging.KotlinLogging
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.DynamicContainer
 import org.junit.jupiter.api.DynamicContainer.dynamicContainer
@@ -33,9 +32,8 @@ import org.junit.jupiter.api.DynamicTest.dynamicTest
 import org.junit.jupiter.api.TestFactory
 import java.io.File
 import java.nio.file.Path
-import kotlin.text.lines
 
-private val LOGGER = KotlinLogging.logger {}.initKtLintKLogger()
+private val LOGGER = ktlintLogger {}
 
 /**
  * Validates all Kotlin code examples found in the ktlint snapshot documentation against the actual ktlint rules.
