@@ -41,6 +41,23 @@ public class EditorConfigDefaults(
             ).load(path)
 
         /**
+         * Loads properties from an EditorConfig-formatted [config] string without filtering on a glob. Each property
+         * in [config] must be a simple `name = value` line (no section header needed; the loader wraps them in a
+         * `[*.{kt,kts}]` section internally).
+         *
+         * Properties having a custom [PropertyType] (e.g. a type not defined in the ec4j library) can not be parsed
+         * to the correct type when the property type is missing and will by default be converted to type [String].
+         * [PropertyType]'s can be easily extracted with extension function `Collection<RuleProvider>.propertyTypes()`.
+         */
+        public fun loadFromString(
+            config: String,
+            propertyTypes: Set<PropertyType<*>>,
+        ): EditorConfigDefaults =
+            EditorConfigDefaultsLoader(
+                EditorConfigLoaderEc4j(propertyTypes),
+            ).loadFromString(config)
+
+        /**
          * Empty representation of [EditorConfigDefaults].
          */
         public val EMPTY_EDITOR_CONFIG_DEFAULTS: EditorConfigDefaults = EditorConfigDefaults(EditorConfig.builder().build())
