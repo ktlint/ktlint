@@ -298,7 +298,7 @@ class DocumentationExamplesTest {
         if (sub.editorConfigProperties.isEmpty()) {
             EMPTY_EDITOR_CONFIG_DEFAULTS
         } else {
-            val config = sub.editorConfigProperties.entries.joinToString("\n") { (k, v) -> "$k = $v" }
+            val config = sub.editorConfigProperties.entries.joinToString(System.lineSeparator()) { (k, v) -> "$k = $v" }
             EditorConfigDefaults.loadFromString(config, providers.propertyTypes())
         }
 
