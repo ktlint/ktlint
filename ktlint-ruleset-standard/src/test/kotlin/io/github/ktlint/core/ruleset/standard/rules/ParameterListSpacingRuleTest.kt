@@ -527,6 +527,34 @@ class ParameterListSpacingRuleTest {
         parameterListSpacingRuleAssertThat(code).hasNoLintViolations()
     }
 
+    @Test
+    fun `Issue 3574 - Given an EOL comment between a parameter and the comma on the next line then do not move the comma into the comment`() {
+        val code =
+            """
+            class Foo(
+                val a: Int // some comment
+                , val b: Int
+            )
+            """.trimIndent()
+        parameterListSpacingRuleAssertThat(code)
+            .hasLintViolationWithoutAutoCorrect(2, 31, "Unexpected whitespace")
+            .doesNotChangeOriginalCode()
+    }
+
+    @Test
+    fun `Issue 3574 - Given an EOL comment between the parameter name and the colon on the next line then do not move the colon into the comment`() {
+        val code =
+            """
+            fun foo(
+                a // some comment
+                    : Int,
+            ) = a
+            """.trimIndent()
+        parameterListSpacingRuleAssertThat(code)
+            .hasLintViolationWithoutAutoCorrect(2, 22, "Unexpected whitespace")
+            .doesNotChangeOriginalCode()
+    }
+
     private companion object {
         const val TOO_MANY_SPACES = "  "
     }
