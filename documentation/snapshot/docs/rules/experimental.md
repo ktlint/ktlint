@@ -30,7 +30,8 @@ If the `annotation` rule is configured to allow multiple annotations to be place
     @set:Lambda
     val foo: String
     
-    // With ktlint_annotation_ordering=Suppress,Deprecated
+    // Additional '.editorconfig' settings:
+    //     ktlint_annotation_ordering = Suppress,Deprecated
     @Suppress("FOO")
     @Deprecated("Use bar instead")
     @Alpha
@@ -50,16 +51,24 @@ If the `annotation` rule is configured to allow multiple annotations to be place
     @[Epsilon Beta]
     @Alpha
     val foo: String
+    // Reports violations below:
+    //    line 1, col 1: Annotation with use-site target '@set:Lambda' should be sorted after all annotations without use-site target [standard:annotation-ordering]
 
-    // With ktlint_annotation_ordering=Suppress,Deprecated
+    // Additional '.editorconfig' settings:
+    //     ktlint_annotation_ordering = Suppress,Deprecated
     @Deprecated("Use bar instead")
     @Suppress("FOO")
     @Alpha
     fun foo() {}
+    // Reports violations below:
+    //    line 3, col 1: Annotation '@Deprecated("Use bar instead")' should be sorted after '@Suppress("FOO")' according to the configured annotation order 'Suppress, Deprecated, *' [standard:annotation-ordering]
 
     // With `annotation` rule configured to allow multiple annotations on the same line
     @Beta @Alpha fun foo()
     @set:Lambda @get:[Kappa Gamma] @Delta @[Epsilon Beta] @Alpha val foo: String
+    // Reports violations below:
+    //    line 2, col 1: Annotation '@Beta' should be sorted after '@Alpha' [standard:annotation-ordering]
+    //    line 3, col 1: Annotation with use-site target '@set:Lambda' should be sorted after all annotations without use-site target [standard:annotation-ordering]
     ```
 
 | Configuration setting                                                                                                                                                                                                                              | ktlint_official | intellij_idea | android_studio |

@@ -1012,9 +1012,9 @@ Enum entry names should be uppercase underscore-separated or upper camel-case se
         Foo_Bar,
     }
     // Reports violations below:
-    //    line 3, col 5: Enum entry name should be uppercase underscore-separated names like "ENUM_ENTRY" or upper camel-case like "EnumEntry" [standard:enum-entry-name-case]
-    //    line 4, col 5: Enum entry name should be uppercase underscore-separated names like "ENUM_ENTRY" or upper camel-case like "EnumEntry" [standard:enum-entry-name-case]
-    //    line 5, col 5: Enum entry name should be uppercase underscore-separated names like "ENUM_ENTRY" or upper camel-case like "EnumEntry" [standard:enum-entry-name-case]
+    //    line 3, col 5: Enum entry name should be uppercase underscore-separated names like 'ENUM_ENTRY' or upper camel-case like 'EnumEntry' [standard:enum-entry-name-case]
+    //    line 4, col 5: Enum entry name should be uppercase underscore-separated names like 'ENUM_ENTRY' or upper camel-case like 'EnumEntry' [standard:enum-entry-name-case]
+    //    line 5, col 5: Enum entry name should be uppercase underscore-separated names like 'ENUM_ENTRY' or upper camel-case like 'EnumEntry' [standard:enum-entry-name-case]
 
     // Enum with invalid entry values (only CamelCase allowed)
     // Additional '.editorconfig' settings:
@@ -1026,9 +1026,9 @@ Enum entry names should be uppercase underscore-separated or upper camel-case se
         FooBar
     }
     // Reports violations below:
-    //    line 5, col 5: Enum entry name should be upper camel-case like "EnumEntry" [standard:enum-entry-name-case]
-    //    line 6, col 5: Enum entry name should be upper camel-case like "EnumEntry" [standard:enum-entry-name-case]
-    //    line 7, col 5: Enum entry name should be upper camel-case like "EnumEntry" [standard:enum-entry-name-case]
+    //    line 5, col 5: Enum entry name should be upper camel-case like 'EnumEntry' [standard:enum-entry-name-case]
+    //    line 6, col 5: Enum entry name should be upper camel-case like 'EnumEntry' [standard:enum-entry-name-case]
+    //    line 7, col 5: Enum entry name should be upper camel-case like 'EnumEntry' [standard:enum-entry-name-case]
     ```
 
 | Configuration setting                                                                                                                                                                                                                                                                                                                                                                                                           |    ktlint_official     |     intellij_idea      |     android_studio     |
@@ -1787,7 +1787,7 @@ Ensures that imports are ordered consistently.
     import org.foo.bar.FooBar
     import com.foo.Foo
     // Reports violations below:
-    //    line 1, col 1: Imports must be ordered in lexicographic order without any empty lines in-between with "java", "javax", "kotlin" and aliases in the end [standard:import-ordering]
+    //    line 1, col 1: Imports must be ordered in lexicographic order without any empty lines in-between with 'java', 'javax', 'kotlin' and aliases in the end [standard:import-ordering]
     ```
 
 === "[:material-heart:](#) Ktlint (android_studio)"
@@ -2960,9 +2960,9 @@ Requires consistent order of modifiers.
         lateinit protected var lv: String
     }
     // Reports violations below:
-    //    line 2, col 5: Incorrect modifier order (should be "protected open") [standard:modifier-order]
-    //    line 4, col 5: Incorrect modifier order (should be "internal open suspend") [standard:modifier-order]
-    //    line 6, col 5: Incorrect modifier order (should be "protected lateinit") [standard:modifier-order]
+    //    line 2, col 5: Incorrect modifier order (should be 'protected open') [standard:modifier-order]
+    //    line 4, col 5: Incorrect modifier order (should be 'internal open suspend') [standard:modifier-order]
+    //    line 6, col 5: Incorrect modifier order (should be 'protected lateinit') [standard:modifier-order]
     ```
 
 Rule id: `standard:modifier-order`
@@ -3105,7 +3105,7 @@ No blank lines before `}`.
 
     }
     // Reports violations below:
-    //    line 3, col 1: Unexpected blank line(s) before "}" [standard:no-blank-line-before-rbrace]
+    //    line 3, col 1: Unexpected blank line(s) before '}' [standard:no-blank-line-before-rbrace]
 
     // Function with non-empty body
     fun foo3() {
@@ -3114,7 +3114,7 @@ No blank lines before `}`.
 
     }
     // Reports violations below:
-    //    line 4, col 3: Unexpected blank line(s) before "}" [standard:no-blank-line-before-rbrace]
+    //    line 4, col 3: Unexpected blank line(s) before '}' [standard:no-blank-line-before-rbrace]
     
     // Class with function
     class Foo {
@@ -3122,7 +3122,7 @@ No blank lines before `}`.
   
     }
     // Reports violations below:
-    //    line 4, col 3: Unexpected blank line(s) before "}" [standard:no-blank-line-before-rbrace]
+    //    line 4, col 3: Unexpected blank line(s) before '}' [standard:no-blank-line-before-rbrace]
     ```
 
 Rule id: `standard:no-blank-line-before-rbrace`
@@ -3266,23 +3266,23 @@ Suppress or disable rule (1)
     // Class with empty body
     class Foo1 {}
     // Reports violations below:
-    //    line 2, col 12: Unnecessary block ("{}") [standard:no-empty-class-body]
+    //    line 2, col 12: Unnecessary block ('{}') [standard:no-empty-class-body]
 
     // Data class with empty body
     data class Foo2(val v: Any) { }
     // Reports violations below:
-    //    line 2, col 29: Unnecessary block ("{}") [standard:no-empty-class-body]
+    //    line 2, col 29: Unnecessary block ('{}') [standard:no-empty-class-body]
 
     // Interface with empty body
     interface I {
     }
     // Reports violations below:
-    //    line 2, col 13: Unnecessary block ("{}") [standard:no-empty-class-body]
+    //    line 2, col 13: Unnecessary block ('{}') [standard:no-empty-class-body]
 
     // Object with empty body
     object O{}
     // Reports violations below:
-    //    line 2, col 9: Unnecessary block ("{}") [standard:no-empty-class-body]
+    //    line 2, col 9: Unnecessary block ('{}') [standard:no-empty-class-body]
     ```
 
 Rule id: `standard:no-empty-class-body`
@@ -3370,7 +3370,7 @@ Disallows line breaks after the else keyword if that could lead to confusion, fo
         }
     }
     // Reports violations below:
-    //    line 5, col 1: Unexpected line break after "else" [standard:no-line-break-after-else]
+    //    line 5, col 1: Unexpected line break after 'else' [standard:no-line-break-after-else]
     ```
 
 Rule id: `standard:no-line-break-after-else`
@@ -3508,7 +3508,7 @@ The `Unit` type is not allowed as return-type of a function.
     ```kotlin
     fun foo(): Unit {}
     // Reports violations below:
-    //    line 1, col 12: Unnecessary "Unit" return type [standard:no-unit-return]
+    //    line 1, col 12: Unnecessary 'Unit' return type [standard:no-unit-return]
     ```
 
 Rule id: `standard:no-unit-return`
@@ -3675,9 +3675,9 @@ No spaces around angle brackets when used for typing.
     val foo2: Map<Int, String > = mapOf()
     val foo3: Map <Int, String> = mapOf()
     // Reports violations below:
-    //    line 1, col 15: Unexpected spacing after "<" [standard:spacing-around-angle-brackets]
-    //    line 2, col 26: Unexpected spacing before ">" [standard:spacing-around-angle-brackets]
-    //    line 3, col 14: Unexpected spacing before "<" [standard:spacing-around-angle-brackets]
+    //    line 1, col 15: Unexpected spacing after '<' [standard:spacing-around-angle-brackets]
+    //    line 2, col 26: Unexpected spacing before '>' [standard:spacing-around-angle-brackets]
+    //    line 3, col 14: Unexpected spacing before '<' [standard:spacing-around-angle-brackets]
     ```
 
 Rule id: `standard:spacing-around-angle-brackets`
@@ -3870,28 +3870,28 @@ Consistent spacing around colon.
     ```kotlin
     class Foo2: Bar
     // Reports violations below:
-    //    line 1, col 11: Missing spacing before ":" [standard:colon-spacing]
+    //    line 1, col 11: Missing spacing before ':' [standard:colon-spacing]
 
     class Foo3 :Bar
     // Reports violations below:
-    //    line 1, col 13: Missing spacing after ":" [standard:colon-spacing]
+    //    line 1, col 13: Missing spacing after ':' [standard:colon-spacing]
     
     class Foo4:Bar
     // Reports violations below:
-    //    line 1, col 11: Missing spacing around ":" [standard:colon-spacing]
+    //    line 1, col 11: Missing spacing around ':' [standard:colon-spacing]
 
-    val foo1 : String = "foo1" 
+    val foo1 : String = "foo1"
     // Reports violations below:
-    //    line 1, col 10: Unexpected spacing before ":" [standard:colon-spacing]
+    //    line 1, col 10: Unexpected spacing before ':' [standard:colon-spacing]
 
-    val foo3 :String = "foo3" 
+    val foo3 :String = "foo3"
     // Reports violations below:
-    //    line 1, col 10: Unexpected spacing before ":" [standard:colon-spacing]
-    //    line 1, col 11: Missing spacing after ":" [standard:colon-spacing]
+    //    line 1, col 10: Unexpected spacing before ':' [standard:colon-spacing]
+    //    line 1, col 11: Missing spacing after ':' [standard:colon-spacing]
     
-    val foo4:String = "foo4" 
+    val foo4:String = "foo4"
     // Reports violations below:
-    //    line 1, col 10: Missing spacing after ":" [standard:colon-spacing]
+    //    line 1, col 10: Missing spacing after ':' [standard:colon-spacing]
     ```
 
 Rule id: `standard:colon-spacing`
@@ -3927,16 +3927,16 @@ Consistent spacing around comma.
     ```kotlin
     val foo2 = Foo(1 ,3)
     // Reports violations below:
-    //    line 1, col 17: Unexpected spacing before "," [standard:comma-spacing]
-    //    line 1, col 19: Missing spacing after "," [standard:comma-spacing]
+    //    line 1, col 17: Unexpected spacing before ',' [standard:comma-spacing]
+    //    line 1, col 19: Missing spacing after ',' [standard:comma-spacing]
 
     val foo3 = Foo(1,3)
     // Reports violations below:
-    //    line 1, col 18: Missing spacing after "," [standard:comma-spacing]
+    //    line 1, col 18: Missing spacing after ',' [standard:comma-spacing]
 
     val foo4 = Foo(1 , 3)
     // Reports violations below:
-    //    line 1, col 17: Unexpected spacing before "," [standard:comma-spacing]
+    //    line 1, col 17: Unexpected spacing before ',' [standard:comma-spacing]
     ```
 
 Rule id: `standard:comma-spacing`
@@ -4051,8 +4051,8 @@ Consistent spacing around curly braces.
     ```kotlin
     val foo = bar{foo()}
     // Reports violations below:
-    //    line 1, col 14: Missing spacing around "{" [standard:curly-spacing]
-    //    line 1, col 20: Missing spacing before "}" [standard:curly-spacing]
+    //    line 1, col 14: Missing spacing around '{' [standard:curly-spacing]
+    //    line 1, col 20: Missing spacing before '}' [standard:curly-spacing]
     ```
 
 Rule id: `standard:curly-spacing`
@@ -4088,8 +4088,8 @@ Consistent spacing around dots.
     ```kotlin
     fun String . foo() = "foo"
     // Reports violations below:
-    //    line 1, col 11: Unexpected spacing before "." [standard:dot-spacing]
-    //    line 1, col 13: Unexpected spacing after "." [standard:dot-spacing]
+    //    line 1, col 11: Unexpected spacing before '.' [standard:dot-spacing]
+    //    line 1, col 13: Unexpected spacing after '.' [standard:dot-spacing]
     ```
 
 Rule id: `standard:dot-spacing`
@@ -4125,20 +4125,20 @@ No spaces around `::`.
     ```kotlin
     val foo2 = Foo ::class
     // Reports violations below:
-    //    line 1, col 15: Unexpected spacing before "::" [standard:double-colon-spacing]
+    //    line 1, col 15: Unexpected spacing before '::' [standard:double-colon-spacing]
 
     val foo3 = Foo:: class
     // Reports violations below:
-    //    line 1, col 17: Unexpected spacing after "::" [standard:double-colon-spacing]
+    //    line 1, col 17: Unexpected spacing after '::' [standard:double-colon-spacing]
 
     val foo4 = Foo :: class
     // Reports violations below:
-    //    line 1, col 16: Unexpected spacing around "::" [standard:double-colon-spacing]
+    //    line 1, col 16: Unexpected spacing around '::' [standard:double-colon-spacing]
 
     val foo5 = Foo::
         class
     // Reports violations below:
-    //    line 1, col 17: Unexpected spacing after "::" [standard:double-colon-spacing]
+    //    line 1, col 17: Unexpected spacing after '::' [standard:double-colon-spacing]
     ```
 
 Rule id: `standard:double-colon-spacing`
@@ -4461,7 +4461,7 @@ Requires consistent spacing around keywords.
         }
     }
     // Reports violations below:
-    //    line 2, col 7: Missing spacing after "if" [standard:keyword-spacing]
+    //    line 2, col 7: Missing spacing after 'if' [standard:keyword-spacing]
     ```
 
 Rule id: `standard:keyword-spacing`
@@ -4595,15 +4595,15 @@ Requires consistent spacing around operators.
     ```kotlin
     val foo2 = 1+2
     // Reports violations below:
-    //    line 1, col 13: Missing spacing around "+" [standard:op-spacing]
+    //    line 1, col 13: Missing spacing around '+' [standard:op-spacing]
 
     val foo3 = 1- 2
     // Reports violations below:
-    //    line 1, col 13: Missing spacing before "-" [standard:op-spacing]
+    //    line 1, col 13: Missing spacing before '-' [standard:op-spacing]
 
     val foo4 = 1 *2
     // Reports violations below:
-    //    line 1, col 15: Missing spacing after "*" [standard:op-spacing]
+    //    line 1, col 15: Missing spacing after '*' [standard:op-spacing]
     ```
 
 Rule id: `standard:op-spacing`
@@ -4703,16 +4703,16 @@ Requires consistent spacing around parenthesis.
     ```kotlin
     val foo = ( ( 1 + 2 ) / 3 )
     // Reports violations below:
-    //    line 1, col 12: Unexpected spacing after "(" [standard:paren-spacing]
-    //    line 1, col 14: Unexpected spacing after "(" [standard:paren-spacing]
-    //    line 1, col 20: Unexpected spacing before ")" [standard:paren-spacing]
-    //    line 1, col 26: Unexpected spacing before ")" [standard:paren-spacing]
+    //    line 1, col 12: Unexpected spacing after '(' [standard:paren-spacing]
+    //    line 1, col 14: Unexpected spacing after '(' [standard:paren-spacing]
+    //    line 1, col 20: Unexpected spacing before ')' [standard:paren-spacing]
+    //    line 1, col 26: Unexpected spacing before ')' [standard:paren-spacing]
 
     class Foo : Bar {
         constructor(string: String) : super ()
     }
     // Reports violations below:
-    //    line 2, col 40: Unexpected spacing before "(" [standard:paren-spacing]
+    //    line 2, col 40: Unexpected spacing before '(' [standard:paren-spacing]
     ```
 
 Rule id: `standard:paren-spacing`
@@ -4748,15 +4748,15 @@ Requires consistent spacing around range operators.
     ```kotlin
     val foo2 = (1.. 12 step 2).last
     // Reports violations below:
-    //    line 1, col 16: Unexpected spacing after ".." [standard:range-spacing]
+    //    line 1, col 16: Unexpected spacing after '..' [standard:range-spacing]
 
     val foo3 = (1 .. 12 step 2).last
     // Reports violations below:
-    //    line 1, col 15: Unexpected spacing around ".." [standard:range-spacing]
+    //    line 1, col 15: Unexpected spacing around '..' [standard:range-spacing]
 
     val foo4 = (1 ..12 step 2).last
     // Reports violations below:
-    //    line 1, col 14: Unexpected spacing before ".." [standard:range-spacing]
+    //    line 1, col 14: Unexpected spacing before '..' [standard:range-spacing]
     ```
 
 Rule id: `standard:range-spacing`
@@ -5286,7 +5286,7 @@ Enforces consistent removal (default) or adding of trailing commas on call site.
             b = 4,
         ),)
     // Reports violations below:
-    //    line 5, col 6: Unnecessary trailing comma before ")" [standard:trailing-comma-on-call-site]
+    //    line 5, col 6: Unnecessary trailing comma before ')' [standard:trailing-comma-on-call-site]
     ```
 
 === "[:material-heart:](#) Ktlint (android_studio)"
@@ -5310,8 +5310,8 @@ Enforces consistent removal (default) or adding of trailing commas on call site.
             b = 4,
         ),)
     // Reports violations below:
-    //    line 4, col 14: Unnecessary trailing comma before ")" [standard:trailing-comma-on-call-site]
-    //    line 5, col 6: Unnecessary trailing comma before ")" [standard:trailing-comma-on-call-site]
+    //    line 4, col 14: Unnecessary trailing comma before ')' [standard:trailing-comma-on-call-site]
+    //    line 5, col 6: Unnecessary trailing comma before ')' [standard:trailing-comma-on-call-site]
     ```
 
 | Configuration setting                                                                                                                                                                                                                                                                                                                                                                                                                               | ktlint_official | intellij_idea | android_studio |
@@ -5368,7 +5368,7 @@ Enforces consistent removal (default) or adding of trailing commas on declaratio
         b = 4
     ))
     // Reports violations below:
-    //    line 4, col 2: Missing trailing comma before ")" [standard:trailing-comma-on-declaration-site]
+    //    line 4, col 2: Missing trailing comma before ')' [standard:trailing-comma-on-declaration-site]
     ```
 
 === "[:material-heart:](#) Ktlint (android_studio)"
@@ -5390,7 +5390,7 @@ Enforces consistent removal (default) or adding of trailing commas on declaratio
         b = 4,
     ),)
     // Reports violations below:
-    //    line 4, col 2: Unnecessary trailing comma before ")" [standard:trailing-comma-on-declaration-site]
+    //    line 4, col 2: Unnecessary trailing comma before ')' [standard:trailing-comma-on-declaration-site]
     ```
 
 | Configuration setting                                                                                                                                                                                                                                                                                                                                                                                                                                      | ktlint_official | intellij_idea | android_studio |
@@ -5860,15 +5860,15 @@ When wrapping chained calls `.`, `?.` and `?:` should be placed on the next line
             takeIf { it.count() > 100 }?.
             sum()
     // Reports violations below:
-    //    line 2, col 20: Line must not end with "." [standard:chain-wrapping]
-    //    line 3, col 28: Line must not end with "." [standard:chain-wrapping]
-    //    line 4, col 36: Line must not end with "?." [standard:chain-wrapping]
+    //    line 2, col 20: Line must not end with '.' [standard:chain-wrapping]
+    //    line 3, col 28: Line must not end with '.' [standard:chain-wrapping]
+    //    line 4, col 36: Line must not end with '?.' [standard:chain-wrapping]
 
     val foo2 =
         foo() ?:
             bar
     // Reports violations below:
-    //    line 2, col 11: Line must not end with "?:" [standard:chain-wrapping]
+    //    line 2, col 11: Line must not end with '?:' [standard:chain-wrapping]
     ```
 
 Rule id: `standard:chain-wrapping`
@@ -6329,7 +6329,7 @@ When class/function signature doesn't fit on a single line, each parameter must 
     fun foo2(@Bar fooBar: FooBar)
     // Reports violations below:
     //    line 1, col 10: Parameter should start on a newline [standard:parameter-list-wrapping]
-    //    line 1, col 29: Missing newline before ")" [standard:parameter-list-wrapping]
+    //    line 1, col 29: Missing newline before ')' [standard:parameter-list-wrapping]
     ```
 
 === "[:material-heart:](#) Ktlint (android_studio, intellij_idea)"
@@ -6429,7 +6429,7 @@ When a function or class parameter doesn't fit on a single line, wrap the type o
         val foooooooooooooooooooooooooTooLong: Foo,
     )
     // Reports violations below:
-    //    line 5, col 43: Missing newline before "Foo" [standard:parameter-wrapping]
+    //    line 5, col 43: Missing newline before 'Foo' [standard:parameter-wrapping]
     //    line 5, col 47: Exceeded max line length (46) [standard:max-line-length]
 
     // Function parameter is too long to fit on single line
@@ -6439,7 +6439,7 @@ When a function or class parameter doesn't fit on a single line, wrap the type o
         foooooooooooooooooooooooooooooTooLong: Foo,
     )
     // Reports violations below:
-    //    line 5, col 43: Missing newline before "Foo" [standard:parameter-wrapping]
+    //    line 5, col 43: Missing newline before 'Foo' [standard:parameter-wrapping]
     //    line 5, col 47: Exceeded max line length (46) [standard:max-line-length]
     ```
 
@@ -6473,7 +6473,7 @@ When a function or class parameter doesn't fit on a single line, wrap the type o
         val foooooooooooooooooooooooooTooLong: Foo,
     )
     // Reports violations below:
-    //    line 5, col 43: Missing newline before "Foo" [standard:parameter-wrapping]
+    //    line 5, col 43: Missing newline before 'Foo' [standard:parameter-wrapping]
     //    line 5, col 47: Exceeded max line length (46) [standard:max-line-length]
 
     // Function parameter is too long to fit on single line
@@ -6483,7 +6483,7 @@ When a function or class parameter doesn't fit on a single line, wrap the type o
         foooooooooooooooooooooooooooooTooLong: Foo,
     )
     // Reports violations below:
-    //    line 5, col 43: Missing newline before "Foo" [standard:parameter-wrapping]
+    //    line 5, col 43: Missing newline before 'Foo' [standard:parameter-wrapping]
     //    line 5, col 47: Exceeded max line length (46) [standard:max-line-length]
     ```
 
@@ -6529,7 +6529,7 @@ When a property doesn't fit on a single line, wrap the type or value to a separa
     // at the X character on the right          X
     val aVariableWithALooooooooooooongName: String
     // Reports violations below:
-    //    line 3, col 40: Missing newline before "String" [standard:property-wrapping]
+    //    line 3, col 40: Missing newline before 'String' [standard:property-wrapping]
     //    line 3, col 46: Exceeded max line length (45) [standard:max-line-length]
     ```
 
@@ -6639,7 +6639,7 @@ Inserts missing newlines (for example, between parentheses of a multi-line funct
         b,
         c)
     // Reports violations below:
-    //    line 4, col 5: Missing newline before ")" [standard:wrapping]
+    //    line 4, col 5: Missing newline before ')' [standard:wrapping]
     ```
 
 | Configuration setting                                                                                                                                                                                                         | ktlint_official | intellij_idea | android_studio |
