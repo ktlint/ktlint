@@ -31,7 +31,6 @@ import org.junit.jupiter.api.DynamicTest
 import org.junit.jupiter.api.DynamicTest.dynamicTest
 import org.junit.jupiter.api.TestFactory
 import java.io.File
-import java.nio.file.Path
 
 private val LOGGER = ktlintLogger {}
 
@@ -259,7 +258,8 @@ class DocumentationExamplesTest {
         Code.fromSnippetWithPath(
             content = code,
             // Use a fake path to avoid that the '.editorconfig' of the Ktlint project itself is being picked up.
-            virtualPath = Path.of("//non-existing-directory/snippet.kt"),
+            // The path is resolved against a filesystem root as "//directory/file" is a (broken) UNC path on Windows.
+            virtualPath = File.listRoots().first().toPath().resolve("non-existing-directory/snippet.kt"),
         )
 
     private fun format(
