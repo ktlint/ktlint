@@ -3912,7 +3912,9 @@ internal class IndentationRuleTest {
                 )
             }
             """.trimIndent()
-        indentationRuleAssertThat(code).hasNoLintViolations()
+        indentationRuleAssertThat(code)
+            .withEditorConfigOverride(CODE_STYLE_PROPERTY to INTELLIJ_IDEA)
+            .hasNoLintViolations()
     }
 
     @Test
@@ -5351,6 +5353,47 @@ internal class IndentationRuleTest {
                 LintViolation(3, 1, "Unexpected indentation (4) (should be 8)"),
                 LintViolation(4, 1, "Unexpected indentation (8) (should be 12)"),
                 LintViolation(5, 1, "Unexpected indentation (8) (should be 12)"),
+            ).isFormattedAs(formattedCode)
+    }
+
+    @ParameterizedTest(name = "CodeStyle: {0}")
+    @ValueSource(strings = ["KTLINT_OFFICIAL", "ANDROID_STUDIO"])
+    fun `Issue 3578 - Given a named argument with a single line value starting on a new line`(codeStyleValue: CodeStyleValue) {
+        val code =
+            """
+            val foo =
+                foo(
+                    first =
+                    bar,
+                    second =
+                    2,
+                    third =
+                    bar.plus(1),
+                    fourth =
+                    baz(bar),
+                )
+            """.trimIndent()
+        val formattedCode =
+            """
+            val foo =
+                foo(
+                    first =
+                        bar,
+                    second =
+                        2,
+                    third =
+                        bar.plus(1),
+                    fourth =
+                        baz(bar),
+                )
+            """.trimIndent()
+        indentationRuleAssertThat(code)
+            .withEditorConfigOverride(CODE_STYLE_PROPERTY to codeStyleValue)
+            .hasLintViolations(
+                LintViolation(4, 1, "Unexpected indentation (8) (should be 12)"),
+                LintViolation(6, 1, "Unexpected indentation (8) (should be 12)"),
+                LintViolation(8, 1, "Unexpected indentation (8) (should be 12)"),
+                LintViolation(10, 1, "Unexpected indentation (8) (should be 12)"),
             ).isFormattedAs(formattedCode)
     }
 
