@@ -4,6 +4,7 @@ import com.intellij.lang.ASTNode
 import io.github.ktlint.core.logger.api.initKtLintKLogger
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ARROW
 import io.github.ktlint.core.rule.engine.core.api.ElementType.BLOCK
+import io.github.ktlint.core.rule.engine.core.api.ElementType.COMMA
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ELSE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.FUNCTION_LITERAL
 import io.github.ktlint.core.rule.engine.core.api.ElementType.LAMBDA_ARGUMENT
@@ -45,6 +46,7 @@ import io.github.ktlint.core.rule.engine.core.api.parent
 import io.github.ktlint.core.rule.engine.core.api.prevCodeSibling
 import io.github.ktlint.core.rule.engine.core.api.prevLeaf
 import io.github.ktlint.core.rule.engine.core.api.prevSibling
+import io.github.ktlint.core.rule.engine.core.api.remove
 import io.github.ktlint.core.rule.engine.core.api.upsertWhitespaceAfterMe
 import io.github.ktlint.core.rule.engine.core.api.upsertWhitespaceBeforeMe
 import io.github.ktlint.core.ruleset.standard.StandardRule
@@ -192,7 +194,16 @@ public class FunctionLiteralRule :
 
     private fun ASTNode.lengthOfParameterListWhenOnSingleLine(): Int {
         require(elementType == VALUE_PARAMETER_LIST)
-        val stopAtLeaf = lastChildLeafOrSelf.nextLeaf
+        val stopAtLeaf =
+            lastChildLeafOrSelf
+                .let {
+                    if (it.elementType == COMMA) {
+                        // When parameter list is written as single line, it should not have a trailing comma
+                        it
+                    } else {
+                        it.nextLeaf
+                    }
+                }
         return firstChildLeafOrSelf
             .leavesForwardsIncludingSelf
             .takeWhile { it != stopAtLeaf }
@@ -333,6 +344,13 @@ public class FunctionLiteralRule :
             ?.let { whitespaceBeforeParameterList ->
                 emit(startOffset, "No newline expected before parameter") {
                     whitespaceBeforeParameterList.upsertWhitespaceBeforeMe(" ")
+                }
+            }
+        lastChildLeafOrSelf
+            .takeIf { it.elementType == COMMA }
+            ?.let { comma ->
+                emit(comma.startOffset, "No comma expected after parameter") {
+                    comma.remove()
                 }
             }
         nextSibling { it.isWhiteSpace }
