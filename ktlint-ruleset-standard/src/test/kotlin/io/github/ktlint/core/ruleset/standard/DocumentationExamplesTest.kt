@@ -259,7 +259,12 @@ class DocumentationExamplesTest {
             content = code,
             // Use a fake path to avoid that the '.editorconfig' of the Ktlint project itself is being picked up.
             // The path is resolved against a filesystem root as "//directory/file" is a (broken) UNC path on Windows.
-            virtualPath = File.listRoots().first().toPath().resolve("non-existing-directory/snippet.kt"),
+            virtualPath =
+                File
+                    .listRoots()
+                    .first()
+                    .toPath()
+                    .resolve("non-existing-directory/snippet.kt"),
         )
 
     private fun format(
