@@ -308,4 +308,32 @@ class AnnotationSpacingRuleTest {
             """.trimIndent()
         annotationSpacingRuleAssertThat(code).hasNoLintViolations()
     }
+
+    @Test
+    fun `Given an EOL comment and a KDoc between an annotation and the annotated construct then move the EOL comment outside the annotated construct`() {
+        val code =
+            """
+            @Suppress("ForbiddenComment")
+            // TODO: rename this
+            /** Some class. */
+            class Foo
+            """.trimIndent()
+        val formattedCode =
+            """
+            // TODO: rename this
+
+            /** Some class. */
+            @Suppress("ForbiddenComment")
+            class Foo
+            """.trimIndent()
+        annotationSpacingRuleAssertThat(code)
+            .addAdditionalRuleProvider { BlankLineBeforeDeclarationRule() }
+            .withRerunFormatAfterAutocorrect(
+                "The BlankLineBeforeDeclarationRule has already processed the class when the comments are moved above the " +
+                    "annotations, so the blank line is only inserted in the next formatting round.",
+            ).hasLintViolations(
+                LintViolation(2, 1, "No comment(s) expected between annotation and the annotated construct"),
+                LintViolation(3, 1, "No comment(s) expected between annotation and the annotated construct"),
+            ).isFormattedAs(formattedCode)
+    }
 }
