@@ -413,16 +413,14 @@ public class IndentationRule :
             ?.textContains('\n') == true
 
     private fun ASTNode.visitValueArgument() {
-        if (codeStyle == KTLINT_OFFICIAL || codeStyle == CodeStyleValue.ANDROID_STUDIO) {
-            // Deviate from standard IntelliJ IDEA formatting to allow formatting below:
-            //     val foo = foo(
-            //         parameterName =
-            //             "The quick brown fox "
-            //                .plus("jumps ")
-            //                .plus("over the lazy dog"),
-            //     )
-            startIndentContext(this)
-        }
+        // Indent continuation line of a multiline value argument
+        //     val foo = foo(
+        //         parameterName =
+        //             "The quick brown fox "
+        //                .plus("jumps ")
+        //                .plus("over the lazy dog"),
+        //     )
+        startIndentContext(this)
     }
 
     private fun ASTNode.visitSecondaryConstructor() {

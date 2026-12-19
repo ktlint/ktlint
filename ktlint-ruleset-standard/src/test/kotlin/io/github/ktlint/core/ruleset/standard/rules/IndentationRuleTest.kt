@@ -3912,9 +3912,22 @@ internal class IndentationRuleTest {
                 )
             }
             """.trimIndent()
+        val formattedCode =
+            """
+            data class D(val a: Int, val b: Int, val c: Int)
+
+            fun test() {
+                val d = D(
+                    a = 1,
+                    b =
+                        2,
+                    c = 3
+                )
+            }
+            """.trimIndent()
         indentationRuleAssertThat(code)
-            .withEditorConfigOverride(CODE_STYLE_PROPERTY to INTELLIJ_IDEA)
-            .hasNoLintViolations()
+            .hasLintViolation(7, 1, "Unexpected indentation (8) (should be 12)")
+            .isFormattedAs(formattedCode)
     }
 
     @Test
@@ -5324,11 +5337,8 @@ internal class IndentationRuleTest {
         }
     }
 
-    @ParameterizedTest(name = "Description: {0}")
-    @ValueSource(strings = ["KTLINT_OFFICIAL", "ANDROID_STUDIO"])
-    fun `Issue 1217 & 3062 - Given a function parameter with a multiline expression starting on a new line`(
-        codeStyleValue: CodeStyleValue,
-    ) {
+    @Test
+    fun `Issue 1217 & 3062 - Given a function parameter with a multiline expression starting on a new line`() {
         val code =
             """
             val foo = foo(
@@ -5348,7 +5358,6 @@ internal class IndentationRuleTest {
             )
             """.trimIndent()
         indentationRuleAssertThat(code)
-            .withEditorConfigOverride(CODE_STYLE_PROPERTY to codeStyleValue)
             .hasLintViolations(
                 LintViolation(3, 1, "Unexpected indentation (4) (should be 8)"),
                 LintViolation(4, 1, "Unexpected indentation (8) (should be 12)"),
@@ -5356,9 +5365,8 @@ internal class IndentationRuleTest {
             ).isFormattedAs(formattedCode)
     }
 
-    @ParameterizedTest(name = "CodeStyle: {0}")
-    @ValueSource(strings = ["KTLINT_OFFICIAL", "ANDROID_STUDIO"])
-    fun `Issue 3578 - Given a named argument with a single line value starting on a new line`(codeStyleValue: CodeStyleValue) {
+    @Test
+    fun `Issue 3578 - Given a named argument with a single line value starting on a new line`() {
         val code =
             """
             val foo =
@@ -5388,7 +5396,6 @@ internal class IndentationRuleTest {
                 )
             """.trimIndent()
         indentationRuleAssertThat(code)
-            .withEditorConfigOverride(CODE_STYLE_PROPERTY to codeStyleValue)
             .hasLintViolations(
                 LintViolation(4, 1, "Unexpected indentation (8) (should be 12)"),
                 LintViolation(6, 1, "Unexpected indentation (8) (should be 12)"),
