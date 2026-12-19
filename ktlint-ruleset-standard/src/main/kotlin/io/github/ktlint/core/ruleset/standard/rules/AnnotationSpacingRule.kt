@@ -4,6 +4,7 @@ import com.intellij.lang.ASTNode
 import com.intellij.psi.impl.source.tree.LeafPsiElement
 import com.intellij.psi.impl.source.tree.PsiWhiteSpaceImpl
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ANNOTATION_ENTRY
+import io.github.ktlint.core.rule.engine.core.api.ElementType.KDOC
 import io.github.ktlint.core.rule.engine.core.api.ElementType.MODIFIER_LIST
 import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint
@@ -94,8 +95,23 @@ public class AnnotationSpacingRule : StandardRule("annotation-spacing") {
                         .apply {
                             addChild(comment, beforeAnchor)
                             addChild(PsiWhiteSpaceImpl("\n"), beforeAnchor)
-                        }
+                        }.takeIf { comment.elementType == KDOC }
+                        ?.moveNodesBeforeKdocOutOfAnnotatedConstruct(comment)
                 }
+            }
+    }
+
+    private fun ASTNode.moveNodesBeforeKdocOutOfAnnotatedConstruct(kdoc: ASTNode) {
+        // When parsing the code, only the KDoc and the nodes after it are part of the annotated construct. Comments before the KDoc belong
+        // to the parent of the annotated construct. Keep the tree in the same shape, so that other rules see the same tree in the next
+        // format run.
+        val annotatedConstruct = this
+        children()
+            .takeWhile { it != kdoc }
+            .toList()
+            .forEach { node ->
+                node.remove()
+                annotatedConstruct.treeParent.addChild(node, annotatedConstruct)
             }
     }
 
