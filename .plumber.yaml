@@ -1,0 +1,14 @@
+# Plumber uses its built-in default configuration, only the differences are listed here.
+extends: plumber:default
+
+github:
+  controls:
+    githubActionMustComeFromAuthorizedSources:
+      includePlumberDefaults: true
+      trustedGithubActions:
+        # Used by generate-changelog.yml
+        - mikepenz/release-changelog-builder-action
+    tagMustBeProtected:
+      # No tag ruleset covers the release tags yet. That is a repository setting a pull request cannot make,
+      # see https://getplumber.io/docs/cli/issues/ISSUE-510. Delete these two lines once it exists.
+      enabled: false
