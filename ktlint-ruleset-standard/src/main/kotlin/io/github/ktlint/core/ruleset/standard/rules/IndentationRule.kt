@@ -421,10 +421,7 @@ public class IndentationRule :
             //                .plus("jumps ")
             //                .plus("over the lazy dog"),
             //     )
-            startIndentContext(
-                fromAstNode = this,
-                lastChildIndent = "",
-            )
+            startIndentContext(this)
         }
     }
 
