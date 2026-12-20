@@ -81,10 +81,7 @@ internal class FileUtilsTest {
     @Test
     fun `Given some patterns and no workdir then ignore all files in hidden directories`() {
         val foundFiles =
-            getFiles(
-                patterns =
-                    listOf("project1/**/*.kt", "project1/*.kt"),
-            )
+            getFiles(patterns = listOf("project1/**/*.kt", "project1/*.kt"))
 
         assertThat(foundFiles)
             .containsExactlyInAnyOrder(ktFileInProjectRootDirectory, ktFile1InProjectSubDirectory, ktFile2InProjectSubDirectory)
@@ -94,10 +91,7 @@ internal class FileUtilsTest {
     @Test
     fun `Given a glob and a file path not matched by the glob then all files matched by the glob and the files specified by path are found`() {
         val foundFiles =
-            getFiles(
-                patterns =
-                    listOf("project1/**/*.kt", "project1/*.kt", someFileInOtherProjectRootDirectory),
-            )
+            getFiles(patterns = listOf("project1/**/*.kt", "project1/*.kt", someFileInOtherProjectRootDirectory))
 
         assertThat(foundFiles)
             .containsExactlyInAnyOrder(
@@ -119,10 +113,7 @@ internal class FileUtilsTest {
     @Test
     fun `Given some patterns including a negate pattern and no workdir then select all files except files in the negate pattern`() {
         val foundFiles =
-            getFiles(
-                patterns =
-                    listOf("project1/src/**/*.kt", "!project1/src/**/example/*.kt"),
-            )
+            getFiles(patterns = listOf("project1/src/**/*.kt", "!project1/src/**/example/*.kt"))
 
         assertThat(foundFiles)
             .containsExactlyInAnyOrder(ktFile1InProjectSubDirectory)
@@ -132,11 +123,7 @@ internal class FileUtilsTest {
     @Test
     fun `Given a pattern and a workdir then find all files in that workdir and all its sub directories that match the pattern`() {
         val foundFiles =
-            getFiles(
-                patterns =
-                    listOf("**/main/**/*.kt"),
-                rootDir = ktlintTestFileSystem.resolve("project1"),
-            )
+            getFiles(patterns = listOf("**/main/**/*.kt"), rootDir = ktlintTestFileSystem.resolve("project1"))
 
         assertThat(foundFiles).containsExactlyInAnyOrder(ktFile1InProjectSubDirectory, ktFile2InProjectSubDirectory)
     }
@@ -214,11 +201,7 @@ internal class FileUtilsTest {
     @Test
     fun `Given a pattern containing a double star and a workdir without subdirectories then find all files in that workdir`() {
         val foundFiles =
-            getFiles(
-                patterns =
-                    listOf("**/*.kt"),
-                rootDir = ktlintTestFileSystem.resolve("project1/src/main/kotlin/"),
-            )
+            getFiles(patterns = listOf("**/*.kt"), rootDir = ktlintTestFileSystem.resolve("project1/src/main/kotlin/"))
 
         assertThat(foundFiles).containsExactlyInAnyOrder(ktFile1InProjectSubDirectory, ktFile2InProjectSubDirectory)
     }
@@ -226,11 +209,7 @@ internal class FileUtilsTest {
     @Test
     fun `Given a pattern containing multiple double star patterns and a workdir without subdirectories then find all files in that workdir`() {
         val foundFiles =
-            getFiles(
-                patterns =
-                    listOf("src/**/kotlin/**/*.kt"),
-                rootDir = ktlintTestFileSystem.resolve("project1"),
-            )
+            getFiles(patterns = listOf("src/**/kotlin/**/*.kt"), rootDir = ktlintTestFileSystem.resolve("project1"))
 
         assertThat(foundFiles).containsExactlyInAnyOrder(ktFile1InProjectSubDirectory, ktFile2InProjectSubDirectory)
     }
@@ -258,10 +237,7 @@ internal class FileUtilsTest {
     @EnabledOnOs(OS.WINDOWS)
     fun `Given the Windows OS and some globs using backslash as file separator the convert the globs to using a forward slash`() {
         val foundFiles =
-            getFiles(
-                patterns =
-                    listOf("""project1\src\**\*.kt""", """!project1\src\**\example\*.kt"""),
-            )
+            getFiles(patterns = listOf("""project1\src\**\*.kt""", """!project1\src\**\example\*.kt"""))
 
         assertThat(foundFiles)
             .containsExactlyInAnyOrder(ktFile1InProjectSubDirectory)
@@ -357,10 +333,7 @@ internal class FileUtilsTest {
     @Test
     fun `Issue 1847 - Given a negate pattern only then include the default patterns and select all files except files in the negate pattern`() {
         val foundFiles =
-            getFiles(
-                patterns =
-                    listOf("!project1/**/*.kt"),
-            )
+            getFiles(patterns = listOf("!project1/**/*.kt"))
 
         assertThat(foundFiles)
             .containsExactlyInAnyOrder(

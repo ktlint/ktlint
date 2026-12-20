@@ -1136,10 +1136,7 @@ class ASTNodeExtensionTest {
     private fun String.transformAst(kFunction1: KFunction1<FileASTNode, Sequence<ASTNode>>) = kFunction1(transformCodeToAST(this))
 
     private fun transformCodeToAST(code: String) =
-        KtLintRuleEngine(
-            ruleProviders =
-                setOf(RuleProvider { DummyRule() }.toRuleV2Provider()),
-        ).transformToAst(Code.fromSnippet(code))
+        KtLintRuleEngine(ruleProviders = setOf(RuleProvider { DummyRule() }.toRuleV2Provider())).transformToAst(Code.fromSnippet(code))
 
     private fun toEnumClassBodySequence(fileASTNode: FileASTNode) =
         fileASTNode

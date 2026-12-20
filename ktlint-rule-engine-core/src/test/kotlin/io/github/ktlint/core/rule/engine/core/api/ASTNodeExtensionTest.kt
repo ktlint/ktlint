@@ -1152,10 +1152,7 @@ class ASTNodeExtensionTest {
     @Nested
     inner class HasNoMaxLineLengthSuppression {
         val ktlintRuleEngine =
-            KtLintRuleEngine(
-                ruleProviders =
-                    setOf(RuleV2Provider { DummyRule() }),
-            )
+            KtLintRuleEngine(ruleProviders = setOf(RuleV2Provider { DummyRule() }))
 
         @Test
         fun `Given an ASTNode, and all of its parents are not annotated with suppression then return true`() {
@@ -1277,10 +1274,7 @@ class ASTNodeExtensionTest {
     private fun String.transformAst(kFunction1: KFunction1<FileASTNode, Sequence<ASTNode>>) = kFunction1(transformCodeToAST(this))
 
     private fun transformCodeToAST(code: String) =
-        KtLintRuleEngine(
-            ruleProviders =
-                setOf(RuleV2Provider { DummyRule() }),
-        ).transformToAst(Code.fromSnippet(code))
+        KtLintRuleEngine(ruleProviders = setOf(RuleV2Provider { DummyRule() })).transformToAst(Code.fromSnippet(code))
 
     private fun toEnumClassBodySequence(fileASTNode: FileASTNode) =
         fileASTNode

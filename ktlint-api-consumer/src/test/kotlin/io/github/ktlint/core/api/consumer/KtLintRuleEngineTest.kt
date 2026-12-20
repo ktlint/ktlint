@@ -124,11 +124,7 @@ class KtLintRuleEngineTest {
         @Test
         fun `Given a code snippet then the file name rule may not result in a Lint violation`() {
             val ktLintRuleEngine =
-                KtLintRuleEngine(
-                    ruleProviders =
-                        setOf(RuleV2Provider { FilenameRule() }),
-                    fileSystem = ktlintTestFileSystem.fileSystem,
-                )
+                KtLintRuleEngine(ruleProviders = setOf(RuleV2Provider { FilenameRule() }), fileSystem = ktlintTestFileSystem.fileSystem)
             val lintErrors = mutableListOf<LintError>()
             ktLintRuleEngine.lint(
                 code =

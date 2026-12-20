@@ -112,7 +112,9 @@ public class ArgumentListJoiningRule :
      * The text of the value argument in which the newline between the name and the value of a named argument is replaced with a space.
      */
     private fun ASTNode.singleLineText(): String =
-        children.joinToString("") { child -> if (child.isWhiteSpaceWithNewline && child.prevSibling?.elementType == EQ) " " else child.text }
+        children.joinToString("") { child ->
+            if (child.isWhiteSpaceWithNewline && child.prevSibling?.elementType == EQ) " " else child.text
+        }
 
     /**
      * [wrapBefore] is the chain operator which has to be wrapped to a new line with [indent] as the joined call plus the remainder of the
