@@ -918,6 +918,7 @@ public final class io/github/ktlint/core/ruleset/standard/rules/SpacingAroundOpe
 
 public final class io/github/ktlint/core/ruleset/standard/rules/SpacingAroundParensRule : io/github/ktlint/core/ruleset/standard/StandardRule {
 	public fun <init> ()V
+	public fun beforeFirstNode (Lio/github/ktlint/core/rule/engine/core/api/editorconfig/EditorConfig;)V
 	public fun beforeVisitChildNodes (Lcom/intellij/lang/ASTNode;)V
 }
 

@@ -1,11 +1,16 @@
 package io.github.ktlint.core.ruleset.standard.rules
 
-import io.github.ktlint.core.test.KtLintAssertThat.Companion.assertThatRule
+import io.github.ktlint.core.test.KtLintAssertThat.Companion.EOL_CHAR
+import io.github.ktlint.core.test.KtLintAssertThat.Companion.MAX_LINE_LENGTH_MARKER
+import io.github.ktlint.core.test.KtLintAssertThat.Companion.assertThatRuleBuilder
 import io.github.ktlint.core.test.LintViolation
 import org.junit.jupiter.api.Test
 
 class SpacingAroundParensRuleTest {
-    private val spacingAroundParensRuleAssertThat = assertThatRule { SpacingAroundParensRule() }
+    private val spacingAroundParensRuleAssertThat =
+        assertThatRuleBuilder { SpacingAroundParensRule() }
+            .addAdditionalRuleProvider { MaxLineLengthRule() }
+            .assertThat()
 
     @Test
     fun `Issue 369 - Call to super`() {
@@ -394,5 +399,23 @@ class SpacingAroundParensRuleTest {
             )
             """.trimIndent()
         spacingAroundParensRuleAssertThat(code).hasNoLintViolations()
+    }
+
+    @Test
+    fun `Given an if statement with a long condition so that the closing parenthesis of the condition does not fit on the line then emit a non-auto-correctable violation`() {
+        val code =
+            """
+            // $MAX_LINE_LENGTH_MARKER  $EOL_CHAR
+            fun foo() {
+                if (barrrrrrrrrrrrrrrrr()
+                ) {
+                    // do something
+                }
+            }
+            """.trimIndent()
+        spacingAroundParensRuleAssertThat(code)
+            .setMaxLineLength()
+            .hasLintViolationWithoutAutoCorrect(3, 30, "Unexpected spacing before ')'")
+            .doesNotChangeOriginalCode()
     }
 }
