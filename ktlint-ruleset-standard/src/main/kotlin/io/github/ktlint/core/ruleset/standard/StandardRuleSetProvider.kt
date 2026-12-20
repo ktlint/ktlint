@@ -6,6 +6,7 @@ import io.github.ktlint.core.rule.engine.core.api.RuleV2Provider
 import io.github.ktlint.core.ruleset.standard.rules.AnnotationOrderRule
 import io.github.ktlint.core.ruleset.standard.rules.AnnotationRule
 import io.github.ktlint.core.ruleset.standard.rules.AnnotationSpacingRule
+import io.github.ktlint.core.ruleset.standard.rules.ArgumentListJoiningRule
 import io.github.ktlint.core.ruleset.standard.rules.ArgumentListWrappingRule
 import io.github.ktlint.core.ruleset.standard.rules.BackingPropertyNamingRule
 import io.github.ktlint.core.ruleset.standard.rules.BinaryExpressionWrappingRule
@@ -118,6 +119,7 @@ public class StandardRuleSetProvider : RuleSetV2Provider(RuleSetId.STANDARD) {
             RuleV2Provider { AnnotationOrderRule() },
             RuleV2Provider { AnnotationRule() },
             RuleV2Provider { AnnotationSpacingRule() },
+            RuleV2Provider { ArgumentListJoiningRule() },
             RuleV2Provider { ArgumentListWrappingRule() },
             RuleV2Provider { BackingPropertyNamingRule() },
             RuleV2Provider { BinaryExpressionWrappingRule() },

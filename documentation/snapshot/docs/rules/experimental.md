@@ -93,6 +93,55 @@ Suppress or disable rule (1)
     ktlint_standard_annotation-ordering = disabled
     ```
 
+## Argument list joining
+
+Joins the argument list of a call expression to a single line when every argument is written on a single line, the argument list contains no comments, and the joined call fits within `max_line_length`. The trailing comma is removed. An argument list which contains at least `ktlint_argument_list_wrapping_ignore_when_parameter_count_greater_or_equal_than` arguments is not joined.
+
+=== "[:material-heart:](#) Ktlint"
+
+    ```kotlin
+    val foo1 = foo(a = "a", b = "b")
+    val foo2 = foo(a = "a", b = "b") {
+        bar()
+    }
+    ```
+
+=== "[:material-heart-off-outline:](#) Disallowed"
+
+    ```kotlin
+    val foo1 =
+        foo(
+            a = "a",
+            b = "b",
+        )
+    // Reports violations below:
+    //    line 2, col 8: Argument list can be written on a single line [standard:argument-list-joining]
+    ```
+
+
+| Configuration setting                                                                                                                                                                                                         | ktlint_official | intellij_idea | android_studio |
+|:------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:---------------:|:-------------:|:--------------:|
+| `ktlint_argument_list_wrapping_ignore_when_parameter_count_greater_or_equal_than`                                                                                                                                             |     `unset`     |       8       |       8        |
+| `max_line_length`<br/><i>Maximum length of a (regular) line. This property is ignored in case the `max-line-length` rule is disabled, or when using Ktlint via a third party integration that does not provide this rule.</i> |       140       |     `off`     |     `100`      |
+
+Rule id: `standard:argument-list-joining`
+
+Suppress or disable rule (1)
+{ .annotate }
+
+1. Suppress rule in code with annotation below:
+    ```kotlin
+    @Suppress("ktlint:standard:argument-list-joining")
+    ```
+   Enable rule via `.editorconfig`
+    ```editorconfig
+    ktlint_standard_argument-list-joining = enabled
+    ```
+   Disable rule via `.editorconfig`
+    ```editorconfig
+    ktlint_standard_argument-list-joining = disabled
+    ```
+
 ## Blank line before file annotation
 
 Requires a blank line before the file annotation unless that file annotation is on the first line of the file.

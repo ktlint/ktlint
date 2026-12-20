@@ -1,0 +1,222 @@
+package io.github.ktlint.core.ruleset.standard.rules
+
+import io.github.ktlint.core.test.KtLintAssertThat.Companion.EOL_CHAR
+import io.github.ktlint.core.test.KtLintAssertThat.Companion.MAX_LINE_LENGTH_MARKER
+import io.github.ktlint.core.test.KtLintAssertThat.Companion.assertThatRuleBuilder
+import io.github.ktlint.core.test.LintViolation
+import io.github.ktlint.core.test.MULTILINE_STRING_QUOTE
+import org.junit.jupiter.api.Nested
+import org.junit.jupiter.api.Test
+
+class ArgumentListJoiningRuleTest {
+    private val argumentListJoiningRuleAssertThat =
+        assertThatRuleBuilder { ArgumentListJoiningRule() }
+            .addAdditionalRuleProvider { MaxLineLengthRule() }
+            .assertThat()
+
+    @Test
+    fun `Given a multiline argument list with single line arguments that fits then join it`() {
+        val code =
+            """
+            val foo1 =
+                foo(
+                    a = "a",
+                    b = "b",
+                )
+            val foo2 =
+                foo(
+                    a = { bar -> "bar" },
+                    b = "b",
+                )
+            val foo3 =
+                foo(
+                    a = bar(1, 2),
+                    b = "b"
+                )
+            """.trimIndent()
+        val formattedCode =
+            """
+            val foo1 =
+                foo(a = "a", b = "b")
+            val foo2 =
+                foo(a = { bar -> "bar" }, b = "b")
+            val foo3 =
+                foo(a = bar(1, 2), b = "b")
+            """.trimIndent()
+        argumentListJoiningRuleAssertThat(code)
+            .hasLintViolations(
+                LintViolation(2, 8, "Argument list can be written on a single line"),
+                LintViolation(7, 8, "Argument list can be written on a single line"),
+                LintViolation(12, 8, "Argument list can be written on a single line"),
+            ).isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Given an argument list which is already on a single line then do not report`() {
+        val code =
+            """
+            val foo = foo(a = "a", b = "b")
+            """.trimIndent()
+        argumentListJoiningRuleAssertThat(code).hasNoLintViolations()
+    }
+
+    @Test
+    fun `Given an argument that is multiline then do not join`() {
+        val code =
+            """
+            val foo4 =
+                foo(
+                    a =
+                        $MULTILINE_STRING_QUOTE
+                        Foo
+                        $MULTILINE_STRING_QUOTE.trimIndent(),
+                    b = "b",
+                )
+            val foo5 =
+                foo(
+                    a = {
+                        bar -> "bar"
+                    },
+                    b = "b",
+                )
+            """.trimIndent()
+        argumentListJoiningRuleAssertThat(code).hasNoLintViolations()
+    }
+
+    @Test
+    fun `Given an argument list containing a comment then do not join`() {
+        val code =
+            """
+            val foo7 =
+                foo(
+                    // comment
+                    a = "a",
+                    b = "b", // comment
+                )
+            val foo8 =
+                foo(
+                    a = "a", // comment
+                    b = "b",
+                )
+            val foo9 =
+                foo(
+                    a = "a",
+                    /* comment */
+                    b = "b",
+                )
+            val foo10 =
+                foo(
+                    a = "a",
+                    b = "b", /* comment */
+                )
+            val foo11 =
+                foo(
+                    a = bar(/* comment */ 1),
+                    b = "b",
+                )
+            """.trimIndent()
+        argumentListJoiningRuleAssertThat(code).hasNoLintViolations()
+    }
+
+    @Nested
+    inner class `Given a multiline argument with a nested multiline argument list` {
+        val code =
+            """
+            val foo6 =
+                foo(
+                    a = bar(
+                        1,
+                        2
+                    ),
+                    b = "b",
+                )
+            """.trimIndent()
+
+        @Test
+        fun `Given a multiline argument with a nested argument list then only join the inner list in first format round`() {
+            val formattedCode =
+                """
+                val foo6 =
+                    foo(
+                        a = bar(1, 2),
+                        b = "b",
+                    )
+                """.trimIndent()
+            argumentListJoiningRuleAssertThat(code)
+                .hasLintViolation(3, 16, "Argument list can be written on a single line")
+                .isFormattedAs(formattedCode)
+        }
+
+        @Test
+        fun `Given a multiline argument with a nested argument list then only join the inner list in follow-up format round`() {
+            val formattedCode =
+                """
+                val foo6 =
+                    foo(a = bar(1, 2), b = "b")
+                """.trimIndent()
+            argumentListJoiningRuleAssertThat(code)
+                .withRerunFormatAfterAutocorrect("Nested argument lists need multiple format rounds to converge to a single line")
+                .hasLintViolation(3, 16, "Argument list can be written on a single line")
+                .isFormattedAs(formattedCode)
+        }
+    }
+
+    @Test
+    fun `Given a trailing lambda then join the argument list and keep the lambda`() {
+        val code =
+            """
+            fun test() {
+                foo(
+                    a = "a",
+                    b = "b",
+                ) {
+                    baz()
+                }
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            fun test() {
+                foo(a = "a", b = "b") {
+                    baz()
+                }
+            }
+            """.trimIndent()
+        argumentListJoiningRuleAssertThat(code)
+            .hasLintViolation(2, 8, "Argument list can be written on a single line")
+            .isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Given an argument list with a trailing comma after last argument, and the joined call without the trailing comma exceeds the maximum line length then do not join`() {
+        val code =
+            """
+            // $MAX_LINE_LENGTH_MARKER   $EOL_CHAR
+            val foo1 =
+                foo(
+                    a = "aaaa",
+                    b = "bbbb",
+                )
+            val foo2 =
+                foo(
+                    a = "aaaa",
+                    b = "bbb",
+                )
+            """.trimIndent()
+        val formattedCode =
+            """
+            // $MAX_LINE_LENGTH_MARKER   $EOL_CHAR
+            val foo1 =
+                foo(
+                    a = "aaaa",
+                    b = "bbbb",
+                )
+            val foo2 =
+                foo(a = "aaaa", b = "bbb")
+            """.trimIndent()
+        argumentListJoiningRuleAssertThat(code)
+            .setMaxLineLength()
+            .hasLintViolation(8, 8, "Argument list can be written on a single line")
+            .isFormattedAs(formattedCode)
+    }
+}
