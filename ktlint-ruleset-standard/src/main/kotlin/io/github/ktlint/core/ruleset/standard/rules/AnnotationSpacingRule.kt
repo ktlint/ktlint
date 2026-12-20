@@ -4,6 +4,7 @@ import com.intellij.lang.ASTNode
 import com.intellij.psi.impl.source.tree.LeafPsiElement
 import com.intellij.psi.impl.source.tree.PsiWhiteSpaceImpl
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ANNOTATION_ENTRY
+import io.github.ktlint.core.rule.engine.core.api.ElementType.BLOCK_COMMENT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.KDOC
 import io.github.ktlint.core.rule.engine.core.api.ElementType.MODIFIER_LIST
 import io.github.ktlint.core.rule.engine.core.api.RuleId
@@ -80,6 +81,10 @@ public class AnnotationSpacingRule : StandardRule("annotation-spacing") {
         // Collect all modifiers from the list itself
         val modifiers = children()
         val noneCodeElementsBetweenModifierListAndAnnotatedConstruct = siblings().takeWhile { !it.isCode }
+        // Comments that are moved above the annotations are ordered as KDoc, block comment and EOL comment. Comments of the same type keep
+        // their relative order. This keeps the KDoc as first element of the annotated construct, so that EOL comments do not get detached
+        // from the annotated construct.
+        val movedComments = mutableListOf<ASTNode>()
         (modifiers + noneCodeElementsBetweenModifierListAndAnnotatedConstruct)
             .filter { it.isPartOfComment && !it.isCommentOnSameLineAsPrevLeaf() }
             .toList()
@@ -89,31 +94,26 @@ public class AnnotationSpacingRule : StandardRule("annotation-spacing") {
                     comment.prevSibling { it.isWhiteSpace }?.remove()
                     comment.remove()
 
-                    // Re-insert the comment and newline prior to the modifier list
-                    val beforeAnchor = this
+                    // Re-insert the comment and newline prior to the modifier list, or prior to the first moved comment of a type which has
+                    // to be placed after the comment
+                    val insertAt = movedComments.indexOfFirst { it.commentOrder() > comment.commentOrder() }
+                    val beforeAnchor = if (insertAt == -1) this else movedComments[insertAt]
                     parent!!
                         .apply {
                             addChild(comment, beforeAnchor)
                             addChild(PsiWhiteSpaceImpl("\n"), beforeAnchor)
-                        }.takeIf { comment.elementType == KDOC }
-                        ?.moveNodesBeforeKdocOutOfAnnotatedConstruct(comment)
+                        }
+                    if (insertAt == -1) movedComments.add(comment) else movedComments.add(insertAt, comment)
                 }
             }
     }
 
-    private fun ASTNode.moveNodesBeforeKdocOutOfAnnotatedConstruct(kdoc: ASTNode) {
-        // When parsing the code, only the KDoc and the nodes after it are part of the annotated construct. Comments before the KDoc belong
-        // to the parent of the annotated construct. Keep the tree in the same shape, so that other rules see the same tree in the next
-        // format run.
-        val annotatedConstruct = this
-        children()
-            .takeWhile { it != kdoc }
-            .toList()
-            .forEach { node ->
-                node.remove()
-                annotatedConstruct.treeParent.addChild(node, annotatedConstruct)
-            }
-    }
+    private fun ASTNode.commentOrder() =
+        when (elementType) {
+            KDOC -> 0
+            BLOCK_COMMENT -> 1
+            else -> 2
+        }
 
     private fun ASTNode.containsMultipleNewlines() = text.count { it == '\n' } > 1
 
