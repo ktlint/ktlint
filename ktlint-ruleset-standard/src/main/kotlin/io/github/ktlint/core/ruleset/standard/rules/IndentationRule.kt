@@ -582,10 +582,8 @@ public class IndentationRule :
         findChildByType(TYPE_REFERENCE)
             ?.let { typeReference ->
                 nextToAstNode =
-                    startIndentContext(
-                        fromAstNode = typeReference.getPrecedingLeadingCommentsAndWhitespaces(),
-                        toAstNode = nextToAstNode,
-                    ).prevCodeLeaf()
+                    startIndentContext(fromAstNode = typeReference.getPrecedingLeadingCommentsAndWhitespaces(), toAstNode = nextToAstNode)
+                        .prevCodeLeaf()
             }
 
         // Leading annotations and comments should be indented at same level as function itself
@@ -668,10 +666,8 @@ public class IndentationRule :
         val containsConstructorKeyword = primaryConstructor?.findChildByType(CONSTRUCTOR_KEYWORD) != null
         if (identExplicitConstructor && primaryConstructor != null && containsConstructorKeyword) {
             nextToAstNode =
-                startIndentContext(
-                    fromAstNode = primaryConstructor.getPrecedingLeadingCommentsAndWhitespaces(),
-                    toAstNode = nextToAstNode,
-                ).prevCodeLeaf()
+                startIndentContext(fromAstNode = primaryConstructor.getPrecedingLeadingCommentsAndWhitespaces(), toAstNode = nextToAstNode)
+                    .prevCodeLeaf()
         } else {
             findChildByType(SUPER_TYPE_LIST)
                 ?.let { superTypeList ->

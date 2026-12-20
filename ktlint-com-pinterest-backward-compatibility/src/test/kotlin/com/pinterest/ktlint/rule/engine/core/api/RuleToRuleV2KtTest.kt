@@ -221,9 +221,8 @@ class RuleToRuleV2KtTest {
                     }
                 }
             val lintErrors = mutableListOf<LintError>()
-            KtLintRuleEngine(
-                ruleProviders = setOf(RuleProvider { legacyRule }.toRuleV2Provider()),
-            ).lint(Code.fromSnippet(code)) { lintErrors.add(it) }
+            KtLintRuleEngine(ruleProviders = setOf(RuleProvider { legacyRule }.toRuleV2Provider()))
+                .lint(Code.fromSnippet(code)) { lintErrors.add(it) }
 
             assertThat(lintErrors.map { it.detail to it.canBeAutoCorrected }).containsExactly(
                 "Node: // foo" to false,
