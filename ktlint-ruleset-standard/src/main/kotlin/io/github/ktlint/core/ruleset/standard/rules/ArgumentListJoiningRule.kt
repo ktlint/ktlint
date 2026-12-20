@@ -8,7 +8,6 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.DOT_QUALIFIED_EXPR
 import io.github.ktlint.core.rule.engine.core.api.ElementType.EQ
 import io.github.ktlint.core.rule.engine.core.api.ElementType.EXCLEXCL
 import io.github.ktlint.core.rule.engine.core.api.ElementType.LPAR
-import io.github.ktlint.core.rule.engine.core.api.ElementType.POSTFIX_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.RPAR
 import io.github.ktlint.core.rule.engine.core.api.ElementType.SAFE_ACCESS
 import io.github.ktlint.core.rule.engine.core.api.ElementType.SAFE_ACCESS_EXPRESSION
@@ -25,8 +24,10 @@ import io.github.ktlint.core.rule.engine.core.api.editorconfig.INDENT_SIZE_PROPE
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.INDENT_STYLE_PROPERTY
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.MAX_LINE_LENGTH_PROPERTY
 import io.github.ktlint.core.rule.engine.core.api.firstChildLeafOrSelf
+import io.github.ktlint.core.rule.engine.core.api.isCode
 import io.github.ktlint.core.rule.engine.core.api.isPartOfComment
 import io.github.ktlint.core.rule.engine.core.api.isWhiteSpaceWithNewline
+import io.github.ktlint.core.rule.engine.core.api.lastChildLeafOrSelf
 import io.github.ktlint.core.rule.engine.core.api.nextLeaf
 import io.github.ktlint.core.rule.engine.core.api.nextSibling
 import io.github.ktlint.core.rule.engine.core.api.parent
@@ -140,7 +141,7 @@ public class ArgumentListJoiningRule :
             return JoinPlan(null, "")
         }
         // The remainder of the line does not fit. When the call is part of a method chain, wrap before the next chain operator
-        val chainOperator = nextChainOperatorOnSameLine() ?: return null
+        val chainOperator = nextChainOperatorOnSameLineOrNull() ?: return null
         val indent = indentOfLineStartingWithChainOperator() ?: indentConfig.childIndentOf(this)
         val lengthUpToChainOperator = lengthUpTo(chainOperator)
         return if (joinedLength + lengthUpToChainOperator <= maxLineLength) {
@@ -154,34 +155,23 @@ public class ArgumentListJoiningRule :
      * Finds the chain operator (`.` or `?.`) that follows the call expression directly, ignoring a postfix `!!` which has to stay with the
      * call expression.
      */
-    private fun ASTNode.nextChainOperatorOnSameLine(): ASTNode? {
-        var node = parent?.takeIf { it.elementType == CALL_EXPRESSION } ?: return null
-        node
-            .parent
-            ?.takeIf { it.elementType in CHAIN_EXPRESSIONS && it.lastChildNode == node }
-            ?.let { node = it }
-        while (true) {
-            val parent = node.parent ?: return null
-            when {
-                parent.elementType == POSTFIX_EXPRESSION &&
-                    parent.firstChildNode == node &&
-                    node.nextSibling?.firstChildLeafOrSelf?.elementType == EXCLEXCL -> {
-                    node = parent
-                }
-
-                parent.elementType in CHAIN_EXPRESSIONS && parent.firstChildNode == node -> {
-                    return node
-                        .nextSibling
-                        ?.takeIf { it.elementType == DOT || it.elementType == SAFE_ACCESS }
-                        ?.takeIf { operator -> !lastChildNode.leavesUpTo(operator).any { it.textContains('\n') } }
-                }
-
-                else -> {
-                    return null
-                }
+    private fun ASTNode.nextChainOperatorOnSameLineOrNull(): ASTNode? {
+        require(elementType == VALUE_ARGUMENT_LIST && parent?.elementType == CALL_EXPRESSION)
+        return parent
+            ?.takeIf { it.isCallExpressionInMethodChain() }
+            ?.lastChildLeafOrSelf
+            ?.let { lastLeafOfCallExpression ->
+                lastLeafOfCallExpression
+                    .findNextChainOperatorOrNull()
+                    ?.takeIf { operator -> lastChildNode.leavesUpTo(operator).none { it.textContains('\n') } }
             }
-        }
     }
+
+    private fun ASTNode.findNextChainOperatorOrNull(): ASTNode? =
+        nextLeaf { it.isCode && it.elementType != EXCLEXCL }
+            ?.takeIf { it.elementType == DOT || it.elementType == SAFE_ACCESS }
+
+    private fun ASTNode.isCallExpressionInMethodChain() = elementType == CALL_EXPRESSION && parent?.elementType in CHAIN_EXPRESSIONS
 
     private fun ASTNode.leavesUpTo(stop: ASTNode): List<ASTNode> =
         generateSequence(nextLeaf) { it.nextLeaf }
