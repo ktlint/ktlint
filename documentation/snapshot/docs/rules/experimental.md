@@ -95,27 +95,44 @@ Suppress or disable rule (1)
 
 ## Argument list joining
 
-Joins the argument list of a call expression to a single line when every argument is written on a single line, the argument list contains no comments, and the joined call fits within `max_line_length`. The trailing comma is removed. An argument list which contains at least `ktlint_argument_list_wrapping_ignore_when_parameter_count_greater_or_equal_than` arguments is not joined.
+Joins a call expression to a single line when it can be written as a single line that fits within `max_line_length`. A call expression that contains a multiline argument value, or a comment, is not rewritten to a single line even if it would fit. 
 
 === "[:material-heart:](#) Ktlint"
 
     ```kotlin
     val foo1 = foo(a = "a", b = "b")
+
     val foo2 = foo(a = "a", b = "b") {
         bar()
     }
+
+    val foo3 =
+        foo(
+            a = "a",
+            b = {
+                bar()
+            },
+        )
     ```
 
 === "[:material-heart-off-outline:](#) Disallowed"
 
     ```kotlin
-    val foo1 =
+    val foo1a =
         foo(
             a = "a",
             b = "b",
         )
+    val foo1b =
+        foo(
+            a = 
+                "a",
+            b =
+                "b",
+        )
     // Reports violations below:
     //    line 2, col 8: Argument list can be written on a single line [standard:argument-list-joining]
+    //    line 7, col 8: Argument list can be written on a single line [standard:argument-list-joining]
     ```
 
 

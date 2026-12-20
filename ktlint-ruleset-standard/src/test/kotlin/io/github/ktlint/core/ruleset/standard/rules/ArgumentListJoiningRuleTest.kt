@@ -346,4 +346,78 @@ class ArgumentListJoiningRuleTest {
             .hasLintViolation(3, 8, "Argument list can be written on a single line")
             .isFormattedAs(formattedCode)
     }
+
+    @Test
+    fun `Given a named argument with a single line value on a separate line and the argument list can be joined then join all`() {
+        val code =
+            """
+            val foo =
+                foo(
+                    a =
+                        "a",
+                    b = "b",
+                )
+            """.trimIndent()
+        val formattedCode =
+            """
+            val foo =
+                foo(a = "a", b = "b")
+            """.trimIndent()
+        argumentListJoiningRuleAssertThat(code)
+            .hasLintViolation(2, 8, "Argument list can be written on a single line")
+            .isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Given a named argument with a single line value on a separate line and the argument list can not be joined then join name and value`() {
+        val code =
+            """
+            val foo =
+                foo(
+                    // Some comment blocking the call expression to be merged to a single line
+                    a =
+                        "a",
+                )
+            """.trimIndent()
+        val formattedCode =
+            """
+            val foo =
+                foo(
+                    // Some comment blocking the call expression to be merged to a single line
+                    a = "a",
+                )
+            """.trimIndent()
+        argumentListJoiningRuleAssertThat(code)
+            .hasLintViolation(4, 12, "Value of named argument can be written on the same line as the argument name")
+            .isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Given a named argument with a single line value on a separate line and joining exceeds the max line length then do not join`() {
+        val code =
+            """
+            // $MAX_LINE_LENGTH_MARKER        $EOL_CHAR
+            val foo =
+                foo(
+                    aaaaaaaaaaaaaaaaaaa =
+                        "bb",
+                    aaaaaaaaaaaaaaaaaaaa =
+                        "bb",
+                )
+            """.trimIndent()
+        val formattedCode =
+            """
+            // $MAX_LINE_LENGTH_MARKER        $EOL_CHAR
+            val foo =
+                foo(
+                    aaaaaaaaaaaaaaaaaaa = "bb",
+                    aaaaaaaaaaaaaaaaaaaa =
+                        "bb",
+                )
+            """.trimIndent()
+        argumentListJoiningRuleAssertThat(code)
+            .setMaxLineLength()
+            .hasLintViolation(4, 30, "Value of named argument can be written on the same line as the argument name")
+            .isFormattedAs(formattedCode)
+    }
 }

@@ -5,6 +5,7 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.CALL_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.COMMA
 import io.github.ktlint.core.rule.engine.core.api.ElementType.DOT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.DOT_QUALIFIED_EXPRESSION
+import io.github.ktlint.core.rule.engine.core.api.ElementType.EQ
 import io.github.ktlint.core.rule.engine.core.api.ElementType.EXCLEXCL
 import io.github.ktlint.core.rule.engine.core.api.ElementType.LPAR
 import io.github.ktlint.core.rule.engine.core.api.ElementType.POSTFIX_EXPRESSION
@@ -78,8 +79,40 @@ public class ArgumentListJoiningRule :
                         plan.wrapBefore?.upsertWhitespaceBeforeMe(plan.indent)
                     }
                 }
+        } else if (node.elementType == VALUE_ARGUMENT && node.parent?.parent?.elementType == CALL_EXPRESSION) {
+            node
+                .valueOnNextLineWhiteSpace()
+                ?.takeIf { whiteSpace -> node.parent?.joinPlan() == null && whiteSpace.valueFitsOnSameLineAsName() }
+                ?.let { whiteSpace ->
+                    emit(whiteSpace.startOffset, "Value of named argument can be written on the same line as the argument name") {
+                        whiteSpace.replaceTextWith(" ")
+                    }
+                }
         }
     }
+
+    /**
+     * The whitespace between the equals sign of a named argument and the value of that argument, if that whitespace contains a newline and
+     * the argument contains no other newline or comment.
+     */
+    private fun ASTNode.valueOnNextLineWhiteSpace(): ASTNode? =
+        findChildByType(EQ)
+            ?.nextSibling
+            ?.takeIf { it.isWhiteSpaceWithNewline && it.nextSibling != null }
+            ?.takeIf { whiteSpace -> !singleLineText().contains('\n') && !containsComment() && whiteSpace.parent == this }
+
+    private fun ASTNode.valueFitsOnSameLineAsName(): Boolean {
+        val value = nextSibling ?: return false
+        return lengthBeforeOnSameLine() + 1 + value.textLength + value.lengthAfterOnSameLine() <= maxLineLength
+    }
+
+    private fun ASTNode.isSingleLineArgument() = !textContains('\n') || valueOnNextLineWhiteSpace() != null
+
+    /**
+     * The text of the value argument in which the newline between the name and the value of a named argument is replaced with a space.
+     */
+    private fun ASTNode.singleLineText(): String =
+        children.joinToString("") { child -> if (child.isWhiteSpaceWithNewline && child.prevSibling?.elementType == EQ) " " else child.text }
 
     /**
      * [wrapBefore] is the chain operator which has to be wrapped to a new line with [indent] as the joined call plus the remainder of the
@@ -95,12 +128,12 @@ public class ArgumentListJoiningRule :
         if (arguments.isEmpty() ||
             !textContains('\n') ||
             arguments.size >= ignoreWhenParameterCountGreaterOrEqualThan ||
-            arguments.any { it.textContains('\n') } ||
+            arguments.any { !it.isSingleLineArgument() } ||
             containsComment()
         ) {
             return null
         }
-        val joinedLength = lengthBeforeOnSameLine() + 1 + arguments.joinToString(", ") { it.text }.length + 1
+        val joinedLength = lengthBeforeOnSameLine() + 1 + arguments.joinToString(", ") { it.singleLineText() }.length + 1
         if (joinedLength + lengthAfterOnSameLine() <= maxLineLength) {
             return JoinPlan(null, "")
         }
@@ -182,7 +215,7 @@ public class ArgumentListJoiningRule :
 
     private fun ASTNode.lengthAfterOnSameLine(): Int {
         var length = 0
-        var leaf = lastChildNode.nextLeaf
+        var leaf = (lastChildNode ?: this).nextLeaf
         while (leaf != null) {
             val newlineIndex = leaf.text.indexOf('\n')
             if (newlineIndex >= 0) {
@@ -209,6 +242,10 @@ public class ArgumentListJoiningRule :
                     child.isWhiteSpaceWithNewline &&
                         (child.prevSibling?.elementType == LPAR || next?.elementType == RPAR || next?.elementType == COMMA) -> {
                         child.remove()
+                    }
+
+                    child.elementType == VALUE_ARGUMENT -> {
+                        child.valueOnNextLineWhiteSpace()?.replaceTextWith(" ")
                     }
 
                     child.isWhiteSpaceWithNewline -> {
