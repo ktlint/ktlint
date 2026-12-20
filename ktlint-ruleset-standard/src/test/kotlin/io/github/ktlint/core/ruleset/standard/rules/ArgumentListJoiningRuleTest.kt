@@ -309,4 +309,41 @@ class ArgumentListJoiningRuleTest {
             .hasLintViolation(3, 25, "Argument list can be written on a single line")
             .isFormattedAs(formattedCode)
     }
+
+    @Test
+    fun `Given a call at the start of a method chain followed by another call which does not fit then join and wrap with an extra indent`() {
+        val code =
+            """
+            // $MAX_LINE_LENGTH_MARKER    $EOL_CHAR
+            fun foo() {
+                bar(
+                    file11,
+                    file22,
+                    file33,
+                ).doesNotContain(file44)
+                bar(
+                    file11,
+                    file22,
+                    file333,
+                ).doesNotContain(file44)
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            // $MAX_LINE_LENGTH_MARKER    $EOL_CHAR
+            fun foo() {
+                bar(file11, file22, file33)
+                    .doesNotContain(file44)
+                bar(
+                    file11,
+                    file22,
+                    file333,
+                ).doesNotContain(file44)
+            }
+            """.trimIndent()
+        argumentListJoiningRuleAssertThat(code)
+            .setMaxLineLength()
+            .hasLintViolation(3, 8, "Argument list can be written on a single line")
+            .isFormattedAs(formattedCode)
+    }
 }

@@ -13,12 +13,15 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.SAFE_ACCESS
 import io.github.ktlint.core.rule.engine.core.api.ElementType.SAFE_ACCESS_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.VALUE_ARGUMENT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.VALUE_ARGUMENT_LIST
+import io.github.ktlint.core.rule.engine.core.api.IndentConfig
 import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.RuleV2
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint.Status.EXPERIMENTAL
 import io.github.ktlint.core.rule.engine.core.api.children
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.EditorConfig
+import io.github.ktlint.core.rule.engine.core.api.editorconfig.INDENT_SIZE_PROPERTY
+import io.github.ktlint.core.rule.engine.core.api.editorconfig.INDENT_STYLE_PROPERTY
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.MAX_LINE_LENGTH_PROPERTY
 import io.github.ktlint.core.rule.engine.core.api.firstChildLeafOrSelf
 import io.github.ktlint.core.rule.engine.core.api.isPartOfComment
@@ -46,13 +49,24 @@ public class ArgumentListJoiningRule :
     StandardRule(
         id = "argument-list-joining",
         usesEditorConfigProperties =
-            setOf(IGNORE_WHEN_PARAMETER_COUNT_GREATER_OR_EQUAL_THAN_PROPERTY, MAX_LINE_LENGTH_PROPERTY),
+            setOf(
+                IGNORE_WHEN_PARAMETER_COUNT_GREATER_OR_EQUAL_THAN_PROPERTY,
+                INDENT_SIZE_PROPERTY,
+                INDENT_STYLE_PROPERTY,
+                MAX_LINE_LENGTH_PROPERTY,
+            ),
     ),
     RuleV2.Experimental {
+    private var indentConfig = IndentConfig.DEFAULT_INDENT_CONFIG
     private var maxLineLength = MAX_LINE_LENGTH_PROPERTY.defaultValue
     private var ignoreWhenParameterCountGreaterOrEqualThan = IGNORE_WHEN_PARAMETER_COUNT_GREATER_OR_EQUAL_THAN_PROPERTY.defaultValue
 
     override fun beforeFirstNode(editorConfig: EditorConfig) {
+        indentConfig =
+            IndentConfig(
+                indentStyle = editorConfig[INDENT_STYLE_PROPERTY],
+                tabWidth = editorConfig[INDENT_SIZE_PROPERTY],
+            )
         maxLineLength = editorConfig.maxLineLength()
         ignoreWhenParameterCountGreaterOrEqualThan = editorConfig[IGNORE_WHEN_PARAMETER_COUNT_GREATER_OR_EQUAL_THAN_PROPERTY]
     }
@@ -95,7 +109,7 @@ public class ArgumentListJoiningRule :
         }
         // The remainder of the line does not fit. When the call is part of a method chain, wrap before the next chain operator
         val chainOperator = nextChainOperatorOnSameLine() ?: return null
-        val indent = indentOfLineStartingWithChainOperator() ?: return null
+        val indent = indentOfLineStartingWithChainOperator() ?: indentConfig.childIndentOf(this)
         val lengthUpToChainOperator = lengthUpTo(chainOperator)
         return if (joinedLength + lengthUpToChainOperator <= maxLineLength) {
             JoinPlan(chainOperator, indent)
