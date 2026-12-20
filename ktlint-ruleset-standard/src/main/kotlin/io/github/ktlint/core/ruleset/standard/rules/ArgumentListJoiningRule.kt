@@ -3,8 +3,14 @@ package io.github.ktlint.core.ruleset.standard.rules
 import com.intellij.lang.ASTNode
 import io.github.ktlint.core.rule.engine.core.api.ElementType.CALL_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.COMMA
+import io.github.ktlint.core.rule.engine.core.api.ElementType.DOT
+import io.github.ktlint.core.rule.engine.core.api.ElementType.DOT_QUALIFIED_EXPRESSION
+import io.github.ktlint.core.rule.engine.core.api.ElementType.EXCLEXCL
 import io.github.ktlint.core.rule.engine.core.api.ElementType.LPAR
+import io.github.ktlint.core.rule.engine.core.api.ElementType.POSTFIX_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.RPAR
+import io.github.ktlint.core.rule.engine.core.api.ElementType.SAFE_ACCESS
+import io.github.ktlint.core.rule.engine.core.api.ElementType.SAFE_ACCESS_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.VALUE_ARGUMENT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.VALUE_ARGUMENT_LIST
 import io.github.ktlint.core.rule.engine.core.api.RuleId
@@ -14,6 +20,7 @@ import io.github.ktlint.core.rule.engine.core.api.SinceKtlint.Status.EXPERIMENTA
 import io.github.ktlint.core.rule.engine.core.api.children
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.EditorConfig
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.MAX_LINE_LENGTH_PROPERTY
+import io.github.ktlint.core.rule.engine.core.api.firstChildLeafOrSelf
 import io.github.ktlint.core.rule.engine.core.api.isPartOfComment
 import io.github.ktlint.core.rule.engine.core.api.isWhiteSpaceWithNewline
 import io.github.ktlint.core.rule.engine.core.api.nextLeaf
@@ -23,6 +30,7 @@ import io.github.ktlint.core.rule.engine.core.api.prevLeaf
 import io.github.ktlint.core.rule.engine.core.api.prevSibling
 import io.github.ktlint.core.rule.engine.core.api.remove
 import io.github.ktlint.core.rule.engine.core.api.replaceTextWith
+import io.github.ktlint.core.rule.engine.core.api.upsertWhitespaceBeforeMe
 import io.github.ktlint.core.ruleset.standard.StandardRule
 import io.github.ktlint.core.ruleset.standard.rules.ArgumentListWrappingRule.Companion.IGNORE_WHEN_PARAMETER_COUNT_GREATER_OR_EQUAL_THAN_PROPERTY
 
@@ -50,28 +58,99 @@ public class ArgumentListJoiningRule :
     }
 
     override fun beforeVisitChildNodes(node: ASTNode) {
-        if (node.elementType == VALUE_ARGUMENT_LIST && node.parent?.elementType == CALL_EXPRESSION && node.canBeJoined()) {
-            emit(node.startOffset, "Argument list can be written on a single line") { rewriteToSingleLine(node) }
+        if (node.elementType == VALUE_ARGUMENT_LIST && node.parent?.elementType == CALL_EXPRESSION) {
+            node
+                .joinPlan()
+                ?.let { plan ->
+                    emit(node.startOffset, "Argument list can be written on a single line") {
+                        rewriteToSingleLine(node)
+                        plan.wrapBefore?.upsertWhitespaceBeforeMe(plan.indent)
+                    }
+                }
         }
     }
 
-    private fun ASTNode.canBeJoined(): Boolean {
+    /**
+     * [wrapBefore] is the chain operator which has to be wrapped to a new line with [indent] as the joined call plus the remainder of the
+     * line does not fit on a single line.
+     */
+    private class JoinPlan(
+        val wrapBefore: ASTNode?,
+        val indent: String,
+    )
+
+    private fun ASTNode.joinPlan(): JoinPlan? {
         val arguments = children.filter { it.elementType == VALUE_ARGUMENT }.toList()
-        return arguments.isNotEmpty() &&
-            textContains('\n') &&
-            arguments.size < ignoreWhenParameterCountGreaterOrEqualThan &&
-            arguments.none { it.textContains('\n') } &&
-            !containsComment() &&
-            joinedLineLength(arguments) <= maxLineLength
+        if (arguments.isEmpty() ||
+            !textContains('\n') ||
+            arguments.size >= ignoreWhenParameterCountGreaterOrEqualThan ||
+            arguments.any { it.textContains('\n') } ||
+            containsComment()
+        ) {
+            return null
+        }
+        val joinedLength = lengthBeforeOnSameLine() + 1 + arguments.joinToString(", ") { it.text }.length + 1
+        if (joinedLength + lengthAfterOnSameLine() <= maxLineLength) {
+            return JoinPlan(null, "")
+        }
+        // The remainder of the line does not fit. When the call is part of a method chain, wrap before the next chain operator
+        val chainOperator = nextChainOperatorOnSameLine() ?: return null
+        val indent = indentOfLineStartingWithChainOperator() ?: return null
+        val lengthUpToChainOperator = lengthUpTo(chainOperator)
+        return if (joinedLength + lengthUpToChainOperator <= maxLineLength) {
+            JoinPlan(chainOperator, indent)
+        } else {
+            null
+        }
+    }
+
+    /**
+     * Finds the chain operator (`.` or `?.`) that follows the call expression directly, ignoring a postfix `!!` which has to stay with the
+     * call expression.
+     */
+    private fun ASTNode.nextChainOperatorOnSameLine(): ASTNode? {
+        var node = parent?.takeIf { it.elementType == CALL_EXPRESSION } ?: return null
+        node
+            .parent
+            ?.takeIf { it.elementType in CHAIN_EXPRESSIONS && it.lastChildNode == node }
+            ?.let { node = it }
+        while (true) {
+            val parent = node.parent ?: return null
+            when {
+                parent.elementType == POSTFIX_EXPRESSION && parent.firstChildNode == node && node.nextSibling?.firstChildLeafOrSelf?.elementType == EXCLEXCL -> {
+                    node = parent
+                }
+
+                parent.elementType in CHAIN_EXPRESSIONS && parent.firstChildNode == node -> {
+                    return node
+                        .nextSibling
+                        ?.takeIf { it.elementType == DOT || it.elementType == SAFE_ACCESS }
+                        ?.takeIf { operator -> !lastChildNode.leavesUpTo(operator).any { it.textContains('\n') } }
+                }
+
+                else -> {
+                    return null
+                }
+            }
+        }
+    }
+
+    private fun ASTNode.leavesUpTo(stop: ASTNode): List<ASTNode> =
+        generateSequence(nextLeaf) { it.nextLeaf }
+            .takeWhile { it != stop.firstChildLeafOrSelf }
+            .toList()
+
+    private fun ASTNode.lengthUpTo(stop: ASTNode): Int = lastChildNode.leavesUpTo(stop).sumOf { it.textLength }
+
+    private fun ASTNode.indentOfLineStartingWithChainOperator(): String? {
+        val whiteSpace = prevLeaf { it.isWhiteSpaceWithNewline } ?: return null
+        return whiteSpace
+            .takeIf { it.nextLeaf?.elementType == DOT || it.nextLeaf?.elementType == SAFE_ACCESS }
+            ?.text
+            ?.let { "\n" + it.substringAfterLast('\n') }
     }
 
     private fun ASTNode.containsComment(): Boolean = children.any { it.isPartOfComment || it.containsComment() }
-
-    private fun ASTNode.joinedLineLength(arguments: List<ASTNode>): Int {
-        val before = lengthBeforeOnSameLine()
-        val after = lengthAfterOnSameLine()
-        return before + 1 + arguments.joinToString(", ") { it.text }.length + 1 + after
-    }
 
     private fun ASTNode.lengthBeforeOnSameLine(): Int {
         var length = 0
@@ -124,6 +203,10 @@ public class ArgumentListJoiningRule :
                     }
                 }
             }
+    }
+
+    private companion object {
+        val CHAIN_EXPRESSIONS = setOf(DOT_QUALIFIED_EXPRESSION, SAFE_ACCESS_EXPRESSION)
     }
 
     private fun ASTNode.skipWhiteSpace(): ASTNode? = if (isWhiteSpaceWithNewline) treeNext else this

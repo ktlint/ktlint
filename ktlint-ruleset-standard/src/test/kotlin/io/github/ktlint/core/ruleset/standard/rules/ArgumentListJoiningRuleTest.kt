@@ -219,4 +219,94 @@ class ArgumentListJoiningRuleTest {
             .hasLintViolation(8, 8, "Argument list can be written on a single line")
             .isFormattedAs(formattedCode)
     }
+
+    @Test
+    fun `Given a call in a method chain followed by another call which does not fit then join and wrap before the next chain operator`() {
+        val code =
+            """
+            // $MAX_LINE_LENGTH_MARKER           $EOL_CHAR
+            fun foo() {
+                assertThat(foundFiles)
+                    .containsExactly(
+                        file1,
+                        file2,
+                    ).doesNotContain(file3)
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            // $MAX_LINE_LENGTH_MARKER           $EOL_CHAR
+            fun foo() {
+                assertThat(foundFiles)
+                    .containsExactly(file1, file2)
+                    .doesNotContain(file3)
+            }
+            """.trimIndent()
+        argumentListJoiningRuleAssertThat(code)
+            .setMaxLineLength()
+            .hasLintViolation(4, 25, "Argument list can be written on a single line")
+            .isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Given a call in a method chain followed by a not-null assertion then keep the not-null assertion with the call`() {
+        val code =
+            """
+            // $MAX_LINE_LENGTH_MARKER             $EOL_CHAR
+            fun foo() {
+                assertThat(foundFiles)
+                    .containsExactly(
+                        file1,
+                        file2,
+                    )!!.doesNotContain(file3)
+                assertThat(foundFiles)
+                    .containsExactly(
+                        file1,
+                        file99,
+                    )!!.doesNotContain(file3)
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            // $MAX_LINE_LENGTH_MARKER             $EOL_CHAR
+            fun foo() {
+                assertThat(foundFiles)
+                    .containsExactly(file1, file2)!!
+                    .doesNotContain(file3)
+                assertThat(foundFiles)
+                    .containsExactly(
+                        file1,
+                        file99,
+                    )!!.doesNotContain(file3)
+            }
+            """.trimIndent()
+        argumentListJoiningRuleAssertThat(code)
+            .setMaxLineLength()
+            .hasLintViolation(4, 25, "Argument list can be written on a single line")
+            .isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Given a call in a method chain and everything fits on a single line then only join`() {
+        val code =
+            """
+            fun foo() {
+                assertThat(foundFiles)
+                    .containsExactly(
+                        file1,
+                        file2,
+                    ).doesNotContain(javaFile)
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            fun foo() {
+                assertThat(foundFiles)
+                    .containsExactly(file1, file2).doesNotContain(javaFile)
+            }
+            """.trimIndent()
+        argumentListJoiningRuleAssertThat(code)
+            .hasLintViolation(3, 25, "Argument list can be written on a single line")
+            .isFormattedAs(formattedCode)
+    }
 }
