@@ -530,10 +530,8 @@ public class FunctionSignatureRule :
                         if (whiteSpaceBeforeFunctionBodyExpression == null || whiteSpaceBeforeFunctionBodyExpression.text != " ") {
                             functionBodyExpressionNodes.first().insertSpaceBeforeFunctionExpressionBody()
                         }
-                    } else if (shouldWrapFunctionBodyExpression(
-                            functionBodyExpressionLines,
-                            maxLengthRemainingForFirstLineOfBodyExpression,
-                        )
+                    } else if (
+                        shouldWrapFunctionBodyExpression(functionBodyExpressionLines, maxLengthRemainingForFirstLineOfBodyExpression)
                     ) {
                         functionBodyExpressionNodes.first().wrapFunctionBodyExpression()
                     }
