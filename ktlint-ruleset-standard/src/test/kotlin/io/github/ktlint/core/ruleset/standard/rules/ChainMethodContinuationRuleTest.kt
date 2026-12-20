@@ -711,6 +711,7 @@ class ChainMethodContinuationRuleTest {
                     .foo()
                     ?.foobar()
             """.trimIndent()
+        @Suppress("ktlint")
         chainMethodContinuationRuleAssertThat(code)
             .hasLintViolations(
                 LintViolation(2, 21, "Expected newline before '.'"),
@@ -853,6 +854,7 @@ class ChainMethodContinuationRuleTest {
                     }/* 2 */
                     .sum()
                 """.trimIndent()
+            @Suppress("ktlint")
             chainMethodContinuationRuleAssertThat(code)
                 .hasLintViolations(
                     LintViolation(1, 33, "Expected newline before '.'"),
@@ -878,6 +880,7 @@ class ChainMethodContinuationRuleTest {
                     /* 2 */
                     .sum()
                 """.trimIndent()
+            @Suppress("ktlint")
             chainMethodContinuationRuleAssertThat(code)
                 .addAdditionalRuleProvider { IndentationRule() }
                 .hasLintViolations(
@@ -1010,6 +1013,7 @@ class ChainMethodContinuationRuleTest {
                              .isUpperCase()
                     }.lowercase()
             """.trimIndent()
+        @Suppress("ktlint")
         chainMethodContinuationRuleAssertThat(code)
             .setMaxLineLength()
             .addAdditionalRuleProvider { MaxLineLengthRule() }

@@ -544,6 +544,7 @@ class StringTemplateIndentRuleTest {
                 )
             }
             """.trimIndent()
+        @Suppress("ktlint")
         stringTemplateIndentRuleAssertThat(code)
             .addAdditionalRuleProvider { IndentationRule() }
             .hasLintViolationsForAdditionalRule(

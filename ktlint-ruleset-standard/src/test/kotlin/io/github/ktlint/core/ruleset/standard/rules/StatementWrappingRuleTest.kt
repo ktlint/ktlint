@@ -67,6 +67,7 @@ class StatementWrappingRuleTest {
                 doSomething()
             }
             """.trimIndent()
+        @Suppress("ktlint")
         statementWrappingRuleAssertThat(code)
             .hasLintViolations(
                 LintViolation(1, 13, "Missing newline after '{'"),
@@ -184,6 +185,7 @@ class StatementWrappingRuleTest {
                 }
             }
             """.trimIndent()
+        @Suppress("ktlint")
         statementWrappingRuleAssertThat(code)
             .hasLintViolations(
                 LintViolation(2, 16, "Missing newline after '{'"),
@@ -209,6 +211,7 @@ class StatementWrappingRuleTest {
                 }
             }
             """.trimIndent()
+        @Suppress("ktlint")
         statementWrappingRuleAssertThat(code)
             .hasLintViolations(
                 LintViolation(2, 24, "Missing newline after '{'"),
@@ -234,6 +237,7 @@ class StatementWrappingRuleTest {
                 }
             }
             """.trimIndent()
+        @Suppress("ktlint")
         statementWrappingRuleAssertThat(code)
             .hasLintViolations(
                 LintViolation(2, 26, "Missing newline after '{'"),
@@ -259,6 +263,7 @@ class StatementWrappingRuleTest {
                 } while (a < Int.MAX)
             }
             """.trimIndent()
+        @Suppress("ktlint")
         statementWrappingRuleAssertThat(code)
             .hasLintViolations(
                 LintViolation(2, 10, "Missing newline after '{'"),
@@ -395,6 +400,7 @@ class StatementWrappingRuleTest {
                 }
             }
             """.trimIndent()
+        @Suppress("ktlint")
         statementWrappingRuleAssertThat(code)
             .hasLintViolations(
                 LintViolation(1, 14, "Missing newline after '{'"),
@@ -432,6 +438,7 @@ class StatementWrappingRuleTest {
                 }
             }
             """.trimIndent()
+        @Suppress("ktlint")
         statementWrappingRuleAssertThat(code)
             .hasLintViolations(
                 LintViolation(4, 7, "Missing newline before '}'"),

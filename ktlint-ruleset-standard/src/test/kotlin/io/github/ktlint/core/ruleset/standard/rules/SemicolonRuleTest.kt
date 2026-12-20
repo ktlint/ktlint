@@ -40,6 +40,7 @@ class SemicolonRuleTest {
                 return b
             }
             """.trimIndent()
+        @Suppress("ktlint")
         semicolonRuleAssertThat(code)
             .addAdditionalRuleProvider { StatementWrappingRule() }
             .hasLintViolations(
@@ -90,6 +91,7 @@ class SemicolonRuleTest {
             val fooBar = "fooBar"
             // some comment
             """.trimIndent()
+        @Suppress("ktlint")
         semicolonRuleAssertThat(code)
             .hasLintViolations(
                 LintViolation(1, 1, "Unnecessary semicolon"),
@@ -403,6 +405,7 @@ class SemicolonRuleTest {
                     // comment
                 }
                 """.trimIndent()
+            @Suppress("ktlint")
             semicolonRuleAssertThat(code)
                 .hasLintViolations(
                     LintViolation(4, 5, "Unnecessary semicolon"),
@@ -608,6 +611,7 @@ class SemicolonRuleTest {
                         val fooBar2: () -> Unit = {  }
                     }
                     """.trimIndent()
+                @Suppress("ktlint")
                 semicolonRuleAssertThat(code)
                     .hasLintViolations(
                         LintViolation(2, 17, "Replace ';' with newline"),
@@ -633,6 +637,7 @@ class SemicolonRuleTest {
                         val fooBar2: () -> Unit = {  }
                     }
                     """.trimIndent()
+                @Suppress("ktlint")
                 semicolonRuleAssertThat(code)
                     .hasLintViolations(
                         LintViolation(2, 17, "Replace ';' with newline"),
@@ -755,6 +760,7 @@ class SemicolonRuleTest {
                     }
                     fun foo3() = 0 // single line comment
                     """.trimIndent()
+                @Suppress("ktlint")
                 semicolonRuleAssertThat(code)
                     .hasLintViolations(
                         LintViolation(3, 2, "Replace ';' with newline"),
@@ -790,6 +796,7 @@ class SemicolonRuleTest {
                         }
                     }
                     """.trimIndent()
+                @Suppress("ktlint")
                 semicolonRuleAssertThat(code)
                     .hasLintViolations(
                         LintViolation(7, 15, "Replace ';' with newline"),
@@ -821,6 +828,7 @@ class SemicolonRuleTest {
                     public class FooBar3
                     public class FooBar4
                     """.trimIndent()
+                @Suppress("ktlint")
                 semicolonRuleAssertThat(code)
                     .hasLintViolations(
                         LintViolation(3, 2, "Replace ';' with newline"),
@@ -852,6 +860,7 @@ class SemicolonRuleTest {
 
                     } // single line comment
                     """.trimIndent()
+                @Suppress("ktlint")
                 semicolonRuleAssertThat(code)
                     .hasLintViolations(
                         LintViolation(3, 2, "Replace ';' with newline"),
@@ -953,6 +962,7 @@ class SemicolonRuleTest {
                         }
                     }
                     """.trimIndent()
+                @Suppress("ktlint")
                 semicolonRuleAssertThat(code)
                     .hasLintViolations(
                         LintViolation(4, 6, "Replace ';' with newline"),
@@ -1016,6 +1026,7 @@ class SemicolonRuleTest {
                         } while (System.currentTimeMillis() % 2 == 0L)
                     }
                     """.trimIndent()
+                @Suppress("ktlint")
                 semicolonRuleAssertThat(code)
                     .hasLintViolations(
                         LintViolation(4, 6, "Replace ';' with newline"),
@@ -1282,6 +1293,7 @@ class SemicolonRuleTest {
                         }
                     }
                 """.trimIndent()
+            @Suppress("ktlint")
             semicolonRuleAssertThat(code)
                 .addAdditionalRuleProvider { StatementWrappingRule() }
                 .addAdditionalRuleProvider { IndentationRule() }

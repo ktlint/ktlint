@@ -385,6 +385,7 @@ class MultiLineIfElseRuleTest {
                 return i
             }
             """.trimIndent()
+        @Suppress("ktlint")
         multiLineIfElseRuleAssertThat(code)
             .hasLintViolations(
                 LintViolation(4, 13, "Missing { ... }"),
@@ -479,6 +480,7 @@ class MultiLineIfElseRuleTest {
                 )
             }
             """.trimIndent()
+        @Suppress("ktlint")
         multiLineIfElseRuleAssertThat(code)
             .hasLintViolations(
                 LintViolation(5, 18, "Missing { ... }"),
@@ -550,6 +552,7 @@ class MultiLineIfElseRuleTest {
                 }
             }
             """.trimIndent()
+        @Suppress("ktlint")
         multiLineIfElseRuleAssertThat(code)
             .addAdditionalRuleProvider { IndentationRule() }
             .hasLintViolations(

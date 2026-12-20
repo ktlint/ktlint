@@ -122,6 +122,7 @@ class SpacingAroundUnaryOperatorRuleTest {
             fun foo2(i: Int) = !i
             fun foo3(i: Int) = !i
             """.trimIndent()
+        @Suppress("ktlint")
         spacingAroundUnaryOperatorRuleAssertThat(code)
             .hasLintViolations(
                 LintViolation(2, 21, "Unexpected spacing in ! i"),
@@ -213,6 +214,7 @@ class SpacingAroundUnaryOperatorRuleTest {
             val foo2 = /* comment */-1
             val foo3 = -1/* comment */ + 1
             """.trimIndent()
+        @Suppress("ktlint")
         spacingAroundUnaryOperatorRuleAssertThat(code)
             .hasLintViolations(
                 LintViolation(2, 26, "Unexpected spacing in - 1"),

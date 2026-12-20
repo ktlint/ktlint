@@ -58,6 +58,7 @@ internal class ParameterWrappingRuleTest {
                 foooooooooooooooooooooTooLong: Foo
             )
             """.trimIndent()
+        @Suppress("ktlint")
         parameterWrappingRuleAssertThat(code)
             .setMaxLineLength()
             .addAdditionalRuleProvider { IndentationRule() }
@@ -95,6 +96,7 @@ internal class ParameterWrappingRuleTest {
                 foooooooooooooooooNotTooLong: Foo,
             )
             """.trimIndent()
+        @Suppress("ktlint")
         parameterWrappingRuleAssertThat(code)
             .setMaxLineLength()
             .addAdditionalRuleProvider { IndentationRule() }

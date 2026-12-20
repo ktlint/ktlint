@@ -87,11 +87,8 @@ internal class FileUtilsTest {
             )
 
         assertThat(foundFiles)
-            .containsExactlyInAnyOrder(
-                ktFileInProjectRootDirectory,
-                ktFile1InProjectSubDirectory,
-                ktFile2InProjectSubDirectory,
-            ).doesNotContain(javaFileInHiddenDirectory, ktFileInHiddenDirectory, ktsFileInHiddenDirectory)
+            .containsExactlyInAnyOrder(ktFileInProjectRootDirectory, ktFile1InProjectSubDirectory, ktFile2InProjectSubDirectory)
+            .doesNotContain(javaFileInHiddenDirectory, ktFileInHiddenDirectory, ktsFileInHiddenDirectory)
     }
 
     @Test
@@ -400,11 +397,8 @@ internal class FileUtilsTest {
             getFiles(patterns = listOf("../project1/**/*.kt"), rootDir = ktlintTestFileSystem.resolve("other-project"))
 
         assertThat(foundFiles)
-            .containsExactlyInAnyOrder(
-                ktFileInProjectRootDirectory,
-                ktFile1InProjectSubDirectory,
-                ktFile2InProjectSubDirectory,
-            ).doesNotContain(ktFileRootDirectory)
+            .containsExactlyInAnyOrder(ktFileInProjectRootDirectory, ktFile1InProjectSubDirectory, ktFile2InProjectSubDirectory)
+            .doesNotContain(ktFileRootDirectory)
     }
 
     @Test

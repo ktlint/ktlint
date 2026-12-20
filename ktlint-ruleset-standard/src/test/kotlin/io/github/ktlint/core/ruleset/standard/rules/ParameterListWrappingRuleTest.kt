@@ -737,6 +737,7 @@ class ParameterListWrappingRuleTest {
              */
             (paramA: String)
             """.trimIndent()
+        @Suppress("ktlint")
         parameterListWrappingRuleAssertThat(code)
             .addAdditionalRuleProvider { KdocWrappingRule() }
             .hasLintViolations(

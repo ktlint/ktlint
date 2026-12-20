@@ -50,6 +50,7 @@ class NoWildcardImportsRuleTest {
                 import java.util.*
                 import kotlinx.android.synthetic.*
                 """.trimIndent()
+            @Suppress("ktlint")
             noWildcardImportsRuleAssertThat(code)
                 .withEditorConfigOverride(CODE_STYLE_PROPERTY to INTELLIJ_IDEA)
                 .hasLintViolationsWithoutAutoCorrect(
@@ -89,6 +90,7 @@ class NoWildcardImportsRuleTest {
                 import react.*
                 import react.dom.*
                 """.trimIndent()
+            @Suppress("ktlint")
             noWildcardImportsRuleAssertThat(code)
                 .withEditorConfigOverride(CODE_STYLE_PROPERTY to INTELLIJ_IDEA)
                 .withEditorConfigOverride(IJ_KOTLIN_PACKAGES_TO_USE_IMPORT_ON_DEMAND to "unset")

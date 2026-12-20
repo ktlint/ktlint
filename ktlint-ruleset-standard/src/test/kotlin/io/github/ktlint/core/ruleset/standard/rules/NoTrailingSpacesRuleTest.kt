@@ -171,6 +171,7 @@ class NoTrailingSpacesRuleTest {
                 val foo = "foo"
             }
             """.trimIndent()
+        @Suppress("ktlint")
         noTrailingSpacesRuleAssertThat(code)
             .hasLintViolations(
                 LintViolation(3, 1, "Trailing space(s)"),

@@ -132,6 +132,7 @@ class SpacingAroundParensRuleTest {
             val foo1 = fn("foo")
             val foo2 = fn("foo")
             """.trimIndent()
+        @Suppress("ktlint")
         spacingAroundParensRuleAssertThat(code)
             .hasLintViolations(
                 LintViolation(1, 15, "Unexpected spacing around '('"),
@@ -151,6 +152,7 @@ class SpacingAroundParensRuleTest {
             val foo = fn("foo")
             val foo = fn()
             """.trimIndent()
+        @Suppress("ktlint")
         spacingAroundParensRuleAssertThat(code)
             .hasLintViolations(
                 LintViolation(1, 19, "Unexpected spacing before ')'"),

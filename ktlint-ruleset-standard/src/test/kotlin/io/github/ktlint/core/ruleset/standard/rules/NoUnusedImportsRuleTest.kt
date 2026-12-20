@@ -750,6 +750,7 @@ class NoUnusedImportsRuleTest {
 
                 fun foo() = def.Something()
                 """.trimIndent()
+            @Suppress("ktlint")
             noUnusedImportsRuleAssertThat(code)
                 .hasLintViolations(
                     LintViolation(1, 1, "Unnecessary import"),

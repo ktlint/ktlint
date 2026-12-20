@@ -99,6 +99,7 @@ class ChainWrappingRuleTest {
             val foo2 = ("bar" == "Bar") ||
                 ("bar" == "bar")
             """.trimIndent()
+        @Suppress("ktlint")
         chainWrappingRuleAssertThat(code)
             .hasLintViolations(
                 LintViolation(2, 5, "Line must not begin with '&&'"),

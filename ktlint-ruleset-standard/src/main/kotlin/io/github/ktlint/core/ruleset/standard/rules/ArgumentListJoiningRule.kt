@@ -117,7 +117,9 @@ public class ArgumentListJoiningRule :
         while (true) {
             val parent = node.parent ?: return null
             when {
-                parent.elementType == POSTFIX_EXPRESSION && parent.firstChildNode == node && node.nextSibling?.firstChildLeafOrSelf?.elementType == EXCLEXCL -> {
+                parent.elementType == POSTFIX_EXPRESSION &&
+                    parent.firstChildNode == node &&
+                    node.nextSibling?.firstChildLeafOrSelf?.elementType == EXCLEXCL -> {
                     node = parent
                 }
 

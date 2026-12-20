@@ -20,6 +20,7 @@ class FunctionTypeReferenceSpacingRuleTest {
             fun String.foo1() = "some-result"
             fun String.foo2() = "some-result"
             """.trimIndent()
+        @Suppress("ktlint")
         functionTypeReferenceSpacingRuleAssertThat(code)
             .hasLintViolations(
                 LintViolation(1, 11, "Unexpected whitespace"),
@@ -40,6 +41,7 @@ class FunctionTypeReferenceSpacingRuleTest {
             fun String?.foo1() = "some-result"
             fun String?.foo2() = "some-result"
             """.trimIndent()
+        @Suppress("ktlint")
         functionTypeReferenceSpacingRuleAssertThat(code)
             .hasLintViolations(
                 LintViolation(1, 11, "Unexpected whitespace"),
@@ -60,6 +62,7 @@ class FunctionTypeReferenceSpacingRuleTest {
             fun String?.foo1() = "some-result"
             fun String?.foo2() = "some-result"
             """.trimIndent()
+        @Suppress("ktlint")
         functionTypeReferenceSpacingRuleAssertThat(code)
             .hasLintViolations(
                 LintViolation(1, 12, "Unexpected whitespace"),

@@ -89,6 +89,7 @@ class SpacingAroundCommaRuleTest {
                 arg3: Int
             ) = Unit
             """.trimIndent()
+        @Suppress("ktlint")
         spacingAroundCommaRuleAssertThat(code)
             .hasLintViolations(
                 LintViolation(2, 14, "Unexpected spacing before ','"),

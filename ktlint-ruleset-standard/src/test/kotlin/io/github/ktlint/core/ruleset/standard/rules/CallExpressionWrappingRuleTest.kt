@@ -58,6 +58,7 @@ class CallExpressionWrappingRuleTest {
                 "some message"
             }
             """.trimIndent()
+        @Suppress("ktlint")
         callExpressionWrappingRuleAssertThat(code)
             .setMaxLineLength()
             .hasLintViolations(
@@ -80,6 +81,7 @@ class CallExpressionWrappingRuleTest {
                 "some message"
             }
             """.trimIndent()
+        @Suppress("ktlint")
         callExpressionWrappingRuleAssertThat(code)
             .setMaxLineLength()
             .hasLintViolations(
@@ -102,6 +104,7 @@ class CallExpressionWrappingRuleTest {
                 message -> "some message"
             }
             """.trimIndent()
+        @Suppress("ktlint")
         callExpressionWrappingRuleAssertThat(code)
             .setMaxLineLength()
             .hasLintViolations(
