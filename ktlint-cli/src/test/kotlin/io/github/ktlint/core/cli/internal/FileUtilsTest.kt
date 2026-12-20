@@ -75,11 +75,7 @@ internal class FileUtilsTest {
                 ktFile1InProjectSubDirectory,
                 ktFile2InProjectSubDirectory,
                 ktsFileInProjectSubDirectory,
-            ).doesNotContain(
-                javaFileInHiddenDirectory,
-                ktFileInHiddenDirectory,
-                ktsFileInHiddenDirectory,
-            )
+            ).doesNotContain(javaFileInHiddenDirectory, ktFileInHiddenDirectory, ktsFileInHiddenDirectory)
     }
 
     @Test
@@ -87,10 +83,7 @@ internal class FileUtilsTest {
         val foundFiles =
             getFiles(
                 patterns =
-                    listOf(
-                        "project1/**/*.kt",
-                        "project1/*.kt",
-                    ),
+                    listOf("project1/**/*.kt", "project1/*.kt"),
             )
 
         assertThat(foundFiles)
@@ -98,11 +91,7 @@ internal class FileUtilsTest {
                 ktFileInProjectRootDirectory,
                 ktFile1InProjectSubDirectory,
                 ktFile2InProjectSubDirectory,
-            ).doesNotContain(
-                javaFileInHiddenDirectory,
-                ktFileInHiddenDirectory,
-                ktsFileInHiddenDirectory,
-            )
+            ).doesNotContain(javaFileInHiddenDirectory, ktFileInHiddenDirectory, ktsFileInHiddenDirectory)
     }
 
     @Test
@@ -110,11 +99,7 @@ internal class FileUtilsTest {
         val foundFiles =
             getFiles(
                 patterns =
-                    listOf(
-                        "project1/**/*.kt",
-                        "project1/*.kt",
-                        someFileInOtherProjectRootDirectory,
-                    ),
+                    listOf("project1/**/*.kt", "project1/*.kt", someFileInOtherProjectRootDirectory),
             )
 
         assertThat(foundFiles)
@@ -123,20 +108,13 @@ internal class FileUtilsTest {
                 ktFile1InProjectSubDirectory,
                 ktFile2InProjectSubDirectory,
                 someFileInOtherProjectRootDirectory,
-            ).doesNotContain(
-                javaFileInHiddenDirectory,
-                ktFileInHiddenDirectory,
-                ktsFileInHiddenDirectory,
-            )
+            ).doesNotContain(javaFileInHiddenDirectory, ktFileInHiddenDirectory, ktsFileInHiddenDirectory)
     }
 
     @Test
     fun `Given the root directory where scanning starts is hidden, then the patterns should work`() {
         val foundFiles =
-            getFiles(
-                patterns = listOf("*.kt"),
-                rootDir = ktlintTestFileSystem.resolve("project1/.hidden"),
-            )
+            getFiles(patterns = listOf("*.kt"), rootDir = ktlintTestFileSystem.resolve("project1/.hidden"))
 
         assertThat(foundFiles).containsExactlyInAnyOrder(ktFileInHiddenDirectory)
     }
@@ -146,10 +124,7 @@ internal class FileUtilsTest {
         val foundFiles =
             getFiles(
                 patterns =
-                    listOf(
-                        "project1/src/**/*.kt",
-                        "!project1/src/**/example/*.kt",
-                    ),
+                    listOf("project1/src/**/*.kt", "!project1/src/**/example/*.kt"),
             )
 
         assertThat(foundFiles)
@@ -162,16 +137,11 @@ internal class FileUtilsTest {
         val foundFiles =
             getFiles(
                 patterns =
-                    listOf(
-                        "**/main/**/*.kt",
-                    ),
+                    listOf("**/main/**/*.kt"),
                 rootDir = ktlintTestFileSystem.resolve("project1"),
             )
 
-        assertThat(foundFiles).containsExactlyInAnyOrder(
-            ktFile1InProjectSubDirectory,
-            ktFile2InProjectSubDirectory,
-        )
+        assertThat(foundFiles).containsExactlyInAnyOrder(ktFile1InProjectSubDirectory, ktFile2InProjectSubDirectory)
     }
 
     @ParameterizedTest(name = "Pattern: {0}")
@@ -192,28 +162,17 @@ internal class FileUtilsTest {
         pattern: String,
     ) {
         val foundFiles =
-            getFiles(
-                patterns = listOf(pattern),
-                rootDir = ktlintTestFileSystem.resolve("project1"),
-            )
+            getFiles(patterns = listOf(pattern), rootDir = ktlintTestFileSystem.resolve("project1"))
 
-        assertThat(foundFiles).containsExactlyInAnyOrder(
-            ktFile1InProjectSubDirectory,
-            ktFile2InProjectSubDirectory,
-        )
+        assertThat(foundFiles).containsExactlyInAnyOrder(ktFile1InProjectSubDirectory, ktFile2InProjectSubDirectory)
     }
 
     @Test
     fun `Given an (relative) file path from the workdir then find all files in that workdir and all its sub directories that match the pattern`() {
         val foundFiles =
-            getFiles(
-                patterns = listOf("src/main/kotlin/One.kt"),
-                rootDir = ktlintTestFileSystem.resolve("project1"),
-            )
+            getFiles(patterns = listOf("src/main/kotlin/One.kt"), rootDir = ktlintTestFileSystem.resolve("project1"))
 
-        assertThat(foundFiles).containsExactlyInAnyOrder(
-            ktFile1InProjectSubDirectory,
-        )
+        assertThat(foundFiles).containsExactlyInAnyOrder(ktFile1InProjectSubDirectory)
     }
 
     @Test
@@ -221,17 +180,11 @@ internal class FileUtilsTest {
         val foundFiles =
             getFiles(
                 patterns =
-                    listOf(
-                        "src/main/kotlin/One.kt",
-                        "${ktlintTestFileSystem.resolve(ktFile2InProjectSubDirectory).toAbsolutePath()}",
-                    ),
+                    listOf("src/main/kotlin/One.kt", "${ktlintTestFileSystem.resolve(ktFile2InProjectSubDirectory).toAbsolutePath()}"),
                 rootDir = ktlintTestFileSystem.resolve("project1"),
             )
 
-        assertThat(foundFiles).containsExactlyInAnyOrder(
-            ktFile1InProjectSubDirectory,
-            ktFile2InProjectSubDirectory,
-        )
+        assertThat(foundFiles).containsExactlyInAnyOrder(ktFile1InProjectSubDirectory, ktFile2InProjectSubDirectory)
     }
 
     // Jimfs does not currently support the Windows syntax for an absolute path on the current drive (e.g. "\foo\bar")
@@ -256,10 +209,7 @@ internal class FileUtilsTest {
         }
 
         val foundFiles =
-            getFiles(
-                patterns = listOf(pattern),
-                rootDir = ktlintTestFileSystem.fileSystem.rootDirectories.first(),
-            )
+            getFiles(patterns = listOf(pattern), rootDir = ktlintTestFileSystem.fileSystem.rootDirectories.first())
 
         assertThat(foundFiles).containsExactlyInAnyOrder(filePath)
     }
@@ -269,16 +219,11 @@ internal class FileUtilsTest {
         val foundFiles =
             getFiles(
                 patterns =
-                    listOf(
-                        "**/*.kt",
-                    ),
+                    listOf("**/*.kt"),
                 rootDir = ktlintTestFileSystem.resolve("project1/src/main/kotlin/"),
             )
 
-        assertThat(foundFiles).containsExactlyInAnyOrder(
-            ktFile1InProjectSubDirectory,
-            ktFile2InProjectSubDirectory,
-        )
+        assertThat(foundFiles).containsExactlyInAnyOrder(ktFile1InProjectSubDirectory, ktFile2InProjectSubDirectory)
     }
 
     @Test
@@ -286,16 +231,11 @@ internal class FileUtilsTest {
         val foundFiles =
             getFiles(
                 patterns =
-                    listOf(
-                        "src/**/kotlin/**/*.kt",
-                    ),
+                    listOf("src/**/kotlin/**/*.kt"),
                 rootDir = ktlintTestFileSystem.resolve("project1"),
             )
 
-        assertThat(foundFiles).containsExactlyInAnyOrder(
-            ktFile1InProjectSubDirectory,
-            ktFile2InProjectSubDirectory,
-        )
+        assertThat(foundFiles).containsExactlyInAnyOrder(ktFile1InProjectSubDirectory, ktFile2InProjectSubDirectory)
     }
 
     @Test
@@ -310,18 +250,11 @@ internal class FileUtilsTest {
             """.trimIndent()
         }
         val foundFiles =
-            getFiles(
-                patterns = listOf("src/main/kotlin"),
-                rootDir = ktlintTestFileSystem.resolve("project1"),
-            )
+            getFiles(patterns = listOf("src/main/kotlin"), rootDir = ktlintTestFileSystem.resolve("project1"))
 
         assertThat(foundFiles)
-            .containsExactlyInAnyOrder(
-                ktFile1InProjectSubDirectory,
-                ktFile2InProjectSubDirectory,
-            ).doesNotContain(
-                javaFileInProjectSubDirectory,
-            )
+            .containsExactlyInAnyOrder(ktFile1InProjectSubDirectory, ktFile2InProjectSubDirectory)
+            .doesNotContain(javaFileInProjectSubDirectory)
     }
 
     @Test
@@ -330,10 +263,7 @@ internal class FileUtilsTest {
         val foundFiles =
             getFiles(
                 patterns =
-                    listOf(
-                        """project1\src\**\*.kt""",
-                        """!project1\src\**\example\*.kt""",
-                    ),
+                    listOf("""project1\src\**\*.kt""", """!project1\src\**\example\*.kt"""),
             )
 
         assertThat(foundFiles)
@@ -355,10 +285,7 @@ internal class FileUtilsTest {
         pattern: String,
     ) {
         val foundFiles =
-            getFiles(
-                patterns = listOf(pattern),
-                rootDir = ktlintTestFileSystem.resolve("project1"),
-            )
+            getFiles(patterns = listOf(pattern), rootDir = ktlintTestFileSystem.resolve("project1"))
 
         assertThat(foundFiles).contains(ktFile1InProjectSubDirectory)
     }
@@ -401,10 +328,7 @@ internal class FileUtilsTest {
     )
     fun `On non-WindowsOS, a pattern containing a wildcard may followed by a double-dot (parent directory) reference`(pattern: String) {
         val foundFiles =
-            getFiles(
-                patterns = listOf(pattern),
-                rootDir = ktlintTestFileSystem.resolve("project1"),
-            )
+            getFiles(patterns = listOf(pattern), rootDir = ktlintTestFileSystem.resolve("project1"))
 
         assertThat(foundFiles).contains(ktFile1InProjectSubDirectory)
     }
@@ -438,9 +362,7 @@ internal class FileUtilsTest {
         val foundFiles =
             getFiles(
                 patterns =
-                    listOf(
-                        "!project1/**/*.kt",
-                    ),
+                    listOf("!project1/**/*.kt"),
             )
 
         assertThat(foundFiles)
@@ -449,11 +371,7 @@ internal class FileUtilsTest {
                 ktsFileRootDirectory,
                 ktsFileInProjectRootDirectory,
                 ktsFileInProjectSubDirectory,
-            ).doesNotContain(
-                ktFileInProjectRootDirectory,
-                ktFile1InProjectSubDirectory,
-                ktFile2InProjectSubDirectory,
-            )
+            ).doesNotContain(ktFileInProjectRootDirectory, ktFile1InProjectSubDirectory, ktFile2InProjectSubDirectory)
     }
 
     @Test
@@ -472,29 +390,21 @@ internal class FileUtilsTest {
                 ktFile1InProjectSubDirectory,
                 ktFile2InProjectSubDirectory,
                 ktsFileInProjectSubDirectory,
-            ).doesNotContain(
-                ktFileRootDirectory,
-                ktsFileRootDirectory,
-            )
+            ).doesNotContain(ktFileRootDirectory, ktsFileRootDirectory)
     }
 
     @Test
     @DisabledOnOs(OS.WINDOWS)
     fun `Issue 2002 - On non-Windows OS, find files in a sibling directory based on a relative glob`() {
         val foundFiles =
-            getFiles(
-                patterns = listOf("../project1/**/*.kt"),
-                rootDir = ktlintTestFileSystem.resolve("other-project"),
-            )
+            getFiles(patterns = listOf("../project1/**/*.kt"), rootDir = ktlintTestFileSystem.resolve("other-project"))
 
         assertThat(foundFiles)
             .containsExactlyInAnyOrder(
                 ktFileInProjectRootDirectory,
                 ktFile1InProjectSubDirectory,
                 ktFile2InProjectSubDirectory,
-            ).doesNotContain(
-                ktFileRootDirectory,
-            )
+            ).doesNotContain(ktFileRootDirectory)
     }
 
     @Test
@@ -512,10 +422,7 @@ internal class FileUtilsTest {
                 ktFile1InProjectSubDirectory,
                 ktFile2InProjectSubDirectory,
                 ktsFileInProjectSubDirectory,
-            ).doesNotContain(
-                ktFileRootDirectory,
-                ktsFileRootDirectory,
-            )
+            ).doesNotContain(ktFileRootDirectory, ktsFileRootDirectory)
     }
 
     @Test

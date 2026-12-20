@@ -8,11 +8,7 @@ import org.junit.jupiter.params.provider.ValueSource
 
 class CommaSeparatedListValueParserTest {
     private val propertyType =
-        PropertyType.LowerCasingPropertyType(
-            "some-property-type",
-            null,
-            CommaSeparatedListValueParser(),
-        )
+        PropertyType.LowerCasingPropertyType("some-property-type", null, CommaSeparatedListValueParser())
 
     @Test
     fun `Given a comma separated list property with value unset`() {

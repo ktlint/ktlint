@@ -88,10 +88,7 @@ public class FunctionSignatureRule :
         functionSignatureWrappingMinimumParameters = editorConfig[FORCE_MULTILINE_WHEN_PARAMETER_COUNT_GREATER_OR_EQUAL_THAN_PROPERTY]
         functionBodyExpressionWrapping = editorConfig[FUNCTION_BODY_EXPRESSION_WRAPPING_PROPERTY]
         indentConfig =
-            IndentConfig(
-                indentStyle = editorConfig[INDENT_STYLE_PROPERTY],
-                tabWidth = editorConfig[INDENT_SIZE_PROPERTY],
-            )
+            IndentConfig(indentStyle = editorConfig[INDENT_STYLE_PROPERTY], tabWidth = editorConfig[INDENT_SIZE_PROPERTY])
         maxLineLength = editorConfig.maxLineLength()
     }
 
@@ -232,10 +229,7 @@ public class FunctionSignatureRule :
         val closingParenthesis = findChildByType(VALUE_PARAMETER_LIST)?.findChildByType(RPAR)
         val tailNodesOfFunctionSignature =
             functionSignatureNodes()
-                .childrenBetween(
-                    startASTNodePredicate = { it == closingParenthesis },
-                    endASTNodePredicate = { false },
-                )
+                .childrenBetween(startASTNodePredicate = { it == closingParenthesis }, endASTNodePredicate = { false })
 
         return indentWithoutNewlinePrefix.length + tailNodesOfFunctionSignature.sumOf { it.text.length }
     }
@@ -536,11 +530,7 @@ public class FunctionSignatureRule :
                         if (whiteSpaceBeforeFunctionBodyExpression == null || whiteSpaceBeforeFunctionBodyExpression.text != " ") {
                             functionBodyExpressionNodes.first().insertSpaceBeforeFunctionExpressionBody()
                         }
-                    } else if (shouldWrapFunctionBodyExpression(
-                            functionBodyExpressionLines,
-                            maxLengthRemainingForFirstLineOfBodyExpression,
-                        )
-                    ) {
+                    } else if (shouldWrapFunctionBodyExpression(functionBodyExpressionLines, maxLengthRemainingForFirstLineOfBodyExpression)) {
                         functionBodyExpressionNodes.first().wrapFunctionBodyExpression()
                     }
                 }

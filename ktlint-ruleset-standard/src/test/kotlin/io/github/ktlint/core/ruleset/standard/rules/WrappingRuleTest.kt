@@ -213,9 +213,8 @@ internal class WrappingRuleTest {
             """.trimIndent()
         wrappingRuleAssertThat(code)
             .addAdditionalRuleProvider { StringTemplateIndentRule() }
-            .hasLintViolations(
-                LintViolation(4, 9, "Missing newline before $MULTILINE_STRING_QUOTE"),
-            ).isFormattedAs(formattedCode)
+            .hasLintViolations(LintViolation(4, 9, "Missing newline before $MULTILINE_STRING_QUOTE"))
+            .isFormattedAs(formattedCode)
     }
 
     @Test

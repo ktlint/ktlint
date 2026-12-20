@@ -116,10 +116,8 @@ class MultiLineIfElseRuleTest {
                 }
             """.trimIndent()
         multiLineIfElseRuleAssertThat(code)
-            .hasLintViolations(
-                LintViolation(3, 9, "Missing { ... }"),
-                LintViolation(5, 9, "Missing { ... }"),
-            ).isFormattedAs(formattedCode)
+            .hasLintViolations(LintViolation(3, 9, "Missing { ... }"), LintViolation(5, 9, "Missing { ... }"))
+            .isFormattedAs(formattedCode)
     }
 
     @Test
@@ -146,10 +144,8 @@ class MultiLineIfElseRuleTest {
                 }
             """.trimIndent()
         multiLineIfElseRuleAssertThat(code)
-            .hasLintViolations(
-                LintViolation(5, 9, "Missing { ... }"),
-                LintViolation(7, 9, "Missing { ... }"),
-            ).isFormattedAs(formattedCode)
+            .hasLintViolations(LintViolation(5, 9, "Missing { ... }"), LintViolation(7, 9, "Missing { ... }"))
+            .isFormattedAs(formattedCode)
     }
 
     @Test
@@ -298,10 +294,8 @@ class MultiLineIfElseRuleTest {
             }
             """.trimIndent()
         multiLineIfElseRuleAssertThat(code)
-            .hasLintViolations(
-                LintViolation(5, 9, "Missing { ... }"),
-                LintViolation(7, 9, "Missing { ... }"),
-            ).isFormattedAs(formattedCode)
+            .hasLintViolations(LintViolation(5, 9, "Missing { ... }"), LintViolation(7, 9, "Missing { ... }"))
+            .isFormattedAs(formattedCode)
     }
 
     @Test
@@ -425,10 +419,8 @@ class MultiLineIfElseRuleTest {
             """.trimIndent()
         multiLineIfElseRuleAssertThat(code)
             .addAdditionalRuleProvider { IndentationRule() }
-            .hasLintViolations(
-                LintViolation(4, 9, "Missing { ... }"),
-                LintViolation(7, 9, "Missing { ... }"),
-            ).isFormattedAs(formattedCode)
+            .hasLintViolations(LintViolation(4, 9, "Missing { ... }"), LintViolation(7, 9, "Missing { ... }"))
+            .isFormattedAs(formattedCode)
     }
 
     @Test
@@ -454,10 +446,8 @@ class MultiLineIfElseRuleTest {
             """.trimIndent()
         multiLineIfElseRuleAssertThat(code)
             .addAdditionalRuleProvider { IndentationRule() }
-            .hasLintViolations(
-                LintViolation(3, 9, "Missing { ... }"),
-                LintViolation(5, 9, "Missing { ... }"),
-            ).isFormattedAs(formattedCode)
+            .hasLintViolations(LintViolation(3, 9, "Missing { ... }"), LintViolation(5, 9, "Missing { ... }"))
+            .isFormattedAs(formattedCode)
     }
 
     @Test
@@ -513,10 +503,8 @@ class MultiLineIfElseRuleTest {
             }
             """.trimIndent()
         multiLineIfElseRuleAssertThat(code)
-            .hasLintViolations(
-                LintViolation(2, 5, "Missing { ... }"),
-                LintViolation(3, 5, "Missing { ... }"),
-            ).isFormattedAs(formattedCode)
+            .hasLintViolations(LintViolation(2, 5, "Missing { ... }"), LintViolation(3, 5, "Missing { ... }"))
+            .isFormattedAs(formattedCode)
     }
 
     @Test
@@ -608,9 +596,8 @@ class MultiLineIfElseRuleTest {
             }
             """.trimIndent()
         multiLineIfElseRuleAssertThat(code)
-            .hasLintViolations(
-                LintViolation(3, 8, "Missing { ... }"),
-            ).isFormattedAs(formattedCode)
+            .hasLintViolations(LintViolation(3, 8, "Missing { ... }"))
+            .isFormattedAs(formattedCode)
     }
 
     @Test
@@ -651,9 +638,8 @@ class MultiLineIfElseRuleTest {
             }
             """.trimIndent()
         multiLineIfElseRuleAssertThat(code)
-            .hasLintViolations(
-                LintViolation(3, 8, "Missing { ... }"),
-            ).isFormattedAs(formattedCode)
+            .hasLintViolations(LintViolation(3, 8, "Missing { ... }"))
+            .isFormattedAs(formattedCode)
     }
 
     @Test
@@ -674,9 +660,8 @@ class MultiLineIfElseRuleTest {
             }
             """.trimIndent()
         multiLineIfElseRuleAssertThat(code)
-            .hasLintViolations(
-                LintViolation(1, 53, "Missing { ... }"),
-            ).isFormattedAs(formattedCode)
+            .hasLintViolations(LintViolation(1, 53, "Missing { ... }"))
+            .isFormattedAs(formattedCode)
     }
 
     @Test
@@ -700,9 +685,8 @@ class MultiLineIfElseRuleTest {
             }
             """.trimIndent()
         multiLineIfElseRuleAssertThat(code)
-            .hasLintViolations(
-                LintViolation(4, 21, "Missing { ... }"),
-            ).isFormattedAs(formattedCode)
+            .hasLintViolations(LintViolation(4, 21, "Missing { ... }"))
+            .isFormattedAs(formattedCode)
     }
 
     @Test

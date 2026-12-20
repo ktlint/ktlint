@@ -158,10 +158,7 @@ public class PropertyNamingRule :
             )
 
         public val CONSTANT_NAMING_PROPERTY: EditorConfigProperty<ConstantNamingStyle> =
-            EditorConfigProperty(
-                type = CONSTANT_NAMING_PROPERTY_TYPE,
-                defaultValue = ConstantNamingStyle.SCREAMING_SNAKE_CASE,
-            )
+            EditorConfigProperty(type = CONSTANT_NAMING_PROPERTY_TYPE, defaultValue = ConstantNamingStyle.SCREAMING_SNAKE_CASE)
     }
 }
 

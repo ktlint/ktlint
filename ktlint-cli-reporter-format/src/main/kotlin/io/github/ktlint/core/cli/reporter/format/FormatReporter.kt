@@ -69,9 +69,7 @@ public class FormatReporter(
                     "Format not needed (no violations found)"
                 }
             }
-        out.println(
-            "${colorFileName(file)}${":".colored()} $result",
-        )
+        out.println("${colorFileName(file)}${":".colored()} $result")
     }
 
     private fun colorFileName(fileName: String): String {

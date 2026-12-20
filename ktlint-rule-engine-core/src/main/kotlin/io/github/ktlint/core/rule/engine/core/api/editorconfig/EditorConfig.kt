@@ -137,10 +137,7 @@ public class EditorConfig(
                 }
             }
 
-    private fun <T> PropertyType<T>.getPropertyValue(propertyName: String): PropertyValue<T> =
-        parse(
-            properties[propertyName]?.sourceValue,
-        )
+    private fun <T> PropertyType<T>.getPropertyValue(propertyName: String): PropertyValue<T> = parse(properties[propertyName]?.sourceValue)
 
     /**
      * Maps all properties with given [mapper] to a collection.

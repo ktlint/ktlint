@@ -18,14 +18,10 @@ class DisabledRulesTest {
             ArrayList<LintError>().apply {
                 KtLintRuleEngine(
                     ruleProviders =
-                        setOf(
-                            RuleV2Provider { NoVarRule(SOME_RULE_ID) },
-                        ),
+                        setOf(RuleV2Provider { NoVarRule(SOME_RULE_ID) }),
                 ).lint(Code.fromSnippet("var foo")) { e -> add(e) }
             },
-        ).contains(
-            LintError(1, 1, SOME_RULE_ID, NoVarRule.SOME_NO_VAR_RULE_VIOLATION, false),
-        )
+        ).contains(LintError(1, 1, SOME_RULE_ID, NoVarRule.SOME_NO_VAR_RULE_VIOLATION, false))
     }
 
     @ParameterizedTest(name = "RuleId: {0}, Disabled ruleId: {1}")
@@ -44,9 +40,7 @@ class DisabledRulesTest {
             ArrayList<LintError>().apply {
                 KtLintRuleEngine(
                     ruleProviders =
-                        setOf(
-                            RuleV2Provider { NoVarRule(someRuleId) },
-                        ),
+                        setOf(RuleV2Provider { NoVarRule(someRuleId) }),
                     editorConfigOverride =
                         EditorConfigOverride.from(
                             RuleId(disabledRuleId).createRuleExecutionEditorConfigProperty() to RuleExecution.DISABLED,

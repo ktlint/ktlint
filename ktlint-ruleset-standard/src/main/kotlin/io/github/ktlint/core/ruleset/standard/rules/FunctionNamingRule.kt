@@ -200,13 +200,7 @@ public class FunctionNamingRule :
                     keyword.any { it.isUpperCase() }
                 }.toSet()
         private val TEST_LIBRARIES_SET =
-            setOf(
-                "io.kotest",
-                "junit.framework",
-                "kotlin.test",
-                "org.junit",
-                "org.testng",
-            )
+            setOf("io.kotest", "junit.framework", "kotlin.test", "org.junit", "org.testng")
     }
 }
 

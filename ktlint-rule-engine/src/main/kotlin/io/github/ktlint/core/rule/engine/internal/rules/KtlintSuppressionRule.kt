@@ -281,20 +281,10 @@ private class KtLintDirective(
     }
 
     private val listTypeTokenSet =
-        TokenSet.create(
-            TYPE_ARGUMENT_LIST,
-            TYPE_PARAMETER_LIST,
-            VALUE_ARGUMENT_LIST,
-            VALUE_PARAMETER_LIST,
-        )
+        TokenSet.create(TYPE_ARGUMENT_LIST, TYPE_PARAMETER_LIST, VALUE_ARGUMENT_LIST, VALUE_PARAMETER_LIST)
 
     private val listElementTypeTokenSet =
-        TokenSet.create(
-            TYPE_PROJECTION,
-            TYPE_PARAMETER,
-            VALUE_ARGUMENT,
-            VALUE_PARAMETER,
-        )
+        TokenSet.create(TYPE_PROJECTION, TYPE_PARAMETER, VALUE_ARGUMENT, VALUE_PARAMETER)
 
     enum class KtlintDirectiveType(
         val id: String,
@@ -373,10 +363,7 @@ private fun String.toSuppressionIdChanges(ruleIdValidator: (String) -> Boolean) 
             if (ruleIdValidator(originalRuleId)) {
                 ValidSuppressionId(originalRuleId)
             } else {
-                InvalidSuppressionId(
-                    originalRuleId,
-                    this.indexOf(originalRuleId),
-                )
+                InvalidSuppressionId(originalRuleId, this.indexOf(originalRuleId))
             }
         }.toSet()
         .ifEmpty { setOf(KTLINT_SUPPRESSION_ALL) }

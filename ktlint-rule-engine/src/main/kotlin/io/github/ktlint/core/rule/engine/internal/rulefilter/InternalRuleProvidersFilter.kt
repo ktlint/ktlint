@@ -18,9 +18,7 @@ internal class InternalRuleProvidersFilter(
     private val internalRuleProviders =
         setOf(
             RuleV2Provider {
-                KtlintSuppressionRule(
-                    ktLintRuleEngine.ruleProviders.map { it.ruleId },
-                )
+                KtlintSuppressionRule(ktLintRuleEngine.ruleProviders.map { it.ruleId })
             },
         )
 

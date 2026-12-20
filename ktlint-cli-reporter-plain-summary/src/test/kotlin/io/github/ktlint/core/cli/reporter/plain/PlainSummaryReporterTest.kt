@@ -14,9 +14,7 @@ class PlainSummaryReporterTest {
     @Test
     fun `Run report and print errors which are autocorrect and those that can not be autocorrected and print summaries`() {
         val out = ByteArrayOutputStream()
-        PlainSummaryReporter(
-            PrintStream(out, true),
-        ).apply {
+        PlainSummaryReporter(PrintStream(out, true)).apply {
             onLintError(
                 "file-1.kt",
                 @Suppress("ktlint:standard:argument-list-wrapping")
@@ -81,10 +79,7 @@ class PlainSummaryReporterTest {
             KtlintCliError(18, 51, "", "Not a valid Kotlin file (18:51 unexpected tokens (use ';' to separate expressions on the same line)) (cannot be auto-corrected) ()", KOTLIN_PARSE_EXCEPTION),
         )
         @Suppress("ktlint:standard:argument-list-wrapping")
-        reporter.onLintError(
-            "file-3.kt",
-            KtlintCliError(18, 51, "", "Something else", LINT_CAN_BE_AUTOCORRECTED),
-        )
+        reporter.onLintError("file-3.kt", KtlintCliError(18, 51, "", "Something else", LINT_CAN_BE_AUTOCORRECTED))
         reporter.afterAll()
 
         assertThat(String(out.toByteArray())).isEqualTo(

@@ -12,10 +12,7 @@ class FormatReporterProviderTest {
         assertThatExceptionOfType(IllegalArgumentException::class.java)
             .isThrownBy {
                 FormatReporterProvider()
-                    .get(
-                        out = PrintStream(out, true),
-                        opt = emptyMap(),
-                    )
+                    .get(out = PrintStream(out, true), opt = emptyMap())
             }.withMessage("Format is not specified in config options")
     }
 
@@ -25,10 +22,7 @@ class FormatReporterProviderTest {
             FormatReporterProvider().get(
                 out = PrintStream(out, true),
                 opt =
-                    mapOf(
-                        "format" to "true",
-                        "color_name" to "RED",
-                    ),
+                    mapOf("format" to "true", "color_name" to "RED"),
             )
 
         assertThat(formatReporter).isNotNull
@@ -42,10 +36,7 @@ class FormatReporterProviderTest {
                     .get(
                         out = PrintStream(out, true),
                         opt =
-                            mapOf(
-                                "format" to "invalid",
-                                "color_name" to "RED",
-                            ),
+                            mapOf("format" to "invalid", "color_name" to "RED"),
                     )
             }.withMessage("The string doesn't represent a boolean value: invalid")
     }
@@ -55,10 +46,7 @@ class FormatReporterProviderTest {
         assertThatExceptionOfType(IllegalArgumentException::class.java)
             .isThrownBy {
                 FormatReporterProvider()
-                    .get(
-                        out = PrintStream(out, true),
-                        opt = mapOf("format" to "true"),
-                    )
+                    .get(out = PrintStream(out, true), opt = mapOf("format" to "true"))
             }.withMessage("Invalid color parameter.")
     }
 
@@ -70,10 +58,7 @@ class FormatReporterProviderTest {
                     .get(
                         out = PrintStream(out, true),
                         opt =
-                            mapOf(
-                                "format" to "true",
-                                "color_name" to "",
-                            ),
+                            mapOf("format" to "true", "color_name" to ""),
                     )
             }.withMessage("Invalid color parameter.")
     }
@@ -86,10 +71,7 @@ class FormatReporterProviderTest {
                     .get(
                         out = PrintStream(out, true),
                         opt =
-                            mapOf(
-                                "format" to "true",
-                                "color_name" to "GARBAGE_INPUT",
-                            ),
+                            mapOf("format" to "true", "color_name" to "GARBAGE_INPUT"),
                     )
             }.withMessage("Invalid color parameter.")
     }

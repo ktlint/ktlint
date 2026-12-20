@@ -59,19 +59,14 @@ public class SarifReporter(
                             physicalLocation =
                                 PhysicalLocation(
                                     region =
-                                        Region(
-                                            startLine = ktlintCliError.line.toLong(),
-                                            startColumn = ktlintCliError.col.toLong(),
-                                        ),
+                                        Region(startLine = ktlintCliError.line.toLong(), startColumn = ktlintCliError.col.toLong()),
                                     artifactLocation =
                                         workingDirectory?.let { workingDirectory ->
                                             ArtifactLocation(
                                                 uri = Path(file).relativeToOrSelf(workingDirectory.toPath()).pathString,
                                                 uriBaseID = SRCROOT,
                                             )
-                                        } ?: ArtifactLocation(
-                                            uri = file,
-                                        ),
+                                        } ?: ArtifactLocation(uri = file),
                                 ),
                         ),
                     ),

@@ -70,9 +70,7 @@ class KtLintTest {
                 val callbacks = mutableListOf<CallbackResult>()
                 KtLintRuleEngine(
                     ruleProviders =
-                        setOf(
-                            RuleV2Provider { AutoCorrectErrorRule() },
-                        ),
+                        setOf(RuleV2Provider { AutoCorrectErrorRule() }),
                 ).lint(Code.fromSnippet(code)) { e ->
                     callbacks.add(
                         CallbackResult(
@@ -142,9 +140,7 @@ class KtLintTest {
                 val actualFormattedCode =
                     KtLintRuleEngine(
                         ruleProviders =
-                            setOf(
-                                RuleV2Provider { AutoCorrectErrorRule() },
-                            ),
+                            setOf(RuleV2Provider { AutoCorrectErrorRule() }),
                     ).format(Code.fromSnippet(code)) { e ->
                         callbacks.add(
                             CallbackResult(
@@ -192,16 +188,10 @@ class KtLintTest {
             ruleProviders =
                 setOf(
                     RuleV2Provider {
-                        SimpleTestRule(
-                            ruleExecutionCalls = ruleExecutionCalls,
-                            ruleId = SimpleTestRule.RULE_ID_A,
-                        )
+                        SimpleTestRule(ruleExecutionCalls = ruleExecutionCalls, ruleId = SimpleTestRule.RULE_ID_A)
                     },
                     RuleV2Provider {
-                        SimpleTestRule(
-                            ruleExecutionCalls = ruleExecutionCalls,
-                            ruleId = SimpleTestRule.RULE_ID_B,
-                        )
+                        SimpleTestRule(ruleExecutionCalls = ruleExecutionCalls, ruleId = SimpleTestRule.RULE_ID_B)
                     },
                 ),
         ).lint(EMPTY_CODE_SNIPPET)
@@ -420,9 +410,7 @@ class KtLintTest {
          */
         KtLintRuleEngine(
             ruleProviders =
-                setOf(
-                    RuleV2Provider { WithStateRule() },
-                ),
+                setOf(RuleV2Provider { WithStateRule() }),
         ).format(EMPTY_CODE_SNIPPET) { _ -> AutocorrectDecision.ALLOW_AUTOCORRECT }
     }
 
@@ -437,9 +425,7 @@ class KtLintTest {
         val actualFormattedCode =
             KtLintRuleEngine(
                 ruleProviders =
-                    setOf(
-                        RuleV2Provider { AutoCorrectErrorRule() },
-                    ),
+                    setOf(RuleV2Provider { AutoCorrectErrorRule() }),
             ).format(Code.fromSnippet(code)) { _ -> AutocorrectDecision.ALLOW_AUTOCORRECT }
         assertThat(actualFormattedCode).isEqualTo(code)
     }

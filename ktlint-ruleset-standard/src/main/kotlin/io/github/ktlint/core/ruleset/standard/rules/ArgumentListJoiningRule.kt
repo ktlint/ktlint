@@ -38,10 +38,7 @@ public class ArgumentListJoiningRule :
     StandardRule(
         id = "argument-list-joining",
         usesEditorConfigProperties =
-            setOf(
-                IGNORE_WHEN_PARAMETER_COUNT_GREATER_OR_EQUAL_THAN_PROPERTY,
-                MAX_LINE_LENGTH_PROPERTY,
-            ),
+            setOf(IGNORE_WHEN_PARAMETER_COUNT_GREATER_OR_EQUAL_THAN_PROPERTY, MAX_LINE_LENGTH_PROPERTY),
     ),
     RuleV2.Experimental {
     private var maxLineLength = MAX_LINE_LENGTH_PROPERTY.defaultValue

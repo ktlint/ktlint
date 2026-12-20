@@ -13,10 +13,7 @@ class RuleSetsLoaderCLITest {
     ) {
         val jarWithoutValidRulesetProvider = "custom-ruleset/ktlint-cli-reporter-html.jar"
         CommandLineTestRunner(tempDir)
-            .run(
-                "custom-ruleset",
-                listOf("-R", "$tempDir/$jarWithoutValidRulesetProvider", "**/*.test"),
-            ) {
+            .run("custom-ruleset", listOf("-R", "$tempDir/$jarWithoutValidRulesetProvider", "**/*.test")) {
                 SoftAssertions()
                     .apply {
                         assertErrorExitCode()
@@ -38,10 +35,7 @@ class RuleSetsLoaderCLITest {
     ) {
         val jarWithDeprecatedRulesetProvider = "custom-ruleset/ktlint-ruleset-with-deprecated-ruleset-provider.jar"
         CommandLineTestRunner(tempDir)
-            .run(
-                "custom-ruleset",
-                listOf("-R", "$tempDir/$jarWithDeprecatedRulesetProvider", "**/*.test"),
-            ) {
+            .run("custom-ruleset", listOf("-R", "$tempDir/$jarWithDeprecatedRulesetProvider", "**/*.test")) {
                 SoftAssertions()
                     .apply {
                         assertNormalExitCode()

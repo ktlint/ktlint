@@ -65,11 +65,7 @@ public class MultilineExpressionWrappingRule :
     StandardRule(
         id = "multiline-expression-wrapping",
         usesEditorConfigProperties =
-            setOf(
-                INDENT_SIZE_PROPERTY,
-                INDENT_STYLE_PROPERTY,
-                FUNCTION_BODY_EXPRESSION_WRAPPING_PROPERTY,
-            ),
+            setOf(INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY, FUNCTION_BODY_EXPRESSION_WRAPPING_PROPERTY),
     ),
     RuleV2.OfficialCodeStyle {
     private var indentConfig = DEFAULT_INDENT_CONFIG
@@ -77,10 +73,7 @@ public class MultilineExpressionWrappingRule :
 
     override fun beforeFirstNode(editorConfig: EditorConfig) {
         indentConfig =
-            IndentConfig(
-                indentStyle = editorConfig[INDENT_STYLE_PROPERTY],
-                tabWidth = editorConfig[INDENT_SIZE_PROPERTY],
-            )
+            IndentConfig(indentStyle = editorConfig[INDENT_STYLE_PROPERTY], tabWidth = editorConfig[INDENT_SIZE_PROPERTY])
         functionBodyExpressionWrapping = editorConfig[FUNCTION_BODY_EXPRESSION_WRAPPING_PROPERTY]
     }
 

@@ -48,10 +48,7 @@ public class ModifierOrderRule : StandardRule("modifier-order") {
                 squashAnnotations(sorted)
                     .joinToString(" ")
                     .let { squashedAnnotations ->
-                        emit(
-                            node.startOffset,
-                            "Incorrect modifier order (should be '$squashedAnnotations')",
-                        ) { autocorrect = true }
+                        emit(node.startOffset, "Incorrect modifier order (should be '$squashedAnnotations')") { autocorrect = true }
                     }
                 if (autocorrect) {
                     modifierArr.forEachIndexed { i, n ->

@@ -14,19 +14,14 @@ import org.junit.jupiter.api.Test
 
 internal class EditorConfigGeneratorTest {
     private val ruleProviders =
-        setOf(
-            RuleV2Provider { TestRule() },
-        )
+        setOf(RuleV2Provider { TestRule() })
     private val rules =
         ruleProviders
             .map { it.createNewRuleInstance() }
             .toSet()
     private val ktlintTestFileSystem = KtlintTestFileSystem()
     private val editorConfigGenerator =
-        EditorConfigGenerator(
-            fileSystem = ktlintTestFileSystem.fileSystem,
-            EditorConfigLoaderEc4j(ruleProviders.propertyTypes()),
-        )
+        EditorConfigGenerator(fileSystem = ktlintTestFileSystem.fileSystem, EditorConfigLoaderEc4j(ruleProviders.propertyTypes()))
 
     @AfterEach
     fun tearDown() {
@@ -71,10 +66,7 @@ internal class EditorConfigGeneratorTest {
             .contains(
                 "$PROPERTY_1_NAME = $PROPERTY_1_DEFAULT_VALUE_ANDROID",
                 "$PROPERTY_2_NAME = $PROPERTY_2_DEFAULT_VALUE_ANDROID",
-            ).doesNotContain(
-                "$PROPERTY_1_NAME = $PROPERTY_1_DEFAULT_VALUE",
-                "$PROPERTY_2_NAME = $PROPERTY_2_DEFAULT_VALUE",
-            )
+            ).doesNotContain("$PROPERTY_1_NAME = $PROPERTY_1_DEFAULT_VALUE", "$PROPERTY_2_NAME = $PROPERTY_2_DEFAULT_VALUE")
     }
 
     @Test
@@ -87,10 +79,7 @@ internal class EditorConfigGeneratorTest {
                             ruleId = RuleId("test:rule-one"),
                             about = About(),
                             usesEditorConfigProperties =
-                                setOf(
-                                    EDITOR_CONFIG_PROPERTY_2,
-                                    EDITOR_CONFIG_PROPERTY_1,
-                                ),
+                                setOf(EDITOR_CONFIG_PROPERTY_2, EDITOR_CONFIG_PROPERTY_1),
                         ) {},
                         object : RuleV2(
                             ruleId = RuleId("test:rule-two"),
@@ -131,10 +120,7 @@ internal class EditorConfigGeneratorTest {
             )
 
         assertThat(generatedEditorConfig.lines()).doesNotContainAnyElementsOf(listOf("root = true"))
-        assertThat(generatedEditorConfig.lines()).contains(
-            "$PROPERTY_1_NAME = false",
-            "$PROPERTY_2_NAME = $PROPERTY_2_DEFAULT_VALUE",
-        )
+        assertThat(generatedEditorConfig.lines()).contains("$PROPERTY_1_NAME = false", "$PROPERTY_2_NAME = $PROPERTY_2_DEFAULT_VALUE")
     }
 
     @Test
@@ -161,9 +147,7 @@ internal class EditorConfigGeneratorTest {
             )
 
         assertThat(generatedEditorConfig.lines()).doesNotContainAnyElementsOf(listOf("root = true"))
-        assertThat(generatedEditorConfig.lines()).contains(
-            "$PROPERTY_2_NAME = $PROPERTY_2_DEFAULT_VALUE",
-        )
+        assertThat(generatedEditorConfig.lines()).contains("$PROPERTY_2_NAME = $PROPERTY_2_DEFAULT_VALUE")
         assertThat(generatedEditorConfig.lines())
             .doesNotContain("$PROPERTY_1_NAME = $PROPERTY_1_DEFAULT_VALUE")
             .contains("$PROPERTY_1_NAME = $rootEditorConfigPropertyValue1")
@@ -174,10 +158,7 @@ internal class EditorConfigGeneratorTest {
             ruleId = RuleId("test:test-rule"),
             about = About(),
             usesEditorConfigProperties =
-                setOf(
-                    EDITOR_CONFIG_PROPERTY_2,
-                    EDITOR_CONFIG_PROPERTY_1,
-                ),
+                setOf(EDITOR_CONFIG_PROPERTY_2, EDITOR_CONFIG_PROPERTY_1),
         )
 
     private companion object {
@@ -192,12 +173,7 @@ internal class EditorConfigGeneratorTest {
             EditorConfigProperty(
                 name = PROPERTY_1_NAME,
                 type =
-                    PropertyType(
-                        PROPERTY_1_NAME,
-                        "",
-                        PropertyType.PropertyValueParser.BOOLEAN_VALUE_PARSER,
-                        setOf("true", "false"),
-                    ),
+                    PropertyType(PROPERTY_1_NAME, "", PropertyType.PropertyValueParser.BOOLEAN_VALUE_PARSER, setOf("true", "false")),
                 defaultValue = PROPERTY_1_DEFAULT_VALUE,
                 androidStudioCodeStyleDefaultValue = PROPERTY_1_DEFAULT_VALUE_ANDROID,
             )
