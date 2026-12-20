@@ -77,4 +77,22 @@ class UnnecessaryParenthesesBeforeTrailingLambdaRuleTest {
             .hasLintViolation(14, 8, "Empty parentheses in function call followed by lambda are unnecessary")
             .isFormattedAs(formattedCode)
     }
+
+    @Test
+    fun `Given an empty argument list followed by a lambda argument on the next line then do not remove empty parameter list`() {
+        val code =
+            """
+            fun foo() {
+                bar()
+                {
+                    "some message"
+                }
+                bar() // some comment
+                {
+                    "some message"
+                }
+            }
+            """.trimIndent()
+        unnecessaryParenthesesBeforeTrailingLambdaRuleAssertThat(code).hasNoLintViolations()
+    }
 }
