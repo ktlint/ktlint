@@ -399,27 +399,42 @@ class ArgumentListJoiningRuleTest {
         val code =
             """
             // $MAX_LINE_LENGTH_MARKER        $EOL_CHAR
-            val foo =
-                foo(
+            val foo1 =
+                foo1(
                     aaaaaaaaaaaaaaaaaaa =
                         "bb",
                     aaaaaaaaaaaaaaaaaaaa =
                         "bb",
                 )
+            val foo2 =
+                foo2(
+                    aaaaaaaaaaaa =
+                        setOf("bb"),
+                    aaaaaaaaaaaaa =
+                        setOf("bb"),
+                )
             """.trimIndent()
         val formattedCode =
             """
             // $MAX_LINE_LENGTH_MARKER        $EOL_CHAR
-            val foo =
-                foo(
+            val foo1 =
+                foo1(
                     aaaaaaaaaaaaaaaaaaa = "bb",
                     aaaaaaaaaaaaaaaaaaaa =
                         "bb",
                 )
+            val foo2 =
+                foo2(
+                    aaaaaaaaaaaa = setOf("bb"),
+                    aaaaaaaaaaaaa =
+                        setOf("bb"),
+                )
             """.trimIndent()
         argumentListJoiningRuleAssertThat(code)
             .setMaxLineLength()
-            .hasLintViolation(4, 30, "Value of named argument can be written on the same line as the argument name")
-            .isFormattedAs(formattedCode)
+            .hasLintViolations(
+                LintViolation(4, 30, "Value of named argument can be written on the same line as the argument name"),
+                LintViolation(11, 23, "Value of named argument can be written on the same line as the argument name"),
+            ).isFormattedAs(formattedCode)
     }
 }

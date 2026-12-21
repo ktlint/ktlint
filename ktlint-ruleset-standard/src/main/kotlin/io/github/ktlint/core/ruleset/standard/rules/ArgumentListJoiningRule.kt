@@ -248,7 +248,11 @@ public class ArgumentListJoiningRule :
 
     private fun ASTNode.valueFitsOnSameLineAsName(): Boolean {
         val value = nextSibling ?: return false
-        return lengthBeforeOnSameLine() + 1 + value.textLength + value.lengthAfterOnSameLine() <= maxLineLength
+        return maxLineLength >=
+            lengthBeforeOnSameLine() + // indent + name of variable + equal sign
+            1 + // space
+            value.textLength + // value
+            value.lastChildLeafOrSelf.lengthAfterOnSameLine() // nodes after value
     }
 
     private companion object {
