@@ -237,11 +237,11 @@ class AnnotationSpacingRuleTest {
             """.trimIndent()
         val formattedCode =
             """
-            // comment 1
-            // comment 2
             /*
              * comment 3
              */
+            // comment 1
+            // comment 2
             @Foo1
             @Foo2
             class Foo {
@@ -307,5 +307,60 @@ class AnnotationSpacingRuleTest {
             fun foo() {}
             """.trimIndent()
         annotationSpacingRuleAssertThat(code).hasNoLintViolations()
+    }
+
+    @Test
+    fun `Given an EOL comment and a KDoc between an annotation and the annotated construct then move the KDoc before the EOL comment`() {
+        val code =
+            """
+            @Suppress("ForbiddenComment")
+            // TODO: rename this
+            /** Some class. */
+            class Foo
+            """.trimIndent()
+        val formattedCode =
+            """
+            /** Some class. */
+            // TODO: rename this
+            @Suppress("ForbiddenComment")
+            class Foo
+            """.trimIndent()
+        annotationSpacingRuleAssertThat(code)
+            .hasLintViolations(
+                LintViolation(2, 1, "No comment(s) expected between annotation and the annotated construct"),
+                LintViolation(3, 1, "No comment(s) expected between annotation and the annotated construct"),
+            ).isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Given comments of different types between an annotation and the annotated construct then move them in order KDoc, block comment and EOL comment`() {
+        val code =
+            """
+            @Suppress("ForbiddenComment")
+            // eol 1
+            /* block 1 */
+            /** Some class. */
+            // eol 2
+            /* block 2 */
+            class Foo
+            """.trimIndent()
+        val formattedCode =
+            """
+            /** Some class. */
+            /* block 1 */
+            /* block 2 */
+            // eol 1
+            // eol 2
+            @Suppress("ForbiddenComment")
+            class Foo
+            """.trimIndent()
+        annotationSpacingRuleAssertThat(code)
+            .hasLintViolations(
+                LintViolation(2, 1, "No comment(s) expected between annotation and the annotated construct"),
+                LintViolation(3, 1, "No comment(s) expected between annotation and the annotated construct"),
+                LintViolation(4, 1, "No comment(s) expected between annotation and the annotated construct"),
+                LintViolation(5, 1, "No comment(s) expected between annotation and the annotated construct"),
+                LintViolation(6, 1, "No comment(s) expected between annotation and the annotated construct"),
+            ).isFormattedAs(formattedCode)
     }
 }

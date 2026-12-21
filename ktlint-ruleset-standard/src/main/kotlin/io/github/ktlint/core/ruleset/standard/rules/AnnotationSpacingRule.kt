@@ -4,6 +4,8 @@ import com.intellij.lang.ASTNode
 import com.intellij.psi.impl.source.tree.LeafPsiElement
 import com.intellij.psi.impl.source.tree.PsiWhiteSpaceImpl
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ANNOTATION_ENTRY
+import io.github.ktlint.core.rule.engine.core.api.ElementType.BLOCK_COMMENT
+import io.github.ktlint.core.rule.engine.core.api.ElementType.KDOC
 import io.github.ktlint.core.rule.engine.core.api.ElementType.MODIFIER_LIST
 import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint
@@ -79,6 +81,10 @@ public class AnnotationSpacingRule : StandardRule("annotation-spacing") {
         // Collect all modifiers from the list itself
         val modifiers = children()
         val noneCodeElementsBetweenModifierListAndAnnotatedConstruct = siblings().takeWhile { !it.isCode }
+        // Comments that are moved above the annotations are ordered as KDoc, block comment and EOL comment. Comments of the same type keep
+        // their relative order. This keeps the KDoc as first element of the annotated construct, so that EOL comments do not get detached
+        // from the annotated construct.
+        val movedComments = mutableListOf<ASTNode>()
         (modifiers + noneCodeElementsBetweenModifierListAndAnnotatedConstruct)
             .filter { it.isPartOfComment && !it.isCommentOnSameLineAsPrevLeaf() }
             .toList()
@@ -88,16 +94,30 @@ public class AnnotationSpacingRule : StandardRule("annotation-spacing") {
                     comment.prevSibling { it.isWhiteSpace }?.remove()
                     comment.remove()
 
-                    // Re-insert the comment and newline prior to the modifier list
-                    val beforeAnchor = this
+                    // Re-insert the comment and newline prior to the modifier list, or prior to the first moved comment of a type which has
+                    // to be placed after the comment
+                    val insertAt = movedComments.indexOfFirst { it.commentTypeOrder() > comment.commentTypeOrder() }
+                    val beforeAnchor = if (insertAt == -1) this else movedComments[insertAt]
                     parent!!
                         .apply {
                             addChild(comment, beforeAnchor)
                             addChild(PsiWhiteSpaceImpl("\n"), beforeAnchor)
                         }
+                    if (insertAt == -1) movedComments.add(comment) else movedComments.add(insertAt, comment)
                 }
             }
     }
+
+    private fun ASTNode.commentTypeOrder() =
+        // KDoc is the official API documentation, and should go first. This also ensures that when the annotation contains different
+        // types of comment, that in the next formatting round the `no-consecutive-comments` rule emits a non-auto-correctable
+        // violation. Ordering the comment types differently might result in comments getting detached (e.g. separated by a blank line)
+        // from the KDoc, and as of that result in loss of contextual information.
+        when (elementType) {
+            KDOC -> 0
+            BLOCK_COMMENT -> 1
+            else -> 2
+        }
 
     private fun ASTNode.containsMultipleNewlines() = text.count { it == '\n' } > 1
 
