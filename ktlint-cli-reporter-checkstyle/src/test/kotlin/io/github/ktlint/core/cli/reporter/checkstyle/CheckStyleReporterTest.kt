@@ -62,19 +62,45 @@ class CheckStyleReporterTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = ["A\nB\tC\r\nD", "A & B &#10;"])
-    fun testMessageIsPreservedWhenParsingXml(message: String) {
+    @ValueSource(
+        strings = [
+            // wrap
+            "A&B",
+            "A\nB",
+            "A\rB",
+            "A\r\nB",
+            "A\tB",
+            "A\"B\"",
+            "A'B'",
+            "A<B>",
+            "&#10;",
+        ],
+    )
+    fun `Preserve special characters by escaping them`(message: String) {
         val out = ByteArrayOutputStream()
-        val reporter = CheckStyleReporter(PrintStream(out, true))
-        reporter.onLintError(
-            "/file.kt",
-            @Suppress("ktlint:standard:argument-list-wrapping")
-            KtlintCliError(1, 1, "rule-1", message, LINT_CAN_BE_AUTOCORRECTED),
-        )
-        reporter.afterAll()
+        CheckStyleReporter(PrintStream(out, true))
+            .apply {
+                onLintError(
+                    "/file.kt",
+                    @Suppress("ktlint:standard:argument-list-wrapping")
+                    KtlintCliError(1, 1, "rule-1", message, LINT_CAN_BE_AUTOCORRECTED),
+                )
+                afterAll()
+            }
 
-        val document = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(out.toByteArray().inputStream())
-        val error = document.getElementsByTagName("error").item(0)
-        assertThat(error.attributes.getNamedItem("message").nodeValue).isEqualTo(message)
+        val document =
+            DocumentBuilderFactory
+                .newInstance()
+                .newDocumentBuilder()
+                .parse(out.toByteArray().inputStream())
+        val actual =
+            document
+                .getElementsByTagName("error")
+                .item(0)
+                .attributes
+                .getNamedItem("message")
+                .nodeValue
+
+        assertThat(actual).isEqualTo(message)
     }
 }
