@@ -2,10 +2,10 @@ package io.github.ktlint.core.ruleset.standard.rules
 
 import com.intellij.lang.ASTNode
 import com.intellij.psi.tree.TokenSet
-import io.github.ktlint.core.rule.engine.core.api.ElementType
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ANNOTATION_ENTRY
 import io.github.ktlint.core.rule.engine.core.api.ElementType.CALL_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.COMMA
+import io.github.ktlint.core.rule.engine.core.api.ElementType.CONSTRUCTOR_DELEGATION_CALL
 import io.github.ktlint.core.rule.engine.core.api.ElementType.DOT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.DOT_QUALIFIED_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.EQ
@@ -14,6 +14,7 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.LPAR
 import io.github.ktlint.core.rule.engine.core.api.ElementType.RPAR
 import io.github.ktlint.core.rule.engine.core.api.ElementType.SAFE_ACCESS
 import io.github.ktlint.core.rule.engine.core.api.ElementType.SAFE_ACCESS_EXPRESSION
+import io.github.ktlint.core.rule.engine.core.api.ElementType.SUPER_TYPE_CALL_ENTRY
 import io.github.ktlint.core.rule.engine.core.api.ElementType.VALUE_ARGUMENT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.VALUE_ARGUMENT_LIST
 import io.github.ktlint.core.rule.engine.core.api.IndentConfig
@@ -129,7 +130,13 @@ public class ArgumentListJoiningRule :
             if (child.isWhiteSpaceWithNewline && child.prevSibling?.elementType == EQ) " " else child.text
         }
 
-    private val allowedElementTypes = TokenSet.create(CALL_EXPRESSION, ElementType.SUPER_TYPE_CALL_ENTRY, ANNOTATION_ENTRY)
+    private val allowedElementTypes =
+        TokenSet.create(
+            CALL_EXPRESSION,
+            SUPER_TYPE_CALL_ENTRY,
+            ANNOTATION_ENTRY,
+            CONSTRUCTOR_DELEGATION_CALL,
+        )
 
     private fun ASTNode.rewriteToSingleLine() {
         val joinedLength = calculateJoinedLength()

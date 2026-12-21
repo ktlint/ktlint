@@ -516,6 +516,31 @@ class ArgumentListJoiningRuleTest {
     }
 
     @Test
+    fun `Given a class with a constructor delegation call with a multiline argument list then join`() {
+        val code =
+            """
+            class Foo {
+                public constructor() : this(
+                    "foo",
+                    bar =
+                        "bar"
+                )
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            class Foo {
+                public constructor() : this("foo", bar = "bar")
+            }
+            """.trimIndent()
+        argumentListJoiningRuleAssertThat(code)
+            .hasLintViolations(
+                LintViolation(2, 32, "Argument list can be written on a single line"),
+                LintViolation(4, 14, "Value of named argument can be written on the same line as the argument name"),
+            ).isFormattedAs(formattedCode)
+    }
+
+    @Test
     fun `Given an annotation entry with a multiline argument list then join`() {
         val code =
             """

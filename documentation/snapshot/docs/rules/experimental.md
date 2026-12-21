@@ -153,6 +153,19 @@ Joins a value argument list to a single line when it can be written as a single 
     annotation class Foo
     // Reports violations below:
     //    line 3, col 8: Argument list can be written on a single line [standard:argument-list-joining]
+
+    // Assume that the last allowed character is
+    // at the X character on the right                X
+    class Foo {
+        public constructor() : this(
+            "foo",
+            bar =
+                "bar"
+        )
+    }
+    // Reports violations below:
+    //    line 4, col 32: Argument list can be written on a single line [standard:argument-list-joining]
+    //    line 6, col 14: Value of named argument can be written on the same line as the argument name [standard:argument-list-joining]
     ```
 
 
