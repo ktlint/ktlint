@@ -88,11 +88,18 @@ public class ArgumentListJoiningRule :
         }
     }
 
-    private fun ASTNode.findRootOfMethodChain(): ASTNode? =
-        parents()
-            .dropWhile { it.elementType != DOT_QUALIFIED_EXPRESSION }
-            .takeWhile { it.elementType == DOT_QUALIFIED_EXPRESSION }
-            .lastOrNull()
+    private fun ASTNode.shouldRewriteToSingleLineNew(): Boolean {
+        val arguments = children.filter { it.elementType == VALUE_ARGUMENT }.toList()
+        return !(
+            arguments.isEmpty() ||
+                !textContains('\n') ||
+                arguments.size >= ignoreWhenParameterCountGreaterOrEqualThan ||
+                arguments.any { !it.isSingleLineArgument() } ||
+                containsComment()
+        )
+    }
+
+    private fun ASTNode.isSingleLineArgument() = !textContains('\n') || valueOnNextLineWhiteSpace() != null
 
     /**
      * The whitespace between the equals sign of a named argument and the value of that argument, if that whitespace contains a newline and
@@ -104,12 +111,7 @@ public class ArgumentListJoiningRule :
             ?.takeIf { it.isWhiteSpaceWithNewline && it.nextSibling != null }
             ?.takeIf { whiteSpace -> !singleLineText().contains('\n') && !containsComment() && whiteSpace.parent == this }
 
-    private fun ASTNode.valueFitsOnSameLineAsName(): Boolean {
-        val value = nextSibling ?: return false
-        return lengthBeforeOnSameLine() + 1 + value.textLength + value.lengthAfterOnSameLine() <= maxLineLength
-    }
-
-    private fun ASTNode.isSingleLineArgument() = !textContains('\n') || valueOnNextLineWhiteSpace() != null
+    private fun ASTNode.containsComment(): Boolean = children.any { it.isPartOfComment || it.containsComment() }
 
     /**
      * The text of the value argument in which the newline between the name and the value of a named argument is replaced with a space.
@@ -118,17 +120,6 @@ public class ArgumentListJoiningRule :
         children.joinToString("") { child ->
             if (child.isWhiteSpaceWithNewline && child.prevSibling?.elementType == EQ) " " else child.text
         }
-
-    private fun ASTNode.shouldRewriteToSingleLineNew(): Boolean {
-        val arguments = children.filter { it.elementType == VALUE_ARGUMENT }.toList()
-        return !(
-            arguments.isEmpty() ||
-                !textContains('\n') ||
-                arguments.size >= ignoreWhenParameterCountGreaterOrEqualThan ||
-                arguments.any { !it.isSingleLineArgument() } ||
-                containsComment()
-        )
-    }
 
     private fun ASTNode.rewriteToSingleLine() {
         val joinedLength = calculateJoinedLength()
@@ -160,37 +151,6 @@ public class ArgumentListJoiningRule :
             lengthOfValueArguments +
             1 // RPAR
     }
-
-    /**
-     * Finds the chain operator (`.` or `?.`) that follows the call expression directly, ignoring a postfix `!!` which has to stay with the
-     * call expression.
-     */
-    private fun ASTNode.nextChainOperatorOnSameLineOrNull(): ASTNode? {
-        require(elementType == VALUE_ARGUMENT_LIST && parent?.elementType == CALL_EXPRESSION)
-        return parent
-            ?.takeIf { it.isCallExpressionInMethodChain() }
-            ?.lastChildLeafOrSelf
-            ?.let { lastLeafOfCallExpression ->
-                lastLeafOfCallExpression
-                    .findNextChainOperatorOrNull()
-                    ?.takeIf { operator -> lastChildNode.leavesUpTo(operator).none { it.textContains('\n') } }
-            }
-    }
-
-    private fun ASTNode.findNextChainOperatorOrNull(): ASTNode? =
-        nextLeaf { it.isCode && it.elementType != EXCLEXCL }
-            ?.takeIf { it.elementType == DOT || it.elementType == SAFE_ACCESS }
-
-    private fun ASTNode.isCallExpressionInMethodChain() = elementType == CALL_EXPRESSION && parent?.elementType in CHAIN_EXPRESSIONS
-
-    private fun ASTNode.leavesUpTo(stop: ASTNode): List<ASTNode> =
-        generateSequence(nextLeaf) { it.nextLeaf }
-            .takeWhile { it != stop.firstChildLeafOrSelf }
-            .toList()
-
-    private fun ASTNode.lengthUpTo(stop: ASTNode): Int = lastChildNode.leavesUpTo(stop).sumOf { it.textLength }
-
-    private fun ASTNode.containsComment(): Boolean = children.any { it.isPartOfComment || it.containsComment() }
 
     private fun ASTNode.lengthBeforeOnSameLine(): Int {
         var length = 0
@@ -249,11 +209,51 @@ public class ArgumentListJoiningRule :
             }
     }
 
+    private fun ASTNode.skipWhiteSpace(): ASTNode? = if (isWhiteSpaceWithNewline) treeNext else this
+
+    private fun ASTNode.findRootOfMethodChain(): ASTNode? =
+        parents()
+            .dropWhile { it.elementType != DOT_QUALIFIED_EXPRESSION }
+            .takeWhile { it.elementType == DOT_QUALIFIED_EXPRESSION }
+            .lastOrNull()
+
+    /**
+     * Finds the chain operator (`.` or `?.`) that follows the call expression directly, ignoring a postfix `!!` which has to stay with the
+     * call expression.
+     */
+    private fun ASTNode.nextChainOperatorOnSameLineOrNull(): ASTNode? {
+        require(elementType == VALUE_ARGUMENT_LIST && parent?.elementType == CALL_EXPRESSION)
+        return parent
+            ?.takeIf { it.isCallExpressionInMethodChain() }
+            ?.lastChildLeafOrSelf
+            ?.let { lastLeafOfCallExpression ->
+                lastLeafOfCallExpression
+                    .findNextChainOperatorOrNull()
+                    ?.takeIf { operator -> lastChildNode.leavesUpTo(operator).none { it.textContains('\n') } }
+            }
+    }
+
+    private fun ASTNode.isCallExpressionInMethodChain() = elementType == CALL_EXPRESSION && parent?.elementType in CHAIN_EXPRESSIONS
+
+    private fun ASTNode.findNextChainOperatorOrNull(): ASTNode? =
+        nextLeaf { it.isCode && it.elementType != EXCLEXCL }
+            ?.takeIf { it.elementType == DOT || it.elementType == SAFE_ACCESS }
+
+    private fun ASTNode.leavesUpTo(stop: ASTNode): List<ASTNode> =
+        generateSequence(nextLeaf) { it.nextLeaf }
+            .takeWhile { it != stop.firstChildLeafOrSelf }
+            .toList()
+
+    private fun ASTNode.lengthUpTo(stop: ASTNode): Int = lastChildNode.leavesUpTo(stop).sumOf { it.textLength }
+
+    private fun ASTNode.valueFitsOnSameLineAsName(): Boolean {
+        val value = nextSibling ?: return false
+        return lengthBeforeOnSameLine() + 1 + value.textLength + value.lengthAfterOnSameLine() <= maxLineLength
+    }
+
     private companion object {
         val CHAIN_EXPRESSIONS = setOf(DOT_QUALIFIED_EXPRESSION, SAFE_ACCESS_EXPRESSION)
     }
-
-    private fun ASTNode.skipWhiteSpace(): ASTNode? = if (isWhiteSpaceWithNewline) treeNext else this
 }
 
 public val ARGUMENT_LIST_JOINING_RULE_ID: RuleId = ArgumentListJoiningRule().ruleId
