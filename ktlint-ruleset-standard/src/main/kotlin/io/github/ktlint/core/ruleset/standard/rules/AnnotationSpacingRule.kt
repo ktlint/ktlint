@@ -96,7 +96,7 @@ public class AnnotationSpacingRule : StandardRule("annotation-spacing") {
 
                     // Re-insert the comment and newline prior to the modifier list, or prior to the first moved comment of a type which has
                     // to be placed after the comment
-                    val insertAt = movedComments.indexOfFirst { it.commentOrder() > comment.commentOrder() }
+                    val insertAt = movedComments.indexOfFirst { it.commentTypeOrder() > comment.commentTypeOrder() }
                     val beforeAnchor = if (insertAt == -1) this else movedComments[insertAt]
                     parent!!
                         .apply {
@@ -108,7 +108,11 @@ public class AnnotationSpacingRule : StandardRule("annotation-spacing") {
             }
     }
 
-    private fun ASTNode.commentOrder() =
+    private fun ASTNode.commentTypeOrder() =
+        // KDoc is the official API documentation, and should go first. This also ensures that when the annotation contains different
+        // types of comment, that in the next formatting round the `no-consecutive-comments` rule emits a non-auto-correctable
+        // violation. Ordering the comment types differently might result in comments getting detached (e.g. separated by a blank line)
+        // from the KDoc, and as of that result in loss of contextual information.
         when (elementType) {
             KDOC -> 0
             BLOCK_COMMENT -> 1
