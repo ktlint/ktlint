@@ -25,7 +25,9 @@ class KotlinLoggingStartupMessageWithDefaultKotlinLoggingConfigurationTest {
                 been initialized.
                 """.trimIndent()
             }
-            KtLintRuleEngine(ruleProviders = StandardRuleSetProvider().getRuleProviders()).lint(Code.fromSnippet("var foo"))
+            KtLintRuleEngine(
+                ruleProviders = StandardRuleSetProvider().getRuleProviders(),
+            ).lint(Code.fromSnippet("var foo"))
         } finally {
             System.setOut(originalOut)
         }

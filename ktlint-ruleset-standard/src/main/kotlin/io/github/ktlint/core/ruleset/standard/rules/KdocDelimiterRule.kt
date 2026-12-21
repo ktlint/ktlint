@@ -364,7 +364,10 @@ public class KdocDelimiterRule :
             }
 
             siblingBeforeKdocEnd.elementType == KDOC_SECTION && siblingBeforeKdocEnd.text.isNotBlank() -> {
-                emit(startOffset, "Closing '*/' of a multi-line KDoc comment should not be preceded by any other text on the same line")
+                emit(
+                    startOffset,
+                    "Closing '*/' of a multi-line KDoc comment should not be preceded by any other text on the same line",
+                )
             }
 
             siblingBeforeKdocEnd.isWhiteSpaceWithNewline -> {

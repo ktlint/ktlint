@@ -105,8 +105,10 @@ private fun <T> Class<T>.logWarningWhenDeprecatedProviderIsFound(url: URL) {
 private fun <T> Class<T>.loadProvidersFromJars(url: URL?): Set<T> =
     try {
         ServiceLoader
-            .load(this, URLClassLoader(url.toArray()))
-            .toSet()
+            .load(
+                this,
+                URLClassLoader(url.toArray()),
+            ).toSet()
     } catch (e: ServiceConfigurationError) {
         LOGGER.warn(e) { "Error while loading JAR file '${url.jarFilePath()}'" }
         emptySet()

@@ -39,9 +39,14 @@ class KtLintRuleEngineTest {
     private val ktLintRuleEngine =
         KtLintRuleEngine(
             ruleProviders =
-                setOf(RuleV2Provider { IndentationRule() }, RuleV2Provider { DemoRule() }),
+                setOf(
+                    RuleV2Provider { IndentationRule() },
+                    RuleV2Provider { DemoRule() },
+                ),
             editorConfigOverride =
-                from(DEMO_RULE_ID.createRuleExecutionEditorConfigProperty() to RuleExecution.ENABLED),
+                from(
+                    DEMO_RULE_ID.createRuleExecutionEditorConfigProperty() to RuleExecution.ENABLED,
+                ),
             fileSystem = ktlintTestFileSystem.fileSystem,
         )
 
@@ -70,7 +75,9 @@ class KtLintRuleEngineTest {
             }
 
             val lintErrors = mutableListOf<LintError>()
-            ktLintRuleEngine.lint(code = Code.fromFile(File(filePath))) { lintErrors.add(it) }
+            ktLintRuleEngine.lint(
+                code = Code.fromFile(File(filePath)),
+            ) { lintErrors.add(it) }
 
             assertThat(lintErrors).containsExactlyInAnyOrder(
                 LintError(3, 5, DEMO_RULE_ID, "Bar comment", true),
@@ -124,7 +131,13 @@ class KtLintRuleEngineTest {
         @Test
         fun `Given a code snippet then the file name rule may not result in a Lint violation`() {
             val ktLintRuleEngine =
-                KtLintRuleEngine(ruleProviders = setOf(RuleV2Provider { FilenameRule() }), fileSystem = ktlintTestFileSystem.fileSystem)
+                KtLintRuleEngine(
+                    ruleProviders =
+                        setOf(
+                            RuleV2Provider { FilenameRule() },
+                        ),
+                    fileSystem = ktlintTestFileSystem.fileSystem,
+                )
             val lintErrors = mutableListOf<LintError>()
             ktLintRuleEngine.lint(
                 code =
@@ -161,7 +174,9 @@ class KtLintRuleEngineTest {
 
                 val lintErrors = mutableListOf<LintError>()
                 val actual =
-                    ktLintRuleEngine.format(code = Code.fromFile(File(filePath))) { lintError ->
+                    ktLintRuleEngine.format(
+                        code = Code.fromFile(File(filePath)),
+                    ) { lintError ->
                         lintErrors.add(lintError)
                         ALLOW_AUTOCORRECT
                     }
@@ -197,7 +212,9 @@ class KtLintRuleEngineTest {
 
                 val lintErrors = mutableListOf<LintError>()
                 val actual =
-                    ktLintRuleEngine.format(code = Code.fromFile(File(filePath))) { lintError ->
+                    ktLintRuleEngine.format(
+                        code = Code.fromFile(File(filePath)),
+                    ) { lintError ->
                         lintErrors.add(lintError)
                         ALLOW_AUTOCORRECT
                     }
@@ -234,7 +251,9 @@ class KtLintRuleEngineTest {
 
                 val lintErrors = mutableSetOf<LintError>()
                 val actual =
-                    ktLintRuleEngine.format(code = Code.fromFile(File(filePath))) { lintError ->
+                    ktLintRuleEngine.format(
+                        code = Code.fromFile(File(filePath)),
+                    ) { lintError ->
                         lintErrors.add(lintError)
                         ALLOW_AUTOCORRECT
                     }
@@ -516,14 +535,19 @@ class KtLintRuleEngineTest {
             val actual =
                 KtLintRuleEngine(
                     ruleProviders =
-                        setOf(RuleV2Provider { IndentationRule() }, RuleV2Provider { DemoRule() }),
+                        setOf(
+                            RuleV2Provider { IndentationRule() },
+                            RuleV2Provider { DemoRule() },
+                        ),
                     editorConfigOverride =
                         from(
                             // Do not set END_OF_LINE_PROPERTY explicitly!
                             DEMO_RULE_ID.createRuleExecutionEditorConfigProperty() to RuleExecution.ENABLED,
                         ),
                     fileSystem = ktlintTestFileSystem.fileSystem,
-                ).format(code = Code.fromFile(File(filePath))) { lintError ->
+                ).format(
+                    code = Code.fromFile(File(filePath)),
+                ) { lintError ->
                     lintErrors.add(lintError)
                     ALLOW_AUTOCORRECT
                 }
@@ -538,9 +562,14 @@ class KtLintRuleEngineTest {
         val ktLintRuleEngine =
             KtLintRuleEngine(
                 ruleProviders =
-                    setOf(RuleV2Provider { IndentationRule() }, RuleV2Provider { DemoRule() }),
+                    setOf(
+                        RuleV2Provider { IndentationRule() },
+                        RuleV2Provider { DemoRule() },
+                    ),
                 editorConfigOverride =
-                    from(EXPERIMENTAL_RULES_EXECUTION_PROPERTY to RuleExecution.ENABLED),
+                    from(
+                        EXPERIMENTAL_RULES_EXECUTION_PROPERTY to RuleExecution.ENABLED,
+                    ),
                 fileSystem = ktlintTestFileSystem.fileSystem,
             )
 

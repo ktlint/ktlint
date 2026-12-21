@@ -133,7 +133,10 @@ public class FilenameRule : StandardRule("filename") {
 
     private fun String.shouldMatchFileName(filename: String) {
         if (this != filename) {
-            emit(0, "File '$this.kt' contains a single top level declaration and should be named '$filename.kt'")
+            emit(
+                0,
+                "File '$this.kt' contains a single top level declaration and should be named '$filename.kt'",
+            )
         }
     }
 

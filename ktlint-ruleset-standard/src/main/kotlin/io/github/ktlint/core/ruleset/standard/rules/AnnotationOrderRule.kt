@@ -481,7 +481,10 @@ private val ANNOTATION_ORDERING_PROPERTY_PARSER: (String, String?) -> PropertyTy
             }
 
             else -> {
-                PropertyType.PropertyValue.valid(value, value.split(",").map { it.trim() }.filter { it.isNotEmpty() })
+                PropertyType.PropertyValue.valid(
+                    value,
+                    value.split(",").map { it.trim() }.filter { it.isNotEmpty() },
+                )
             }
         }
     }

@@ -74,7 +74,11 @@ public class TrailingCommaOnDeclarationSiteRule :
     StandardRule(
         id = "trailing-comma-on-declaration-site",
         usesEditorConfigProperties =
-            setOf(INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY, TRAILING_COMMA_ON_DECLARATION_SITE_PROPERTY),
+            setOf(
+                INDENT_SIZE_PROPERTY,
+                INDENT_STYLE_PROPERTY,
+                TRAILING_COMMA_ON_DECLARATION_SITE_PROPERTY,
+            ),
     ) {
     private var allowTrailingComma = TRAILING_COMMA_ON_DECLARATION_SITE_PROPERTY.defaultValue
     private var indentConfig = IndentConfig.DEFAULT_INDENT_CONFIG
@@ -82,7 +86,10 @@ public class TrailingCommaOnDeclarationSiteRule :
     override fun beforeFirstNode(editorConfig: EditorConfig) {
         allowTrailingComma = editorConfig[TRAILING_COMMA_ON_DECLARATION_SITE_PROPERTY]
         indentConfig =
-            IndentConfig(indentStyle = editorConfig[INDENT_STYLE_PROPERTY], tabWidth = editorConfig[INDENT_SIZE_PROPERTY])
+            IndentConfig(
+                indentStyle = editorConfig[INDENT_STYLE_PROPERTY],
+                tabWidth = editorConfig[INDENT_SIZE_PROPERTY],
+            )
     }
 
     override fun beforeVisitChildNodes(node: ASTNode) {
@@ -114,7 +121,10 @@ public class TrailingCommaOnDeclarationSiteRule :
                 .lastOrNull { it.elementType == ARROW }
                 ?: // lambda w/o an arrow -> no arguments -> no commas
                 return
-        reportAndCorrectTrailingCommaNodeBefore(inspectNode = inspectNode, isTrailingCommaAllowed = isTrailingCommaAllowed())
+        reportAndCorrectTrailingCommaNodeBefore(
+            inspectNode = inspectNode,
+            isTrailingCommaAllowed = isTrailingCommaAllowed(),
+        )
     }
 
     private fun ASTNode.visitValueList() {
@@ -122,14 +132,20 @@ public class TrailingCommaOnDeclarationSiteRule :
             children
                 .lastOrNull { it.elementType == RPAR }
                 ?.let { inspectNode ->
-                    reportAndCorrectTrailingCommaNodeBefore(inspectNode = inspectNode, isTrailingCommaAllowed = isTrailingCommaAllowed())
+                    reportAndCorrectTrailingCommaNodeBefore(
+                        inspectNode = inspectNode,
+                        isTrailingCommaAllowed = isTrailingCommaAllowed(),
+                    )
                 }
         }
     }
 
     private fun ASTNode.visitTypeList() {
         val inspectNode = children.first { it.elementType == GT }
-        reportAndCorrectTrailingCommaNodeBefore(inspectNode = inspectNode, isTrailingCommaAllowed = isTrailingCommaAllowed())
+        reportAndCorrectTrailingCommaNodeBefore(
+            inspectNode = inspectNode,
+            isTrailingCommaAllowed = isTrailingCommaAllowed(),
+        )
     }
 
     private fun ASTNode.visitWhenEntry() {
@@ -141,7 +157,10 @@ public class TrailingCommaOnDeclarationSiteRule :
         }
 
         val inspectNode = children.first { it.elementType == ARROW }
-        reportAndCorrectTrailingCommaNodeBefore(inspectNode = inspectNode, isTrailingCommaAllowed = isTrailingCommaAllowed())
+        reportAndCorrectTrailingCommaNodeBefore(
+            inspectNode = inspectNode,
+            isTrailingCommaAllowed = isTrailingCommaAllowed(),
+        )
     }
 
     private fun ASTNode.visitClass() {
@@ -297,7 +316,10 @@ public class TrailingCommaOnDeclarationSiteRule :
                 .prevCodeLeaf
                 ?.nextLeaf
                 ?.let { before ->
-                    before.parent?.addChild(PsiWhiteSpaceImpl(indentConfig.siblingIndentOf(inspectNode.parent!!)), before)
+                    before.parent?.addChild(
+                        PsiWhiteSpaceImpl(indentConfig.siblingIndentOf(inspectNode.parent!!)),
+                        before,
+                    )
                 }
         }
     }

@@ -88,11 +88,19 @@ internal class SuppressionLocator(
             ?.let { parts ->
                 when (parts[0]) {
                     formatterTags.formatterTagOff -> {
-                        CommentSuppressionHint(this, HashSet(parts.tail()), BLOCK_START)
+                        CommentSuppressionHint(
+                            this,
+                            HashSet(parts.tail()),
+                            BLOCK_START,
+                        )
                     }
 
                     formatterTags.formatterTagOn -> {
-                        CommentSuppressionHint(this, HashSet(parts.tail()), BLOCK_END)
+                        CommentSuppressionHint(
+                            this,
+                            HashSet(parts.tail()),
+                            BLOCK_END,
+                        )
                     }
 
                     else -> {
@@ -136,13 +144,19 @@ internal class SuppressionLocator(
                         .nextSibling
                         .let { nextSibling ->
                             SuppressionHint(
-                                IntRange(it.node.startOffset, nextSibling?.textRange?.endOffset ?: it.node.textRange.endOffset),
+                                IntRange(
+                                    it.node.startOffset,
+                                    nextSibling?.textRange?.endOffset ?: it.node.textRange.endOffset,
+                                ),
                                 it.disabledRuleIds,
                             )
                         }
                 } else {
                     // Exclude closing curly brace of the containing block
-                    SuppressionHint(IntRange(it.node.startOffset, rbraceOfContainingBlock.startOffset - 1), it.disabledRuleIds)
+                    SuppressionHint(
+                        IntRange(it.node.startOffset, rbraceOfContainingBlock.startOffset - 1),
+                        it.disabledRuleIds,
+                    )
                 }
             },
         )

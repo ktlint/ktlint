@@ -26,23 +26,39 @@ public val RULE_EXECUTION_PROPERTY_TYPE: PropertyType.LowerCasingPropertyType<Ru
 
 @Deprecated(message = "Provides backwards compatibility of custom ruleset JARs created for Ktlint 1.x. Don't use for RuleV2")
 public val ALL_RULES_EXECUTION_PROPERTY: EditorConfigProperty<RuleExecution> =
-    EditorConfigProperty(name = "ktlint", type = RULE_EXECUTION_PROPERTY_TYPE, defaultValue = RuleExecution.enabled)
+    EditorConfigProperty(
+        name = "ktlint",
+        type = RULE_EXECUTION_PROPERTY_TYPE,
+        defaultValue = RuleExecution.enabled,
+    )
 
 @Deprecated(message = "Provides backwards compatibility of custom ruleset JARs created for Ktlint 1.x. Don't use for RuleV2")
 public val EXPERIMENTAL_RULES_EXECUTION_PROPERTY: EditorConfigProperty<RuleExecution> =
-    EditorConfigProperty(name = "ktlint_experimental", type = RULE_EXECUTION_PROPERTY_TYPE, defaultValue = RuleExecution.disabled)
+    EditorConfigProperty(
+        name = "ktlint_experimental",
+        type = RULE_EXECUTION_PROPERTY_TYPE,
+        defaultValue = RuleExecution.disabled,
+    )
 
 @Deprecated(message = "Provides backwards compatibility of custom ruleset JARs created for Ktlint 1.x. Don't use for RuleV2")
 public fun RuleSetId.createRuleSetExecutionEditorConfigProperty(
     ruleExecution: RuleExecution = RuleExecution.enabled,
 ): EditorConfigProperty<RuleExecution> =
-    EditorConfigProperty(name = ktLintRuleSetExecutionPropertyName(), type = RULE_EXECUTION_PROPERTY_TYPE, defaultValue = ruleExecution)
+    EditorConfigProperty(
+        name = ktLintRuleSetExecutionPropertyName(),
+        type = RULE_EXECUTION_PROPERTY_TYPE,
+        defaultValue = ruleExecution,
+    )
 
 @Deprecated(message = "Provides backwards compatibility of custom ruleset JARs created for Ktlint 1.x. Don't use for RuleV2")
 public fun RuleId.createRuleExecutionEditorConfigProperty(
     ruleExecution: RuleExecution = RuleExecution.enabled,
 ): EditorConfigProperty<RuleExecution> =
-    EditorConfigProperty(name = ktLintRuleExecutionPropertyName(), type = RULE_EXECUTION_PROPERTY_TYPE, defaultValue = ruleExecution)
+    EditorConfigProperty(
+        name = ktLintRuleExecutionPropertyName(),
+        type = RULE_EXECUTION_PROPERTY_TYPE,
+        defaultValue = ruleExecution,
+    )
 
 @Deprecated(message = "Provides backwards compatibility of custom ruleset JARs created for Ktlint 1.x. Don't use for RuleV2")
 public fun RuleId.ktLintRuleExecutionPropertyName(): String = "ktlint_${value.replaceFirst(":", "_")}"

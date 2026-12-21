@@ -111,7 +111,9 @@ internal object DocumentationExampleExtractor {
                         try {
                             codeStylesFor(tabLabel)
                         } catch (e: IllegalStateException) {
-                            error("${e.message} on line $currentTabLine in file ${markdownFile.path}")
+                            error(
+                                "${e.message} on line $currentTabLine in file ${markdownFile.path}",
+                            )
                         }
                     for (codeStyle in codeStyles) {
                         pendingExamples.add(

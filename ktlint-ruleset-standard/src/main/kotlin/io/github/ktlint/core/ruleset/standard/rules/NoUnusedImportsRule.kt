@@ -45,7 +45,9 @@ public class NoUnusedImportsRule :
     // Prevent that imports which are only used inside code that is suppressed are (falsely) reported as unused.
     IgnoreKtlintSuppressions {
     private val ref =
-        mutableSetOf(Reference("*", false))
+        mutableSetOf(
+            Reference("*", false),
+        )
     private val parentExpressions = mutableSetOf<String>()
     private val imports = mutableMapOf<ImportPath, ASTNode>()
     private val duplicateImports = mutableListOf<ASTNode>()
@@ -108,7 +110,12 @@ public class NoUnusedImportsRule :
                         ?.let { identifier.text }
                         ?.takeIf { it.isNotBlank() }
                         ?.let {
-                            ref.add(Reference(it.removeBackticksAndTrim(), isParentDotQualifiedExpressionOrNull()))
+                            ref.add(
+                                Reference(
+                                    it.removeBackticksAndTrim(),
+                                    isParentDotQualifiedExpressionOrNull(),
+                                ),
+                            )
                         }
                 }
             }

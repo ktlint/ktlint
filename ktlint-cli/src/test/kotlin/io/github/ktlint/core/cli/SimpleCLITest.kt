@@ -69,7 +69,11 @@ class SimpleCLITest {
         tempDir: Path,
     ) {
         CommandLineTestRunner(tempDir)
-            .run("no-code-style-error", listOf(version), expectExitCodeLoggedWhenKtlintIsFinished = false) {
+            .run(
+                "no-code-style-error",
+                listOf(version),
+                expectExitCodeLoggedWhenKtlintIsFinished = false,
+            ) {
                 SoftAssertions()
                     .apply {
                         assertNormalExitCode()
@@ -84,7 +88,9 @@ class SimpleCLITest {
         tempDir: Path,
     ) {
         CommandLineTestRunner(tempDir)
-            .run("no-code-style-error") {
+            .run(
+                "no-code-style-error",
+            ) {
                 SoftAssertions()
                     .apply {
                         assertNormalExitCode()
@@ -99,7 +105,10 @@ class SimpleCLITest {
         tempDir: Path,
     ) {
         CommandLineTestRunner(tempDir)
-            .run("too-many-empty-lines", listOf("**/*.test")) {
+            .run(
+                "too-many-empty-lines",
+                listOf("**/*.test"),
+            ) {
                 SoftAssertions()
                     .apply {
                         assertErrorExitCode()
@@ -114,7 +123,10 @@ class SimpleCLITest {
         tempDir: Path,
     ) {
         CommandLineTestRunner(tempDir)
-            .run("too-many-empty-lines", listOf("**/*.test")) {
+            .run(
+                "too-many-empty-lines",
+                listOf("**/*.test"),
+            ) {
                 SoftAssertions()
                     .apply {
                         assertErrorExitCode()
@@ -133,7 +145,10 @@ class SimpleCLITest {
     ) {
         val somePattern = "some-pattern"
         CommandLineTestRunner(tempDir)
-            .run("too-many-empty-lines", listOf(somePattern)) {
+            .run(
+                "too-many-empty-lines",
+                listOf(somePattern),
+            ) {
                 SoftAssertions()
                     .apply {
                         assertNormalExitCode()
@@ -169,7 +184,10 @@ class SimpleCLITest {
         tempDir: Path,
     ) {
         CommandLineTestRunner(tempDir)
-            .run("too-many-empty-lines", listOf("-F", "**/*.test")) {
+            .run(
+                "too-many-empty-lines",
+                listOf("-F", "**/*.test"),
+            ) {
                 SoftAssertions()
                     .apply {
                         assertNormalExitCode()
@@ -216,7 +234,11 @@ class SimpleCLITest {
         tempDir: Path,
     ) {
         CommandLineTestRunner(tempDir)
-            .run("too-many-empty-lines", listOf("--patterns-from-stdin"), stdin = ByteArrayInputStream(ByteArray(0))) {
+            .run(
+                "too-many-empty-lines",
+                listOf("--patterns-from-stdin"),
+                stdin = ByteArrayInputStream(ByteArray(0)),
+            ) {
                 assertNormalExitCode()
                 assertThat(normalOutput)
                     .doesNotContainLineMatching("Enable default patterns")
@@ -230,7 +252,10 @@ class SimpleCLITest {
         tempDir: Path,
     ) {
         CommandLineTestRunner(tempDir)
-            .run("too-many-empty-lines", listOf("**/*.test", "--relative", "--reporter=sarif")) {
+            .run(
+                "too-many-empty-lines",
+                listOf("**/*.test", "--relative", "--reporter=sarif"),
+            ) {
                 SoftAssertions()
                     .apply {
                         assertErrorExitCode()
@@ -247,7 +272,10 @@ class SimpleCLITest {
         tempDir: Path,
     ) {
         CommandLineTestRunner(tempDir)
-            .run("too-many-empty-lines", listOf("**/*.test", "--reporter=plain")) {
+            .run(
+                "too-many-empty-lines",
+                listOf("**/*.test", "--reporter=plain"),
+            ) {
                 SoftAssertions()
                     .apply {
                         assertErrorExitCode()
@@ -263,7 +291,10 @@ class SimpleCLITest {
         tempDir: Path,
     ) {
         CommandLineTestRunner(tempDir)
-            .run("too-many-empty-lines", listOf("**/*.test", "--reporter=plain", "--reporter=json,output=ktlint-violations.json")) {
+            .run(
+                "too-many-empty-lines",
+                listOf("**/*.test", "--reporter=plain", "--reporter=json,output=ktlint-violations.json"),
+            ) {
                 SoftAssertions()
                     .apply {
                         assertErrorExitCode()
@@ -282,7 +313,10 @@ class SimpleCLITest {
         tempDir: Path,
     ) {
         CommandLineTestRunner(tempDir)
-            .run("too-many-empty-lines", listOf("**/*.test", "--reporter=custom,artifact=custom-reporter.jar")) {
+            .run(
+                "too-many-empty-lines",
+                listOf("**/*.test", "--reporter=custom,artifact=custom-reporter.jar"),
+            ) {
                 SoftAssertions()
                     .apply {
                         assertErrorExitCode()
@@ -298,7 +332,10 @@ class SimpleCLITest {
         tempDir: Path,
     ) {
         CommandLineTestRunner(tempDir)
-            .run("too-many-empty-lines", listOf("installGitPreCommitHook")) {
+            .run(
+                "too-many-empty-lines",
+                listOf("installGitPreCommitHook"),
+            ) {
                 SoftAssertions()
                     .apply {
                         // The command will throw an error because the testProjectName directory does not contain a
@@ -317,7 +354,10 @@ class SimpleCLITest {
         tempDir: Path,
     ) {
         CommandLineTestRunner(tempDir)
-            .run("too-many-empty-lines", listOf("installGitPrePushHook")) {
+            .run(
+                "too-many-empty-lines",
+                listOf("installGitPrePushHook"),
+            ) {
                 SoftAssertions()
                     .apply {
                         // The command will throw an error because the testProjectName directory does not contain a
@@ -357,7 +397,11 @@ class SimpleCLITest {
             tempDir: Path,
         ) {
             CommandLineTestRunner(tempDir)
-                .run("too-many-empty-lines", listOf("generateEditorConfig"), expectExitCodeLoggedWhenKtlintIsFinished = false) {
+                .run(
+                    "too-many-empty-lines",
+                    listOf("generateEditorConfig"),
+                    expectExitCodeLoggedWhenKtlintIsFinished = false,
+                ) {
                     SoftAssertions()
                         .apply {
                             assertErrorExitCode()
@@ -555,7 +599,10 @@ class SimpleCLITest {
             tempDir: Path,
         ) {
             CommandLineTestRunner(tempDir)
-                .run("format-multiple-passes", arguments = listOf("--format")) {
+                .run(
+                    "format-multiple-passes",
+                    arguments = listOf("--format"),
+                ) {
                     assertErrorExitCode()
                     // The code which needs to be formatted contains 4 errors that cannot be autocorrected. After the first format round, 3
                     // of those errors remain. One of the max-line-length errors has been resolved because the `indent` rule fixed a
@@ -572,7 +619,10 @@ class SimpleCLITest {
             tempDir: Path,
         ) {
             CommandLineTestRunner(tempDir)
-                .run("ignore-autocorrect-failures", arguments = listOf("--format")) {
+                .run(
+                    "ignore-autocorrect-failures",
+                    arguments = listOf("--format"),
+                ) {
                     SoftAssertions()
                         .apply {
                             assertErrorExitCode()
@@ -588,7 +638,10 @@ class SimpleCLITest {
             tempDir: Path,
         ) {
             CommandLineTestRunner(tempDir)
-                .run("ignore-autocorrect-failures", arguments = listOf("--format", "--ignore-autocorrect-failures")) {
+                .run(
+                    "ignore-autocorrect-failures",
+                    arguments = listOf("--format", "--ignore-autocorrect-failures"),
+                ) {
                     SoftAssertions()
                         .apply {
                             assertNormalExitCode()
@@ -607,7 +660,10 @@ class SimpleCLITest {
             tempDir: Path,
         ) {
             CommandLineTestRunner(tempDir)
-                .run("too-many-empty-lines", listOf("**/*.test", "--reporter=plain")) {
+                .run(
+                    "too-many-empty-lines",
+                    listOf("**/*.test", "--reporter=plain"),
+                ) {
                     assertThat(normalOutput).doesNotContainLineMatching("kotlin-logging: initializing...")
                 }
         }

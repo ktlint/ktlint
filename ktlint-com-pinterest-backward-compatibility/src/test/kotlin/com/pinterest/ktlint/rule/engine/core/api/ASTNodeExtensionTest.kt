@@ -83,7 +83,19 @@ class ASTNodeExtensionTest {
                 .map { it.text }
                 .toList()
 
-        assertThat(actual).containsExactly("{", "\n    ", "FOO", ",", " ", "FOOBAR", ",", " ", "BAR", "\n", "}")
+        assertThat(actual).containsExactly(
+            "{",
+            "\n    ",
+            "FOO",
+            ",",
+            " ",
+            "FOOBAR",
+            ",",
+            " ",
+            "BAR",
+            "\n",
+            "}",
+        )
     }
 
     @Nested
@@ -164,7 +176,10 @@ class ASTNodeExtensionTest {
             val enumClass = code.transformAst(::toEnumClassSequence)
 
             val actual =
-                hasNewLineInClosedRange(enumClass.first { it.isWhiteSpaceWithNewline20 }, enumClass.last())
+                hasNewLineInClosedRange(
+                    enumClass.first { it.isWhiteSpaceWithNewline20 },
+                    enumClass.last(),
+                )
 
             assertThat(actual).isTrue
         }
@@ -196,7 +211,10 @@ class ASTNodeExtensionTest {
             val enumBodyClass = code.transformAst(::toEnumClassBodySequence)
 
             val actual =
-                hasNewLineInClosedRange(enumBodyClass.first(), enumBodyClass.last { it.isWhiteSpaceWithNewline20 })
+                hasNewLineInClosedRange(
+                    enumBodyClass.first(),
+                    enumBodyClass.last { it.isWhiteSpaceWithNewline20 },
+                )
 
             assertThat(actual).isTrue
         }
@@ -665,7 +683,12 @@ class ASTNodeExtensionTest {
                 .map { it.text to it.indent20 }
                 .toMap()
 
-        assertThat(actual).contains(entry("Foo1", "\n"), entry("foo2", "\n    "), entry("foo3", "\n    "), entry("foo4", "\n        "))
+        assertThat(actual).contains(
+            entry("Foo1", "\n"),
+            entry("foo2", "\n    "),
+            entry("foo3", "\n    "),
+            entry("foo4", "\n        "),
+        )
     }
 
     @Test
@@ -801,7 +824,12 @@ class ASTNodeExtensionTest {
                             .lineLength
                     }.toList()
 
-            assertThat(actual).contains("class Foo1".length, "    val foo2".length, "    fun foo3".length, "        val foo4".length)
+            assertThat(actual).contains(
+                "class Foo1".length,
+                "    val foo2".length,
+                "    fun foo3".length,
+                "        val foo4".length,
+            )
         }
 
         @Test
@@ -1136,7 +1164,14 @@ class ASTNodeExtensionTest {
     private fun String.transformAst(kFunction1: KFunction1<FileASTNode, Sequence<ASTNode>>) = kFunction1(transformCodeToAST(this))
 
     private fun transformCodeToAST(code: String) =
-        KtLintRuleEngine(ruleProviders = setOf(RuleProvider { DummyRule() }.toRuleV2Provider())).transformToAst(Code.fromSnippet(code))
+        KtLintRuleEngine(
+            ruleProviders =
+                setOf(
+                    RuleProvider { DummyRule() }.toRuleV2Provider(),
+                ),
+        ).transformToAst(
+            Code.fromSnippet(code),
+        )
 
     private fun toEnumClassBodySequence(fileASTNode: FileASTNode) =
         fileASTNode

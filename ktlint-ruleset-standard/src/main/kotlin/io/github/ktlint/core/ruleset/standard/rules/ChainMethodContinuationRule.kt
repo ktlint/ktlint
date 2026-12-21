@@ -94,7 +94,10 @@ public class ChainMethodContinuationRule :
 
     override fun beforeFirstNode(editorConfig: EditorConfig) {
         indentConfig =
-            IndentConfig(indentStyle = editorConfig[INDENT_STYLE_PROPERTY], tabWidth = editorConfig[INDENT_SIZE_PROPERTY])
+            IndentConfig(
+                indentStyle = editorConfig[INDENT_STYLE_PROPERTY],
+                tabWidth = editorConfig[INDENT_SIZE_PROPERTY],
+            )
         if (indentConfig.disabled) {
             stopTraversalOfAST()
         }

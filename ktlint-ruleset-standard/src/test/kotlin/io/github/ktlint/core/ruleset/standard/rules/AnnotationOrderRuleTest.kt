@@ -504,7 +504,6 @@ class AnnotationOrderRuleTest {
             @Beta @Alpha // Alpha comment
             fun foo1() {}
             """.trimIndent()
-        @Suppress("ktlint")
         annotationOrderRuleAssertThat(code)
             .hasLintViolationsWithoutAutoCorrect(
                 LintViolation(1, 1, "Annotation '@Beta' should be sorted after '@Alpha'"),

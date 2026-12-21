@@ -15,17 +15,32 @@ class FormatReporterTest {
     fun `Given some lint violations from which at least one is autocorrected and format is running`() {
         val out = ByteArrayOutputStream()
         val reporter =
-            FormatReporter(out = PrintStream(out, true), format = true)
+            FormatReporter(
+                out = PrintStream(out, true),
+                format = true,
+            )
 
         // File 1: 1 violation not autocorrected
-        reporter.onLintError(SOME_FILE_PATH_1, SOME_LINT_ERROR_CAN_NOT_BE_AUTOCORRECTED)
+        reporter.onLintError(
+            SOME_FILE_PATH_1,
+            SOME_LINT_ERROR_CAN_NOT_BE_AUTOCORRECTED,
+        )
 
         // File 2: 2 violations not autocorrected
-        reporter.onLintError(SOME_FILE_PATH_2, SOME_LINT_ERROR_CAN_NOT_BE_AUTOCORRECTED)
-        reporter.onLintError(SOME_FILE_PATH_2, SOME_LINT_ERROR_CAN_NOT_BE_AUTOCORRECTED)
+        reporter.onLintError(
+            SOME_FILE_PATH_2,
+            SOME_LINT_ERROR_CAN_NOT_BE_AUTOCORRECTED,
+        )
+        reporter.onLintError(
+            SOME_FILE_PATH_2,
+            SOME_LINT_ERROR_CAN_NOT_BE_AUTOCORRECTED,
+        )
 
         // File 3: At least 1 violation autocorrected
-        reporter.onLintError(SOME_FILE_PATH_3, SOME_FORMAT_ERROR_IS_AUTOCORRECTED)
+        reporter.onLintError(
+            SOME_FILE_PATH_3,
+            SOME_FORMAT_ERROR_IS_AUTOCORRECTED,
+        )
 
         reporter.after(SOME_FILE_PATH_1)
         reporter.after(SOME_FILE_PATH_2)
@@ -49,10 +64,16 @@ class FormatReporterTest {
     fun `Given some lint violations from which none is autocorrected and lint is running`() {
         val out = ByteArrayOutputStream()
         val reporter =
-            FormatReporter(out = PrintStream(out, true), format = false)
+            FormatReporter(
+                out = PrintStream(out, true),
+                format = false,
+            )
 
         // File 1: At least 1 violation can be autocorrected but is not (e.g. lint is running)
-        reporter.onLintError(SOME_FILE_PATH_1, SOME_LINT_ERROR_CAN_BE_AUTOCORRECTED)
+        reporter.onLintError(
+            SOME_FILE_PATH_1,
+            SOME_LINT_ERROR_CAN_BE_AUTOCORRECTED,
+        )
 
         reporter.after(SOME_FILE_PATH_1)
         reporter.after(SOME_FILE_PATH_2)
@@ -73,10 +94,20 @@ class FormatReporterTest {
         val out = ByteArrayOutputStream()
         val outputColor = Color.DARK_GRAY
         val reporter =
-            FormatReporter(PrintStream(out, true), format = true, shouldColorOutput = true, outputColor = outputColor)
+            FormatReporter(
+                PrintStream(out, true),
+                format = true,
+                shouldColorOutput = true,
+                outputColor = outputColor,
+            )
 
-        reporter.onLintError(File.separator.plus(SOME_FILE_NAME), SOME_LINT_ERROR_CAN_NOT_BE_AUTOCORRECTED)
-        reporter.after(File.separator.plus(SOME_FILE_NAME))
+        reporter.onLintError(
+            File.separator.plus(SOME_FILE_NAME),
+            SOME_LINT_ERROR_CAN_NOT_BE_AUTOCORRECTED,
+        )
+        reporter.after(
+            File.separator.plus(SOME_FILE_NAME),
+        )
 
         val outputString = String(out.toByteArray())
 

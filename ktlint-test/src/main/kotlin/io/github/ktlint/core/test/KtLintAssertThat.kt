@@ -214,7 +214,9 @@ public class KtLintAssertThat(
      * This is a non-terminal operator (e.g. it should not be the last chain of the KtlintAssertThat).
      */
     public fun addAdditionalRuleProviders(vararg providers: (() -> RuleV2)): KtLintAssertThat {
-        additionalRuleProviders.addAll(providers.map { RuleV2Provider(it) })
+        additionalRuleProviders.addAll(
+            providers.map { RuleV2Provider(it) },
+        )
 
         return this
     }
@@ -574,7 +576,14 @@ public class KtLintAssertThatAssertable(
         line: Int,
         col: Int,
         detail: String,
-    ): KtLintAssertThatAssertable = hasLintViolations(LintViolation(line = line, col = col, detail = detail))
+    ): KtLintAssertThatAssertable =
+        hasLintViolations(
+            LintViolation(
+                line = line,
+                col = col,
+                detail = detail,
+            ),
+        )
 
     /**
      * Asserts that the code does contain given [LintViolation] caused by an additional rule. This is a sugar-coated version of
@@ -596,7 +605,14 @@ public class KtLintAssertThatAssertable(
         detail: String,
         canBeAutoCorrected: Boolean = true,
     ): KtLintAssertThatAssertable =
-        hasLintViolationsForAdditionalRules(LintViolation(line = line, col = col, detail = detail, canBeAutoCorrected = canBeAutoCorrected))
+        hasLintViolationsForAdditionalRules(
+            LintViolation(
+                line = line,
+                col = col,
+                detail = detail,
+                canBeAutoCorrected = canBeAutoCorrected,
+            ),
+        )
 
     /**
      * Asserts that the code does contain given [LintViolation]s which can be automatically corrected.
@@ -673,7 +689,14 @@ public class KtLintAssertThatAssertable(
         line: Int,
         col: Int,
         detail: String,
-    ): KtLintAssertThatAssertable = hasLintViolationsWithoutAutocorrect(LintViolation(line = line, col = col, detail = detail))
+    ): KtLintAssertThatAssertable =
+        hasLintViolationsWithoutAutocorrect(
+            LintViolation(
+                line = line,
+                col = col,
+                detail = detail,
+            ),
+        )
 
     /**
      * Asserts that the code does contain the given [LintViolation]s and that those violations can not be automatically corrected.
@@ -685,12 +708,22 @@ public class KtLintAssertThatAssertable(
             lint()
                 .filterCurrentRuleOnly()
                 .map {
-                    LintViolationFields(line = it.line, col = it.col, detail = it.detail, canBeAutoCorrected = false)
+                    LintViolationFields(
+                        line = it.line,
+                        col = it.col,
+                        detail = it.detail,
+                        canBeAutoCorrected = false,
+                    )
                 }.toTypedArray()
         val expectedLintViolationFields =
             expectedLintViolations
                 .map {
-                    LintViolationFields(line = it.line, col = it.col, detail = it.detail, canBeAutoCorrected = false)
+                    LintViolationFields(
+                        line = it.line,
+                        col = it.col,
+                        detail = it.detail,
+                        canBeAutoCorrected = false,
+                    )
                 }
 
         assertThat(actualLintViolationFields)
@@ -725,7 +758,12 @@ public class KtLintAssertThatAssertable(
 
     private fun Array<out LintViolation>.toLintViolationsFields(): Array<LintViolationFields> =
         map {
-            LintViolationFields(line = it.line, col = it.col, detail = it.detail, canBeAutoCorrected = it.canBeAutoCorrected)
+            LintViolationFields(
+                line = it.line,
+                col = it.col,
+                detail = it.detail,
+                canBeAutoCorrected = it.canBeAutoCorrected,
+            )
         }.distinct()
             .toTypedArray()
 
@@ -735,7 +773,12 @@ public class KtLintAssertThatAssertable(
 
     private fun Set<LintError>.toLintViolationsFields(): Array<LintViolationFields> =
         map {
-            LintViolationFields(line = it.line, col = it.col, detail = it.detail, canBeAutoCorrected = it.canBeAutoCorrected)
+            LintViolationFields(
+                line = it.line,
+                col = it.col,
+                detail = it.detail,
+                canBeAutoCorrected = it.canBeAutoCorrected,
+            )
         }.distinct()
             .toTypedArray()
 

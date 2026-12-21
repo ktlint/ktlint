@@ -157,7 +157,10 @@ internal class LintAndFormatProcessor(
                         Now, trying to read the input as Kotlin Script.
                         """.trimIndent()
                     }
-                    return formatCode(code = Code.fromSnippet(code.content, script = true), baselineLintErrors = baselineLintErrors)
+                    return formatCode(
+                        code = Code.fromSnippet(code.content, script = true),
+                        baselineLintErrors = baselineLintErrors,
+                    )
                 }
             } else {
                 if (!ignoreAutocorrectFailures) {
@@ -316,7 +319,12 @@ internal class LintAndFormatProcessor(
                     if (Files.getFileStore(target.toPath()).supportsFileAttributeView(PosixFileAttributeView::class.java)) {
                         Files.setPosixFilePermissions(tmp.toPath(), Files.getPosixFilePermissions(target.toPath()))
                     }
-                    Files.move(tmp.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
+                    Files.move(
+                        tmp.toPath(),
+                        target.toPath(),
+                        StandardCopyOption.REPLACE_EXISTING,
+                        StandardCopyOption.ATOMIC_MOVE,
+                    )
                 } catch (
                     @Suppress("TooGenericExceptionCaught") e: Exception,
                 ) {
@@ -391,7 +399,10 @@ internal class LintAndFormatProcessor(
                         Now, trying to read the input as Kotlin Script.
                         """.trimIndent()
                     }
-                    return lintCode(code = Code.fromSnippet(code.content, script = true), baselineLintErrors = baselineLintErrors)
+                    return lintCode(
+                        code = Code.fromSnippet(code.content, script = true),
+                        baselineLintErrors = baselineLintErrors,
+                    )
                 }
             } else if (!ignoreAutocorrectFailures) {
                 ktlintCliErrors.add(e.toKtlintCliError(code))
@@ -454,6 +465,12 @@ internal class LintAndFormatProcessor(
     private fun List<KtlintCliError>.containsErrorThatCanBeAutocorrected() = any { it.status == LINT_CAN_BE_AUTOCORRECTED }
 
     private fun lintStdin(code: Code) {
-        report(KtLintRuleEngine.STDIN_FILE, process(code = code, baselineLintErrors = emptyList()))
+        report(
+            KtLintRuleEngine.STDIN_FILE,
+            process(
+                code = code,
+                baselineLintErrors = emptyList(),
+            ),
+        )
     }
 }

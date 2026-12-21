@@ -52,7 +52,12 @@ public class ParameterListWrappingRule :
     StandardRule(
         id = "parameter-list-wrapping",
         usesEditorConfigProperties =
-            setOf(CODE_STYLE_PROPERTY, INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY, MAX_LINE_LENGTH_PROPERTY),
+            setOf(
+                CODE_STYLE_PROPERTY,
+                INDENT_SIZE_PROPERTY,
+                INDENT_STYLE_PROPERTY,
+                MAX_LINE_LENGTH_PROPERTY,
+            ),
     ) {
     private var codeStyle = CODE_STYLE_PROPERTY.defaultValue
     private var indentConfig = IndentConfig.DEFAULT_INDENT_CONFIG
@@ -62,7 +67,10 @@ public class ParameterListWrappingRule :
         codeStyle = editorConfig[CODE_STYLE_PROPERTY]
         maxLineLength = editorConfig.maxLineLength()
         indentConfig =
-            IndentConfig(indentStyle = editorConfig[INDENT_STYLE_PROPERTY], tabWidth = editorConfig[INDENT_SIZE_PROPERTY])
+            IndentConfig(
+                indentStyle = editorConfig[INDENT_STYLE_PROPERTY],
+                tabWidth = editorConfig[INDENT_SIZE_PROPERTY],
+            )
         if (indentConfig.disabled) {
             stopTraversalOfAST()
         }

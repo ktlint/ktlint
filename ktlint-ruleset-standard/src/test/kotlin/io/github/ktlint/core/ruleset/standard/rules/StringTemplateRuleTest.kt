@@ -73,7 +73,6 @@ class StringTemplateRuleTest {
             val foo1 = "$foo.hello"
             val foo2 = "$foo"
             """.trimIndent()
-        @Suppress("ktlint")
         stringTemplateRuleAssertThat(code)
             .hasLintViolations(
                 LintViolation(1, 14, "Redundant curly braces"),
@@ -93,7 +92,6 @@ class StringTemplateRuleTest {
             val foo1 = "$foo_bar.hello"
             val foo2 = "$_foo"
             """.trimIndent()
-        @Suppress("ktlint")
         stringTemplateRuleAssertThat(code)
             .hasLintViolations(
                 LintViolation(1, 14, "Redundant curly braces"),

@@ -13,7 +13,9 @@ class KotlinLoggingStartupMessageWithoutDefaultKotlinLoggingConfigurationTest {
         val stdout = ByteArrayOutputStream()
         System.setOut(PrintStream(stdout, true))
         try {
-            KtLintRuleEngine(ruleProviders = StandardRuleSetProvider().getRuleProviders()).lint(Code.fromSnippet("var foo = 42"))
+            KtLintRuleEngine(
+                ruleProviders = StandardRuleSetProvider().getRuleProviders(),
+            ).lint(Code.fromSnippet("var foo = 42"))
         } finally {
             System.setOut(originalOut)
         }

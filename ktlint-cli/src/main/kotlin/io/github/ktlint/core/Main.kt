@@ -14,6 +14,9 @@ import io.github.ktlint.core.cli.internal.KtlintCommandLine
 // issues. So the class is to be kept at the old location.
 public fun main(args: Array<String>) {
     KtlintCommandLine()
-        .subcommands(GenerateEditorConfigSubCommand(), GitPreCommitHookSubCommand(), GitPrePushHookSubCommand())
-        .main(args)
+        .subcommands(
+            GenerateEditorConfigSubCommand(),
+            GitPreCommitHookSubCommand(),
+            GitPrePushHookSubCommand(),
+        ).main(args)
 }

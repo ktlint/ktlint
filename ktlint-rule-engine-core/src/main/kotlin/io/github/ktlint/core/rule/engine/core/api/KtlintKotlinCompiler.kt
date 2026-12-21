@@ -101,8 +101,10 @@ private fun createKotlinProjectEnvironment(disposable: Disposable): KotlinCorePr
     IdeaStandaloneExecutionSetup.doSetup()
     val kotlinCoreApplicationEnvironment =
         KotlinCoreApplicationEnvironment
-            .create(disposable, KotlinCoreApplicationEnvironmentMode.Production)
-            .also {
+            .create(
+                disposable,
+                KotlinCoreApplicationEnvironmentMode.Production,
+            ).also {
                 it.registerParserDefinition(KotlinParserDefinition())
                 // Needed this as well to parse the .kt files
                 it.registerFileType(KotlinFileType.INSTANCE, "kt")
@@ -154,7 +156,10 @@ private class FormatPomModel :
             val constructor =
                 ReflectionFactory
                     .getReflectionFactory()
-                    .newConstructorForSerialization(aspect, Any::class.java.getDeclaredConstructor(*arrayOfNulls<Class<*>>(0)))
+                    .newConstructorForSerialization(
+                        aspect,
+                        Any::class.java.getDeclaredConstructor(*arrayOfNulls<Class<*>>(0)),
+                    )
             return constructor.newInstance() as T
         }
         return null

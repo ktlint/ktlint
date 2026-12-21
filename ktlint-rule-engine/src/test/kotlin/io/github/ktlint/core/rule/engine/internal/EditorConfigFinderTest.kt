@@ -18,7 +18,9 @@ class EditorConfigFinderTest {
     fun setUp() {
         // Create a new EditorConfigFinder in each test to avoid that tests influence each other
         editorConfigFinder =
-            EditorConfigFinder(EditorConfigLoaderEc4j(emptySet()))
+            EditorConfigFinder(
+                EditorConfigLoaderEc4j(emptySet()),
+            )
     }
 
     @Nested
@@ -34,7 +36,9 @@ class EditorConfigFinderTest {
 
             val actual = editorConfigFinder.findEditorConfigs(kotlinFilePath)
 
-            assertThat(actual).contains(tempDir.plus("$someSubDir/.editorconfig"))
+            assertThat(actual).contains(
+                tempDir.plus("$someSubDir/.editorconfig"),
+            )
         }
 
         @Test
@@ -48,7 +52,9 @@ class EditorConfigFinderTest {
 
             val actual = editorConfigFinder.findEditorConfigs(kotlinFilePath)
 
-            assertThat(actual).contains(tempDir.plus("$someProjectDirectory/.editorconfig"))
+            assertThat(actual).contains(
+                tempDir.plus("$someProjectDirectory/.editorconfig"),
+            )
         }
 
         @Test
@@ -86,7 +92,9 @@ class EditorConfigFinderTest {
                 .contains(
                     tempDir.plus("$someProjectDirectory/src/main/.editorconfig"),
                     tempDir.plus("$someProjectDirectory/src/.editorconfig"),
-                ).doesNotContain(tempDir.plus("$someProjectDirectory/.editorconfig"))
+                ).doesNotContain(
+                    tempDir.plus("$someProjectDirectory/.editorconfig"),
+                )
         }
     }
 
@@ -125,7 +133,9 @@ class EditorConfigFinderTest {
                 .contains(
                     tempDir.plus("$someProjectDirectory/.editorconfig"),
                     tempDir.plus("$someProjectDirectory/src/main/kotlin/.editorconfig"),
-                ).doesNotContain(tempDir.plus("$someProjectDirectory/src/test/kotlin/.editorconfig"))
+                ).doesNotContain(
+                    tempDir.plus("$someProjectDirectory/src/test/kotlin/.editorconfig"),
+                )
         }
 
         @Test

@@ -31,7 +31,10 @@ public class NoSingleLineBlockCommentRule :
     StandardRule(
         id = "no-single-line-block-comment",
         usesEditorConfigProperties =
-            setOf(INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY),
+            setOf(
+                INDENT_SIZE_PROPERTY,
+                INDENT_STYLE_PROPERTY,
+            ),
     ),
     RuleV2.OfficialCodeStyle {
     override fun beforeVisitChildNodes(node: ASTNode) {

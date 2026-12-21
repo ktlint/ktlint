@@ -50,7 +50,11 @@ public class ParameterWrappingRule :
     StandardRule(
         id = "parameter-wrapping",
         usesEditorConfigProperties =
-            setOf(INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY, MAX_LINE_LENGTH_PROPERTY),
+            setOf(
+                INDENT_SIZE_PROPERTY,
+                INDENT_STYLE_PROPERTY,
+                MAX_LINE_LENGTH_PROPERTY,
+            ),
     ) {
     private var line = 1
     private var indentConfig = DEFAULT_INDENT_CONFIG
@@ -59,7 +63,10 @@ public class ParameterWrappingRule :
     override fun beforeFirstNode(editorConfig: EditorConfig) {
         line = 1
         indentConfig =
-            IndentConfig(indentStyle = editorConfig[INDENT_STYLE_PROPERTY], tabWidth = editorConfig[INDENT_SIZE_PROPERTY])
+            IndentConfig(
+                indentStyle = editorConfig[INDENT_STYLE_PROPERTY],
+                tabWidth = editorConfig[INDENT_SIZE_PROPERTY],
+            )
         maxLineLength = editorConfig.maxLineLength()
     }
 

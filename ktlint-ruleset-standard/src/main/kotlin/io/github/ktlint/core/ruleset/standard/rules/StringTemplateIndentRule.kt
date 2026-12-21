@@ -55,7 +55,10 @@ public class StringTemplateIndentRule :
     StandardRule(
         id = "string-template-indent",
         usesEditorConfigProperties =
-            setOf(INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY),
+            setOf(
+                INDENT_SIZE_PROPERTY,
+                INDENT_STYLE_PROPERTY,
+            ),
     ),
     RuleV2.OfficialCodeStyle {
     private lateinit var indentConfig: IndentConfig
@@ -65,7 +68,10 @@ public class StringTemplateIndentRule :
 
     override fun beforeFirstNode(editorConfig: EditorConfig) {
         indentConfig =
-            IndentConfig(indentStyle = editorConfig[INDENT_STYLE_PROPERTY], tabWidth = editorConfig[INDENT_SIZE_PROPERTY])
+            IndentConfig(
+                indentStyle = editorConfig[INDENT_STYLE_PROPERTY],
+                tabWidth = editorConfig[INDENT_SIZE_PROPERTY],
+            )
         if (indentConfig.disabled) {
             return
         }
@@ -280,7 +286,10 @@ public class StringTemplateIndentRule :
                             ""
                         }
                     if (actualMarginIndent.contains(wrongIndentChar)) {
-                        it.checkAndFixWrongIndentationChar(newIndent = newMarginIndent, newContent = it.text.drop(prefixLength))
+                        it.checkAndFixWrongIndentationChar(
+                            newIndent = newMarginIndent,
+                            newContent = it.text.drop(prefixLength),
+                        )
                     } else if (actualMarginIndent != newMarginIndent || (wrapOpeningLine && it.prevSibling?.elementType == OPEN_QUOTE)) {
                         it.checkAndFixIndent(
                             wrapOpeningLine = wrapOpeningLine,
@@ -367,7 +376,9 @@ public class StringTemplateIndentRule :
                     this.startOffset,
                     "Unexpected indent before closing quotes of raw string literal. Expected: ${newIndent.length}. Found: ${oldIndent.length}",
                 ) {
-                    (this as LeafPsiElement).rawInsertBeforeMe(LeafPsiElement(REGULAR_STRING_PART, newIndent))
+                    (this as LeafPsiElement).rawInsertBeforeMe(
+                        LeafPsiElement(REGULAR_STRING_PART, newIndent),
+                    )
                 }
             }
 
@@ -477,7 +488,10 @@ public class StringTemplateIndentRule :
                     }
                 }
         val safeIndex = kotlin.math.min(firstNonWhitespaceIndex, index)
-        return Pair(first = take(safeIndex), second = substring(safeIndex))
+        return Pair(
+            first = take(safeIndex),
+            second = substring(safeIndex),
+        )
     }
 
     private fun ASTNode.isIndentBeforeClosingQuote() = text.isBlank() && nextCodeSibling?.elementType == CLOSING_QUOTE

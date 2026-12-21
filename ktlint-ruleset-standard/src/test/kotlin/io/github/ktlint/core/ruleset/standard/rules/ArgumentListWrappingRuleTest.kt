@@ -1058,7 +1058,9 @@ class ArgumentListWrappingRuleTest {
             .addAdditionalRuleProvider { MaxLineLengthRule() }
             .addAdditionalRuleProvider { ValueParameterCommentRule() }
             .addAdditionalRuleProvider { ValueArgumentCommentRule() }
-            .hasLintViolationsForAdditionalRule(LintViolation(2, 45, "Exceeded max line length (44)", false))
+            .hasLintViolationsForAdditionalRule(
+                LintViolation(2, 45, "Exceeded max line length (44)", false),
+            )
     }
 
     @Nested

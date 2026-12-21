@@ -78,15 +78,19 @@ internal class EditorConfigDefaultsLoader(
                     it
                         .toString()
                         .split("\n")
-                        .joinToString(prefix = "Loaded .editorconfig-properties from config string':\n\t", separator = "\n\t")
+                        .joinToString(
+                            prefix = "Loaded .editorconfig-properties from config string':\n\t",
+                            separator = "\n\t",
+                        )
                 }
             }.let { EditorConfigDefaults(it) }
 
     private fun Path.editorConfigFilePath() =
         if (isDirectory()) {
             pathString
-                .plus(fileSystem.separator.plus(".editorconfig"))
-                .let { path -> fileSystem.getPath(path) }
+                .plus(
+                    fileSystem.separator.plus(".editorconfig"),
+                ).let { path -> fileSystem.getPath(path) }
         } else {
             this
         }

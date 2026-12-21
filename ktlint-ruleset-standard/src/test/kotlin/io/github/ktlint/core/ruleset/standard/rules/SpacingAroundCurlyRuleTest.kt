@@ -18,7 +18,6 @@ class SpacingAroundCurlyRuleTest {
             """
             fun foo() { println("bar") }
             """.trimIndent()
-        @Suppress("ktlint")
         spacingAroundCurlyRuleAssertThat(code)
             .hasLintViolations(
                 LintViolation(1, 10, "Missing spacing around '{'"),
@@ -80,7 +79,6 @@ class SpacingAroundCurlyRuleTest {
             val foo2 = foo({ })
             val foo3 = foo({})
             """.trimIndent()
-        @Suppress("ktlint")
         spacingAroundCurlyRuleAssertThat(code)
             .hasLintViolations(
                 LintViolation(1, 17, "Missing spacing after '{'"),
@@ -483,7 +481,6 @@ class SpacingAroundCurlyRuleTest {
             class Foo2() { // a comment (originally) preceded by a space
             }
             """.trimIndent()
-        @Suppress("ktlint")
         spacingAroundCurlyRuleAssertThat(code)
             .hasLintViolations(
                 LintViolation(2, 1, "Unexpected newline before '{'"),
@@ -509,7 +506,6 @@ class SpacingAroundCurlyRuleTest {
             class Foo2() { /* a comment (originally) preceded by a space */
             }
             """.trimIndent()
-        @Suppress("ktlint")
         spacingAroundCurlyRuleAssertThat(code)
             .hasLintViolations(
                 LintViolation(2, 1, "Unexpected newline before '{'"),

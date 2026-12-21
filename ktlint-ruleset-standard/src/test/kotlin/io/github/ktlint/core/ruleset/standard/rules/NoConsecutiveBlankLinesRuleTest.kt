@@ -133,7 +133,6 @@ class NoConsecutiveBlankLinesRuleTest {
                 class B
                 private constructor(b: Int)
                 """.trimIndent()
-            @Suppress("ktlint")
             noConsecutiveBlankLinesRuleAssertThat(code)
                 .hasLintViolations(
                     LintViolation(2, 1, "Needless blank line(s)"),

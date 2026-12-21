@@ -70,7 +70,10 @@ public class KtlintTestFileSystem(
         content: String,
     ) {
         Files.createDirectories(operatingSystemPath(rootDirectory, relativeDirectoryToRoot))
-        Files.write(operatingSystemPath(rootDirectory, relativeDirectoryToRoot, fileName), content.toByteArray())
+        Files.write(
+            operatingSystemPath(rootDirectory, relativeDirectoryToRoot, fileName),
+            content.toByteArray(),
+        )
     }
 
     /**

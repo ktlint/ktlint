@@ -26,9 +26,15 @@ public class SafeEnumValueParser<T : Enum<T>>(
             PropertyType.PropertyValue.invalid(null, "Cannot make enum ${enumType.name} out of null")
         } else {
             try {
-                PropertyType.PropertyValue.valid(value, java.lang.Enum.valueOf(enumType, value.trim().lowercase()) as T)
+                PropertyType.PropertyValue.valid(
+                    value,
+                    java.lang.Enum.valueOf(enumType, value.trim().lowercase()) as T,
+                )
             } catch (_: IllegalArgumentException) {
-                PropertyType.PropertyValue.invalid(value, "Unexpected parsed \"" + value + "\" for enum " + enumType.name)
+                PropertyType.PropertyValue.invalid(
+                    value,
+                    "Unexpected parsed \"" + value + "\" for enum " + enumType.name,
+                )
             }
         }
 }

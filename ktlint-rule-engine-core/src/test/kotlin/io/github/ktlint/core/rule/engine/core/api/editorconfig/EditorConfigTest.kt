@@ -165,7 +165,9 @@ class EditorConfigTest {
     fun `Given an editorconfig containing a property and a filterBy for a property with the same name is given but with different identity then the existing property is not overwritten`() {
         val editorConfig =
             EditorConfig(sampleEditorConfigProperty().toPropertyWithValue(SOME_PROPERTY_VALUE_ANDROID_STUDIO))
-                .filterBy(setOf(sampleEditorConfigProperty(defaultValue = SOME_PROPERTY_VALUE_INTELLIJ_IDEA)))
+                .filterBy(
+                    setOf(sampleEditorConfigProperty(defaultValue = SOME_PROPERTY_VALUE_INTELLIJ_IDEA)),
+                )
 
         val actual = editorConfig[sampleEditorConfigProperty()]
 
@@ -209,7 +211,9 @@ class EditorConfigTest {
     @Test
     fun `Given an editorconfig containing a property for which the value is unset then return its default value`() {
         val editorConfig =
-            EditorConfig(sampleEditorConfigProperty().toPropertyWithValue("unset"))
+            EditorConfig(
+                sampleEditorConfigProperty().toPropertyWithValue("unset"),
+            )
 
         val actual = editorConfig[sampleEditorConfigProperty()]
 
@@ -220,7 +224,9 @@ class EditorConfigTest {
     fun `Given an editorconfig containing a property with an invalid source value then return its default value`() {
         val someEditorConfigProperty = editorConfigProperty("some-editor-config-property")
         val editorConfig =
-            EditorConfig(someEditorConfigProperty.toPropertyWithValue("some-invalid-value"))
+            EditorConfig(
+                someEditorConfigProperty.toPropertyWithValue("some-invalid-value"),
+            )
 
         val actual = editorConfig[someEditorConfigProperty]
 

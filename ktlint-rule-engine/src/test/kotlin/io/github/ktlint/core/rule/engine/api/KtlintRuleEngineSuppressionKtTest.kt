@@ -14,7 +14,9 @@ import org.junit.jupiter.params.provider.ValueSource
 
 class KtlintRuleEngineSuppressionKtTest {
     private val ktLintRuleEngine =
-        KtLintRuleEngine(ruleProviders = setOf(RuleV2Provider { SomeRule() }))
+        KtLintRuleEngine(
+            ruleProviders = setOf(RuleV2Provider { SomeRule() }),
+        )
 
     @Test
     fun `Given a FileSuppression then add the suppression at file level`() {
@@ -30,7 +32,10 @@ class KtlintRuleEngineSuppressionKtTest {
             """.trimIndent()
         val actual =
             ktLintRuleEngine
-                .insertSuppression(Code.fromSnippet(code, false), KtlintSuppressionForFile(SOME_RULE_ID))
+                .insertSuppression(
+                    Code.fromSnippet(code, false),
+                    KtlintSuppressionForFile(SOME_RULE_ID),
+                )
         assertThat(actual).isEqualTo(formattedCode)
     }
 
@@ -48,7 +53,10 @@ class KtlintRuleEngineSuppressionKtTest {
             """.trimIndent()
         val actual =
             ktLintRuleEngine
-                .insertSuppression(Code.fromSnippet(code, false), KtlintSuppressionAtOffset(1, 1, SOME_RULE_ID))
+                .insertSuppression(
+                    Code.fromSnippet(code, false),
+                    KtlintSuppressionAtOffset(1, 1, SOME_RULE_ID),
+                )
         assertThat(actual).isEqualTo(formattedCode)
     }
 
@@ -65,7 +73,10 @@ class KtlintRuleEngineSuppressionKtTest {
             """.trimIndent()
         val actual =
             ktLintRuleEngine
-                .insertSuppression(Code.fromSnippet(code, false), KtlintSuppressionAtOffset(1, 1, SOME_RULE_ID))
+                .insertSuppression(
+                    Code.fromSnippet(code, false),
+                    KtlintSuppressionAtOffset(1, 1, SOME_RULE_ID),
+                )
         assertThat(actual).isEqualTo(formattedCode)
     }
 
@@ -91,7 +102,10 @@ class KtlintRuleEngineSuppressionKtTest {
             """.trimIndent()
         val actual =
             ktLintRuleEngine
-                .insertSuppression(Code.fromSnippet(code, false), KtlintSuppressionAtOffset(1, index, SOME_RULE_ID))
+                .insertSuppression(
+                    Code.fromSnippet(code, false),
+                    KtlintSuppressionAtOffset(1, index, SOME_RULE_ID),
+                )
 
         assertThat(actual).isEqualTo(formattedCode)
     }
@@ -113,7 +127,10 @@ class KtlintRuleEngineSuppressionKtTest {
             """.trimIndent()
         val actual =
             ktLintRuleEngine
-                .insertSuppression(Code.fromSnippet(code, false), KtlintSuppressionAtOffset(2, 10, SOME_RULE_ID))
+                .insertSuppression(
+                    Code.fromSnippet(code, false),
+                    KtlintSuppressionAtOffset(2, 10, SOME_RULE_ID),
+                )
 
         assertThat(actual).isEqualTo(formattedCode)
     }
@@ -139,7 +156,10 @@ class KtlintRuleEngineSuppressionKtTest {
             """.trimIndent()
         val actual =
             ktLintRuleEngine
-                .insertSuppression(Code.fromSnippet(code, false), KtlintSuppressionAtOffset(3, 14, SOME_RULE_ID))
+                .insertSuppression(
+                    Code.fromSnippet(code, false),
+                    KtlintSuppressionAtOffset(3, 14, SOME_RULE_ID),
+                )
 
         assertThat(actual).isEqualTo(formattedCode)
     }
@@ -161,7 +181,10 @@ class KtlintRuleEngineSuppressionKtTest {
             """.trimIndent()
         val actual =
             ktLintRuleEngine
-                .insertSuppression(Code.fromSnippet(code, false), KtlintSuppressionAtOffset(2, 13, SOME_RULE_ID))
+                .insertSuppression(
+                    Code.fromSnippet(code, false),
+                    KtlintSuppressionAtOffset(2, 13, SOME_RULE_ID),
+                )
 
         assertThat(actual).isEqualTo(formattedCode)
     }
@@ -191,7 +214,10 @@ class KtlintRuleEngineSuppressionKtTest {
                 """.trimIndent()
             val actual =
                 ktLintRuleEngine
-                    .insertSuppression(Code.fromSnippet(code, false), KtlintSuppressionAtOffset(3, 17, EXPRESSION_OPERAND_WRAPPING_RULE_ID))
+                    .insertSuppression(
+                        Code.fromSnippet(code, false),
+                        KtlintSuppressionAtOffset(3, 17, EXPRESSION_OPERAND_WRAPPING_RULE_ID),
+                    )
 
             assertThat(actual).isEqualTo(formattedCode)
         }
@@ -213,7 +239,10 @@ class KtlintRuleEngineSuppressionKtTest {
                 """.trimIndent()
             val actual =
                 ktLintRuleEngine
-                    .insertSuppression(Code.fromSnippet(code, false), KtlintSuppressionAtOffset(2, 17, EXPRESSION_OPERAND_WRAPPING_RULE_ID))
+                    .insertSuppression(
+                        Code.fromSnippet(code, false),
+                        KtlintSuppressionAtOffset(2, 17, EXPRESSION_OPERAND_WRAPPING_RULE_ID),
+                    )
 
             assertThat(actual).isEqualTo(formattedCode)
         }
@@ -239,7 +268,10 @@ class KtlintRuleEngineSuppressionKtTest {
                 """.trimIndent()
             val actual =
                 ktLintRuleEngine
-                    .insertSuppression(Code.fromSnippet(code, false), KtlintSuppressionAtOffset(2, 17, EXPRESSION_OPERAND_WRAPPING_RULE_ID))
+                    .insertSuppression(
+                        Code.fromSnippet(code, false),
+                        KtlintSuppressionAtOffset(2, 17, EXPRESSION_OPERAND_WRAPPING_RULE_ID),
+                    )
 
             assertThat(actual).isEqualTo(formattedCode)
         }
@@ -260,7 +292,10 @@ class KtlintRuleEngineSuppressionKtTest {
             """.trimIndent()
         val actual =
             ktLintRuleEngine
-                .insertSuppression(Code.fromSnippet(code, false), KtlintSuppressionAtOffset(1, 34, NO_LINE_BREAK_BEFORE_ASSIGNMENT_RULE_ID))
+                .insertSuppression(
+                    Code.fromSnippet(code, false),
+                    KtlintSuppressionAtOffset(1, 34, NO_LINE_BREAK_BEFORE_ASSIGNMENT_RULE_ID),
+                )
 
         assertThat(actual).isEqualTo(formattedCode)
     }
@@ -287,7 +322,10 @@ class KtlintRuleEngineSuppressionKtTest {
                 """.trimIndent()
             val actual =
                 ktLintRuleEngine
-                    .insertSuppression(Code.fromSnippet(code, false), KtlintSuppressionAtOffset(3, 1, NO_CONSECUTIVE_BLANK_LINES_RULE_ID))
+                    .insertSuppression(
+                        Code.fromSnippet(code, false),
+                        KtlintSuppressionAtOffset(3, 1, NO_CONSECUTIVE_BLANK_LINES_RULE_ID),
+                    )
 
             assertThat(actual).isEqualTo(formattedCode)
         }
@@ -315,7 +353,10 @@ class KtlintRuleEngineSuppressionKtTest {
                 """.trimIndent()
             val actual =
                 ktLintRuleEngine
-                    .insertSuppression(Code.fromSnippet(code, false), KtlintSuppressionAtOffset(3, 1, NO_CONSECUTIVE_BLANK_LINES_RULE_ID))
+                    .insertSuppression(
+                        Code.fromSnippet(code, false),
+                        KtlintSuppressionAtOffset(3, 1, NO_CONSECUTIVE_BLANK_LINES_RULE_ID),
+                    )
 
             assertThat(actual).isEqualTo(formattedCode)
         }

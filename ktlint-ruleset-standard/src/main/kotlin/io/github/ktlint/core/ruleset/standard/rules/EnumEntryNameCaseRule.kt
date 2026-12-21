@@ -90,7 +90,10 @@ public class EnumEntryNameCaseRule :
             )
 
         public val ENUM_ENTRY_NAME_CASING_PROPERTY: EditorConfigProperty<EnumEntryNameCasing> =
-            EditorConfigProperty(type = ENUM_ENTRY_NAME_CASING_PROPERTY_TYPE, defaultValue = EnumEntryNameCasing.UPPER_OR_CAMEL_CASES)
+            EditorConfigProperty(
+                type = ENUM_ENTRY_NAME_CASING_PROPERTY_TYPE,
+                defaultValue = EnumEntryNameCasing.UPPER_OR_CAMEL_CASES,
+            )
     }
 }
 

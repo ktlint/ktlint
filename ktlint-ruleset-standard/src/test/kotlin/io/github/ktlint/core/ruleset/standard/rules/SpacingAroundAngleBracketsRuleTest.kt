@@ -165,7 +165,6 @@ class SpacingAroundAngleBracketsRuleTest {
                 fun add(item: T)
             }
             """.trimIndent()
-        @Suppress("ktlint")
         spacingAroundAngleBracketsRuleAssertThat(code)
             .hasLintViolations(
                 LintViolation(1, 20, "Unexpected spacing after '<'"),

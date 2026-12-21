@@ -29,7 +29,10 @@ internal class RuleExecutionRuleFilter(
             emptySet()
         } else {
             val ruleExecutionFilter =
-                RuleExecutionFilter(editorConfig.ruleExecutionProperties(ruleProviders), editorConfig[CODE_STYLE_PROPERTY])
+                RuleExecutionFilter(
+                    editorConfig.ruleExecutionProperties(ruleProviders),
+                    editorConfig[CODE_STYLE_PROPERTY],
+                )
             ruleProviders
                 .filter { ruleExecutionFilter.isEnabled(it) }
                 .toSet()

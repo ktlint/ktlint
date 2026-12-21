@@ -63,21 +63,30 @@ class DocumentationExamplesTest {
         loadAllExamples()
             .groupBy { it.sourceFile }
             .map { (sourceFile, documentationExamples) ->
-                dynamicContainer("Documentation examples in file '$sourceFile' per rule", testsPerRule(documentationExamples))
+                dynamicContainer(
+                    "Documentation examples in file '$sourceFile' per rule",
+                    testsPerRule(documentationExamples),
+                )
             }
 
     private fun testsPerRule(documentationExamples: List<DocumentationExample>): List<DynamicNode> =
         documentationExamples
             .groupBy { it.ruleId }
             .map { (ruleId, documentationExamplesForRuleId) ->
-                dynamicContainer(ruleId.value, testsPerDocumentationExampleTabContainer(documentationExamplesForRuleId))
+                dynamicContainer(
+                    ruleId.value,
+                    testsPerDocumentationExampleTabContainer(documentationExamplesForRuleId),
+                )
             }
 
     private fun testsPerDocumentationExampleTabContainer(documentationExamples: List<DocumentationExample>): List<DynamicContainer> =
         documentationExamples
             .groupBy { it.lineNumber }
             .map { (lineNumber, documentationExamplesForTabContainer) ->
-                dynamicContainer("Section starting at line $lineNumber", testsPerLintRuleExpectation(documentationExamplesForTabContainer))
+                dynamicContainer(
+                    "Section starting at line $lineNumber",
+                    testsPerLintRuleExpectation(documentationExamplesForTabContainer),
+                )
             }
 
     private fun testsPerLintRuleExpectation(documentationExamples: List<DocumentationExample>): List<DynamicContainer> =
@@ -365,7 +374,10 @@ class DocumentationExamplesTest {
 
         private fun loadAllExamples(): List<DocumentationExample> {
             val markdownFiles =
-                listOf(File(DOCUMENTATION_DIR, "standard.md"), File(DOCUMENTATION_DIR, "experimental.md"))
+                listOf(
+                    File(DOCUMENTATION_DIR, "standard.md"),
+                    File(DOCUMENTATION_DIR, "experimental.md"),
+                )
             return markdownFiles
                 .flatMap { file ->
                     require(file.exists()) { "Documentation file not found: ${file.absolutePath}" }

@@ -17,7 +17,9 @@ public class NoWildcardImportsRule :
     StandardRule(
         id = "no-wildcard-imports",
         usesEditorConfigProperties =
-            setOf(IJ_KOTLIN_PACKAGES_TO_USE_IMPORT_ON_DEMAND),
+            setOf(
+                IJ_KOTLIN_PACKAGES_TO_USE_IMPORT_ON_DEMAND,
+            ),
     ) {
     private lateinit var allowedWildcardImports: List<PatternEntry>
 
@@ -51,7 +53,11 @@ public class NoWildcardImportsRule :
                         hasAlias = false,
                     )
                 } else {
-                    PatternEntry(packageName = import, withSubpackages = false, hasAlias = false)
+                    PatternEntry(
+                        packageName = import,
+                        withSubpackages = false,
+                        hasAlias = false,
+                    )
                 }
             }
         }
@@ -59,9 +65,15 @@ public class NoWildcardImportsRule :
         private val PACKAGES_TO_USE_ON_DEMAND_IMPORT_PROPERTY_PARSER: (String, String?) -> PropertyType.PropertyValue<List<PatternEntry>> =
             { _, value ->
                 try {
-                    PropertyType.PropertyValue.valid(value, value?.let(Companion::parseAllowedWildcardImports) ?: emptyList())
+                    PropertyType.PropertyValue.valid(
+                        value,
+                        value?.let(Companion::parseAllowedWildcardImports) ?: emptyList(),
+                    )
                 } catch (e: IllegalArgumentException) {
-                    PropertyType.PropertyValue.invalid(value, "Unexpected imports layout: $value (${e.message})")
+                    PropertyType.PropertyValue.invalid(
+                        value,
+                        "Unexpected imports layout: $value (${e.message})",
+                    )
                 }
             }
 

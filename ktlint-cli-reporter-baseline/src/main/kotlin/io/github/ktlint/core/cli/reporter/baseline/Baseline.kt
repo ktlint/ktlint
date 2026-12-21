@@ -124,7 +124,11 @@ private class BaselineLoader(
         baselinePath
             ?.let { baselineFile ->
                 try {
-                    return Baseline(path = path, lintErrorsPerFile = baselineFile.inputStream().parseBaseline(), status = VALID)
+                    return Baseline(
+                        path = path,
+                        lintErrorsPerFile = baselineFile.inputStream().parseBaseline(),
+                        status = VALID,
+                    )
                 } catch (e: IOException) {
                     throw BaselineLoaderException("Unable to parse baseline file: $path", e)
                 } catch (e: ParserConfigurationException) {

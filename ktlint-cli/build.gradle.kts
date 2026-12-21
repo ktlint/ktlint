@@ -81,7 +81,10 @@ tasks.withType<Test>().configureEach {
     val ktlintCliExecutableFilePath = ktlintCliFiles.flatMap { it.ktlintCliExecutable }.map { it.absolutePath }.get()
     val ktlintVersion = providers.provider { version }.get()
     doFirst {
-        systemProperty("ktlint-cli", ktlintCliExecutableFilePath)
+        systemProperty(
+            "ktlint-cli",
+            ktlintCliExecutableFilePath,
+        )
         systemProperty("ktlint-version", ktlintVersion)
     }
 }

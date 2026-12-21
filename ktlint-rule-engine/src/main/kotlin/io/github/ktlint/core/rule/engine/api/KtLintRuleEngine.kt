@@ -61,7 +61,12 @@ public class KtLintRuleEngine(
     internal val editorConfigLoaderEc4j = EditorConfigLoaderEc4j(ruleProviders.propertyTypes())
 
     internal val editorConfigLoader =
-        EditorConfigLoader(fileSystem, editorConfigLoaderEc4j, editorConfigDefaults, editorConfigOverride)
+        EditorConfigLoader(
+            fileSystem,
+            editorConfigLoaderEc4j,
+            editorConfigDefaults,
+            editorConfigOverride,
+        )
 
     private val codeFormatter = CodeFormatter(this)
 
@@ -76,7 +81,11 @@ public class KtLintRuleEngine(
         code: Code,
         callback: (LintError) -> Unit = { },
     ) {
-        codeFormatter.format(code = code, autocorrectHandler = LintAutocorrectHandler(callback), maxFormatRunsPerFile = 1)
+        codeFormatter.format(
+            code = code,
+            autocorrectHandler = LintAutocorrectHandler(callback),
+            maxFormatRunsPerFile = 1,
+        )
     }
 
     /**
@@ -138,7 +147,11 @@ public class KtLintRuleEngine(
                 .distinctBy { it.ruleId }
                 .toSet()
         return EditorConfigGenerator(fileSystem, editorConfigLoaderEc4j)
-            .generateEditorconfig(rules, codeStyle, filePath)
+            .generateEditorconfig(
+                rules,
+                codeStyle,
+                filePath,
+            )
     }
 
     /**
@@ -164,7 +177,9 @@ public class KtLintRuleEngine(
      * '.editorconfig' files which need to be observed.
      */
     public fun reloadEditorConfigFile(path: Path) {
-        THREAD_SAFE_EDITOR_CONFIG_CACHE.reloadIfExists(Resource.Resources.ofPath(path, StandardCharsets.UTF_8))
+        THREAD_SAFE_EDITOR_CONFIG_CACHE.reloadIfExists(
+            Resource.Resources.ofPath(path, StandardCharsets.UTF_8),
+        )
     }
 
     public fun transformToAst(code: Code): FileASTNode = createRuleExecutionContext(this, code).rootNode

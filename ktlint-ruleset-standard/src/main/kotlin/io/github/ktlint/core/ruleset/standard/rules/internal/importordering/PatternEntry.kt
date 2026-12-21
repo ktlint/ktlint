@@ -67,12 +67,24 @@ public class PatternEntry(
 
     internal companion object {
         val BLANK_LINE_ENTRY: PatternEntry =
-            PatternEntry(BLANK_LINE_CHAR, withSubpackages = true, hasAlias = false)
+            PatternEntry(
+                BLANK_LINE_CHAR,
+                withSubpackages = true,
+                hasAlias = false,
+            )
 
         val ALL_OTHER_IMPORTS_ENTRY: PatternEntry =
-            PatternEntry(WILDCARD_CHAR, withSubpackages = true, hasAlias = false)
+            PatternEntry(
+                WILDCARD_CHAR,
+                withSubpackages = true,
+                hasAlias = false,
+            )
 
         val ALL_OTHER_ALIAS_IMPORTS_ENTRY: PatternEntry =
-            PatternEntry(ALIAS_CHAR, withSubpackages = true, hasAlias = true)
+            PatternEntry(
+                ALIAS_CHAR,
+                withSubpackages = true,
+                hasAlias = true,
+            )
     }
 }

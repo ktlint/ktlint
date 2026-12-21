@@ -139,7 +139,9 @@ class RuleToRuleV2KtTest {
                     }
                 }
             val actual =
-                KtLintRuleEngine(ruleProviders = setOf(RuleProvider { legacyRule }.toRuleV2Provider())).format(
+                KtLintRuleEngine(
+                    ruleProviders = setOf(RuleProvider { legacyRule }.toRuleV2Provider()),
+                ).format(
                     Code.fromSnippet(code),
                     onAutocorrectDecision = { lintError ->
                         // Emulate behavior of the API consumer (for example Ktlint IntelliJ Plugin in manual mode where the user indicates
@@ -183,7 +185,9 @@ class RuleToRuleV2KtTest {
                     }
                 }
             val actual =
-                KtLintRuleEngine(ruleProviders = setOf(RuleProvider { legacyRule }.toRuleV2Provider())).format(
+                KtLintRuleEngine(
+                    ruleProviders = setOf(RuleProvider { legacyRule }.toRuleV2Provider()),
+                ).format(
                     Code.fromSnippet(code),
                     onAutocorrectDecision = { lintError ->
                         // Emulate behavior of the API consumer (for example Ktlint IntelliJ Plugin in manual mode where the user indicates
@@ -221,8 +225,9 @@ class RuleToRuleV2KtTest {
                     }
                 }
             val lintErrors = mutableListOf<LintError>()
-            KtLintRuleEngine(ruleProviders = setOf(RuleProvider { legacyRule }.toRuleV2Provider()))
-                .lint(Code.fromSnippet(code)) { lintErrors.add(it) }
+            KtLintRuleEngine(
+                ruleProviders = setOf(RuleProvider { legacyRule }.toRuleV2Provider()),
+            ).lint(Code.fromSnippet(code)) { lintErrors.add(it) }
 
             assertThat(lintErrors.map { it.detail to it.canBeAutoCorrected }).containsExactly(
                 "Node: // foo" to false,
@@ -340,7 +345,11 @@ class RuleToRuleV2KtTest {
     ) : Rule(
             ruleId = RuleId(ruleId),
             about =
-                About(maintainer = maintainer, repositoryUrl = repositoryUrl, issueTrackerUrl = issueTrackerUrl),
+                About(
+                    maintainer = maintainer,
+                    repositoryUrl = repositoryUrl,
+                    issueTrackerUrl = issueTrackerUrl,
+                ),
             usesEditorConfigProperties = usesEditorConfigProperties,
         ),
         RuleAutocorrectApproveHandler

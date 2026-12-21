@@ -44,7 +44,9 @@ internal class ReporterAggregator(
                 .toMutableList()
                 .apply {
                     if (baseline.status == Baseline.Status.INVALID || baseline.status == Baseline.Status.NOT_FOUND) {
-                        this.add(ReporterConfiguration("baseline", null, emptyMap(), baseline.path))
+                        this.add(
+                            ReporterConfiguration("baseline", null, emptyMap(), baseline.path),
+                        )
                     }
                 }
 
@@ -68,7 +70,11 @@ internal class ReporterAggregator(
                 config.copy(
                     additionalConfig =
                         config.additionalConfig.plus(
-                            mapOf("color" to color.toString(), "color_name" to colorName, "format" to format.toString()),
+                            mapOf(
+                                "color" to color.toString(),
+                                "color_name" to colorName,
+                                "format" to format.toString(),
+                            ),
                         ),
                 )
             }
@@ -98,7 +104,10 @@ internal class ReporterAggregator(
             ?.fold(LinkedHashMap<String, String>()) { map, s ->
                 if (s.isNotEmpty()) {
                     s.split("=", limit = 2).let { e ->
-                        map.put(e[0], URLDecoder.decode(e.getOrElse(1) { "true" }, "UTF-8"))
+                        map.put(
+                            e[0],
+                            URLDecoder.decode(e.getOrElse(1) { "true" }, "UTF-8"),
+                        )
                     }
                 }
                 map

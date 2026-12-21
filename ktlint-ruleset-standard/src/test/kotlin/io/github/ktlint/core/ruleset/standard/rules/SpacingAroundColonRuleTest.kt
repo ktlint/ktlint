@@ -498,7 +498,6 @@ class SpacingAroundColonRuleTest {
                     // comment
                     Bar
                 """.trimIndent()
-            @Suppress("ktlint")
             spacingAroundColonRuleAssertThat(code)
                 .addAdditionalRuleProvider { IndentationRule() }
                 .hasLintViolations(
@@ -523,7 +522,6 @@ class SpacingAroundColonRuleTest {
                     Bar {
                 }
                 """.trimIndent()
-            @Suppress("ktlint")
             spacingAroundColonRuleAssertThat(code)
                 .addAdditionalRuleProvider { IndentationRule() }
                 .hasLintViolations(

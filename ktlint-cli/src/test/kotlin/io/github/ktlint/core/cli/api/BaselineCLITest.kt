@@ -17,7 +17,13 @@ class BaselineCLITest {
     ) {
         val projectName = "baseline"
         CommandLineTestRunner(tempDir)
-            .run(projectName, listOf("TestBaselineFile.kt.test", "some/path/to/TestBaselineFile.kt.test")) {
+            .run(
+                projectName,
+                listOf(
+                    "TestBaselineFile.kt.test",
+                    "some/path/to/TestBaselineFile.kt.test",
+                ),
+            ) {
                 SoftAssertions()
                     .apply {
                         assertErrorExitCode()
@@ -41,7 +47,12 @@ class BaselineCLITest {
             CommandLineTestRunner(tempDir)
                 .run(
                     projectName,
-                    listOf("--baseline=$baselinePath", "--format", "TestBaselineFile.kt.test", "some/path/to/TestBaselineFile.kt.test"),
+                    listOf(
+                        "--baseline=$baselinePath",
+                        "--format",
+                        "TestBaselineFile.kt.test",
+                        "some/path/to/TestBaselineFile.kt.test",
+                    ),
                 ) {
                     SoftAssertions()
                         .apply {
@@ -68,7 +79,14 @@ class BaselineCLITest {
             val baselinePath = "config/test-baseline.xml"
 
             CommandLineTestRunner(tempDir)
-                .run(projectName, listOf("--baseline=$baselinePath", "TestBaselineFile.kt.test", "some/path/to/TestBaselineFile.kt.test")) {
+                .run(
+                    projectName,
+                    listOf(
+                        "--baseline=$baselinePath",
+                        "TestBaselineFile.kt.test",
+                        "some/path/to/TestBaselineFile.kt.test",
+                    ),
+                ) {
                     SoftAssertions()
                         .apply {
                             assertNormalExitCode()
@@ -89,7 +107,14 @@ class BaselineCLITest {
             val baselinePath = "$tempDir/baseline/config/test-baseline.xml"
 
             CommandLineTestRunner(tempDir)
-                .run("baseline", listOf("--baseline=$baselinePath", "TestBaselineFile.kt.test", "some/path/to/TestBaselineFile.kt.test")) {
+                .run(
+                    "baseline",
+                    listOf(
+                        "--baseline=$baselinePath",
+                        "TestBaselineFile.kt.test",
+                        "some/path/to/TestBaselineFile.kt.test",
+                    ),
+                ) {
                     SoftAssertions()
                         .apply {
                             assertNormalExitCode()
@@ -112,7 +137,11 @@ class BaselineCLITest {
         CommandLineTestRunner(tempDir)
             .run(
                 projectName,
-                listOf("--baseline=$baselinePath", "TestBaselineExtraErrorFile.kt.test", "some/path/to/TestBaselineExtraErrorFile.kt.test"),
+                listOf(
+                    "--baseline=$baselinePath",
+                    "TestBaselineExtraErrorFile.kt.test",
+                    "some/path/to/TestBaselineExtraErrorFile.kt.test",
+                ),
             ) {
                 SoftAssertions()
                     .apply {
@@ -142,7 +171,10 @@ class BaselineCLITest {
         val baselinePath = "test-baseline-invalid.xml"
 
         CommandLineTestRunner(tempDir)
-            .run(projectName, listOf("--baseline=$baselinePath")) {
+            .run(
+                projectName,
+                listOf("--baseline=$baselinePath"),
+            ) {
                 SoftAssertions()
                     .apply {
                         assertErrorExitCode()

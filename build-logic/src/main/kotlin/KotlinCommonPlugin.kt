@@ -139,6 +139,10 @@ abstract class KotlinCommonPlugin : Plugin<Project> {
         private const val LTS_JAVA_VERSION_21 = 21
         private const val JAVA_VERSION_UNSAFE_MEMORY_ACCESS_WARNING = 24
         val internalNonPublishableProjects =
-            setOf(":ktlint-api-consumer", ":ktlint-bom", ":ktlint-ruleset-template")
+            setOf(
+                ":ktlint-api-consumer",
+                ":ktlint-bom",
+                ":ktlint-ruleset-template",
+            )
     }
 }

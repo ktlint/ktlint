@@ -160,7 +160,10 @@ public class IndentationRule :
     override fun beforeFirstNode(editorConfig: EditorConfig) {
         codeStyle = editorConfig[CODE_STYLE_PROPERTY]
         indentConfig =
-            IndentConfig(indentStyle = editorConfig[INDENT_STYLE_PROPERTY], tabWidth = editorConfig[INDENT_SIZE_PROPERTY])
+            IndentConfig(
+                indentStyle = editorConfig[INDENT_STYLE_PROPERTY],
+                tabWidth = editorConfig[INDENT_SIZE_PROPERTY],
+            )
         if (indentConfig.disabled) {
             stopTraversalOfAST()
         }
@@ -357,7 +360,10 @@ public class IndentationRule :
                 //              bar2
                 //          ),
                 //          BarFoo,
-                startIndentContext(fromAstNode = this, activated = true)
+                startIndentContext(
+                    fromAstNode = this,
+                    activated = true,
+                )
             }
         }
     }
@@ -387,7 +393,10 @@ public class IndentationRule :
             //    .bar[0] {
             //        "foobar"
             //    }
-            startIndentContext(fromAstNode = parent!!, toAstNode = parent!!.parent!!.lastChildLeafOrSelf)
+            startIndentContext(
+                fromAstNode = parent!!,
+                toAstNode = parent!!.parent!!.lastChildLeafOrSelf,
+            )
         } else if (prevCodeSibling.isElvisOperator()) {
             startIndentContext(this)
         } else if (parent?.elementType in CHAINABLE_EXPRESSION) {
@@ -419,11 +428,17 @@ public class IndentationRule :
             ?.let { constructorDelegationCall ->
                 val fromAstNode = skipLeadingWhitespaceCommentsAndAnnotations()
                 val nextToAstNode =
-                    startIndentContext(fromAstNode = constructorDelegationCall).prevCodeLeaf()
+                    startIndentContext(
+                        fromAstNode = constructorDelegationCall,
+                    ).prevCodeLeaf()
 
                 // Leading annotations and comments should be indented at same level as constructor itself
                 if (fromAstNode != nextLeaf) {
-                    startIndentContext(fromAstNode = this, toAstNode = nextToAstNode, childIndent = "")
+                    startIndentContext(
+                        fromAstNode = this,
+                        toAstNode = nextToAstNode,
+                        childIndent = "",
+                    )
                 }
             }
     }
@@ -433,7 +448,10 @@ public class IndentationRule :
         findChildByType(ELSE)
             ?.let { fromAstNode ->
                 nextToAstNode =
-                    startIndentContext(fromAstNode = fromAstNode, toAstNode = nextToAstNode).prevCodeLeaf()
+                    startIndentContext(
+                        fromAstNode = fromAstNode,
+                        toAstNode = nextToAstNode,
+                    ).prevCodeLeaf()
             }
 
         findChildByType(THEN)
@@ -441,30 +459,52 @@ public class IndentationRule :
             ?.nextLeaf
             ?.let { nodeAfterThenBlock ->
                 nextToAstNode =
-                    startIndentContext(fromAstNode = nodeAfterThenBlock, toAstNode = nextToAstNode, childIndent = "").prevCodeLeaf()
+                    startIndentContext(
+                        fromAstNode = nodeAfterThenBlock,
+                        toAstNode = nextToAstNode,
+                        childIndent = "",
+                    ).prevCodeLeaf()
             }
         findChildByType(RPAR)
             ?.nextCodeLeaf
             ?.let { nodeAfterConditionBlock ->
                 nextToAstNode =
-                    startIndentContext(fromAstNode = nodeAfterConditionBlock, toAstNode = nextToAstNode).prevCodeLeaf()
+                    startIndentContext(
+                        fromAstNode = nodeAfterConditionBlock,
+                        toAstNode = nextToAstNode,
+                    ).prevCodeLeaf()
             }
         // No indent for the RPAR
-        startIndentContext(fromAstNode = this, toAstNode = nextToAstNode, lastChildIndent = "")
+        startIndentContext(
+            fromAstNode = this,
+            toAstNode = nextToAstNode,
+            lastChildIndent = "",
+        )
     }
 
     private fun ASTNode.visitLbrace() {
         // Outer indent context
         val rbrace =
-            requireNotNull(nextSibling { it.elementType == RBRACE }) { "Can not find matching rbrace" }
-        startIndentContext(fromAstNode = this, toAstNode = rbrace, firstChildIndent = "", lastChildIndent = "")
+            requireNotNull(
+                nextSibling { it.elementType == RBRACE },
+            ) { "Can not find matching rbrace" }
+        startIndentContext(
+            fromAstNode = this,
+            toAstNode = rbrace,
+            firstChildIndent = "",
+            lastChildIndent = "",
+        )
 
         // Inner indent context in reversed order
         parent
             ?.takeIf { it.elementType == FUNCTION_LITERAL }
             ?.findChildByType(ARROW)
             ?.let { arrow ->
-                startIndentContext(fromAstNode = arrow, toAstNode = rbrace, lastChildIndent = "")
+                startIndentContext(
+                    fromAstNode = arrow,
+                    toAstNode = rbrace,
+                    lastChildIndent = "",
+                )
                 startIndentContext(
                     fromAstNode = this,
                     toAstNode = arrow.prevCodeLeaf!!,
@@ -539,7 +579,10 @@ public class IndentationRule :
         findChildByType(EQ)
             ?.let { fromAstNode ->
                 nextToAstNode =
-                    startIndentContext(fromAstNode = fromAstNode, toAstNode = nextToAstNode).prevCodeLeaf()
+                    startIndentContext(
+                        fromAstNode = fromAstNode,
+                        toAstNode = nextToAstNode,
+                    ).prevCodeLeaf()
             }
 
         if (codeStyle == KTLINT_OFFICIAL) {
@@ -551,7 +594,10 @@ public class IndentationRule :
             findChildByType(COLON)
                 ?.let { fromAstNode ->
                     nextToAstNode =
-                        startIndentContext(fromAstNode = fromAstNode, toAstNode = nextToAstNode).prevCodeLeaf()
+                        startIndentContext(
+                            fromAstNode = fromAstNode,
+                            toAstNode = nextToAstNode,
+                        ).prevCodeLeaf()
                 }
         }
 
@@ -561,9 +607,16 @@ public class IndentationRule :
             prevSibling { it.isWhiteSpaceWithNewline } == null &&
             this == parent?.findChildByType(VALUE_PARAMETER)
         ) {
-            startIndentContext(fromAstNode = fromAstNode, toAstNode = nextToAstNode).fromASTNode.prevLeaf { !it.isWhiteSpace }!!
+            startIndentContext(
+                fromAstNode = fromAstNode,
+                toAstNode = nextToAstNode,
+            ).fromASTNode.prevLeaf { !it.isWhiteSpace }!!
         } else {
-            startIndentContext(fromAstNode = this, toAstNode = nextToAstNode, childIndent = "")
+            startIndentContext(
+                fromAstNode = this,
+                toAstNode = nextToAstNode,
+                childIndent = "",
+            )
         }
     }
 
@@ -573,7 +626,10 @@ public class IndentationRule :
         val eqOrBlock = findChildByType(EQ) ?: findChildByType(BLOCK)
         eqOrBlock?.let {
             nextToAstNode =
-                startIndentContext(fromAstNode = eqOrBlock, toAstNode = nextToAstNode).prevCodeLeaf()
+                startIndentContext(
+                    fromAstNode = eqOrBlock,
+                    toAstNode = nextToAstNode,
+                ).prevCodeLeaf()
         }
 
         findChildByType(WHERE_KEYWORD)
@@ -582,12 +638,18 @@ public class IndentationRule :
         findChildByType(TYPE_REFERENCE)
             ?.let { typeReference ->
                 nextToAstNode =
-                    startIndentContext(fromAstNode = typeReference.getPrecedingLeadingCommentsAndWhitespaces(), toAstNode = nextToAstNode)
-                        .prevCodeLeaf()
+                    startIndentContext(
+                        fromAstNode = typeReference.getPrecedingLeadingCommentsAndWhitespaces(),
+                        toAstNode = nextToAstNode,
+                    ).prevCodeLeaf()
             }
 
         // Leading annotations and comments should be indented at same level as function itself
-        startIndentContext(fromAstNode = this, toAstNode = nextToAstNode, childIndent = "")
+        startIndentContext(
+            fromAstNode = this,
+            toAstNode = nextToAstNode,
+            childIndent = "",
+        )
     }
 
     private fun ASTNode.commentDirectlyAfterFunBodyExpression(): ASTNode? =
@@ -651,7 +713,9 @@ public class IndentationRule :
                 if (prevLeaf?.isWhiteSpaceWithNewline == true) {
                     indentConfig.indent
                 } else {
-                    " ".repeat(maxOf(0, column - 1 - parent!!.indentWithoutNewlinePrefix.length))
+                    " ".repeat(
+                        maxOf(0, column - 1 - parent!!.indentWithoutNewlinePrefix.length),
+                    )
                 },
         ).prevCodeLeaf()
     }
@@ -666,8 +730,10 @@ public class IndentationRule :
         val containsConstructorKeyword = primaryConstructor?.findChildByType(CONSTRUCTOR_KEYWORD) != null
         if (identExplicitConstructor && primaryConstructor != null && containsConstructorKeyword) {
             nextToAstNode =
-                startIndentContext(fromAstNode = primaryConstructor.getPrecedingLeadingCommentsAndWhitespaces(), toAstNode = nextToAstNode)
-                    .prevCodeLeaf()
+                startIndentContext(
+                    fromAstNode = primaryConstructor.getPrecedingLeadingCommentsAndWhitespaces(),
+                    toAstNode = nextToAstNode,
+                ).prevCodeLeaf()
         } else {
             findChildByType(SUPER_TYPE_LIST)
                 ?.let { superTypeList ->
@@ -680,7 +746,11 @@ public class IndentationRule :
         }
 
         // Leading annotations and comments should be indented at same level as class itself
-        startIndentContext(fromAstNode = this, toAstNode = nextToAstNode, childIndent = "")
+        startIndentContext(
+            fromAstNode = this,
+            toAstNode = nextToAstNode,
+            childIndent = "",
+        )
     }
 
     private fun ASTNode.visitObjectDeclaration() {
@@ -696,7 +766,11 @@ public class IndentationRule :
             }
 
         // Leading annotations and comments should be indented at same level as class itself
-        startIndentContext(fromAstNode = this, toAstNode = nextToAstNode, childIndent = "")
+        startIndentContext(
+            fromAstNode = this,
+            toAstNode = nextToAstNode,
+            childIndent = "",
+        )
     }
 
     private fun ASTNode.visitBinaryExpression() {
@@ -721,7 +795,10 @@ public class IndentationRule :
     }
 
     private fun ASTNode.visitIdentifierInProperty() {
-        startIndentContext(fromAstNode = this, toAstNode = parent!!.lastChildLeafOrSelf)
+        startIndentContext(
+            fromAstNode = this,
+            toAstNode = parent!!.lastChildLeafOrSelf,
+        )
     }
 
     private fun ASTNode.visitWhen() {
@@ -729,9 +806,16 @@ public class IndentationRule :
         findChildByType(LPAR)
             ?.let { lpar ->
                 nextToASTNode =
-                    startIndentContext(fromAstNode = lpar, toAstNode = findChildByType(RPAR)!!, lastChildIndent = "").prevCodeLeaf()
+                    startIndentContext(
+                        fromAstNode = lpar,
+                        toAstNode = findChildByType(RPAR)!!,
+                        lastChildIndent = "",
+                    ).prevCodeLeaf()
             }
-        startIndentContext(fromAstNode = this, toAstNode = nextToASTNode)
+        startIndentContext(
+            fromAstNode = this,
+            toAstNode = nextToASTNode,
+        )
     }
 
     private fun ASTNode.visitWhenEntry() {
@@ -766,12 +850,26 @@ public class IndentationRule :
                                 //                    "bar1"
                                 //                }
                                 //        }
-                                startIndentContext(fromAstNode = arrow.nextLeaf!!, toAstNode = lastChildLeafOrSelf)
-                                startIndentContext(fromAstNode = this, toAstNode = prevSibling.prevLeaf!!, childIndent = "")
+                                startIndentContext(
+                                    fromAstNode = arrow.nextLeaf!!,
+                                    toAstNode = lastChildLeafOrSelf,
+                                )
+                                startIndentContext(
+                                    fromAstNode = this,
+                                    toAstNode = prevSibling.prevLeaf!!,
+                                    childIndent = "",
+                                )
                             }
                         } else {
-                            startIndentContext(fromAstNode = arrow.nextLeaf!!, toAstNode = lastChildLeafOrSelf)
-                            startIndentContext(fromAstNode = this, toAstNode = arrow, childIndent = "")
+                            startIndentContext(
+                                fromAstNode = arrow.nextLeaf!!,
+                                toAstNode = lastChildLeafOrSelf,
+                            )
+                            startIndentContext(
+                                fromAstNode = this,
+                                toAstNode = arrow,
+                                childIndent = "",
+                            )
                         }
                     }
             }
@@ -783,7 +881,9 @@ public class IndentationRule :
             ?.takeIf { !indentContextStack.peekLast().activated }
             ?.let {
                 val lastIndentContext = indentContextStack.removeLast()
-                indentContextStack.addLast(lastIndentContext.copy(activated = true))
+                indentContextStack.addLast(
+                    lastIndentContext.copy(activated = true),
+                )
             }
 
         startIndentContext(
@@ -797,7 +897,11 @@ public class IndentationRule :
         findChildByType(KDOC_START)
             ?.nextLeaf
             ?.let { fromAstNode ->
-                startIndentContext(fromAstNode = fromAstNode, toAstNode = lastChildLeafOrSelf, childIndent = KDOC_CONTINUATION_INDENT)
+                startIndentContext(
+                    fromAstNode = fromAstNode,
+                    toAstNode = lastChildLeafOrSelf,
+                    childIndent = KDOC_CONTINUATION_INDENT,
+                )
             }
     }
 
@@ -806,10 +910,17 @@ public class IndentationRule :
         findChildByType(EQ)
             ?.let { fromAstNode ->
                 nextToASTNode =
-                    startIndentContext(fromAstNode = fromAstNode, toAstNode = lastChildLeafOrSelf).prevCodeLeaf()
+                    startIndentContext(
+                        fromAstNode = fromAstNode,
+                        toAstNode = lastChildLeafOrSelf,
+                    ).prevCodeLeaf()
             }
         // No indent on preceding annotations and comments
-        startIndentContext(fromAstNode = this, toAstNode = nextToASTNode, childIndent = "")
+        startIndentContext(
+            fromAstNode = this,
+            toAstNode = nextToASTNode,
+            childIndent = "",
+        )
     }
 
     private fun ASTNode.visitConditionalLoop() {
@@ -817,7 +928,10 @@ public class IndentationRule :
         findChildByType(BODY)
             ?.takeIf { it.nextCodeLeaf?.elementType != LBRACE }
             ?.let { rpar ->
-                startIndentContext(fromAstNode = rpar, toAstNode = lastChildLeafOrSelf)
+                startIndentContext(
+                    fromAstNode = rpar,
+                    toAstNode = lastChildLeafOrSelf,
+                )
             }
         findChildByType(CONDITION)
             ?.let { fromAstNode ->
@@ -833,7 +947,12 @@ public class IndentationRule :
                 it.elementType == ANNOTATION && codeStyle != KTLINT_OFFICIAL
             }?.findChildByType(RBRACKET)
             ?.let { rbracket ->
-                startIndentContext(fromAstNode = this, toAstNode = rbracket, firstChildIndent = "", lastChildIndent = "")
+                startIndentContext(
+                    fromAstNode = this,
+                    toAstNode = rbracket,
+                    firstChildIndent = "",
+                    lastChildIndent = "",
+                )
             }
     }
 
@@ -843,9 +962,16 @@ public class IndentationRule :
         findChildByType(RPAR)
             ?.let { fromAstNode ->
                 nextToAstNode =
-                    startIndentContext(fromAstNode = fromAstNode, toAstNode = nextToAstNode, childIndent = "").prevCodeLeaf()
+                    startIndentContext(
+                        fromAstNode = fromAstNode,
+                        toAstNode = nextToAstNode,
+                        childIndent = "",
+                    ).prevCodeLeaf()
             }
-        startIndentContext(fromAstNode = this, toAstNode = nextToAstNode)
+        startIndentContext(
+            fromAstNode = this,
+            toAstNode = nextToAstNode,
+        )
     }
 
     private fun ASTNode.visitDestructuringDeclaration() {
@@ -854,12 +980,19 @@ public class IndentationRule :
         findChildByType(EQ)
             ?.let { eq ->
                 nextToAstNode =
-                    startIndentContext(fromAstNode = eq, toAstNode = nextToAstNode).prevCodeLeaf()
+                    startIndentContext(
+                        fromAstNode = eq,
+                        toAstNode = nextToAstNode,
+                    ).prevCodeLeaf()
             }
 
         findChildByType(RPAR)
             ?.let {
-                startIndentContext(fromAstNode = this, toAstNode = nextToAstNode, lastChildIndent = "")
+                startIndentContext(
+                    fromAstNode = this,
+                    toAstNode = nextToAstNode,
+                    lastChildIndent = "",
+                )
             }
     }
 
@@ -869,16 +1002,28 @@ public class IndentationRule :
         findChildByType(FINALLY)
             ?.let { finally ->
                 nextToAstNode =
-                    startIndentContext(fromAstNode = finally, toAstNode = nextToAstNode, childIndent = "").prevCodeLeaf()
+                    startIndentContext(
+                        fromAstNode = finally,
+                        toAstNode = nextToAstNode,
+                        childIndent = "",
+                    ).prevCodeLeaf()
             }
 
         findChildByType(CATCH)
             ?.let { catch ->
                 nextToAstNode =
-                    startIndentContext(fromAstNode = catch, toAstNode = nextToAstNode, childIndent = "").prevCodeLeaf()
+                    startIndentContext(
+                        fromAstNode = catch,
+                        toAstNode = nextToAstNode,
+                        childIndent = "",
+                    ).prevCodeLeaf()
             }
 
-        startIndentContext(fromAstNode = this, toAstNode = nextToAstNode, lastChildIndent = "")
+        startIndentContext(
+            fromAstNode = this,
+            toAstNode = nextToAstNode,
+            lastChildIndent = "",
+        )
     }
 
     private fun ASTNode.skipLeadingWhitespaceCommentsAndAnnotations(): ASTNode {
@@ -983,7 +1128,9 @@ public class IndentationRule :
         line++
         if (indentContextStack.peekLast()?.activated == false) {
             val lastIndentContext = indentContextStack.removeLast()
-            indentContextStack.addLast(lastIndentContext.copy(activated = true))
+            indentContextStack.addLast(
+                lastIndentContext.copy(activated = true),
+            )
         }
 
         if (ignoreIndent()) {
@@ -1010,7 +1157,9 @@ public class IndentationRule :
                     "Line $line: changed indentation to ${expectedIndentation.length} " +
                         "(from ${normalizedNodeIndent.length}) for $elementType: ${textWithEscapedTabAndNewline()}"
                 }
-                replaceTextWith(text.substringBeforeLast("\n") + "\n" + expectedIndentation)
+                replaceTextWith(
+                    text.substringBeforeLast("\n") + "\n" + expectedIndentation,
+                )
             }
         } else {
             processedButNoIndentationChangedNeeded()
@@ -1295,7 +1444,10 @@ private class StringTemplateIndenter(
                     // It can not be determined with certainty how mixed indentation characters should be interpreted.
                     // The trimIndent function handles tabs and spaces equally (one tabs equals one space) while the user
                     // might expect that the tab size in the indentation is more than one space.
-                    emit(node.startOffset, "Indentation of multiline string should not contain both tab(s) and space(s)") { /* NO-OP */ }
+                    emit(
+                        node.startOffset,
+                        "Indentation of multiline string should not contain both tab(s) and space(s)",
+                    ) { /* NO-OP */ }
                     return
                 }
 
@@ -1423,7 +1575,10 @@ private class StringTemplateIndenter(
                 }
             }
         val safeIndex = kotlin.math.min(firstNonWhitespaceIndex, index)
-        return Pair(first = take(safeIndex), second = substring(safeIndex))
+        return Pair(
+            first = take(safeIndex),
+            second = substring(safeIndex),
+        )
     }
 }
 

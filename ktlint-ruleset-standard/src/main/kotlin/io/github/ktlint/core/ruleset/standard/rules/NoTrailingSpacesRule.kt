@@ -98,7 +98,10 @@ public class NoTrailingSpacesRule : StandardRule("no-trailing-spaces") {
 
     private fun ASTNode.removeTrailingSpacesBeforeNewline() {
         val newText =
-            text.replace(regex = SPACE_OR_TAB_BEFORE_NEWLINE_REGEX, replacement = "\n")
+            text.replace(
+                regex = SPACE_OR_TAB_BEFORE_NEWLINE_REGEX,
+                replacement = "\n",
+            )
         replaceTextWith(newText)
     }
 

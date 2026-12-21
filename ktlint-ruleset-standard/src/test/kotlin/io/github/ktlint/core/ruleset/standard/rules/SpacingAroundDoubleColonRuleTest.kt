@@ -129,7 +129,6 @@ class SpacingAroundDoubleColonRuleTest {
                 )
             }
             """.trimIndent()
-        @Suppress("ktlint")
         spacingAroundDoubleColonRuleAssertThat(code)
             .hasLintViolations(
                 LintViolation(5, 11, "Unexpected spacing after '::'"),

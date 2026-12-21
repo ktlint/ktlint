@@ -103,7 +103,9 @@ private fun FileSystem.findMatchers(
                         "A negate pattern is specified without an include pattern. As default, the include patterns '$DEFAULT_PATTERNS' " +
                             "are used."
                     }
-                    includeMatchers.plus(expand(DEFAULT_PATTERNS, rootDir))
+                    includeMatchers.plus(
+                        expand(DEFAULT_PATTERNS, rootDir),
+                    )
                 } else {
                     includeMatchers
                 }
@@ -363,7 +365,10 @@ private fun String?.normalizeWindowsPattern() =
 private fun Path.expandPathToDefaultPatterns() =
     DEFAULT_KOTLIN_FILE_EXTENSIONS
         .flatMap {
-            listOf("$this/*.$it", "$this/**/*.$it")
+            listOf(
+                "$this/*.$it",
+                "$this/**/*.$it",
+            )
         }
 
 // a complete solution would be to implement https://www.gnu.org/software/bash/manual/html_node/Tilde-Expansion.html

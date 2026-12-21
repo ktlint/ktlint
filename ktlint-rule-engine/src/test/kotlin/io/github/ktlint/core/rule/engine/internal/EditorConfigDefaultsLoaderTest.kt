@@ -19,7 +19,9 @@ import org.junit.jupiter.params.provider.ValueSource
 class EditorConfigDefaultsLoaderTest {
     private val ktlintTestFileSystem = KtlintTestFileSystem()
     private val editorConfigDefaultsLoader =
-        EditorConfigDefaultsLoader(EditorConfigLoaderEc4j(EC4J_PROPERTY_TYPES_USED_BY_KTLINT))
+        EditorConfigDefaultsLoader(
+            EditorConfigLoaderEc4j(EC4J_PROPERTY_TYPES_USED_BY_KTLINT),
+        )
 
     @AfterEach
     internal fun tearDown() {
@@ -36,7 +38,9 @@ class EditorConfigDefaultsLoaderTest {
     @Test
     fun `Given an empty path then return empty editor config default`() {
         val actual =
-            editorConfigDefaultsLoader.load(ktlintTestFileSystem.resolve(""))
+            editorConfigDefaultsLoader.load(
+                ktlintTestFileSystem.resolve(""),
+            )
 
         assertThat(actual).isEqualTo(EMPTY_EDITOR_CONFIG_DEFAULTS)
     }
@@ -45,7 +49,9 @@ class EditorConfigDefaultsLoaderTest {
     @DisabledOnOs(OS.WINDOWS) // Filename can not start or end with space
     fun `Given a blank path then return empty editor config default`() {
         val actual =
-            editorConfigDefaultsLoader.load(ktlintTestFileSystem.resolve("  "))
+            editorConfigDefaultsLoader.load(
+                ktlintTestFileSystem.resolve("  "),
+            )
 
         assertThat(actual).isEqualTo(EMPTY_EDITOR_CONFIG_DEFAULTS)
     }
@@ -53,7 +59,9 @@ class EditorConfigDefaultsLoaderTest {
     @Test
     fun `Given an non existing path then return empty editor config default`() {
         val actual =
-            editorConfigDefaultsLoader.load(ktlintTestFileSystem.resolve("/path/to/non/existing/file.kt"))
+            editorConfigDefaultsLoader.load(
+                ktlintTestFileSystem.resolve("/path/to/non/existing/file.kt"),
+            )
 
         assertThat(actual).isEqualTo(EMPTY_EDITOR_CONFIG_DEFAULTS)
     }
@@ -76,9 +84,13 @@ class EditorConfigDefaultsLoaderTest {
         }
 
         val actual =
-            editorConfigDefaultsLoader.load(ktlintTestFileSystem.resolve("$somePathToDirectory/$fileName"))
+            editorConfigDefaultsLoader.load(
+                ktlintTestFileSystem.resolve("$somePathToDirectory/$fileName"),
+            )
 
-        assertThat(actual).isEqualTo(EditorConfigDefaults(SOME_EDITOR_CONFIG))
+        assertThat(actual).isEqualTo(
+            EditorConfigDefaults(SOME_EDITOR_CONFIG),
+        )
     }
 
     @Test
@@ -89,9 +101,13 @@ class EditorConfigDefaultsLoaderTest {
         }
 
         val actual =
-            editorConfigDefaultsLoader.load(ktlintTestFileSystem.resolve(somePathToDirectory))
+            editorConfigDefaultsLoader.load(
+                ktlintTestFileSystem.resolve(somePathToDirectory),
+            )
 
-        assertThat(actual).isEqualTo(EditorConfigDefaults(SOME_EDITOR_CONFIG))
+        assertThat(actual).isEqualTo(
+            EditorConfigDefaults(SOME_EDITOR_CONFIG),
+        )
     }
 
     @Test

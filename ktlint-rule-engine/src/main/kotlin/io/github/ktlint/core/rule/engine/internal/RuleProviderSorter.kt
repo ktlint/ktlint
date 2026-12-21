@@ -48,7 +48,11 @@ internal class RuleProviderSorter {
 
     private fun createHashCode(sortedRuleProviders: List<RuleV2Provider>): Int =
         sortedRuleProviders
-            .joinToString(prefix = "rule-ids=[", separator = ",", postfix = "]") { it.ruleId.value }
+            .joinToString(
+                prefix = "rule-ids=[",
+                separator = ",",
+                postfix = "]",
+            ) { it.ruleId.value }
             .hashCode()
 
     private fun defaultRuleExecutionOrderComparator() =
@@ -82,6 +86,9 @@ internal class RuleProviderSorter {
 
     private companion object {
         val INDENT_GROUP =
-            setOf(RuleId("standard:indent"), RuleId("standard:string-template-indent"))
+            setOf(
+                RuleId("standard:indent"),
+                RuleId("standard:string-template-indent"),
+            )
     }
 }

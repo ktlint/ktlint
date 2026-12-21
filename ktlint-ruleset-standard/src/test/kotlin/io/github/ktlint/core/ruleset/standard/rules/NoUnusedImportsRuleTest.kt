@@ -205,8 +205,10 @@ class NoUnusedImportsRuleTest {
                 }
                 """.trimIndent()
             noUnusedImportsRuleAssertThat(code)
-                .hasLintViolations(LintViolation(2, 1, "Unused import"), LintViolation(3, 1, "Unused import"))
-                .isFormattedAs(formattedCode)
+                .hasLintViolations(
+                    LintViolation(2, 1, "Unused import"),
+                    LintViolation(3, 1, "Unused import"),
+                ).isFormattedAs(formattedCode)
         }
     }
 
@@ -393,8 +395,10 @@ class NoUnusedImportsRuleTest {
                     }
                 """.trimIndent()
             noUnusedImportsRuleAssertThat(code)
-                .hasLintViolations(LintViolation(4, 1, "Unused import"), LintViolation(5, 1, "Unused import"))
-                .isFormattedAs(formattedCode)
+                .hasLintViolations(
+                    LintViolation(4, 1, "Unused import"),
+                    LintViolation(5, 1, "Unused import"),
+                ).isFormattedAs(formattedCode)
         }
 
         @Test
@@ -464,8 +468,10 @@ class NoUnusedImportsRuleTest {
                 }
                 """.trimIndent()
             noUnusedImportsRuleAssertThat(code)
-                .hasLintViolations(LintViolation(2, 1, "Unused import"), LintViolation(5, 1, "Unused import"))
-                .isFormattedAs(formattedCode)
+                .hasLintViolations(
+                    LintViolation(2, 1, "Unused import"),
+                    LintViolation(5, 1, "Unused import"),
+                ).isFormattedAs(formattedCode)
         }
     }
 
@@ -513,8 +519,10 @@ class NoUnusedImportsRuleTest {
                 }
                 """.trimIndent()
             noUnusedImportsRuleAssertThat(code)
-                .hasLintViolations(LintViolation(1, 1, "Unused import"), LintViolation(2, 1, "Unused import"))
-                .isFormattedAs(formattedCode)
+                .hasLintViolations(
+                    LintViolation(1, 1, "Unused import"),
+                    LintViolation(2, 1, "Unused import"),
+                ).isFormattedAs(formattedCode)
         }
 
         @Test
@@ -750,7 +758,6 @@ class NoUnusedImportsRuleTest {
 
                 fun foo() = def.Something()
                 """.trimIndent()
-            @Suppress("ktlint")
             noUnusedImportsRuleAssertThat(code)
                 .hasLintViolations(
                     LintViolation(1, 1, "Unnecessary import"),

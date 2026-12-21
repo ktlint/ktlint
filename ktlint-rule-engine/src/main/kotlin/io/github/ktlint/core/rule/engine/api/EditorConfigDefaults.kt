@@ -35,7 +35,10 @@ public class EditorConfigDefaults(
         public fun load(
             path: Path?,
             propertyTypes: Set<PropertyType<*>>,
-        ): EditorConfigDefaults = EditorConfigDefaultsLoader(EditorConfigLoaderEc4j(propertyTypes)).load(path)
+        ): EditorConfigDefaults =
+            EditorConfigDefaultsLoader(
+                EditorConfigLoaderEc4j(propertyTypes),
+            ).load(path)
 
         /**
          * Loads properties from an EditorConfig-formatted [config] string without filtering on a glob. Each property
@@ -49,7 +52,10 @@ public class EditorConfigDefaults(
         public fun loadFromString(
             config: String,
             propertyTypes: Set<PropertyType<*>>,
-        ): EditorConfigDefaults = EditorConfigDefaultsLoader(EditorConfigLoaderEc4j(propertyTypes)).loadFromString(config)
+        ): EditorConfigDefaults =
+            EditorConfigDefaultsLoader(
+                EditorConfigLoaderEc4j(propertyTypes),
+            ).loadFromString(config)
 
         /**
          * Empty representation of [EditorConfigDefaults].

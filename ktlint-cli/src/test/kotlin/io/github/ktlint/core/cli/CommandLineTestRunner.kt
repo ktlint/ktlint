@@ -260,8 +260,9 @@ class CommandLineTestRunner(
 
         fun assertErrorOutputIsEmpty() {
             assertThat(errorOutput.isEmpty())
-                .withFailMessage("Expected error output to be empty but was:".followedByIndentedList(errorOutput))
-                .isTrue
+                .withFailMessage(
+                    "Expected error output to be empty but was:".followedByIndentedList(errorOutput),
+                ).isTrue
         }
 
         fun assertSourceFileWasFormatted(filePathInProject: String) {

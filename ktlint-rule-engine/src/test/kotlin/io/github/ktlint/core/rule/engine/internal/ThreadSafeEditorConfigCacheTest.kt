@@ -26,7 +26,11 @@ class ThreadSafeEditorConfigCacheTest {
 
         // In logs, it can also be seen that the EditConfig entry is created only once and retrieved multiple times
         assertThat(editorConfigLoader.loadCount).isEqualTo(1)
-        assertThat(actual).containsExactly(EDIT_CONFIG_1, EDIT_CONFIG_1, EDIT_CONFIG_1)
+        assertThat(actual).containsExactly(
+            EDIT_CONFIG_1,
+            EDIT_CONFIG_1,
+            EDIT_CONFIG_1,
+        )
     }
 
     @Test
@@ -46,7 +50,11 @@ class ThreadSafeEditorConfigCacheTest {
         // retrieved once more for FILE_1
         assertThat(editorConfigLoaderFile1.loadCount).isEqualTo(1)
         assertThat(editorConfigLoaderFile2.loadCount).isEqualTo(1)
-        assertThat(actual).containsExactly(EDIT_CONFIG_1, EDIT_CONFIG_2, EDIT_CONFIG_1)
+        assertThat(actual).containsExactly(
+            EDIT_CONFIG_1,
+            EDIT_CONFIG_2,
+            EDIT_CONFIG_1,
+        )
     }
 
     @Test

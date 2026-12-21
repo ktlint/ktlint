@@ -194,7 +194,10 @@ class SuppressionLocatorTest {
                 """.trimIndent()
 
             val actual =
-                lint(code, editorConfigOverride = EditorConfigOverride.from(FORMATTER_TAGS_ENABLED_PROPERTY to true))
+                lint(
+                    code,
+                    editorConfigOverride = EditorConfigOverride.from(FORMATTER_TAGS_ENABLED_PROPERTY to true),
+                )
             assertThat(actual).containsExactly(
                 lintError(4, 5, "standard:no-foo-identifier-standard"),
                 lintError(4, 5, "$NON_STANDARD_RULE_SET_ID:no-foo-identifier"),
@@ -212,7 +215,10 @@ class SuppressionLocatorTest {
                 """.trimIndent()
 
             val actual =
-                lint(code, editorConfigOverride = EditorConfigOverride.from(FORMATTER_TAGS_ENABLED_PROPERTY to true))
+                lint(
+                    code,
+                    editorConfigOverride = EditorConfigOverride.from(FORMATTER_TAGS_ENABLED_PROPERTY to true),
+                )
             assertThat(actual).containsExactly(
                 lintError(4, 5, "standard:no-foo-identifier-standard"),
                 lintError(4, 5, "$NON_STANDARD_RULE_SET_ID:no-foo-identifier"),
@@ -435,7 +441,9 @@ class SuppressionLocatorTest {
                 ruleProviders = setOf(RuleV2Provider { IndentationRule() }),
                 editorConfigOverride =
                     EMPTY_EDITOR_CONFIG_OVERRIDE
-                        .plus(STANDARD_NO_FOO_IDENTIFIER_RULE_ID.createRuleExecutionEditorConfigProperty() to RuleExecution.ENABLED),
+                        .plus(
+                            STANDARD_NO_FOO_IDENTIFIER_RULE_ID.createRuleExecutionEditorConfigProperty() to RuleExecution.ENABLED,
+                        ),
             ).format(Code.fromSnippet(code)) { _ -> AutocorrectDecision.ALLOW_AUTOCORRECT }
 
         assertThat(actual).isEqualTo(formattedCode)
@@ -474,7 +482,9 @@ class SuppressionLocatorTest {
                 ruleProviders = setOf(RuleV2Provider { IndentationRule() }),
                 editorConfigOverride =
                     EMPTY_EDITOR_CONFIG_OVERRIDE
-                        .plus(STANDARD_NO_FOO_IDENTIFIER_RULE_ID.createRuleExecutionEditorConfigProperty() to RuleExecution.ENABLED),
+                        .plus(
+                            STANDARD_NO_FOO_IDENTIFIER_RULE_ID.createRuleExecutionEditorConfigProperty() to RuleExecution.ENABLED,
+                        ),
             ).format(Code.fromSnippet(code)) { _ -> AutocorrectDecision.ALLOW_AUTOCORRECT }
 
         assertThat(actual).isEqualTo(formattedCode)

@@ -71,8 +71,12 @@ private fun loadRuleSetV2Provider(
     try {
         LOGGER.debug { "Try loading ruleset provider of type 'RuleSetV2Provider' for $url" }
         RuleSetV2Provider::class.java
-            .loadFromJarFile(url, ruleIdsFromKtlintJars, providerId = { it.id.value }, ERROR_WHEN_REQUIRED_PROVIDER_IS_MISSING)
-            .flatMap { it.getRuleProviders() }
+            .loadFromJarFile(
+                url,
+                ruleIdsFromKtlintJars,
+                providerId = { it.id.value },
+                ERROR_WHEN_REQUIRED_PROVIDER_IS_MISSING,
+            ).flatMap { it.getRuleProviders() }
             .toSet()
             .also { LOGGER.debug { "Found ${it.size} rule providers of type 'RuleSetV2Provider' for $url" } }
     } catch (t: Throwable) {

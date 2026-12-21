@@ -47,7 +47,6 @@ class SpacingAroundDotRuleTest {
             """
             fun String.foo() = "foo . "
             """.trimIndent()
-        @Suppress("ktlint")
         spacingAroundDotRuleAssertThat(code)
             .hasLintViolations(
                 LintViolation(1, 11, "Unexpected spacing before '.'"),

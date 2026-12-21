@@ -90,7 +90,10 @@ class PlainReporterTest {
             KtlintCliError(18, 51, "", "Not a valid Kotlin file (18:51 unexpected tokens (use ';' to separate expressions on the same line)) (cannot be auto-corrected) ()", KOTLIN_PARSE_EXCEPTION),
         )
         @Suppress("ktlint:standard:argument-list-wrapping")
-        reporter.onLintError("file-3.kt", KtlintCliError(18, 51, "", "Something else", LINT_CAN_BE_AUTOCORRECTED))
+        reporter.onLintError(
+            "file-3.kt",
+            KtlintCliError(18, 51, "", "Something else", LINT_CAN_BE_AUTOCORRECTED),
+        )
         reporter.afterAll()
 
         assertThat(String(out.toByteArray())).isEqualTo(
@@ -118,7 +121,11 @@ class PlainReporterTest {
         val out = ByteArrayOutputStream()
         val outputColor = Color.DARK_GRAY
         val reporter =
-            PlainReporter(PrintStream(out, true), shouldColorOutput = true, outputColor = outputColor)
+            PlainReporter(
+                PrintStream(out, true),
+                shouldColorOutput = true,
+                outputColor = outputColor,
+            )
         reporter.onLintError(
             File.separator + "one-fixed-and-one-not.kt",
             @Suppress("ktlint:standard:argument-list-wrapping")

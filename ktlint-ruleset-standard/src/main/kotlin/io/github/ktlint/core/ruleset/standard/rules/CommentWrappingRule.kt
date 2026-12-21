@@ -31,7 +31,10 @@ public class CommentWrappingRule :
     StandardRule(
         id = "comment-wrapping",
         usesEditorConfigProperties =
-            setOf(INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY),
+            setOf(
+                INDENT_SIZE_PROPERTY,
+                INDENT_STYLE_PROPERTY,
+            ),
     ) {
     override fun beforeVisitChildNodes(node: ASTNode) {
         if (node.elementType == BLOCK_COMMENT) {

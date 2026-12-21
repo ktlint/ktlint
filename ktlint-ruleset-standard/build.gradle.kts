@@ -30,7 +30,10 @@ tasks.register<Test>("verifyDocumentationExamples") {
     testClassesDirs = testTask.testClassesDirs
 
     // Pass the absolute path to the documentation rules directory so DocumentationExamplesTest can find the markdown files
-    systemProperty("documentation.dir", rootProject.file("documentation/snapshot/docs/rules").absolutePath)
+    systemProperty(
+        "documentation.dir",
+        rootProject.file("documentation/snapshot/docs/rules").absolutePath,
+    )
 
     filter {
         includeTestsMatching("*.DocumentationExamplesTest")
