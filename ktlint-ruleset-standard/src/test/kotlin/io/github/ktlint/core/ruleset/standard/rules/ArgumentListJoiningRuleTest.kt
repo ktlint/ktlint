@@ -493,4 +493,25 @@ class ArgumentListJoiningRuleTest {
             .withEditorConfigOverride(MAX_LINE_LENGTH_RULE_ID.createRuleExecutionEditorConfigProperty() to "disabled")
             .hasNoLintViolations()
     }
+
+    @Test
+    fun `Given a super type call entry with a multiline argument list then join`() {
+        val code =
+            """
+            public class Foo : Bar(
+                "foo",
+                bar =
+                    "Bar",
+            )
+            """.trimIndent()
+        val formattedCode =
+            """
+            public class Foo : Bar("foo", bar = "Bar")
+            """.trimIndent()
+        argumentListJoiningRuleAssertThat(code)
+            .hasLintViolations(
+                LintViolation(1, 23, "Argument list can be written on a single line"),
+                LintViolation(3, 10, "Value of named argument can be written on the same line as the argument name"),
+            ).isFormattedAs(formattedCode)
+    }
 }

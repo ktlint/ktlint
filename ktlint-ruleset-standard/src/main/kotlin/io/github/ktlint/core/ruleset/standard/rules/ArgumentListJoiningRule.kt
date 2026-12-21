@@ -1,6 +1,8 @@
 package io.github.ktlint.core.ruleset.standard.rules
 
 import com.intellij.lang.ASTNode
+import com.intellij.psi.tree.TokenSet
+import io.github.ktlint.core.rule.engine.core.api.ElementType
 import io.github.ktlint.core.rule.engine.core.api.ElementType.CALL_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.COMMA
 import io.github.ktlint.core.rule.engine.core.api.ElementType.DOT
@@ -77,11 +79,11 @@ public class ArgumentListJoiningRule :
     }
 
     override fun beforeVisitChildNodes(node: ASTNode) {
-        if (node.elementType == VALUE_ARGUMENT_LIST && node.parent?.elementType == CALL_EXPRESSION) {
+        if (node.elementType == VALUE_ARGUMENT_LIST) {
             node
                 .takeIf { it.shouldRewriteToSingleLineNew() }
                 ?.rewriteToSingleLine()
-        } else if (node.elementType == VALUE_ARGUMENT && node.parent?.parent?.elementType == CALL_EXPRESSION) {
+        } else if (node.elementType == VALUE_ARGUMENT) {
             node
                 .valueOnNextLineWhiteSpace()
                 ?.takeIf { whiteSpace -> whiteSpace.valueFitsOnSameLineAsName() }
@@ -126,9 +128,12 @@ public class ArgumentListJoiningRule :
             if (child.isWhiteSpaceWithNewline && child.prevSibling?.elementType == EQ) " " else child.text
         }
 
+    private val allowedElementTypes = TokenSet.create(CALL_EXPRESSION, ElementType.SUPER_TYPE_CALL_ENTRY)
+
     private fun ASTNode.rewriteToSingleLine() {
         val joinedLength = calculateJoinedLength()
         if (joinedLength + lengthAfterOnSameLine() <= maxLineLength) {
+            require(parent?.elementType in allowedElementTypes)
             emit(startOffset, "Argument list can be written on a single line") {
                 rewriteValueArgumentListToSingleLine()
             }
@@ -136,6 +141,7 @@ public class ArgumentListJoiningRule :
             nextChainOperatorOnSameLineOrNull()
                 ?.takeIf { joinedLength + lengthUpTo(it) <= maxLineLength }
                 ?.let { chainOperatorOnSameLineOrNull ->
+                    require(parent?.elementType in allowedElementTypes)
                     emit(startOffset, "Argument list can be written on a single line") {
                         rewriteValueArgumentListToSingleLine()
                         chainOperatorOnSameLineOrNull.upsertWhitespaceBeforeMe(indentConfig.childIndentOf(findRootOfMethodChain()!!))
@@ -227,7 +233,7 @@ public class ArgumentListJoiningRule :
      * call expression.
      */
     private fun ASTNode.nextChainOperatorOnSameLineOrNull(): ASTNode? {
-        require(elementType == VALUE_ARGUMENT_LIST && parent?.elementType == CALL_EXPRESSION)
+        require(elementType == VALUE_ARGUMENT_LIST)
         return parent
             ?.takeIf { it.isCallExpressionInMethodChain() }
             ?.lastChildLeafOrSelf

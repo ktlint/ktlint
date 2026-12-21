@@ -95,7 +95,7 @@ Suppress or disable rule (1)
 
 ## Argument list joining
 
-Joins a call expression to a single line when it can be written as a single line that fits within `max_line_length`. A call expression that contains a multiline argument value, or a comment, is not rewritten to a single line even if it would fit. 
+Joins a value argument list to a single line when it can be written as a single line that fits within `max_line_length`. A value argument list that contains a multiline argument value, or a comment, is not rewritten to a single line even if it would fit. 
 
 !!! note
     When rule `max-line-length` is disabled, which is the default for `intellij_idea` only, this rule is not executed.
@@ -132,6 +132,17 @@ Joins a call expression to a single line when it can be written as a single line
     // Reports violations below:
     //    line 4, col 8: Argument list can be written on a single line [standard:argument-list-joining]
     //    line 6, col 12: Value of named argument can be written on the same line as the argument name [standard:argument-list-joining]
+    
+    // Assume that the last allowed character is
+    // at the X character on the right       X
+    public class Foo : Bar(
+        "foo",
+        bar =
+            "Bar",
+    ) 
+    // Reports violations below:
+    //    line 3, col 23: Argument list can be written on a single line [standard:argument-list-joining]
+    //    line 5, col 10: Value of named argument can be written on the same line as the argument name [standard:argument-list-joining]
     ```
 
 
