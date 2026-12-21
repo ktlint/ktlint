@@ -130,7 +130,7 @@ public class SpacingAroundCurlyRule :
             ?.let { whitespace ->
                 emit(startOffset, "Unexpected newline before '$text'") {
                     if (whitespace.isPrecededByComment()) {
-                        moveCommentsBeforeToAfterMe(whitespace)
+                        whitespace.movePrecedingCommentsAfterLbrace()
                     } else {
                         whitespace.replaceTextWith(" ")
                     }
@@ -152,25 +152,24 @@ public class SpacingAroundCurlyRule :
         return Pair(spacingBefore, spacingAfter)
     }
 
-    private fun ASTNode.moveCommentsBeforeToAfterMe(whitespace: ASTNode) {
-        // All consecutive whitespaces and comments preceding the curly have to be moved after the curly brace
-        val movedLeaves =
-            whitespace
-                .leaves(forward = false)
-                .takeWhile { !it.isCode }
-                .toList()
-                .onEach { parent?.addChild(it, nextSibling) }
-        // Fix white space before the CLASS_BODY / BLOCK
-        parent?.upsertWhitespaceBeforeMe(" ")
-        // Fix whitespace after LBRACE only when missing
-        if (parent?.findChildByType(LBRACE)?.nextLeaf?.isWhiteSpace == false) {
-            parent?.findChildByType(LBRACE)?.upsertWhitespaceAfterMe(" ")
-        }
-        // The code after an EOL comment has to start on a new line, otherwise it becomes part of that comment
-        movedLeaves
+    private fun ASTNode.movePrecedingCommentsAfterLbrace() {
+        require(nextLeaf!!.elementType == LBRACE)
+        val lbrace = nextLeaf!!
+        // Move all consecutive whitespaces and comments preceding the whitespace after the LBRACE
+        leaves(forward = false)
+            .takeWhile { !it.isCode }
+            .toList()
+            .onEach { lbrace.parent?.addChild(it, lbrace.nextSibling) }
+            // Leaves are moved in reversed order. So the first element is actually the node before the whitespace. If that element is an
+            // EOL-comment then ensure that it is followed by a newline
             .first()
             .takeIf { it.elementType == EOL_COMMENT && !it.nextLeaf.isWhiteSpaceWithNewline }
             ?.let { it.upsertWhitespaceAfterMe(it.indentOfNextCodeLeaf()) }
+        // Fix white space around LBRACE
+        lbrace.parent?.upsertWhitespaceBeforeMe(" ")
+        if (lbrace.nextLeaf?.isWhiteSpace == false) {
+            lbrace.upsertWhitespaceAfterMe(" ")
+        }
     }
 
     private fun ASTNode.indentOfNextCodeLeaf() =

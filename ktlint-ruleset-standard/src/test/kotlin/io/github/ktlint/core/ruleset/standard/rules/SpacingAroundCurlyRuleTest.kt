@@ -489,7 +489,7 @@ class SpacingAroundCurlyRuleTest {
     }
 
     @Test
-    fun `Given an EOL comment before opening curly brace, and code on the same line as that brace, then do not move the code into the comment`() {
+    fun `Issue 3591 - Given an EOL comment before opening curly brace, and code on the same line as that brace, then do not move the code into the comment`() {
         val code =
             """
             fun foo1() // some comment
