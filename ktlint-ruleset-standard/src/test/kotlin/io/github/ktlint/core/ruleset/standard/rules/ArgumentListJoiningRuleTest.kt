@@ -1,5 +1,6 @@
 package io.github.ktlint.core.ruleset.standard.rules
 
+import io.github.ktlint.core.ruleset.standard.rules.ArgumentListWrappingRule.Companion.IGNORE_WHEN_PARAMETER_COUNT_GREATER_OR_EQUAL_THAN_PROPERTY
 import io.github.ktlint.core.test.KtLintAssertThat.Companion.EOL_CHAR
 import io.github.ktlint.core.test.KtLintAssertThat.Companion.MAX_LINE_LENGTH_MARKER
 import io.github.ktlint.core.test.KtLintAssertThat.Companion.assertThatRuleBuilder
@@ -436,5 +437,43 @@ class ArgumentListJoiningRuleTest {
                 LintViolation(4, 30, "Value of named argument can be written on the same line as the argument name"),
                 LintViolation(11, 23, "Value of named argument can be written on the same line as the argument name"),
             ).isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Given a call expression with too many arguments then do not join even when it would fit the max line length`() {
+        val code =
+            """
+            val foo1 =
+                setOf(
+                    1,
+                    2,
+                    3,
+                )
+            val foo2 =
+                setOf(
+                    1,
+                    2,
+                    3,
+                    4,
+                )
+            """.trimIndent()
+        val formattedCode =
+            """
+            val foo1 =
+                setOf(1, 2, 3)
+            val foo2 =
+                setOf(
+                    1,
+                    2,
+                    3,
+                    4,
+                )
+            """.trimIndent()
+        argumentListJoiningRuleAssertThat(code)
+            .addAdditionalRuleProvider { ArgumentListWrappingRule() }
+            // With ktlint_official code style the next property has value "unset" by default
+            .withEditorConfigOverride(IGNORE_WHEN_PARAMETER_COUNT_GREATER_OR_EQUAL_THAN_PROPERTY to "4")
+            .hasLintViolation(2, 10, "Argument list can be written on a single line")
+            .isFormattedAs(formattedCode)
     }
 }
