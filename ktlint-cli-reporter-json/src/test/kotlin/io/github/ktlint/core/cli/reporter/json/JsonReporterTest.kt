@@ -79,6 +79,26 @@ class JsonReporterTest {
     }
 
     @Test
+    fun testControlCharacterEscaping() {
+        val out = ByteArrayOutputStream()
+        val reporter = JsonReporter(PrintStream(out, true))
+        reporter.onLintError(
+            "/example.kt",
+            KtlintCliError(
+                1,
+                1,
+                "rule-1",
+                "a\u000Cb\u0001c\u001Fd",
+                LINT_CAN_BE_AUTOCORRECTED,
+            ),
+        )
+        reporter.afterAll()
+        val output = String(out.toByteArray())
+        assertThat(output).contains("\"message\": \"a\\u000cb\\u0001c\\u001fd\"")
+        assertThat(output.replace(System.lineSeparator(), "").none { it < ' ' }).isTrue()
+    }
+
+    @Test
     fun testProperEscaping() {
         val out = ByteArrayOutputStream()
         val reporter = JsonReporter(PrintStream(out, true))

@@ -54,4 +54,13 @@ public class JsonReporter(
             .replace("\n", "\\n")
             .replace("\r", "\\r")
             .replace("\t", "\\t")
+            .replace(CONTROL_CHARACTER) {
+                "\\u" +
+                    it.value[0]
+                        .code
+                        .toString(16)
+                        .padStart(4, '0')
+            }
 }
+
+private val CONTROL_CHARACTER = Regex("[\\x00-\\x1f]")
