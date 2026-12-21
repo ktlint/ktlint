@@ -16,11 +16,7 @@ class IfElseBracingRuleTest {
     private val multiLineIfElseRuleAssertThat = assertThatRule { IfElseBracingRule() }
 
     @ParameterizedTest(name = "CodeStyleValue: {0}")
-    @EnumSource(
-        value = CodeStyleValue::class,
-        mode = EnumSource.Mode.EXCLUDE,
-        names = ["KTLINT_OFFICIAL"],
-    )
+    @EnumSource(value = CodeStyleValue::class, mode = EnumSource.Mode.EXCLUDE, names = ["KTLINT_OFFICIAL"])
     fun `Given another code style then ktlint_official and IF with inconsistent bracing of the branches`(codeStyle: CodeStyleValue) {
         val code =
             """
@@ -36,11 +32,7 @@ class IfElseBracingRuleTest {
     }
 
     @ParameterizedTest(name = "CodeStyleValue: {0}")
-    @EnumSource(
-        value = CodeStyleValue::class,
-        mode = EnumSource.Mode.EXCLUDE,
-        names = ["KTLINT_OFFICIAL"],
-    )
+    @EnumSource(value = CodeStyleValue::class, mode = EnumSource.Mode.EXCLUDE, names = ["KTLINT_OFFICIAL"])
     fun `Given another code style then ktlint_official, and the rule has been enabled explicitly, and IF with inconsistent bracing of the branches`(
         codeStyle: CodeStyleValue,
     ) {

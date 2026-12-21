@@ -43,11 +43,7 @@ import org.jetbrains.kotlin.utils.addToStdlib.applyIf
 @SinceKtlint("0.49", EXPERIMENTAL)
 @SinceKtlint("1.0", STABLE)
 public class IfElseWrappingRule :
-    StandardRule(
-        id = "if-else-wrapping",
-        usesEditorConfigProperties =
-            setOf(INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY),
-    ),
+    StandardRule(id = "if-else-wrapping", usesEditorConfigProperties = setOf(INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY)),
     RuleV2.OfficialCodeStyle {
     private var indentConfig = IndentConfig.DEFAULT_INDENT_CONFIG
 

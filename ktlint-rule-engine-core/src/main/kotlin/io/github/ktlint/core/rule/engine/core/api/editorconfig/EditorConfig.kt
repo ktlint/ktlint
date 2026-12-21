@@ -17,9 +17,7 @@ private val LOGGER = ktlintLogger {}
 public class EditorConfig(
     private val properties: Map<String, Property> = emptyMap(),
 ) {
-    public constructor(vararg properties: Property) : this(
-        properties.associateBy { property -> property.name },
-    )
+    public constructor(vararg properties: Property) : this(properties.associateBy { property -> property.name })
 
     private val codeStyle: CodeStyleValue
         get() =

@@ -46,10 +46,7 @@ private val LOGGER = ktlintLogger {}
  */
 @SinceKtlint("0.10", STABLE)
 public class ImportOrderingRule :
-    StandardRule(
-        id = "import-ordering",
-        usesEditorConfigProperties = setOf(IJ_KOTLIN_IMPORTS_LAYOUT_PROPERTY),
-    ) {
+    StandardRule(id = "import-ordering", usesEditorConfigProperties = setOf(IJ_KOTLIN_IMPORTS_LAYOUT_PROPERTY)) {
     private lateinit var importsLayout: List<PatternEntry>
     private lateinit var importSorter: ImportSorter
 

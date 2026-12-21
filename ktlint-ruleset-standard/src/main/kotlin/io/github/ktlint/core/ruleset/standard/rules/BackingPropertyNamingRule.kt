@@ -33,10 +33,7 @@ import io.github.ktlint.core.ruleset.standard.rules.internal.regExIgnoringDiacri
 @SinceKtlint("1.0", EXPERIMENTAL)
 @SinceKtlint("1.3", STABLE)
 public class BackingPropertyNamingRule :
-    StandardRule(
-        id = "backing-property-naming",
-        usesEditorConfigProperties = setOf(CODE_STYLE_PROPERTY),
-    ) {
+    StandardRule(id = "backing-property-naming", usesEditorConfigProperties = setOf(CODE_STYLE_PROPERTY)) {
     private var codeStyle = CODE_STYLE_PROPERTY.defaultValue
 
     override fun beforeFirstNode(editorConfig: EditorConfig) {

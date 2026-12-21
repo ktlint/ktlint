@@ -23,11 +23,7 @@ import io.github.ktlint.core.ruleset.standard.StandardRule
 @SinceKtlint("0.45", EXPERIMENTAL)
 @SinceKtlint("0.49", STABLE)
 public class KdocWrappingRule :
-    StandardRule(
-        id = "kdoc-wrapping",
-        usesEditorConfigProperties =
-            setOf(INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY),
-    ) {
+    StandardRule(id = "kdoc-wrapping", usesEditorConfigProperties = setOf(INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY)) {
     override fun beforeVisitChildNodes(node: ASTNode) {
         if (node.elementType == KDOC) {
             node

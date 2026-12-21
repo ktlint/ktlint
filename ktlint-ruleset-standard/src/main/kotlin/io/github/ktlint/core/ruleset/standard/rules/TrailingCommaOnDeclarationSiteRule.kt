@@ -73,8 +73,7 @@ import org.jetbrains.kotlin.psi.psiUtil.children
 public class TrailingCommaOnDeclarationSiteRule :
     StandardRule(
         id = "trailing-comma-on-declaration-site",
-        usesEditorConfigProperties =
-            setOf(INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY, TRAILING_COMMA_ON_DECLARATION_SITE_PROPERTY),
+        usesEditorConfigProperties = setOf(INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY, TRAILING_COMMA_ON_DECLARATION_SITE_PROPERTY),
     ) {
     private var allowTrailingComma = TRAILING_COMMA_ON_DECLARATION_SITE_PROPERTY.defaultValue
     private var indentConfig = IndentConfig.DEFAULT_INDENT_CONFIG

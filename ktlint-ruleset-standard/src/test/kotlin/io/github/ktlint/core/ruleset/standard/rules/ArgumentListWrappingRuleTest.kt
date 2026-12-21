@@ -1166,11 +1166,7 @@ class ArgumentListWrappingRuleTest {
         @Nested
         inner class `Given non-default body expression wrapping` {
             @ParameterizedTest(name = "bodyExpressionWrapping: {0}")
-            @EnumSource(
-                value = FunctionBodyExpressionWrapping::class,
-                mode = EnumSource.Mode.EXCLUDE,
-                names = ["DEFAULT"],
-            )
+            @EnumSource(value = FunctionBodyExpressionWrapping::class, mode = EnumSource.Mode.EXCLUDE, names = ["DEFAULT"])
             fun `Given a single line function signature`(functionBodyExpressionWrapping: FunctionBodyExpressionWrapping) {
                 val code =
                     """
@@ -1195,11 +1191,7 @@ class ArgumentListWrappingRuleTest {
             }
 
             @ParameterizedTest(name = "bodyExpressionWrapping: {0}")
-            @EnumSource(
-                value = FunctionBodyExpressionWrapping::class,
-                mode = EnumSource.Mode.EXCLUDE,
-                names = ["DEFAULT"],
-            )
+            @EnumSource(value = FunctionBodyExpressionWrapping::class, mode = EnumSource.Mode.EXCLUDE, names = ["DEFAULT"])
             fun `Given a multiline function signature`(functionBodyExpressionWrapping: FunctionBodyExpressionWrapping) {
                 val code =
                     """
@@ -1234,11 +1226,7 @@ class ArgumentListWrappingRuleTest {
             }
 
             @ParameterizedTest(name = "bodyExpressionWrapping: {0}")
-            @EnumSource(
-                value = FunctionBodyExpressionWrapping::class,
-                mode = EnumSource.Mode.EXCLUDE,
-                names = ["DEFAULT"],
-            )
+            @EnumSource(value = FunctionBodyExpressionWrapping::class, mode = EnumSource.Mode.EXCLUDE, names = ["DEFAULT"])
             fun `Given a multiline function signature that should be single line`(
                 functionBodyExpressionWrapping: FunctionBodyExpressionWrapping,
             ) {

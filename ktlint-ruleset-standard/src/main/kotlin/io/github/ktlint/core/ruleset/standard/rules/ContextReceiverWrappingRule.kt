@@ -52,8 +52,7 @@ import io.github.ktlint.core.ruleset.standard.StandardRule
 public class ContextReceiverWrappingRule :
     StandardRule(
         id = "context-receiver-wrapping",
-        usesEditorConfigProperties =
-            setOf(INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY, MAX_LINE_LENGTH_PROPERTY),
+        usesEditorConfigProperties = setOf(INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY, MAX_LINE_LENGTH_PROPERTY),
     ) {
     private var indentConfig = DEFAULT_INDENT_CONFIG
     private var maxLineLength = MAX_LINE_LENGTH_PROPERTY.defaultValue

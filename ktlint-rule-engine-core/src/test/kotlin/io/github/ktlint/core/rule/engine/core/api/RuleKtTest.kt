@@ -42,9 +42,5 @@ class RuleKtTest {
         assertThat(rule.ruleId.ruleSetId.value).isEqualTo(ruleSetId)
     }
 
-    private fun creatRule(ruleId: String) =
-        object : RuleV2(
-            ruleId = RuleId(ruleId),
-            about = About(),
-        ) {}
+    private fun creatRule(ruleId: String) = object : RuleV2(ruleId = RuleId(ruleId), about = About()) {}
 }

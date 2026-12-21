@@ -40,8 +40,7 @@ import io.github.ktlint.core.ruleset.standard.StandardRule
 public class CallExpressionWrappingRule :
     StandardRule(
         id = "call-expression-wrapping",
-        usesEditorConfigProperties =
-            setOf(INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY, MAX_LINE_LENGTH_PROPERTY),
+        usesEditorConfigProperties = setOf(INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY, MAX_LINE_LENGTH_PROPERTY),
     ),
     RuleV2.Experimental {
     private var indentConfig = DEFAULT_INDENT_CONFIG

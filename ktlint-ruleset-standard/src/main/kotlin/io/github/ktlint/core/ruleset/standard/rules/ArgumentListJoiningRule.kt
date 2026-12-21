@@ -131,12 +131,7 @@ public class ArgumentListJoiningRule :
         }
 
     private val allowedElementTypes =
-        TokenSet.create(
-            CALL_EXPRESSION,
-            SUPER_TYPE_CALL_ENTRY,
-            ANNOTATION_ENTRY,
-            CONSTRUCTOR_DELEGATION_CALL,
-        )
+        TokenSet.create(CALL_EXPRESSION, SUPER_TYPE_CALL_ENTRY, ANNOTATION_ENTRY, CONSTRUCTOR_DELEGATION_CALL)
 
     private fun ASTNode.rewriteToSingleLine() {
         val joinedLength = calculateJoinedLength()

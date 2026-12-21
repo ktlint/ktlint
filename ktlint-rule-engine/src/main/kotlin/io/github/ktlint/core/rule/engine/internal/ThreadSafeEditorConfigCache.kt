@@ -89,10 +89,7 @@ internal class ThreadSafeEditorConfigCache : Cache {
         constructor(
             resource: Resource,
             editorConfigLoader: EditorConfigLoader,
-        ) : this(
-            editorConfigLoader = editorConfigLoader,
-            editConfig = editorConfigLoader.load(resource),
-        )
+        ) : this(editorConfigLoader = editorConfigLoader, editConfig = editorConfigLoader.load(resource))
     }
 
     internal companion object {

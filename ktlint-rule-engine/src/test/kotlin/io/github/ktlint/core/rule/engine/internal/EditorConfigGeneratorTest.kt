@@ -76,8 +76,7 @@ internal class EditorConfigGeneratorTest {
                         object : RuleV2(
                             ruleId = RuleId("test:rule-one"),
                             about = About(),
-                            usesEditorConfigProperties =
-                                setOf(EDITOR_CONFIG_PROPERTY_2, EDITOR_CONFIG_PROPERTY_1),
+                            usesEditorConfigProperties = setOf(EDITOR_CONFIG_PROPERTY_2, EDITOR_CONFIG_PROPERTY_1),
                         ) {},
                         object : RuleV2(
                             ruleId = RuleId("test:rule-two"),
@@ -155,8 +154,7 @@ internal class EditorConfigGeneratorTest {
         RuleV2(
             ruleId = RuleId("test:test-rule"),
             about = About(),
-            usesEditorConfigProperties =
-                setOf(EDITOR_CONFIG_PROPERTY_2, EDITOR_CONFIG_PROPERTY_1),
+            usesEditorConfigProperties = setOf(EDITOR_CONFIG_PROPERTY_2, EDITOR_CONFIG_PROPERTY_1),
         )
 
     private companion object {

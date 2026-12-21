@@ -36,11 +36,7 @@ import org.jetbrains.kotlin.psi.psiUtil.leaves
 @SinceKtlint("1.0", EXPERIMENTAL)
 @SinceKtlint("1.3", STABLE)
 public class MultilineLoopRule :
-    StandardRule(
-        id = "multiline-loop",
-        usesEditorConfigProperties =
-            setOf(INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY),
-    ) {
+    StandardRule(id = "multiline-loop", usesEditorConfigProperties = setOf(INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY)) {
     private var indentConfig = IndentConfig.DEFAULT_INDENT_CONFIG
 
     override fun beforeFirstNode(editorConfig: EditorConfig) {

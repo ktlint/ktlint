@@ -15,11 +15,7 @@ import io.github.ktlint.core.rule.engine.core.api.remove
 import io.github.ktlint.core.ruleset.standard.StandardRule
 
 @SinceKtlint("0.9", STABLE)
-public class FinalNewlineRule :
-    StandardRule(
-        id = "final-newline",
-        usesEditorConfigProperties = setOf(INSERT_FINAL_NEWLINE_PROPERTY),
-    ) {
+public class FinalNewlineRule : StandardRule(id = "final-newline", usesEditorConfigProperties = setOf(INSERT_FINAL_NEWLINE_PROPERTY)) {
     private var insertFinalNewline = INSERT_FINAL_NEWLINE_PROPERTY.defaultValue
 
     override fun beforeFirstNode(editorConfig: EditorConfig) {

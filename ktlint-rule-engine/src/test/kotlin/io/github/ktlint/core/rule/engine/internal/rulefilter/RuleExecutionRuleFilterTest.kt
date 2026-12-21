@@ -239,24 +239,15 @@ class RuleExecutionRuleFilterTest {
 
     private open class NormalRule(
         ruleId: RuleId,
-    ) : RuleV2(
-            ruleId = ruleId,
-            about = About(),
-        )
+    ) : RuleV2(ruleId = ruleId, about = About())
 
     private open class ExperimentalRule(
         ruleId: RuleId,
-    ) : RuleV2(
-            ruleId = ruleId,
-            about = About(),
-        ),
+    ) : RuleV2(ruleId = ruleId, about = About()),
         RuleV2.Experimental
 
     private open class OnlyWhenEnabledInEditorconfigRule(
         ruleId: RuleId,
-    ) : RuleV2(
-            ruleId = ruleId,
-            about = About(),
-        ),
+    ) : RuleV2(ruleId = ruleId, about = About()),
         RuleV2.OnlyWhenEnabledInEditorconfig
 }

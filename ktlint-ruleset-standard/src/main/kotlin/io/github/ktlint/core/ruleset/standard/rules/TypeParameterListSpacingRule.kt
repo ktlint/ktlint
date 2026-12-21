@@ -40,11 +40,7 @@ import io.github.ktlint.core.ruleset.standard.StandardRule
 @SinceKtlint("0.45", EXPERIMENTAL)
 @SinceKtlint("1.0", STABLE)
 public class TypeParameterListSpacingRule :
-    StandardRule(
-        id = "type-parameter-list-spacing",
-        usesEditorConfigProperties =
-            setOf(INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY),
-    ) {
+    StandardRule(id = "type-parameter-list-spacing", usesEditorConfigProperties = setOf(INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY)) {
     private var indentConfig = IndentConfig.DEFAULT_INDENT_CONFIG
 
     override fun beforeFirstNode(editorConfig: EditorConfig) {

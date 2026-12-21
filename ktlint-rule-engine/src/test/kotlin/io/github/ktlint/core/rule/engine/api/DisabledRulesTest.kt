@@ -49,10 +49,7 @@ class DisabledRulesTest {
 
     class NoVarRule(
         ruleId: RuleId,
-    ) : RuleV2(
-            ruleId = ruleId,
-            about = About(),
-        ) {
+    ) : RuleV2(ruleId = ruleId, about = About()) {
         override fun beforeVisitChildNodes(node: ASTNode) {
             emit(node.startOffset, SOME_NO_VAR_RULE_VIOLATION)
         }

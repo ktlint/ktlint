@@ -47,11 +47,7 @@ import org.jetbrains.kotlin.psi.psiUtil.parents
  */
 @SinceKtlint("1.7", EXPERIMENTAL)
 public class ExpressionOperandWrappingRule :
-    StandardRule(
-        id = "expression-operand-wrapping",
-        usesEditorConfigProperties =
-            setOf(INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY),
-    ),
+    StandardRule(id = "expression-operand-wrapping", usesEditorConfigProperties = setOf(INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY)),
     RuleV2.Experimental {
     private var indentConfig = IndentConfig.DEFAULT_INDENT_CONFIG
 

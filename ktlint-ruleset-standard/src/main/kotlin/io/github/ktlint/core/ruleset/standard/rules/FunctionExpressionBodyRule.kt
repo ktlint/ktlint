@@ -65,8 +65,7 @@ import io.github.ktlint.core.ruleset.standard.StandardRule
 public class FunctionExpressionBodyRule :
     StandardRule(
         id = "function-expression-body",
-        usesEditorConfigProperties =
-            setOf(CODE_STYLE_PROPERTY, INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY),
+        usesEditorConfigProperties = setOf(CODE_STYLE_PROPERTY, INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY),
     ) {
     private var codeStyle = CODE_STYLE_PROPERTY.defaultValue
     private var indentConfig = IndentConfig.DEFAULT_INDENT_CONFIG

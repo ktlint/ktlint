@@ -514,10 +514,7 @@ class SuppressionLocatorTest {
 
     private class NoFooIdentifierRule(
         id: RuleId,
-    ) : RuleV2(
-            ruleId = id,
-            about = About(),
-        ) {
+    ) : RuleV2(ruleId = id, about = About()) {
         override fun beforeVisitChildNodes(node: ASTNode) {
             if (node.elementType == IDENTIFIER && node.text.startsWith("foo")) {
                 emit(node.startOffset, "Line should not contain a foo identifier")

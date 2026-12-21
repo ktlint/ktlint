@@ -434,10 +434,7 @@ class KtLintTest {
  */
 private open class DummyRule(
     val block: (node: ASTNode) -> Unit = {},
-) : RuleV2(
-        ruleId = RuleId("test:dummy"),
-        about = About(),
-    ) {
+) : RuleV2(ruleId = RuleId("test:dummy"), about = About()) {
     override fun beforeVisitChildNodes(node: ASTNode) {
         block(node)
     }
@@ -446,11 +443,7 @@ private open class DummyRule(
 /**
  * A dummy rule for testing
  */
-private class AutoCorrectErrorRule :
-    RuleV2(
-        ruleId = AUTOCORRECT_ERROR_RULE_ID,
-        about = About(),
-    ) {
+private class AutoCorrectErrorRule : RuleV2(ruleId = AUTOCORRECT_ERROR_RULE_ID, about = About()) {
     override fun beforeVisitChildNodes(node: ASTNode) {
         if (node.elementType == REGULAR_STRING_PART) {
             when (node.text) {
@@ -490,10 +483,7 @@ private class SimpleTestRule(
     private val stopTraversalInBeforeVisitChildNodes: (ASTNode) -> Boolean = { false },
     private val stopTraversalInAfterVisitChildNodes: (ASTNode) -> Boolean = { false },
     private val stopTraversalInAfterLastNode: Boolean = false,
-) : RuleV2(
-        ruleId = ruleId,
-        about = About(),
-    ) {
+) : RuleV2(ruleId = ruleId, about = About()) {
     override fun beforeFirstNode(editorConfig: EditorConfig) {
         ruleExecutionCalls.add(RuleExecutionCall(ruleId, BEFORE_FIRST))
         if (stopTraversalInBeforeFirstNode) {
@@ -581,11 +571,7 @@ private data class CallbackResult(
 /**
  * This rule throws an exception when it is visited more than once.
  */
-private class WithStateRule :
-    RuleV2(
-        ruleId = RuleId("test:with-state"),
-        about = About(),
-    ) {
+private class WithStateRule : RuleV2(ruleId = RuleId("test:with-state"), about = About()) {
     private var hasNotBeenVisitedYet = true
 
     override fun beforeFirstNode(editorConfig: EditorConfig) {

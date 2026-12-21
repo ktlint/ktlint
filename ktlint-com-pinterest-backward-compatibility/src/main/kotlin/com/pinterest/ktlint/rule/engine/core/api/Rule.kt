@@ -92,10 +92,7 @@ public open class Rule(
      */
     public open fun beforeFirstNode(editorConfig: EditorConfig) {}
 
-    @Deprecated(
-        message = "Rules implementing this method are not supported by Ktlint 2.x",
-        level = DeprecationLevel.ERROR,
-    )
+    @Deprecated(message = "Rules implementing this method are not supported by Ktlint 2.x", level = DeprecationLevel.ERROR)
     public open fun beforeVisitChildNodes(
         node: ASTNode,
         autoCorrect: Boolean,

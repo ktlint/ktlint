@@ -33,11 +33,7 @@ import org.jetbrains.kotlin.lexer.KtTokens
  */
 @SinceKtlint("0.48", EXPERIMENTAL)
 @SinceKtlint("1.0", STABLE)
-public class PropertyNamingRule :
-    StandardRule(
-        id = "property-naming",
-        usesEditorConfigProperties = setOf(CONSTANT_NAMING_PROPERTY),
-    ) {
+public class PropertyNamingRule : StandardRule(id = "property-naming", usesEditorConfigProperties = setOf(CONSTANT_NAMING_PROPERTY)) {
     private var constantNamingProperty = CONSTANT_NAMING_PROPERTY.defaultValue
 
     override fun beforeFirstNode(editorConfig: EditorConfig) {

@@ -37,10 +37,7 @@ import org.jetbrains.kotlin.psi.KtImportDirective
 @SinceKtlint("0.48", EXPERIMENTAL)
 @SinceKtlint("1.0", STABLE)
 public class FunctionNamingRule :
-    StandardRule(
-        id = "function-naming",
-        usesEditorConfigProperties = setOf(IGNORE_WHEN_ANNOTATED_WITH_PROPERTY),
-    ) {
+    StandardRule(id = "function-naming", usesEditorConfigProperties = setOf(IGNORE_WHEN_ANNOTATED_WITH_PROPERTY)) {
     private var isTestClass = false
     private var ignoreWhenAnnotatedWith = IGNORE_WHEN_ANNOTATED_WITH_PROPERTY.defaultValue
 

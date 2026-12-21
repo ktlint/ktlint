@@ -218,11 +218,7 @@ class ParameterListWrappingRuleTest {
         }
 
         @ParameterizedTest(name = "Code style = {0}")
-        @EnumSource(
-            value = CodeStyleValue::class,
-            mode = EnumSource.Mode.EXCLUDE,
-            names = ["KTLINT_OFFICIAL"],
-        )
+        @EnumSource(value = CodeStyleValue::class, mode = EnumSource.Mode.EXCLUDE, names = ["KTLINT_OFFICIAL"])
         fun `Given another code style than ktlint_official then do not reformat`(codeStyleValue: CodeStyleValue) {
             parameterListWrappingRuleAssertThat(code)
                 .withEditorConfigOverride(CODE_STYLE_PROPERTY to codeStyleValue)
@@ -683,11 +679,7 @@ class ParameterListWrappingRuleTest {
         }
 
         @ParameterizedTest(name = "Code style: {0}")
-        @EnumSource(
-            value = CodeStyleValue::class,
-            mode = EnumSource.Mode.EXCLUDE,
-            names = ["KTLINT_OFFICIAL"],
-        )
+        @EnumSource(value = CodeStyleValue::class, mode = EnumSource.Mode.EXCLUDE, names = ["KTLINT_OFFICIAL"])
         fun `Given non-ktlint_official code style`(codeStyle: CodeStyleValue) {
             val code =
                 """

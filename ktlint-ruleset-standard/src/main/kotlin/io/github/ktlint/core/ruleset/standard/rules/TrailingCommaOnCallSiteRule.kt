@@ -40,10 +40,7 @@ import org.ec4j.core.model.PropertyType.PropertyValueParser
 @SinceKtlint("0.43", EXPERIMENTAL)
 @SinceKtlint("0.47", STABLE)
 public class TrailingCommaOnCallSiteRule :
-    StandardRule(
-        id = "trailing-comma-on-call-site",
-        usesEditorConfigProperties = setOf(TRAILING_COMMA_ON_CALL_SITE_PROPERTY),
-    ) {
+    StandardRule(id = "trailing-comma-on-call-site", usesEditorConfigProperties = setOf(TRAILING_COMMA_ON_CALL_SITE_PROPERTY)) {
     private var allowTrailingCommaOnCallSite = TRAILING_COMMA_ON_CALL_SITE_PROPERTY.defaultValue
 
     override fun beforeFirstNode(editorConfig: EditorConfig) {

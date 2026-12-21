@@ -52,11 +52,7 @@ import kotlin.properties.Delegates
 @SinceKtlint("0.49", EXPERIMENTAL)
 @SinceKtlint("1.0", STABLE)
 public class StringTemplateIndentRule :
-    StandardRule(
-        id = "string-template-indent",
-        usesEditorConfigProperties =
-            setOf(INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY),
-    ),
+    StandardRule(id = "string-template-indent", usesEditorConfigProperties = setOf(INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY)),
     RuleV2.OfficialCodeStyle {
     private lateinit var indentConfig: IndentConfig
     private lateinit var nextIndent: String

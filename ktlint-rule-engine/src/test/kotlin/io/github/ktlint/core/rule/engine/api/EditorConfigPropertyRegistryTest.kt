@@ -66,11 +66,7 @@ class EditorConfigPropertyRegistryTest {
 }
 
 private class SomeTestRule :
-    RuleV2(
-        ruleId = RuleId("test:some-test-rule"),
-        about = About(),
-        usesEditorConfigProperties = setOf(SOME_PROPERTY),
-    ) {
+    RuleV2(ruleId = RuleId("test:some-test-rule"), about = About(), usesEditorConfigProperties = setOf(SOME_PROPERTY)) {
     companion object {
         const val SOME_PROPERTY_NAME = "some_property_name"
         val SOME_PROPERTY: EditorConfigProperty<Int> =

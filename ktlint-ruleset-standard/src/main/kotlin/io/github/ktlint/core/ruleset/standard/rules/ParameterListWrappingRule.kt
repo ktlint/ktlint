@@ -51,8 +51,7 @@ import org.jetbrains.kotlin.psi.psiUtil.leaves
 public class ParameterListWrappingRule :
     StandardRule(
         id = "parameter-list-wrapping",
-        usesEditorConfigProperties =
-            setOf(CODE_STYLE_PROPERTY, INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY, MAX_LINE_LENGTH_PROPERTY),
+        usesEditorConfigProperties = setOf(CODE_STYLE_PROPERTY, INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY, MAX_LINE_LENGTH_PROPERTY),
     ) {
     private var codeStyle = CODE_STYLE_PROPERTY.defaultValue
     private var indentConfig = IndentConfig.DEFAULT_INDENT_CONFIG

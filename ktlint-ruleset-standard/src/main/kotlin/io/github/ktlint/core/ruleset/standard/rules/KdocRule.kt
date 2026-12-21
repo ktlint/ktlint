@@ -26,12 +26,7 @@ import io.github.ktlint.core.ruleset.standard.StandardRule
  */
 @SinceKtlint("1.2", EXPERIMENTAL)
 @SinceKtlint("1.8", STABLE)
-public class KdocRule :
-    StandardRule(
-        id = "kdoc",
-        usesEditorConfigProperties =
-            setOf(INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY),
-    ) {
+public class KdocRule : StandardRule(id = "kdoc", usesEditorConfigProperties = setOf(INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY)) {
     override fun beforeVisitChildNodes(node: ASTNode) {
         node
             .takeIf { it.elementType == KDOC }

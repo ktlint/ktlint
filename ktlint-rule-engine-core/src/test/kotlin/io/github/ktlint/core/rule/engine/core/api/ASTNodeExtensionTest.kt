@@ -1294,10 +1294,7 @@ class ASTNodeExtensionTest {
      */
     private open class DummyRule(
         val block: (node: ASTNode) -> Unit = {},
-    ) : RuleV2(
-            ruleId = RuleId("test:dummy-rule"),
-            about = About(),
-        ) {
+    ) : RuleV2(ruleId = RuleId("test:dummy-rule"), about = About()) {
         override fun beforeVisitChildNodes(node: ASTNode) {
             block(node)
         }

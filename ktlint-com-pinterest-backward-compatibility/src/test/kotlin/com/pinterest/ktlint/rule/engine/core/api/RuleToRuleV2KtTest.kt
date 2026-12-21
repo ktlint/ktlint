@@ -30,10 +30,7 @@ class RuleToRuleV2KtTest {
     @Test
     fun `Given a rule without RuleAutocorrectApproveHandler then toRuleV2 throws IllegalArgumentException`() {
         val rule =
-            object : Rule(
-                ruleId = RuleId("custom:legacy-rule"),
-                about = About(),
-            ) {}
+            object : Rule(ruleId = RuleId("custom:legacy-rule"), about = About()) {}
 
         assertThatThrownBy { rule.toRuleV2() }
             .isInstanceOf(IllegalArgumentException::class.java)
@@ -339,8 +336,7 @@ class RuleToRuleV2KtTest {
         usesEditorConfigProperties: Set<EditorConfigProperty<*>> = emptySet(),
     ) : Rule(
             ruleId = RuleId(ruleId),
-            about =
-                About(maintainer = maintainer, repositoryUrl = repositoryUrl, issueTrackerUrl = issueTrackerUrl),
+            about = About(maintainer = maintainer, repositoryUrl = repositoryUrl, issueTrackerUrl = issueTrackerUrl),
             usesEditorConfigProperties = usesEditorConfigProperties,
         ),
         RuleAutocorrectApproveHandler

@@ -130,10 +130,7 @@ public object ElementType {
     public val EXPRESSION_CODE_FRAGMENT: IElementType = IoGithubKtlintElementType.EXPRESSION_CODE_FRAGMENT
     public val BLOCK_CODE_FRAGMENT: IElementType = IoGithubKtlintElementType.BLOCK_CODE_FRAGMENT
 
-    @Deprecated(
-        message = "Renamed to align with context parameter feature",
-        replaceWith = ReplaceWith("CONTEXT_PARAMETER_LIST"),
-    )
+    @Deprecated(message = "Renamed to align with context parameter feature", replaceWith = ReplaceWith("CONTEXT_PARAMETER_LIST"))
     public val CONTEXT_RECEIVER_LIST: IElementType = KtNodeTypes.CONTEXT_RECEIVER_LIST
     public val CONTEXT_RECEIVER: IElementType = IoGithubKtlintElementType.CONTEXT_RECEIVER
 

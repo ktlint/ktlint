@@ -14,11 +14,7 @@ import org.jetbrains.kotlin.psi.KtImportDirective
 
 @SinceKtlint("0.2", STABLE)
 public class NoWildcardImportsRule :
-    StandardRule(
-        id = "no-wildcard-imports",
-        usesEditorConfigProperties =
-            setOf(IJ_KOTLIN_PACKAGES_TO_USE_IMPORT_ON_DEMAND),
-    ) {
+    StandardRule(id = "no-wildcard-imports", usesEditorConfigProperties = setOf(IJ_KOTLIN_PACKAGES_TO_USE_IMPORT_ON_DEMAND)) {
     private lateinit var allowedWildcardImports: List<PatternEntry>
 
     override fun beforeFirstNode(editorConfig: EditorConfig) {

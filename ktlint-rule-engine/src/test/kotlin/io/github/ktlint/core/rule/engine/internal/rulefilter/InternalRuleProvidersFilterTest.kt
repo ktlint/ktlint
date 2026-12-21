@@ -38,10 +38,7 @@ class InternalRuleProvidersFilterTest {
 
     private open class R(
         ruleId: RuleId,
-    ) : RuleV2(
-            ruleId = ruleId,
-            about = About(),
-        ) {
+    ) : RuleV2(ruleId = ruleId, about = About()) {
         override fun beforeVisitChildNodes(node: ASTNode): Unit =
             throw UnsupportedOperationException("Rule should never be really invoked because that is not the aim of this unit test.")
     }

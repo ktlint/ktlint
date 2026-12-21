@@ -85,11 +85,7 @@ class NoEmptyFirstLineInClassBodyRuleTest {
     }
 
     @ParameterizedTest(name = "Code style: {0}")
-    @EnumSource(
-        value = CodeStyleValue::class,
-        mode = EnumSource.Mode.EXCLUDE,
-        names = ["KTLINT_OFFICIAL"],
-    )
+    @EnumSource(value = CodeStyleValue::class, mode = EnumSource.Mode.EXCLUDE, names = ["KTLINT_OFFICIAL"])
     fun `Given a non-ktlint-official code style and a class body starting with a blank line then do not return a lint violation`(
         codeStyleValue: CodeStyleValue,
     ) {
@@ -106,11 +102,7 @@ class NoEmptyFirstLineInClassBodyRuleTest {
     }
 
     @ParameterizedTest(name = "Code style: {0}")
-    @EnumSource(
-        value = CodeStyleValue::class,
-        mode = EnumSource.Mode.EXCLUDE,
-        names = ["KTLINT_OFFICIAL"],
-    )
+    @EnumSource(value = CodeStyleValue::class, mode = EnumSource.Mode.EXCLUDE, names = ["KTLINT_OFFICIAL"])
     fun `Given a non-ktlint-official code style, and the rule has been enabled explicitly, and a class body starting with a blank line then do report a lint violation`(
         codeStyleValue: CodeStyleValue,
     ) {

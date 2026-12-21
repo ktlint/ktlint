@@ -42,10 +42,7 @@ import org.jetbrains.kotlin.psi.psiUtil.siblings
  */
 @SinceKtlint("2.0", EXPERIMENTAL)
 public class AnnotationOrderRule :
-    StandardRule(
-        id = "annotation-ordering",
-        usesEditorConfigProperties = setOf(KTLINT_ANNOTATION_ORDERING_PROPERTY),
-    ),
+    StandardRule(id = "annotation-ordering", usesEditorConfigProperties = setOf(KTLINT_ANNOTATION_ORDERING_PROPERTY)),
     RuleV2.Experimental {
     private var customAnnotationOrder: List<String> = emptyList()
 

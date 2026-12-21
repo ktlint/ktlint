@@ -37,11 +37,7 @@ import org.jetbrains.kotlin.psi.psiUtil.siblings
 @SinceKtlint("1.4", EXPERIMENTAL)
 @SinceKtlint("1.8", STABLE)
 public class WhenEntryBracing :
-    StandardRule(
-        id = "when-entry-bracing",
-        usesEditorConfigProperties =
-            setOf(INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY),
-    ),
+    StandardRule(id = "when-entry-bracing", usesEditorConfigProperties = setOf(INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY)),
     RuleV2.OfficialCodeStyle {
     private var indentConfig = IndentConfig.DEFAULT_INDENT_CONFIG
 

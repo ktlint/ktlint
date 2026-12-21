@@ -17,10 +17,7 @@ internal class OsEnvironment private constructor(
      *
      * @see System.getenv
      */
-    constructor(initial: Map<String, String> = System.getenv()) : this(
-        initial,
-        environment = emptyEnvironment(),
-    )
+    constructor(initial: Map<String, String> = System.getenv()) : this(initial, environment = emptyEnvironment())
 
     init {
         environment.putAll(initial)
