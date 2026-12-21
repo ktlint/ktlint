@@ -5,8 +5,11 @@ import io.github.ktlint.core.cli.reporter.core.api.KtlintCliError.Status.FORMAT_
 import io.github.ktlint.core.cli.reporter.core.api.KtlintCliError.Status.LINT_CAN_BE_AUTOCORRECTED
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 import java.io.ByteArrayOutputStream
 import java.io.PrintStream
+import javax.xml.parsers.DocumentBuilderFactory
 
 class CheckStyleReporterTest {
     @Test
@@ -56,5 +59,22 @@ class CheckStyleReporterTest {
 
             """.trimIndent().replace("\n", System.lineSeparator()),
         )
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["A\nB\tC\r\nD", "A & B &#10;"])
+    fun testMessageIsPreservedWhenParsingXml(message: String) {
+        val out = ByteArrayOutputStream()
+        val reporter = CheckStyleReporter(PrintStream(out, true))
+        reporter.onLintError(
+            "/file.kt",
+            @Suppress("ktlint:standard:argument-list-wrapping")
+            KtlintCliError(1, 1, "rule-1", message, LINT_CAN_BE_AUTOCORRECTED),
+        )
+        reporter.afterAll()
+
+        val document = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(out.toByteArray().inputStream())
+        val error = document.getElementsByTagName("error").item(0)
+        assertThat(error.attributes.getNamedItem("message").nodeValue).isEqualTo(message)
     }
 }
