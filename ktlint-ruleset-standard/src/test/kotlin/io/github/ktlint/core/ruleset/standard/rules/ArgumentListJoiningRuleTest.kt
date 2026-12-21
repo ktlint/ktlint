@@ -514,4 +514,24 @@ class ArgumentListJoiningRuleTest {
                 LintViolation(3, 10, "Value of named argument can be written on the same line as the argument name"),
             ).isFormattedAs(formattedCode)
     }
+
+    @Test
+    fun `Given an annotation entry with a multiline argument list then join`() {
+        val code =
+            """
+            @Target(
+                AnnotationTarget.CLASS,
+                AnnotationTarget.FUNCTION,
+            )
+            annotation class Foo
+            """.trimIndent()
+        val formattedCode =
+            """
+            @Target(AnnotationTarget.CLASS, AnnotationTarget.FUNCTION)
+            annotation class Foo
+            """.trimIndent()
+        argumentListJoiningRuleAssertThat(code)
+            .hasLintViolation(1, 8, "Argument list can be written on a single line")
+            .isFormattedAs(formattedCode)
+    }
 }

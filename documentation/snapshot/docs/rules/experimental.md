@@ -143,6 +143,16 @@ Joins a value argument list to a single line when it can be written as a single 
     // Reports violations below:
     //    line 3, col 23: Argument list can be written on a single line [standard:argument-list-joining]
     //    line 5, col 10: Value of named argument can be written on the same line as the argument name [standard:argument-list-joining]
+
+    // Assume that the last allowed character is
+    // at the X character on the right                       X
+    @Target(
+        AnnotationTarget.CLASS,
+        AnnotationTarget.FUNCTION,
+    )
+    annotation class Foo
+    // Reports violations below:
+    //    line 3, col 8: Argument list can be written on a single line [standard:argument-list-joining]
     ```
 
 

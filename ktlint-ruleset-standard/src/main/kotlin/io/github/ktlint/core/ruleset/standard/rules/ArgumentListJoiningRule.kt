@@ -3,6 +3,7 @@ package io.github.ktlint.core.ruleset.standard.rules
 import com.intellij.lang.ASTNode
 import com.intellij.psi.tree.TokenSet
 import io.github.ktlint.core.rule.engine.core.api.ElementType
+import io.github.ktlint.core.rule.engine.core.api.ElementType.ANNOTATION_ENTRY
 import io.github.ktlint.core.rule.engine.core.api.ElementType.CALL_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.COMMA
 import io.github.ktlint.core.rule.engine.core.api.ElementType.DOT
@@ -128,7 +129,7 @@ public class ArgumentListJoiningRule :
             if (child.isWhiteSpaceWithNewline && child.prevSibling?.elementType == EQ) " " else child.text
         }
 
-    private val allowedElementTypes = TokenSet.create(CALL_EXPRESSION, ElementType.SUPER_TYPE_CALL_ENTRY)
+    private val allowedElementTypes = TokenSet.create(CALL_EXPRESSION, ElementType.SUPER_TYPE_CALL_ENTRY, ANNOTATION_ENTRY)
 
     private fun ASTNode.rewriteToSingleLine() {
         val joinedLength = calculateJoinedLength()
