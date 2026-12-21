@@ -97,6 +97,9 @@ Suppress or disable rule (1)
 
 Joins a call expression to a single line when it can be written as a single line that fits within `max_line_length`. A call expression that contains a multiline argument value, or a comment, is not rewritten to a single line even if it would fit. 
 
+!!! note
+    When rule `max-line-length` is disabled, which is the default for `intellij_idea` only, this rule is not executed.
+
 === "[:material-heart:](#) Ktlint"
 
     ```kotlin
@@ -115,24 +118,20 @@ Joins a call expression to a single line when it can be written as a single line
         )
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:](#) Disallowed (ktlint_official, android_studio)"
 
     ```kotlin
-    val foo1a =
+    // Assume that the last allowed character is
+    // at the X character on the right   X
+    val foo1 =
         foo(
             a = "a",
-            b = "b",
-        )
-    val foo1b =
-        foo(
-            a = 
-                "a",
             b =
                 "b",
         )
     // Reports violations below:
-    //    line 2, col 8: Argument list can be written on a single line [standard:argument-list-joining]
-    //    line 7, col 8: Argument list can be written on a single line [standard:argument-list-joining]
+    //    line 4, col 8: Argument list can be written on a single line [standard:argument-list-joining]
+    //    line 6, col 12: Value of named argument can be written on the same line as the argument name [standard:argument-list-joining]
     ```
 
 

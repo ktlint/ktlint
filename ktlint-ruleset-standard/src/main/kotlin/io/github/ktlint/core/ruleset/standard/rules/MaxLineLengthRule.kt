@@ -15,9 +15,6 @@ import io.github.ktlint.core.rule.engine.core.api.editorconfig.EditorConfig
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.EditorConfigProperty
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.MAX_LINE_LENGTH_PROPERTY
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.MAX_LINE_LENGTH_PROPERTY_OFF
-import io.github.ktlint.core.rule.engine.core.api.editorconfig.RULE_EXECUTION_PROPERTY_TYPE
-import io.github.ktlint.core.rule.engine.core.api.editorconfig.RuleExecution
-import io.github.ktlint.core.rule.engine.core.api.editorconfig.ktLintRuleExecutionPropertyName
 import io.github.ktlint.core.rule.engine.core.api.findParentByType
 import io.github.ktlint.core.rule.engine.core.api.isPartOf
 import io.github.ktlint.core.rule.engine.core.api.isPartOfComment
@@ -133,17 +130,10 @@ public class MaxLineLengthRule :
  * or should not use the `max_line_length` property.
  */
 public fun EditorConfig.maxLineLength(): Int =
-    if (maxLineLengthRuleEnabled()) {
+    if (isRuleEnabled(MAX_LINE_LENGTH_RULE_ID)) {
         this[MAX_LINE_LENGTH_PROPERTY]
     } else {
         Int.MAX_VALUE
     }
-
-private fun EditorConfig.maxLineLengthRuleEnabled(): Boolean =
-    RuleExecution.ENABLED ==
-        getEditorConfigValueOrNull(
-            RULE_EXECUTION_PROPERTY_TYPE,
-            MAX_LINE_LENGTH_RULE_ID.ktLintRuleExecutionPropertyName(),
-        )
 
 public val MAX_LINE_LENGTH_RULE_ID: RuleId = MaxLineLengthRule().ruleId

@@ -1,5 +1,6 @@
 package io.github.ktlint.core.ruleset.standard.rules
 
+import io.github.ktlint.core.rule.engine.core.api.editorconfig.createRuleExecutionEditorConfigProperty
 import io.github.ktlint.core.ruleset.standard.rules.ArgumentListWrappingRule.Companion.IGNORE_WHEN_PARAMETER_COUNT_GREATER_OR_EQUAL_THAN_PROPERTY
 import io.github.ktlint.core.test.KtLintAssertThat.Companion.EOL_CHAR
 import io.github.ktlint.core.test.KtLintAssertThat.Companion.MAX_LINE_LENGTH_MARKER
@@ -475,5 +476,21 @@ class ArgumentListJoiningRuleTest {
             .withEditorConfigOverride(IGNORE_WHEN_PARAMETER_COUNT_GREATER_OR_EQUAL_THAN_PROPERTY to "4")
             .hasLintViolation(2, 10, "Argument list can be written on a single line")
             .isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Given that max-line-length rule is disabled then do not join`() {
+        val code =
+            """
+            val foo1 =
+                setOf(
+                    1,
+                    2,
+                    3,
+                )
+            """.trimIndent()
+        argumentListJoiningRuleAssertThat(code)
+            .withEditorConfigOverride(MAX_LINE_LENGTH_RULE_ID.createRuleExecutionEditorConfigProperty() to "disabled")
+            .hasNoLintViolations()
     }
 }

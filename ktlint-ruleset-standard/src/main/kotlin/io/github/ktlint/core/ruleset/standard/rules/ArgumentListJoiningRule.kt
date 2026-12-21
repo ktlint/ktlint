@@ -65,6 +65,11 @@ public class ArgumentListJoiningRule :
     private var ignoreWhenParameterCountGreaterOrEqualThan = IGNORE_WHEN_PARAMETER_COUNT_GREATER_OR_EQUAL_THAN_PROPERTY.defaultValue
 
     override fun beforeFirstNode(editorConfig: EditorConfig) {
+        if (!editorConfig.isRuleEnabled(MAX_LINE_LENGTH_RULE_ID)) {
+            stopTraversalOfAST()
+            return
+        }
+
         indentConfig =
             IndentConfig(indentStyle = editorConfig[INDENT_STYLE_PROPERTY], tabWidth = editorConfig[INDENT_SIZE_PROPERTY])
         maxLineLength = editorConfig.maxLineLength()

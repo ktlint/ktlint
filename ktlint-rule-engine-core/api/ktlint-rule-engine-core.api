@@ -528,6 +528,7 @@ public final class io/github/ktlint/core/rule/engine/core/api/editorconfig/Edito
 	public final fun get (Lio/github/ktlint/core/rule/engine/core/api/editorconfig/EditorConfigProperty;)Ljava/lang/Object;
 	public final fun getEditorConfigValueOrNull (Lorg/ec4j/core/model/PropertyType;Ljava/lang/String;)Ljava/lang/Object;
 	public fun hashCode ()I
+	public final fun isRuleEnabled (Lio/github/ktlint/core/rule/engine/core/api/RuleId;)Z
 	public final fun map (Lkotlin/jvm/functions/Function1;)Ljava/util/Collection;
 	public fun toString ()Ljava/lang/String;
 }

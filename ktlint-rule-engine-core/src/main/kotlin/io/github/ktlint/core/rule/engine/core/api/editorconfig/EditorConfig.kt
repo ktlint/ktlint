@@ -2,6 +2,7 @@ package io.github.ktlint.core.rule.engine.core.api.editorconfig
 
 import dev.drewhamilton.poko.Poko
 import io.github.ktlint.core.logger.api.ktlintLogger
+import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.RuleV2
 import org.ec4j.core.model.Property
 import org.ec4j.core.model.PropertyType
@@ -213,6 +214,13 @@ public class EditorConfig(
             .name(name)
             .value(value)
             .build()
+
+    public fun isRuleEnabled(ruleId: RuleId): Boolean =
+        RuleExecution.ENABLED ==
+            getEditorConfigValueOrNull(
+                RULE_EXECUTION_PROPERTY_TYPE,
+                ruleId.ktLintRuleExecutionPropertyName(),
+            )
 }
 
 private class DeprecatedEditorConfigPropertyException(
