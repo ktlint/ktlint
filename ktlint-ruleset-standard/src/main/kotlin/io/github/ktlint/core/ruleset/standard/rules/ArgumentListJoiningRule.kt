@@ -38,6 +38,7 @@ import io.github.ktlint.core.rule.engine.core.api.replaceTextWith
 import io.github.ktlint.core.rule.engine.core.api.upsertWhitespaceBeforeMe
 import io.github.ktlint.core.ruleset.standard.StandardRule
 import io.github.ktlint.core.ruleset.standard.rules.ArgumentListWrappingRule.Companion.IGNORE_WHEN_PARAMETER_COUNT_GREATER_OR_EQUAL_THAN_PROPERTY
+import org.jetbrains.kotlin.psi.psiUtil.parents
 
 /**
  * Joins the argument list of a call expression to a single line when
@@ -73,17 +74,12 @@ public class ArgumentListJoiningRule :
     override fun beforeVisitChildNodes(node: ASTNode) {
         if (node.elementType == VALUE_ARGUMENT_LIST && node.parent?.elementType == CALL_EXPRESSION) {
             node
-                .joinPlan()
-                ?.let { plan ->
-                    emit(node.startOffset, "Argument list can be written on a single line") {
-                        rewriteToSingleLine(node)
-                        plan.wrapBefore?.upsertWhitespaceBeforeMe(plan.indent)
-                    }
-                }
+                .takeIf { it.shouldRewriteToSingleLineNew() }
+                ?.rewriteToSingleLine()
         } else if (node.elementType == VALUE_ARGUMENT && node.parent?.parent?.elementType == CALL_EXPRESSION) {
             node
                 .valueOnNextLineWhiteSpace()
-                ?.takeIf { whiteSpace -> node.parent?.joinPlan() == null && whiteSpace.valueFitsOnSameLineAsName() }
+                ?.takeIf { whiteSpace -> whiteSpace.valueFitsOnSameLineAsName() }
                 ?.let { whiteSpace ->
                     emit(whiteSpace.startOffset, "Value of named argument can be written on the same line as the argument name") {
                         whiteSpace.replaceTextWith(" ")
@@ -91,6 +87,12 @@ public class ArgumentListJoiningRule :
                 }
         }
     }
+
+    private fun ASTNode.findRootOfMethodChain(): ASTNode? =
+        parents()
+            .dropWhile { it.elementType != DOT_QUALIFIED_EXPRESSION }
+            .takeWhile { it.elementType == DOT_QUALIFIED_EXPRESSION }
+            .lastOrNull()
 
     /**
      * The whitespace between the equals sign of a named argument and the value of that argument, if that whitespace contains a newline and
@@ -117,38 +119,46 @@ public class ArgumentListJoiningRule :
             if (child.isWhiteSpaceWithNewline && child.prevSibling?.elementType == EQ) " " else child.text
         }
 
-    /**
-     * [wrapBefore] is the chain operator which has to be wrapped to a new line with [indent] as the joined call plus the remainder of the
-     * line does not fit on a single line.
-     */
-    private class JoinPlan(
-        val wrapBefore: ASTNode?,
-        val indent: String,
-    )
-
-    private fun ASTNode.joinPlan(): JoinPlan? {
+    private fun ASTNode.shouldRewriteToSingleLineNew(): Boolean {
         val arguments = children.filter { it.elementType == VALUE_ARGUMENT }.toList()
-        if (arguments.isEmpty() ||
-            !textContains('\n') ||
-            arguments.size >= ignoreWhenParameterCountGreaterOrEqualThan ||
-            arguments.any { !it.isSingleLineArgument() } ||
-            containsComment()
-        ) {
-            return null
-        }
-        val joinedLength = lengthBeforeOnSameLine() + 1 + arguments.joinToString(", ") { it.singleLineText() }.length + 1
+        return !(
+            arguments.isEmpty() ||
+                !textContains('\n') ||
+                arguments.size >= ignoreWhenParameterCountGreaterOrEqualThan ||
+                arguments.any { !it.isSingleLineArgument() } ||
+                containsComment()
+        )
+    }
+
+    private fun ASTNode.rewriteToSingleLine() {
+        val joinedLength = calculateJoinedLength()
         if (joinedLength + lengthAfterOnSameLine() <= maxLineLength) {
-            return JoinPlan(null, "")
-        }
-        // The remainder of the line does not fit. When the call is part of a method chain, wrap before the next chain operator
-        val chainOperator = nextChainOperatorOnSameLineOrNull() ?: return null
-        val indent = indentOfLineStartingWithChainOperator() ?: indentConfig.childIndentOf(this)
-        val lengthUpToChainOperator = lengthUpTo(chainOperator)
-        return if (joinedLength + lengthUpToChainOperator <= maxLineLength) {
-            JoinPlan(chainOperator, indent)
+            emit(startOffset, "Argument list can be written on a single line") {
+                rewriteValueArgumentListToSingleLine()
+            }
         } else {
-            null
+            nextChainOperatorOnSameLineOrNull()
+                ?.takeIf { joinedLength + lengthUpTo(it) <= maxLineLength }
+                ?.let { chainOperatorOnSameLineOrNull ->
+                    emit(startOffset, "Argument list can be written on a single line") {
+                        rewriteValueArgumentListToSingleLine()
+                        chainOperatorOnSameLineOrNull.upsertWhitespaceBeforeMe(indentConfig.childIndentOf(findRootOfMethodChain()!!))
+                    }
+                }
         }
+    }
+
+    private fun ASTNode.calculateJoinedLength(): Int {
+        require(elementType == VALUE_ARGUMENT_LIST)
+        val lengthOfValueArguments =
+            children
+                .filter { it.elementType == VALUE_ARGUMENT }
+                .joinToString(", ") { it.singleLineText() }
+                .length
+        return lengthBeforeOnSameLine() +
+            1 + // LPAR
+            lengthOfValueArguments +
+            1 // RPAR
     }
 
     /**
@@ -179,14 +189,6 @@ public class ArgumentListJoiningRule :
             .toList()
 
     private fun ASTNode.lengthUpTo(stop: ASTNode): Int = lastChildNode.leavesUpTo(stop).sumOf { it.textLength }
-
-    private fun ASTNode.indentOfLineStartingWithChainOperator(): String? {
-        val whiteSpace = prevLeaf { it.isWhiteSpaceWithNewline } ?: return null
-        return whiteSpace
-            .takeIf { it.nextLeaf?.elementType == DOT || it.nextLeaf?.elementType == SAFE_ACCESS }
-            ?.text
-            ?.let { "\n" + it.substringAfterLast('\n') }
-    }
 
     private fun ASTNode.containsComment(): Boolean = children.any { it.isPartOfComment || it.containsComment() }
 
@@ -220,9 +222,9 @@ public class ArgumentListJoiningRule :
         return length
     }
 
-    private fun rewriteToSingleLine(argumentList: ASTNode) {
-        argumentList
-            .children
+    private fun ASTNode.rewriteValueArgumentListToSingleLine() {
+        require(elementType == VALUE_ARGUMENT_LIST)
+        children
             .toList()
             .forEach { child ->
                 val next = child.nextSibling

@@ -364,8 +364,10 @@ class ArgumentListJoiningRuleTest {
                 foo(a = "a", b = "b")
             """.trimIndent()
         argumentListJoiningRuleAssertThat(code)
-            .hasLintViolation(2, 8, "Argument list can be written on a single line")
-            .isFormattedAs(formattedCode)
+            .hasLintViolations(
+                LintViolation(2, 8, "Argument list can be written on a single line"),
+                LintViolation(3, 12, "Value of named argument can be written on the same line as the argument name"),
+            ).isFormattedAs(formattedCode)
     }
 
     @Test
