@@ -134,10 +134,8 @@ class NoConsecutiveBlankLinesRuleTest {
                 private constructor(b: Int)
                 """.trimIndent()
             noConsecutiveBlankLinesRuleAssertThat(code)
-                .hasLintViolations(
-                    LintViolation(2, 1, "Needless blank line(s)"),
-                    LintViolation(6, 1, "Needless blank line(s)"),
-                ).isFormattedAs(formattedCode)
+                .hasLintViolations(LintViolation(2, 1, "Needless blank line(s)"), LintViolation(6, 1, "Needless blank line(s)"))
+                .isFormattedAs(formattedCode)
         }
 
         @Test

@@ -739,8 +739,7 @@ class ParameterListWrappingRuleTest {
             """.trimIndent()
         parameterListWrappingRuleAssertThat(code)
             .addAdditionalRuleProvider { KdocWrappingRule() }
-            .hasLintViolations(
-                LintViolation(4, 8, "Parameter list should not be preceded by a comment", false),
-            ).isFormattedAs(formattedCode)
+            .hasLintViolations(LintViolation(4, 8, "Parameter list should not be preceded by a comment", false))
+            .isFormattedAs(formattedCode)
     }
 }

@@ -27,10 +27,7 @@ class InternalRuleProvidersFilterTest {
                 .filter(ktLintRuleEngine.ruleProviders)
                 .map { it.ruleId }
 
-        assertThat(actual).containsExactly(
-            STANDARD_RULE_A,
-            KTLINT_SUPPRESSION_RULE_ID,
-        )
+        assertThat(actual).containsExactly(STANDARD_RULE_A, KTLINT_SUPPRESSION_RULE_ID)
     }
 
     private companion object {
@@ -46,8 +43,6 @@ class InternalRuleProvidersFilterTest {
             about = About(),
         ) {
         override fun beforeVisitChildNodes(node: ASTNode): Unit =
-            throw UnsupportedOperationException(
-                "Rule should never be really invoked because that is not the aim of this unit test.",
-            )
+            throw UnsupportedOperationException("Rule should never be really invoked because that is not the aim of this unit test.")
     }
 }

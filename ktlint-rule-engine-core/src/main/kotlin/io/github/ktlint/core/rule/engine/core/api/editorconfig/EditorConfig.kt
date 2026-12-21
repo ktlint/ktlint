@@ -138,10 +138,7 @@ public class EditorConfig(
                 }
             }
 
-    private fun <T> PropertyType<T>.getPropertyValue(propertyName: String): PropertyValue<T> =
-        parse(
-            properties[propertyName]?.sourceValue,
-        )
+    private fun <T> PropertyType<T>.getPropertyValue(propertyName: String): PropertyValue<T> = parse(properties[propertyName]?.sourceValue)
 
     /**
      * Maps all properties with given [mapper] to a collection.
@@ -217,10 +214,7 @@ public class EditorConfig(
 
     public fun isRuleEnabled(ruleId: RuleId): Boolean =
         RuleExecution.ENABLED ==
-            getEditorConfigValueOrNull(
-                RULE_EXECUTION_PROPERTY_TYPE,
-                ruleId.ktLintRuleExecutionPropertyName(),
-            )
+            getEditorConfigValueOrNull(RULE_EXECUTION_PROPERTY_TYPE, ruleId.ktLintRuleExecutionPropertyName())
 }
 
 private class DeprecatedEditorConfigPropertyException(

@@ -166,9 +166,7 @@ class SpacingAroundAngleBracketsRuleTest {
             }
             """.trimIndent()
         spacingAroundAngleBracketsRuleAssertThat(code)
-            .hasLintViolations(
-                LintViolation(1, 20, "Unexpected spacing after '<'"),
-                LintViolation(1, 30, "Unexpected spacing before '>'"),
-            ).isFormattedAs(formattedCode)
+            .hasLintViolations(LintViolation(1, 20, "Unexpected spacing after '<'"), LintViolation(1, 30, "Unexpected spacing before '>'"))
+            .isFormattedAs(formattedCode)
     }
 }

@@ -164,9 +164,6 @@ public class IndentConfig(
         private val TABS_AND_SPACES = Regex("[ \t]*")
 
         public val DEFAULT_INDENT_CONFIG: IndentConfig =
-            IndentConfig(
-                indentStyle = INDENT_STYLE_PROPERTY.defaultValue,
-                tabWidth = INDENT_SIZE_PROPERTY.defaultValue,
-            )
+            IndentConfig(indentStyle = INDENT_STYLE_PROPERTY.defaultValue, tabWidth = INDENT_SIZE_PROPERTY.defaultValue)
     }
 }

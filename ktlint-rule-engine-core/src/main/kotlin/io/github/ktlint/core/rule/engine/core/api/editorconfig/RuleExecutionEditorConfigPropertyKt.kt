@@ -55,11 +55,7 @@ public fun RuleSetId.createRuleSetExecutionEditorConfigProperty(
 public fun RuleId.createRuleExecutionEditorConfigProperty(
     ruleExecution: RuleExecution = RuleExecution.ENABLED,
 ): EditorConfigProperty<RuleExecution> =
-    EditorConfigProperty(
-        name = ktLintRuleExecutionPropertyName(),
-        type = RULE_EXECUTION_PROPERTY_TYPE,
-        defaultValue = ruleExecution,
-    )
+    EditorConfigProperty(name = ktLintRuleExecutionPropertyName(), type = RULE_EXECUTION_PROPERTY_TYPE, defaultValue = ruleExecution)
 
 /**
  * Constructs the name of the '.editorconfig' property that determines whether the given [RuleId] is to be executed.

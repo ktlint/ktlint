@@ -111,10 +111,8 @@ internal class EditorConfigLoaderTest {
             .load(ktlintTestFileSystem.resolve("$someRelativeProjectSubDirectory/test.kt"))
             .run {
                 assertThat(convertToPropertyValues())
-                    .contains(
-                        "some_property_2 = some_value_2",
-                        "some_property_3 = some_value_3",
-                    ).doesNotContain(
+                    .contains("some_property_2 = some_value_2", "some_property_3 = some_value_3")
+                    .doesNotContain(
                         // The '.editorconfig' file in the root directory is skipped because the property "root = true" is
                         // found
                         "some_property_1 = some_value_1",
@@ -438,11 +436,7 @@ internal class EditorConfigLoaderTest {
             .load(ktlintTestFileSystem.resolve("$someRelativeProjectDirectory/test.kt"))
             .run {
                 assertThat(convertToPropertyValues())
-                    .contains(
-                        "some_property_1 = some_value_2",
-                        "some_property_2 = some_value_2",
-                        "indent_size = 2",
-                    )
+                    .contains("some_property_1 = some_value_2", "some_property_2 = some_value_2", "indent_size = 2")
             }
     }
 
@@ -487,10 +481,7 @@ internal class EditorConfigLoaderTest {
             .load(ktlintTestFileSystem.resolve("test.kt"))
             .run {
                 assertThat(convertToPropertyValues())
-                    .contains(
-                        "indent_size = 3",
-                        "tab_width = 3",
-                    )
+                    .contains("indent_size = 3", "tab_width = 3")
             }
     }
 
@@ -515,11 +506,7 @@ internal class EditorConfigLoaderTest {
             .load(ktlintTestFileSystem.resolve("api/test.kt"))
             .run {
                 assertThat(convertToPropertyValues())
-                    .contains(
-                        "some_property_1 = some_value_2",
-                        "some_property_2 = some_value_2",
-                        "some_property_3 = some_value_3",
-                    )
+                    .contains("some_property_1 = some_value_2", "some_property_2 = some_value_2", "some_property_3 = some_value_3")
             }
     }
 
@@ -541,10 +528,7 @@ internal class EditorConfigLoaderTest {
             .load(ktlintTestFileSystem.resolve("test.kt"))
             .run {
                 assertThat(convertToPropertyValues())
-                    .contains(
-                        "some_property_1 = some_value_1",
-                        "insert_final_newline = true",
-                    )
+                    .contains("some_property_1 = some_value_1", "insert_final_newline = true")
             }
     }
 

@@ -61,10 +61,8 @@ internal class ParameterWrappingRuleTest {
         parameterWrappingRuleAssertThat(code)
             .setMaxLineLength()
             .addAdditionalRuleProvider { IndentationRule() }
-            .hasLintViolations(
-                LintViolation(3, 35, "Missing newline after ':'"),
-                LintViolation(12, 35, "Missing newline after ':'"),
-            ).isFormattedAs(formattedCode)
+            .hasLintViolations(LintViolation(3, 35, "Missing newline after ':'"), LintViolation(12, 35, "Missing newline after ':'"))
+            .isFormattedAs(formattedCode)
     }
 
     @Test
@@ -98,10 +96,8 @@ internal class ParameterWrappingRuleTest {
         parameterWrappingRuleAssertThat(code)
             .setMaxLineLength()
             .addAdditionalRuleProvider { IndentationRule() }
-            .hasLintViolations(
-                LintViolation(3, 35, "Missing newline before 'Foo'"),
-                LintViolation(7, 35, "Missing newline before 'Foo'"),
-            ).isFormattedAs(formattedCode)
+            .hasLintViolations(LintViolation(3, 35, "Missing newline before 'Foo'"), LintViolation(7, 35, "Missing newline before 'Foo'"))
+            .isFormattedAs(formattedCode)
     }
 
     @Test

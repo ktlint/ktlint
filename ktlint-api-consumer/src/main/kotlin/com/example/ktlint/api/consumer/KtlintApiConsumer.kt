@@ -52,9 +52,7 @@ public fun main() {
         "ktlint-api-consumer/src/main/kotlin/com/example/ktlint/api/consumer/KtlintApiConsumer.kt"
             .let { fileName ->
                 LOGGER.info { "Read code from file '$fileName'" }
-                Code.fromFile(
-                    File(fileName),
-                )
+                Code.fromFile(File(fileName))
             }
 
     LOGGER.info {
@@ -134,10 +132,8 @@ private fun createEditorConfigOverride(ruleProviders: Set<RuleV2Provider>): Edit
 private val runtimeLoadedRuleProviders =
     try {
         ServiceLoader
-            .load(
-                RuleSetV2Provider::class.java,
-                URLClassLoader(emptyArray<URL?>()),
-            ).flatMap { it.getRuleProviders() }
+            .load(RuleSetV2Provider::class.java, URLClassLoader(emptyArray<URL?>()))
+            .flatMap { it.getRuleProviders() }
             .toSet()
     } catch (e: ServiceConfigurationError) {
         LOGGER.warn(e) { "Error while loading the rulesets" }

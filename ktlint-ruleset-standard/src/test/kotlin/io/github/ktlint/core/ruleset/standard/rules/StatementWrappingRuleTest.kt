@@ -68,10 +68,8 @@ class StatementWrappingRuleTest {
             }
             """.trimIndent()
         statementWrappingRuleAssertThat(code)
-            .hasLintViolations(
-                LintViolation(1, 13, "Missing newline after '{'"),
-                LintViolation(1, 27, "Missing newline before '}'"),
-            ).isFormattedAs(formattedCode)
+            .hasLintViolations(LintViolation(1, 13, "Missing newline after '{'"), LintViolation(1, 27, "Missing newline before '}'"))
+            .isFormattedAs(formattedCode)
     }
 
     @Test
@@ -185,10 +183,8 @@ class StatementWrappingRuleTest {
             }
             """.trimIndent()
         statementWrappingRuleAssertThat(code)
-            .hasLintViolations(
-                LintViolation(2, 16, "Missing newline after '{'"),
-                LintViolation(3, 20, "Missing newline before '}'"),
-            ).isFormattedAs(formattedCode)
+            .hasLintViolations(LintViolation(2, 16, "Missing newline after '{'"), LintViolation(3, 20, "Missing newline before '}'"))
+            .isFormattedAs(formattedCode)
     }
 
     @Test
@@ -210,10 +206,8 @@ class StatementWrappingRuleTest {
             }
             """.trimIndent()
         statementWrappingRuleAssertThat(code)
-            .hasLintViolations(
-                LintViolation(2, 24, "Missing newline after '{'"),
-                LintViolation(3, 23, "Missing newline before '}'"),
-            ).isFormattedAs(formattedCode)
+            .hasLintViolations(LintViolation(2, 24, "Missing newline after '{'"), LintViolation(3, 23, "Missing newline before '}'"))
+            .isFormattedAs(formattedCode)
     }
 
     @Test
@@ -235,10 +229,8 @@ class StatementWrappingRuleTest {
             }
             """.trimIndent()
         statementWrappingRuleAssertThat(code)
-            .hasLintViolations(
-                LintViolation(2, 26, "Missing newline after '{'"),
-                LintViolation(3, 23, "Missing newline before '}'"),
-            ).isFormattedAs(formattedCode)
+            .hasLintViolations(LintViolation(2, 26, "Missing newline after '{'"), LintViolation(3, 23, "Missing newline before '}'"))
+            .isFormattedAs(formattedCode)
     }
 
     @Test
@@ -260,10 +252,8 @@ class StatementWrappingRuleTest {
             }
             """.trimIndent()
         statementWrappingRuleAssertThat(code)
-            .hasLintViolations(
-                LintViolation(2, 10, "Missing newline after '{'"),
-                LintViolation(3, 23, "Missing newline before '}'"),
-            ).isFormattedAs(formattedCode)
+            .hasLintViolations(LintViolation(2, 10, "Missing newline after '{'"), LintViolation(3, 23, "Missing newline before '}'"))
+            .isFormattedAs(formattedCode)
     }
 
     @Test
@@ -396,10 +386,8 @@ class StatementWrappingRuleTest {
             }
             """.trimIndent()
         statementWrappingRuleAssertThat(code)
-            .hasLintViolations(
-                LintViolation(1, 14, "Missing newline after '{'"),
-                LintViolation(6, 24, "Missing newline after '{'"),
-            ).isFormattedAs(formattedCode)
+            .hasLintViolations(LintViolation(1, 14, "Missing newline after '{'"), LintViolation(6, 24, "Missing newline after '{'"))
+            .isFormattedAs(formattedCode)
     }
 
     @Test
@@ -433,10 +421,8 @@ class StatementWrappingRuleTest {
             }
             """.trimIndent()
         statementWrappingRuleAssertThat(code)
-            .hasLintViolations(
-                LintViolation(4, 7, "Missing newline before '}'"),
-                LintViolation(8, 27, "Missing newline before '}'"),
-            ).isFormattedAs(formattedCode)
+            .hasLintViolations(LintViolation(4, 7, "Missing newline before '}'"), LintViolation(8, 27, "Missing newline before '}'"))
+            .isFormattedAs(formattedCode)
     }
 
     @Test

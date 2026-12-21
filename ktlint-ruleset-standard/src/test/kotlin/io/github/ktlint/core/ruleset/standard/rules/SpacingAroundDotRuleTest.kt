@@ -48,10 +48,8 @@ class SpacingAroundDotRuleTest {
             fun String.foo() = "foo . "
             """.trimIndent()
         spacingAroundDotRuleAssertThat(code)
-            .hasLintViolations(
-                LintViolation(1, 11, "Unexpected spacing before '.'"),
-                LintViolation(1, 13, "Unexpected spacing after '.'"),
-            ).isFormattedAs(formattedCode)
+            .hasLintViolations(LintViolation(1, 11, "Unexpected spacing before '.'"), LintViolation(1, 13, "Unexpected spacing after '.'"))
+            .isFormattedAs(formattedCode)
     }
 
     @Test

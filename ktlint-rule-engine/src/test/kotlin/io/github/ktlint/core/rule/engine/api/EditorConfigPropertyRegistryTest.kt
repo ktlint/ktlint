@@ -52,11 +52,7 @@ class EditorConfigPropertyRegistryTest {
     @Test
     fun `Given a property name defined in a rule provided to the editor config property registry then return that property`() {
         val editorConfigPropertyRegistry =
-            EditorConfigPropertyRegistry(
-                setOf(
-                    RuleV2Provider { SomeTestRule() },
-                ),
-            )
+            EditorConfigPropertyRegistry(setOf(RuleV2Provider { SomeTestRule() }))
 
         val actual = editorConfigPropertyRegistry.find(SomeTestRule.SOME_PROPERTY_NAME)
 

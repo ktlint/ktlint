@@ -52,10 +52,8 @@ class NoWildcardImportsRuleTest {
                 """.trimIndent()
             noWildcardImportsRuleAssertThat(code)
                 .withEditorConfigOverride(CODE_STYLE_PROPERTY to INTELLIJ_IDEA)
-                .hasLintViolationsWithoutAutoCorrect(
-                    LintViolation(2, 1, "Wildcard import"),
-                    LintViolation(4, 1, "Wildcard import"),
-                ).doesNotChangeOriginalCode()
+                .hasLintViolationsWithoutAutoCorrect(LintViolation(2, 1, "Wildcard import"), LintViolation(4, 1, "Wildcard import"))
+                .doesNotChangeOriginalCode()
         }
     }
 
@@ -92,10 +90,8 @@ class NoWildcardImportsRuleTest {
             noWildcardImportsRuleAssertThat(code)
                 .withEditorConfigOverride(CODE_STYLE_PROPERTY to INTELLIJ_IDEA)
                 .withEditorConfigOverride(IJ_KOTLIN_PACKAGES_TO_USE_IMPORT_ON_DEMAND to "unset")
-                .hasLintViolationsWithoutAutoCorrect(
-                    LintViolation(3, 1, "Wildcard import"),
-                    LintViolation(4, 1, "Wildcard import"),
-                ).doesNotChangeOriginalCode()
+                .hasLintViolationsWithoutAutoCorrect(LintViolation(3, 1, "Wildcard import"), LintViolation(4, 1, "Wildcard import"))
+                .doesNotChangeOriginalCode()
         }
 
         @ParameterizedTest(name = "ij_kotlin_packages_to_use_import_on_demand: {0}")

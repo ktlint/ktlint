@@ -130,10 +130,8 @@ class SpacingAroundDoubleColonRuleTest {
             }
             """.trimIndent()
         spacingAroundDoubleColonRuleAssertThat(code)
-            .hasLintViolations(
-                LintViolation(5, 11, "Unexpected spacing after '::'"),
-                LintViolation(7, 11, "Unexpected spacing after '::'"),
-            ).isFormattedAs(formattedCode)
+            .hasLintViolations(LintViolation(5, 11, "Unexpected spacing after '::'"), LintViolation(7, 11, "Unexpected spacing after '::'"))
+            .isFormattedAs(formattedCode)
     }
 
     @Test

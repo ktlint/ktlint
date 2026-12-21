@@ -36,19 +36,13 @@ public class EnumWrappingRule :
     StandardRule(
         id = "enum-wrapping",
         usesEditorConfigProperties =
-            setOf(
-                INDENT_SIZE_PROPERTY,
-                INDENT_STYLE_PROPERTY,
-            ),
+            setOf(INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY),
     ) {
     private var indentConfig = IndentConfig.DEFAULT_INDENT_CONFIG
 
     override fun beforeFirstNode(editorConfig: EditorConfig) {
         indentConfig =
-            IndentConfig(
-                indentStyle = editorConfig[INDENT_STYLE_PROPERTY],
-                tabWidth = editorConfig[INDENT_SIZE_PROPERTY],
-            )
+            IndentConfig(indentStyle = editorConfig[INDENT_STYLE_PROPERTY], tabWidth = editorConfig[INDENT_SIZE_PROPERTY])
     }
 
     override fun beforeVisitChildNodes(node: ASTNode) {

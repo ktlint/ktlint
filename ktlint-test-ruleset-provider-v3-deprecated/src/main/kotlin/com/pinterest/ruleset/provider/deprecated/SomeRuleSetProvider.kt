@@ -9,8 +9,5 @@ public class SomeRuleSetProvider :
         id = "test",
         about = NO_ABOUT,
     ) {
-    override fun getRuleProviders(): Set<RuleProvider> =
-        setOf(
-            RuleProvider { SomeRule() },
-        )
+    override fun getRuleProviders(): Set<RuleProvider> = setOf(RuleProvider { SomeRule() })
 }

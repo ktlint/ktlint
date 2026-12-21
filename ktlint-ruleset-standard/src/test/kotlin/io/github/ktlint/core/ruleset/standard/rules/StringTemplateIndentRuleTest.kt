@@ -546,9 +546,8 @@ class StringTemplateIndentRuleTest {
             """.trimIndent()
         stringTemplateIndentRuleAssertThat(code)
             .addAdditionalRuleProvider { IndentationRule() }
-            .hasLintViolationsForAdditionalRule(
-                LintViolation(6, 1, "Unexpected indent of multiline string closing quotes"),
-            ).hasLintViolations(
+            .hasLintViolationsForAdditionalRule(LintViolation(6, 1, "Unexpected indent of multiline string closing quotes"))
+            .hasLintViolations(
                 LintViolation(2, 13, "Expected newline before multiline string template"),
                 LintViolation(6, 17, "Expected newline after 'trimIndent' in a multiline string template"),
             ).isFormattedAs(formattedCode)

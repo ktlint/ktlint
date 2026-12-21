@@ -16,16 +16,10 @@ class DisabledRulesTest {
     fun `Given some code and a enabled standard rule resulting in a violation then the violation is reported`() {
         assertThat(
             ArrayList<LintError>().apply {
-                KtLintRuleEngine(
-                    ruleProviders =
-                        setOf(
-                            RuleV2Provider { NoVarRule(SOME_RULE_ID) },
-                        ),
-                ).lint(Code.fromSnippet("var foo")) { e -> add(e) }
+                KtLintRuleEngine(ruleProviders = setOf(RuleV2Provider { NoVarRule(SOME_RULE_ID) }))
+                    .lint(Code.fromSnippet("var foo")) { e -> add(e) }
             },
-        ).contains(
-            LintError(1, 1, SOME_RULE_ID, NoVarRule.SOME_NO_VAR_RULE_VIOLATION, false),
-        )
+        ).contains(LintError(1, 1, SOME_RULE_ID, NoVarRule.SOME_NO_VAR_RULE_VIOLATION, false))
     }
 
     @ParameterizedTest(name = "RuleId: {0}, Disabled ruleId: {1}")
@@ -43,10 +37,7 @@ class DisabledRulesTest {
         assertThat(
             ArrayList<LintError>().apply {
                 KtLintRuleEngine(
-                    ruleProviders =
-                        setOf(
-                            RuleV2Provider { NoVarRule(someRuleId) },
-                        ),
+                    ruleProviders = setOf(RuleV2Provider { NoVarRule(someRuleId) }),
                     editorConfigOverride =
                         EditorConfigOverride.from(
                             RuleId(disabledRuleId).createRuleExecutionEditorConfigProperty() to RuleExecution.DISABLED,

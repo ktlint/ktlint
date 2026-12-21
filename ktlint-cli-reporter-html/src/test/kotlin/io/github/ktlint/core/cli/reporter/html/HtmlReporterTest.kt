@@ -69,10 +69,7 @@ class HtmlReporterTest {
         val out = ByteArrayOutputStream()
         val reporter = HtmlReporter(PrintStream(out, true))
 
-        reporter.onLintError(
-            "/file1.kt",
-            KtlintCliError(1, 1, "rule-1", "rule-1 broken", LINT_CAN_BE_AUTOCORRECTED),
-        )
+        reporter.onLintError("/file1.kt", KtlintCliError(1, 1, "rule-1", "rule-1 broken", LINT_CAN_BE_AUTOCORRECTED))
 
         reporter.afterAll()
 
@@ -112,15 +109,9 @@ class HtmlReporterTest {
         val out = ByteArrayOutputStream()
         val reporter = HtmlReporter(PrintStream(out, true))
 
-        reporter.onLintError(
-            "/file1.kt",
-            KtlintCliError(1, 1, "rule-1", "rule-1 broken", LINT_CAN_BE_AUTOCORRECTED),
-        )
+        reporter.onLintError("/file1.kt", KtlintCliError(1, 1, "rule-1", "rule-1 broken", LINT_CAN_BE_AUTOCORRECTED))
 
-        reporter.onLintError(
-            "/file2.kt",
-            KtlintCliError(1, 1, "rule-1", "rule-1 broken", FORMAT_IS_AUTOCORRECTED),
-        )
+        reporter.onLintError("/file2.kt", KtlintCliError(1, 1, "rule-1", "rule-1 broken", FORMAT_IS_AUTOCORRECTED))
 
         reporter.afterAll()
 

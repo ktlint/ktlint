@@ -10,10 +10,7 @@ class PlainReporterProviderTest {
     @Test
     fun `Given that a valid color name is provided then the plain reporter provider is created without exception`() {
         val plainReporter =
-            PlainReporterProvider().get(
-                out = PrintStream(out, true),
-                opt = mapOf("color_name" to "RED"),
-            )
+            PlainReporterProvider().get(out = PrintStream(out, true), opt = mapOf("color_name" to "RED"))
 
         assertThat(plainReporter).isNotNull
     }
@@ -23,10 +20,7 @@ class PlainReporterProviderTest {
         assertThatExceptionOfType(IllegalArgumentException::class.java)
             .isThrownBy {
                 PlainReporterProvider()
-                    .get(
-                        out = PrintStream(out, true),
-                        opt = mapOf(),
-                    )
+                    .get(out = PrintStream(out, true), opt = mapOf())
             }.withMessage("Invalid color parameter.")
     }
 
@@ -35,10 +29,7 @@ class PlainReporterProviderTest {
         assertThatExceptionOfType(IllegalArgumentException::class.java)
             .isThrownBy {
                 PlainReporterProvider()
-                    .get(
-                        out = PrintStream(out, true),
-                        opt = mapOf("color_name" to ""),
-                    )
+                    .get(out = PrintStream(out, true), opt = mapOf("color_name" to ""))
             }.withMessage("Invalid color parameter.")
     }
 
@@ -47,10 +38,7 @@ class PlainReporterProviderTest {
         assertThatExceptionOfType(IllegalArgumentException::class.java)
             .isThrownBy {
                 PlainReporterProvider()
-                    .get(
-                        out = PrintStream(out, true),
-                        opt = mapOf("color_name" to "GARBAGE_INPUT"),
-                    )
+                    .get(out = PrintStream(out, true), opt = mapOf("color_name" to "GARBAGE_INPUT"))
             }.withMessage("Invalid color parameter.")
     }
 }

@@ -68,12 +68,7 @@ class KtLintTest {
                     val bar = "$STRING_VALUE_TO_BE_AUTOCORRECTED"
                     """.trimIndent()
                 val callbacks = mutableListOf<CallbackResult>()
-                KtLintRuleEngine(
-                    ruleProviders =
-                        setOf(
-                            RuleV2Provider { AutoCorrectErrorRule() },
-                        ),
-                ).lint(Code.fromSnippet(code)) { e ->
+                KtLintRuleEngine(ruleProviders = setOf(RuleV2Provider { AutoCorrectErrorRule() })).lint(Code.fromSnippet(code)) { e ->
                     callbacks.add(
                         CallbackResult(
                             line = e.line,
@@ -140,12 +135,7 @@ class KtLintTest {
                     """.trimIndent()
                 val callbacks = mutableSetOf<CallbackResult>()
                 val actualFormattedCode =
-                    KtLintRuleEngine(
-                        ruleProviders =
-                            setOf(
-                                RuleV2Provider { AutoCorrectErrorRule() },
-                            ),
-                    ).format(Code.fromSnippet(code)) { e ->
+                    KtLintRuleEngine(ruleProviders = setOf(RuleV2Provider { AutoCorrectErrorRule() })).format(Code.fromSnippet(code)) { e ->
                         callbacks.add(
                             CallbackResult(
                                 line = e.line,
@@ -192,16 +182,10 @@ class KtLintTest {
             ruleProviders =
                 setOf(
                     RuleV2Provider {
-                        SimpleTestRule(
-                            ruleExecutionCalls = ruleExecutionCalls,
-                            ruleId = SimpleTestRule.RULE_ID_A,
-                        )
+                        SimpleTestRule(ruleExecutionCalls = ruleExecutionCalls, ruleId = SimpleTestRule.RULE_ID_A)
                     },
                     RuleV2Provider {
-                        SimpleTestRule(
-                            ruleExecutionCalls = ruleExecutionCalls,
-                            ruleId = SimpleTestRule.RULE_ID_B,
-                        )
+                        SimpleTestRule(ruleExecutionCalls = ruleExecutionCalls, ruleId = SimpleTestRule.RULE_ID_B)
                     },
                 ),
         ).lint(EMPTY_CODE_SNIPPET)
@@ -418,12 +402,8 @@ class KtLintTest {
          * Formatting some code with the [WithStateRule] does not result in a [KtLintRuleException] because [KtLintRuleEngine.format] is
          * able to request a new instance of the rule whenever the instance has been used before to traverse the AST.
          */
-        KtLintRuleEngine(
-            ruleProviders =
-                setOf(
-                    RuleV2Provider { WithStateRule() },
-                ),
-        ).format(EMPTY_CODE_SNIPPET) { _ -> AutocorrectDecision.ALLOW_AUTOCORRECT }
+        KtLintRuleEngine(ruleProviders = setOf(RuleV2Provider { WithStateRule() }))
+            .format(EMPTY_CODE_SNIPPET) { _ -> AutocorrectDecision.ALLOW_AUTOCORRECT }
     }
 
     @Test
@@ -435,12 +415,8 @@ class KtLintTest {
             val bar = "$STRING_VALUE_TO_BE_AUTOCORRECTED" // Won't be auto corrected due to suppress annotation
             """.trimIndent()
         val actualFormattedCode =
-            KtLintRuleEngine(
-                ruleProviders =
-                    setOf(
-                        RuleV2Provider { AutoCorrectErrorRule() },
-                    ),
-            ).format(Code.fromSnippet(code)) { _ -> AutocorrectDecision.ALLOW_AUTOCORRECT }
+            KtLintRuleEngine(ruleProviders = setOf(RuleV2Provider { AutoCorrectErrorRule() }))
+                .format(Code.fromSnippet(code)) { _ -> AutocorrectDecision.ALLOW_AUTOCORRECT }
         assertThat(actualFormattedCode).isEqualTo(code)
     }
 
