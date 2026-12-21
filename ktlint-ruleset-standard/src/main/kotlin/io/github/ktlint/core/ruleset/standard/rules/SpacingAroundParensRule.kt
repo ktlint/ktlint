@@ -206,12 +206,12 @@ public class SpacingAroundParensRule :
     }
 
     private fun ASTNode.fixUnexpectedSpacingBefore() {
-        val offsetExceedingMaxLineLength = if (prevLeaf.isWhiteSpaceWithNewline) offsetExceedingMaxLineLengthWhenJoined() else null
-        if (offsetExceedingMaxLineLength != null) {
+        val offsetExceedingMaxLineLength = offsetExceedingMaxLineLengthWhenJoined()
+        if (offsetExceedingMaxLineLength == null) {
+            emit(prevLeaf!!.startOffset, "Unexpected spacing before '$text'") { prevLeaf?.remove() }
+        } else {
             // Joining the lines would violate the max line length
             emit(offsetExceedingMaxLineLength, "Unexpected spacing before '$text'")
-        } else {
-            emit(prevLeaf!!.startOffset, "Unexpected spacing before '$text'") { prevLeaf?.remove() }
         }
     }
 
@@ -219,23 +219,25 @@ public class SpacingAroundParensRule :
      * The offset of the first character that exceeds the maximum line length when the whitespace before this node is removed, or null when
      * the joined line fits.
      */
-    private fun ASTNode.offsetExceedingMaxLineLengthWhenJoined(): Int? {
-        val whitespace = prevLeaf ?: return null
-        val lengthOfPreviousLine = whitespace.prevLeaf?.leavesOnLine?.lineLength ?: return null
-        val lengthOfRemainder =
-            leavesForwardsIncludingSelf
-                .takeWhile { !it.textContains('\n') }
-                .sumOf { it.text.length }
-        return if (hasNoMaxLineLengthSuppression() && maxLineLength < lengthOfPreviousLine + lengthOfRemainder) {
-            if (maxLineLength < lengthOfPreviousLine) {
-                whitespace.startOffset - lengthOfPreviousLine + maxLineLength
-            } else {
-                whitespace.startOffset
+    private fun ASTNode.offsetExceedingMaxLineLengthWhenJoined(): Int? =
+        prevLeaf
+            .takeIf { it.isWhiteSpaceWithNewline }
+            ?.let { whitespace ->
+                val lengthOfPreviousLine = whitespace.prevLeaf?.leavesOnLine?.lineLength ?: 0
+                val lengthOfRemainder =
+                    leavesForwardsIncludingSelf
+                        .takeWhile { !it.textContains('\n') }
+                        .sumOf { it.text.length }
+                if (hasNoMaxLineLengthSuppression() && maxLineLength < lengthOfPreviousLine + lengthOfRemainder) {
+                    if (maxLineLength < lengthOfPreviousLine) {
+                        whitespace.startOffset - lengthOfPreviousLine + maxLineLength
+                    } else {
+                        whitespace.startOffset
+                    }
+                } else {
+                    null
+                }
             }
-        } else {
-            null
-        }
-    }
 
     private fun ASTNode.fixUnexpectSpacingAfter() {
         emit(startOffset + 1, "Unexpected spacing after '$text'") { nextLeaf!!.remove() }
