@@ -130,24 +130,7 @@ public class SpacingAroundCurlyRule :
             ?.let { whitespace ->
                 emit(startOffset, "Unexpected newline before '$text'") {
                     if (whitespace.isPrecededByComment()) {
-                        // All consecutive whitespaces and comments preceding the curly have to be moved after the curly brace
-                        val movedLeaves =
-                            whitespace
-                                .leaves(forward = false)
-                                .takeWhile { !it.isCode }
-                                .toList()
-                                .onEach { parent?.addChild(it, nextSibling) }
-                        // Fix white space before the CLASS_BODY / BLOCK
-                        parent?.upsertWhitespaceBeforeMe(" ")
-                        // Fix whitespace after LBRACE only when missing
-                        if (parent?.findChildByType(LBRACE)?.nextLeaf?.isWhiteSpace == false) {
-                            parent?.findChildByType(LBRACE)?.upsertWhitespaceAfterMe(" ")
-                        }
-                        // The code after an EOL comment has to start on a new line, otherwise it becomes part of that comment
-                        movedLeaves
-                            .first()
-                            .takeIf { it.elementType == EOL_COMMENT && !it.nextLeaf.isWhiteSpaceWithNewline }
-                            ?.let { it.upsertWhitespaceAfterMe(it.indentOfNextCodeLeaf()) }
+                        moveCommentsBeforeToAfterMe(whitespace)
                     } else {
                         whitespace.replaceTextWith(" ")
                     }
@@ -167,6 +150,27 @@ public class SpacingAroundCurlyRule :
                 emit(startOffset, "Unexpected space after '$text'") { leaf.remove() }
             }
         return Pair(spacingBefore, spacingAfter)
+    }
+
+    private fun ASTNode.moveCommentsBeforeToAfterMe(whitespace: ASTNode) {
+        // All consecutive whitespaces and comments preceding the curly have to be moved after the curly brace
+        val movedLeaves =
+            whitespace
+                .leaves(forward = false)
+                .takeWhile { !it.isCode }
+                .toList()
+                .onEach { parent?.addChild(it, nextSibling) }
+        // Fix white space before the CLASS_BODY / BLOCK
+        parent?.upsertWhitespaceBeforeMe(" ")
+        // Fix whitespace after LBRACE only when missing
+        if (parent?.findChildByType(LBRACE)?.nextLeaf?.isWhiteSpace == false) {
+            parent?.findChildByType(LBRACE)?.upsertWhitespaceAfterMe(" ")
+        }
+        // The code after an EOL comment has to start on a new line, otherwise it becomes part of that comment
+        movedLeaves
+            .first()
+            .takeIf { it.elementType == EOL_COMMENT && !it.nextLeaf.isWhiteSpaceWithNewline }
+            ?.let { it.upsertWhitespaceAfterMe(it.indentOfNextCodeLeaf()) }
     }
 
     private fun ASTNode.indentOfNextCodeLeaf() =
