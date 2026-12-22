@@ -98,4 +98,35 @@ class SpacingAroundRangeOperatorRuleTest {
                 LintViolation(7, 14, "Unexpected spacing before '..<'"),
             ).isFormattedAs(formattedCode)
     }
+
+    @Test
+    fun `Given a range operator preceded by an EOL comment then do not join the range operator with the comment`() {
+        val code =
+            """
+            val foo = (1 // some comment
+                ..12)
+            """.trimIndent()
+        spacingAroundRangeOperatorRuleAssertThat(code)
+            .hasLintViolationWithoutAutoCorrect(1, 29, "Unexpected spacing before '..'")
+            .doesNotChangeOriginalCode()
+    }
+
+    @Test
+    fun `Given a range operator preceded by an EOL comment and followed by a space then only remove the space after the range operator`() {
+        val code =
+            """
+            val foo = (1 // some comment
+                .. 12)
+            """.trimIndent()
+        val formattedCode =
+            """
+            val foo = (1 // some comment
+                ..12)
+            """.trimIndent()
+        spacingAroundRangeOperatorRuleAssertThat(code)
+            .hasLintViolations(
+                LintViolation(1, 29, "Unexpected spacing before '..'", canBeAutoCorrected = false),
+                LintViolation(2, 7, "Unexpected spacing after '..'"),
+            ).isFormattedAs(formattedCode)
+    }
 }
