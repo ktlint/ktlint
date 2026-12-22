@@ -1953,6 +1953,7 @@ If you are behind a proxy see - <a href="https://curl.haxx.se/docs/manpage.html#
 </code></pre></div>
 <h3 id="logging">Logging<a class="headerlink" href="#logging" title="Permanent link">&para;</a></h3>
 <p>Logging information is written to <code>stdout</code>. The amount of logging can be influenced by setting the minimal log level using option <code>--log-level</code> or <code>-l</code> to one of values <code>trace</code>, <code>debug</code>, <code>info</code>, <code>warn</code>, <code>error</code>, or <code>none</code> to suppress all logging.</p>
+<p>Use option <code>--log-stderr</code> to write the logging to <code>stderr</code> instead of <code>stdout</code>. This is useful when formatting from <code>stdin</code> to <code>stdout</code>, as it keeps the formatted code free of log messages.</p>
 <p>By default, the <code>info</code> log level is used meaning that all log lines at level <code>info</code>, <code>warn</code> and <code>error</code> are shown while suppressing log lines at level <code>debug</code> or <code>trace</code>.</p>
 <h3 id="rule-configuration-editorconfig">Rule configuration (<code>.editorconfig</code>)<a class="headerlink" href="#rule-configuration-editorconfig" title="Permanent link">&para;</a></h3>
 <p>Some rules can be tweaked via the <a href="../../rules/configuration-ktlint/"><code>editorconfig file</code></a>.</p>
@@ -1971,18 +1972,13 @@ If you are behind a proxy see - <a href="https://curl.haxx.se/docs/manpage.html#
 <p>When specifying this option using ktlint 0.46 or older, all <code>.editorconfig</code> files in the project directory are being ignored. Starting from KtLint 0.47 the properties in this file are used as fallback.</p>
 </div>
 <h3 id="stdin-stdout">Stdin &amp;&amp; stdout<a class="headerlink" href="#stdin-stdout" title="Permanent link">&para;</a></h3>
-<p>With command below, the input is read from <code>stdin</code> and the violations are printed to <code>stderr</code>. Logging is written to <code>stdout</code>.</p>
+<p>With command below, the input is read from <code>stdin</code> and the logging is written to <code>stdout</code>.</p>
 <div class="highlight"><span class="filename">Lint from stdin</span><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>ktlint<span class="w"> </span>--stdin
 </code></pre></div>
-<p>When combined with the <code>--format</code> option, the formatted code is written to <code>stdout</code> and the violations are printed to <code>stderr</code>:</p>
-<div class="highlight"><span class="filename">Format from stdin and write to stdout</span><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>ktlint<span class="w"> </span>--stdin<span class="w"> </span>-F
+<p>When combined with the <code>--format</code> and <code>--log-stderr</code> options, only the formatted code is written to <code>stdout</code>, and logging is printed to <code>stderr</code>:</p>
+<div class="highlight"><span class="filename">Format from stdin and write to stdout and stderr</span><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>ktlint<span class="w"> </span>--stdin<span class="w"> </span>--log-stderr<span class="w"> </span>-F
 </code></pre></div>
-<div class="admonition tip">
-<p class="admonition-title">Suppress logging and error output</p>
-<p>Logging output printed to <code>stdout</code> can be suppressed by setting <code>--log-level=none</code> (see <a href="#logging">logging</a>).
-Output printed to <code>stderr</code> can be suppressed in different ways. To ignore all error output, add <code>2&gt; /dev/null</code> to the end of the command line. Otherwise, specify a <a href="#violation-reporting">reporter</a> to write the error output to a file.</p>
 <p>If input from <code>stdin</code> represents the contents of a file, the file path can be supplied with <code>stdin-path</code>. This path is made available for rules to use, the <code>--format</code> option will not modify this file. </p>
-</div>
 <div class="highlight"><span class="filename">file path from stdin-path</span><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>ktlint<span class="w"> </span>--stdin<span class="w"> </span>--stdin-path<span class="w"> </span>/path/to/file/Foo.kt
 </code></pre></div>
 <h3 id="git-hooks">Git hooks<a class="headerlink" href="#git-hooks" title="Permanent link">&para;</a></h3>
