@@ -12,7 +12,9 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.SimpleFileVisitor
 import java.nio.file.attribute.BasicFileAttributes
+import java.util.Collections
 import java.util.concurrent.TimeUnit
+import kotlin.concurrent.thread
 import kotlin.io.path.Path
 import kotlin.io.path.copyTo
 import kotlin.io.path.createDirectories
@@ -47,25 +49,25 @@ class CommandLineTestRunner(
                     directory(projectPath.toAbsolutePath().toFile())
                 }.start()
 
-        if (stdin != null) {
-            process.outputStream.use(stdin::copyTo)
-        }
+        // Drain stdout and stderr concurrently while the process is running. Otherwise, the process may block on a full pipe buffer, or the
+        // test may block forever on reading a stream of a process which never terminates.
+        val outputCollector = StreamCollector(process.inputStream)
+        val errorCollector = StreamCollector(process.errorStream)
+
+        // Always close stdin, so a process waiting for input receives EOF instead of waiting forever
+        process.outputStream.use { stdin?.copyTo(it) }
 
         // Give the process some time to complete
-        (0..WAIT_INTERVAL_MAX_OCCURRENCES).forEach { _ ->
-            if (process.isAlive) {
-                // Check regularly whether the ktlint command has finished to speed up the unit testing
-                process.waitFor(WAIT_INTERVAL_DURATION, TimeUnit.MILLISECONDS)
-            }
-        }
+        process.waitFor(WAIT_INTERVAL_DURATION * (WAIT_INTERVAL_MAX_OCCURRENCES + 1), TimeUnit.MILLISECONDS)
 
-        // Get the output from the process before destroying it as otherwise the streams are not collected completely
-        val output = process.inputStream.bufferedReader().use { it.readLines() }
-        val error = process.errorStream.bufferedReader().use { it.readLines() }
-
-        // Destroy the process forcibly. This should be unneeded when "process.isAlive" equals false. For an unknown reason, the process
-        // sometimes (mostly on Windows) results in a timeout, although the ktlint command is  actually terminated.
+        // Destroy the process and all its descendants forcibly. Destroying the process only, leaves the java process running when it was
+        // started via a shell (`sh -c` / `cmd /C`) which keeps the output streams open. For an unknown reason, the process sometimes
+        // (mostly on Windows) results in a timeout, although the ktlint command is actually terminated.
+        process.descendants().forEach { it.destroyForcibly() }
         process.destroyForcibly()
+
+        val output = outputCollector.lines()
+        val error = errorCollector.lines()
 
         // On termination, ktlint prints the exit code on the last line of the output in most cases. Whenever that line is
         // expected, and found, then consider this as normal termination. When such a line is not expected, then use a null value as the
@@ -213,6 +215,28 @@ class CommandLineTestRunner(
         )
     }
 
+    private class StreamCollector(
+        stream: InputStream,
+    ) {
+        private val lines = Collections.synchronizedList(mutableListOf<String>())
+        private val thread =
+            thread(isDaemon = true) {
+                runCatching { stream.bufferedReader().forEachLine { lines.add(it) } }
+            }
+
+        /**
+         * Waits (bounded) for the stream to be fully consumed and returns the lines collected so far.
+         */
+        fun lines(): List<String> {
+            thread.join(STREAM_JOIN_TIMEOUT)
+            return synchronized(lines) { lines.toList() }
+        }
+
+        private companion object {
+            const val STREAM_JOIN_TIMEOUT = 5_000L
+        }
+    }
+
     data class ExecutionResult(
         val exitCode: Int?,
         val normalOutput: List<String>,
@@ -284,14 +308,16 @@ class CommandLineTestRunner(
 
     companion object {
         private const val WAIT_INTERVAL_DURATION = 100L
-        private val WAIT_INTERVAL_MAX_OCCURRENCES =
+        private const val DEFAULT_MAX_DURATION_IN_SECONDS = 10
+        private val MAX_DURATION_IN_SECONDS =
             // The local machine is most often faster than the GitHub CICD when running the CLI tests. A system environment property has
             // been defined in the gradle-pr-build workflow to increase the timeout.
             System
                 .getenv("CLI_TEST_MAX_DURATION_IN_SECONDS")
                 ?.toIntOrNull()
-                ?.let { it * 1000 / WAIT_INTERVAL_DURATION }
-                ?: 10 // Default applies to local machine on which the system environment property most likely is not set
+                // Default applies to local machine on which the system environment property most likely is not set
+                ?: DEFAULT_MAX_DURATION_IN_SECONDS
+        private val WAIT_INTERVAL_MAX_OCCURRENCES = MAX_DURATION_IN_SECONDS * 1000 / WAIT_INTERVAL_DURATION
         private val TEST_PROJECTS_PATHS: Path = Path("src", "test", "resources", "cli")
         private const val PATH = "PATH"
         private val JAVA_VERSION_REGEX = Regex("""^1\.(?<version>\d+)(?:\.[^.].*)?$""")
