@@ -537,7 +537,7 @@ class ParameterListSpacingRuleTest {
             )
             """.trimIndent()
         parameterListSpacingRuleAssertThat(code)
-            .hasLintViolationWithoutAutoCorrect(2, 31, "Unexpected whitespace")
+            .hasLintViolationWithoutAutoCorrect(2, 31, "Unexpected EOL comment before ','")
             .doesNotChangeOriginalCode()
     }
 
@@ -551,8 +551,25 @@ class ParameterListSpacingRuleTest {
             ) = a
             """.trimIndent()
         parameterListSpacingRuleAssertThat(code)
-            .hasLintViolationWithoutAutoCorrect(2, 22, "Unexpected whitespace")
+            .hasLintViolationWithoutAutoCorrect(2, 22, "Unexpected EOL comment before ':'")
             .doesNotChangeOriginalCode()
+    }
+
+    @Test
+    fun `Issue 3574 - Given two EOL comments between a parameter and the comma then report both comments as being placed before the comma`() {
+        val code =
+            """
+            class Foo(
+                val a: Int // some comment
+                // some other comment
+                , val b: Int
+            )
+            """.trimIndent()
+        parameterListSpacingRuleAssertThat(code)
+            .hasLintViolationsWithoutAutoCorrect(
+                LintViolation(2, 31, "Unexpected EOL comment before ','"),
+                LintViolation(3, 26, "Unexpected EOL comment before ','"),
+            ).doesNotChangeOriginalCode()
     }
 
     private companion object {

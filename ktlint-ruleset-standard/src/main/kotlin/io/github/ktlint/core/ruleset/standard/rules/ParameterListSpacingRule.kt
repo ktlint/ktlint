@@ -204,7 +204,7 @@ public class ParameterListSpacingRule :
     private fun ASTNode.removeUnexpectedWhiteSpace() {
         if (prevLeaf?.elementType == EOL_COMMENT) {
             // Removing the newline after an EOL comment would move the comma or colon into that comment
-            emit(startOffset, "Unexpected whitespace")
+            emit(startOffset, "Unexpected EOL comment before '${nextCodeSibling!!.text}'")
         } else {
             emit(startOffset, "Unexpected whitespace") { remove() }
         }
