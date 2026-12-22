@@ -2,6 +2,7 @@ package io.github.ktlint.core.cli.internal
 
 import ch.qos.logback.classic.Level
 import ch.qos.logback.classic.Logger
+import ch.qos.logback.core.ConsoleAppender
 import com.github.ajalt.clikt.core.CliktCommand
 import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.core.MutuallyExclusiveGroupException
@@ -37,6 +38,7 @@ import io.github.oshai.kotlinlogging.DelegatingKLogger
 import io.github.oshai.kotlinlogging.KLogger
 import io.github.oshai.kotlinlogging.KotlinLoggingConfiguration
 import org.jetbrains.kotlin.utils.addToStdlib.applyIf
+import org.slf4j.LoggerFactory
 import java.io.File
 import java.nio.file.Paths
 
@@ -187,6 +189,12 @@ internal class KtlintCommandLine : CliktCommand(name = "ktlint") {
         option("--baseline", help = "Defines a baseline file to check against")
             .default("")
 
+    private val logToStderr: Boolean by
+        option(
+            "--log-stderr",
+            help = "Write log messages to stderr instead of stdout",
+        ).flag()
+
     private val arguments: List<String> by argument().multiple()
 
     private val minLogLevel: Level by
@@ -330,8 +338,25 @@ internal class KtlintCommandLine : CliktCommand(name = "ktlint") {
 
     private fun configureLogger() =
         ktlintLogger(
-            loggerModifier = { logger -> logger.level = minLogLevel },
+            loggerModifier = { logger ->
+                logger.level = minLogLevel
+                if (logToStderr) {
+                    redirectConsoleAppendersToStderr()
+                }
+            },
         ) {}
+
+    private fun redirectConsoleAppendersToStderr() {
+        (LoggerFactory.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME) as? Logger)
+            ?.iteratorForAppenders()
+            ?.asSequence()
+            ?.filterIsInstance<ConsoleAppender<*>>()
+            ?.forEach { appender ->
+                appender.stop()
+                appender.target = "System.err"
+                appender.start()
+            }
+    }
 
     private var KLogger.level: Level?
         get() = underlyingLogger()?.level
