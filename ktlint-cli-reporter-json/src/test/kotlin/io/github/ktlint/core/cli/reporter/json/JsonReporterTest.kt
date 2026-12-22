@@ -94,7 +94,11 @@ class JsonReporterTest {
         )
         reporter.afterAll()
         val output = String(out.toByteArray())
-        assertThat(output).contains("\"message\": \"a\\u000cb\\u0001c\\u001fd\"")
+        assertThat(output).contains(
+            """
+            "message": "a\u000cb\u0001c\u001fd"
+            """.trimIndent(),
+        )
         assertThat(output.replace(System.lineSeparator(), "").none { it < ' ' }).isTrue()
     }
 
