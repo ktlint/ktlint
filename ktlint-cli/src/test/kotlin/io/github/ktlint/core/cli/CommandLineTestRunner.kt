@@ -58,7 +58,10 @@ class CommandLineTestRunner(
         process.outputStream.use { stdin?.copyTo(it) }
 
         // Give the process some time to complete
-        process.waitFor(WAIT_INTERVAL_DURATION * (WAIT_INTERVAL_MAX_OCCURRENCES + 1), TimeUnit.MILLISECONDS)
+        val startTime = System.nanoTime()
+        val processTerminated = process.waitFor(WAIT_INTERVAL_DURATION * (WAIT_INTERVAL_MAX_OCCURRENCES + 1), TimeUnit.MILLISECONDS)
+        val processExitValue = if (processTerminated) process.exitValue() else null
+        val waitedInMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startTime)
 
         // Destroy the process and all its descendants forcibly. Destroying the process only, leaves the java process running when it was
         // started via a shell (`sh -c` / `cmd /C`) which keeps the output streams open. For an unknown reason, the process sometimes
@@ -68,6 +71,15 @@ class CommandLineTestRunner(
 
         val output = outputCollector.lines()
         val error = errorCollector.lines()
+        LOGGER.debug {
+            "Process terminated=$processTerminated, exit value=$processExitValue, waited ${waitedInMillis}ms"
+                .followedByIndentedList(
+                    listOf(
+                        "STDOUT (${output.size} lines):".followedByIndentedList(output.take(MAX_LOGGED_LINES), 2),
+                        "STDERR (${error.size} lines):".followedByIndentedList(error.take(MAX_LOGGED_LINES), 2),
+                    ),
+                )
+        }
 
         // On termination, ktlint prints the exit code on the last line of the output in most cases. Whenever that line is
         // expected, and found, then consider this as normal termination. When such a line is not expected, then use a null value as the
@@ -309,6 +321,7 @@ class CommandLineTestRunner(
     companion object {
         private const val WAIT_INTERVAL_DURATION = 100L
         private const val DEFAULT_MAX_DURATION_IN_SECONDS = 10
+        private const val MAX_LOGGED_LINES = 50
         private val MAX_DURATION_IN_SECONDS =
             // The local machine is most often faster than the GitHub CICD when running the CLI tests. A system environment property has
             // been defined in the gradle-pr-build workflow to increase the timeout.
