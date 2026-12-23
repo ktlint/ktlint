@@ -12,7 +12,6 @@ import io.github.ktlint.core.rule.engine.core.api.nextLeaf
 import io.github.ktlint.core.rule.engine.core.api.prevLeaf
 import io.github.ktlint.core.rule.engine.core.api.remove
 import io.github.ktlint.core.ruleset.standard.StandardRule
-import org.jetbrains.kotlin.lexer.KtSingleValueToken
 
 @SinceKtlint("0.13", STABLE)
 public class SpacingAroundRangeOperatorRule : StandardRule("range-spacing") {
@@ -27,7 +26,7 @@ public class SpacingAroundRangeOperatorRule : StandardRule("range-spacing") {
         val isPrecededByEolComment = prevLeaf?.prevLeaf?.elementType == EOL_COMMENT
         when {
             prevLeaf.isWhiteSpace && nextLeaf.isWhiteSpace && !isPrecededByEolComment -> {
-                emit(this.startOffset, "Unexpected spacing around '${elementTypeDescription()}'") {
+                emit(this.startOffset, "Unexpected spacing around '$text'") {
                     prevLeaf?.remove()
                     nextLeaf?.remove()
                 }
@@ -38,21 +37,19 @@ public class SpacingAroundRangeOperatorRule : StandardRule("range-spacing") {
                     ?.takeIf { it.isWhiteSpace }
                     ?.let {
                         if (isPrecededByEolComment) {
-                            emit(it.startOffset, "Unexpected EOL-comment before '${elementTypeDescription()}'")
+                            emit(it.startOffset, "Unexpected EOL-comment before '$text'")
                         } else {
-                            emit(it.startOffset, "Unexpected spacing before '${elementTypeDescription()}'") { it.remove() }
+                            emit(it.startOffset, "Unexpected spacing before '$text'") { it.remove() }
                         }
                     }
                 nextLeaf
                     ?.takeIf { it.isWhiteSpace }
                     ?.let {
-                        emit(it.startOffset, "Unexpected spacing after '${elementTypeDescription()}'") { it.remove() }
+                        emit(it.startOffset, "Unexpected spacing after '$text'") { it.remove() }
                     }
             }
         }
     }
-
-    private fun ASTNode.elementTypeDescription() = (elementType as? KtSingleValueToken)?.value ?: elementType
 }
 
 public val SPACING_AROUND_RANGE_OPERATOR_RULE_ID: RuleId = SpacingAroundRangeOperatorRule().ruleId
