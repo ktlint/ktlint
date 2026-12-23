@@ -1,7 +1,6 @@
 package io.github.ktlint.core.rule.engine.core.api.editorconfig
 
 import io.github.ktlint.core.rule.engine.api.EditorConfigDefaults
-import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.ec4j.toPropertyWithValue
 import io.github.ktlint.core.test.KtlintTestFileSystem
 import org.assertj.core.api.Assertions.assertThat
@@ -296,34 +295,6 @@ class EditorConfigTest {
         assertThat(editorConfig[ktlintTestRuleExecutionPropertyType1]).isEqualTo(RuleExecution.DISABLED)
         assertThat(editorConfig[ktlintTestRuleExecutionPropertyType2]).isEqualTo(RuleExecution.DISABLED)
     }
-
-    @ParameterizedTest
-    @CsvSource(
-        value = [
-            "enabled, true",
-            "disabled, false",
-            "null, false",
-        ],
-    )
-    fun `Given a rule id which is enabled then 'isRuleEnabled' return true`(
-        value: String?,
-        expected: Boolean,
-    ) {
-        val ruleId = RuleId("test:some-rule-enabled")
-        val editorConfig =
-            if (value == null) {
-                EditorConfig()
-            } else {
-                EditorConfig(mapOf(ruleId.createRuleExecutionPropertyWithValue(value)))
-            }
-
-        val actual = editorConfig.isRuleEnabled(ruleId)
-
-        assertThat(actual).isEqualTo(expected)
-    }
-
-    private fun RuleId.createRuleExecutionPropertyWithValue(value: String): Pair<String, Property> =
-        ktLintRuleExecutionPropertyName() to createRuleExecutionEditorConfigProperty().toPropertyWithValue(value)
 
     private fun editorConfigProperty(name: String) =
         EditorConfigProperty(

@@ -1,6 +1,6 @@
 package io.github.ktlint.core.ruleset.standard.rules
 
-import io.github.ktlint.core.rule.engine.core.api.editorconfig.createRuleExecutionEditorConfigProperty
+import io.github.ktlint.core.rule.engine.core.api.editorconfig.MAX_LINE_LENGTH_PROPERTY
 import io.github.ktlint.core.ruleset.standard.rules.ArgumentListWrappingRule.Companion.IGNORE_WHEN_PARAMETER_COUNT_GREATER_OR_EQUAL_THAN_PROPERTY
 import io.github.ktlint.core.test.KtLintAssertThat.Companion.EOL_CHAR
 import io.github.ktlint.core.test.KtLintAssertThat.Companion.MAX_LINE_LENGTH_MARKER
@@ -489,7 +489,7 @@ class ArgumentListJoiningRuleTest {
     }
 
     @Test
-    fun `Given that max-line-length rule is disabled then do not join`() {
+    fun `Given that max-line-length is 'off' then do not join`() {
         val code =
             """
             val foo1 =
@@ -500,7 +500,7 @@ class ArgumentListJoiningRuleTest {
                 )
             """.trimIndent()
         argumentListJoiningRuleAssertThat(code)
-            .withEditorConfigOverride(MAX_LINE_LENGTH_RULE_ID.createRuleExecutionEditorConfigProperty() to "disabled")
+            .withEditorConfigOverride(MAX_LINE_LENGTH_PROPERTY to "off")
             .hasNoLintViolations()
     }
 

@@ -98,7 +98,7 @@ Suppress or disable rule (1)
 Joins a value argument list to a single line when it can be written as a single line that fits within `max_line_length`. A value argument list that contains a multiline argument value, or a comment, is not rewritten to a single line even if it would fit. 
 
 !!! note
-    When rule `max-line-length` is disabled, which is the default for `intellij_idea` only, this rule is not executed.
+    When property `max-line-length` is set to `off` this rule is not executed.
 
 === "[:material-heart:](#) Ktlint"
 
