@@ -100,7 +100,7 @@ Joins a value argument list to a single line when it can be written as a single 
 !!! note
     When property `max-line-length` is set to `off` this rule is not executed.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     val foo1 = foo(a = "a", b = "b")
@@ -118,7 +118,7 @@ Joins a value argument list to a single line when it can be written as a single 
         )
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed (ktlint_official, android_studio)"
+=== "[:material-heart-off-outline:]() Disallowed (ktlint_official, android_studio)"
 
     ```kotlin
     // Assume that the last allowed character is
