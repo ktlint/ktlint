@@ -40,11 +40,11 @@ To increase the chances that your pull request will be accepted:
 - Write a good commit message
 - Provide context in the pull request description.
 
-New rules have to implement the `Rule.Experimental` interface so that the rule will only be run for user who have opted in to use experimental rules. Once the rule is stable, the marker interface `Rule.Experimental` can be removed.
+New rules must implement `RuleV2.Experimental` so that the rule is only run when experimental rules are enabled. Once the rule is stable, remove the marker interface.
 
 ## Updating dependencies
 
-This project has enabled [Gradle dependencies verification](https://docs.gradle.org/6.2/userguide/dependency_verification.html). On adding/updating any dependency, ensure that you've added dependency provided checksum/signature to `gradle/verification-metadata.xml` file.
+Dependency versions are declared in `gradle/libs.versions.toml`. When adding or updating a dependency, update the catalog (and the relevant build script only if a new Gradle plugin or configuration is required), then run `./gradlew ktlintCheck build` to verify that the dependency works across the project.
 
 ## Using kotlin development versions
 
