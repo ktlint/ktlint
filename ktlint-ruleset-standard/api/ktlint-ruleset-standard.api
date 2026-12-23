@@ -44,8 +44,8 @@ public final class io/github/ktlint/core/ruleset/standard/rules/AnnotationSpacin
 
 public final class io/github/ktlint/core/ruleset/standard/rules/ArgumentListJoiningRule : io/github/ktlint/core/ruleset/standard/StandardRule, io/github/ktlint/core/rule/engine/core/api/RuleV2$Experimental {
 	public fun <init> ()V
+	public fun afterVisitChildNodes (Lcom/intellij/lang/ASTNode;)V
 	public fun beforeFirstNode (Lio/github/ktlint/core/rule/engine/core/api/editorconfig/EditorConfig;)V
-	public fun beforeVisitChildNodes (Lcom/intellij/lang/ASTNode;)V
 }
 
 public final class io/github/ktlint/core/ruleset/standard/rules/ArgumentListJoiningRuleKt {

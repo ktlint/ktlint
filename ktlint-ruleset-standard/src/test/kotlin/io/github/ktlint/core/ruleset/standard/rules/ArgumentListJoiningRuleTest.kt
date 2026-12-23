@@ -7,7 +7,6 @@ import io.github.ktlint.core.test.KtLintAssertThat.Companion.MAX_LINE_LENGTH_MAR
 import io.github.ktlint.core.test.KtLintAssertThat.Companion.assertThatRuleBuilder
 import io.github.ktlint.core.test.LintViolation
 import io.github.ktlint.core.test.MULTILINE_STRING_QUOTE
-import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 
 class ArgumentListJoiningRuleTest {
@@ -120,47 +119,84 @@ class ArgumentListJoiningRuleTest {
         argumentListJoiningRuleAssertThat(code).hasNoLintViolations()
     }
 
-    @Nested
-    inner class `Given a multiline argument with a nested multiline argument list` {
+    @Test
+    fun `Given a multiline argument with a nested argument list then joined the nested argument lists`() {
         val code =
             """
-            val foo6 =
+            val foo6a =
                 foo(
                     a = bar(
                         1,
-                        2
+                        foo2(
+                            "foo2"
+                        )
+                    ),
+                    b = "b",
+                )
+            val foo6b =
+                foo(
+                    // Should not rewrite foo due to this comment. But do rewrite the inner argument lists below
+                    a = bar(
+                        1,
+                        foo2(
+                            "foo2"
+                        )
                     ),
                     b = "b",
                 )
             """.trimIndent()
+        val formattedCode =
+            """
+            val foo6a =
+                foo(a = bar(1, foo2("foo2")), b = "b")
+            val foo6b =
+                foo(
+                    // Should not rewrite foo due to this comment. But do rewrite the inner argument lists below
+                    a = bar(1, foo2("foo2")),
+                    b = "b",
+                )
+            """.trimIndent()
+        argumentListJoiningRuleAssertThat(code)
+            .hasLintViolations(
+                LintViolation(2, 8, "Argument list can be written on a single line"),
+                LintViolation(3, 16, "Argument list can be written on a single line"),
+                LintViolation(5, 17, "Argument list can be written on a single line"),
+                LintViolation(14, 16, "Argument list can be written on a single line"),
+                LintViolation(16, 17, "Argument list can be written on a single line"),
+            ).isFormattedAs(formattedCode)
+    }
 
-        @Test
-        fun `Given a multiline argument with a nested argument list then only join the inner list in first format round`() {
-            val formattedCode =
-                """
-                val foo6 =
-                    foo(
-                        a = bar(1, 2),
-                        b = "b",
-                    )
-                """.trimIndent()
-            argumentListJoiningRuleAssertThat(code)
-                .hasLintViolation(3, 16, "Argument list can be written on a single line")
-                .isFormattedAs(formattedCode)
-        }
-
-        @Test
-        fun `Given a multiline argument with a nested argument list then only join the inner list in follow-up format round`() {
-            val formattedCode =
-                """
-                val foo6 =
-                    foo(a = bar(1, 2), b = "b")
-                """.trimIndent()
-            argumentListJoiningRuleAssertThat(code)
-                .withRerunFormatAfterAutocorrect("Nested argument lists need multiple format rounds to converge to a single line")
-                .hasLintViolation(3, 16, "Argument list can be written on a single line")
-                .isFormattedAs(formattedCode)
-        }
+    @Test
+    fun `Given a multiline argument with a nested argument list then only join the inner list while the max line length is not exceeded`() {
+        val code =
+            """
+            // $MAX_LINE_LENGTH_MARKER      $EOL_CHAR
+            val foo6 =
+                foo(
+                    a = bar(
+                        1,
+                        foo2(
+                            "foo2"
+                        )
+                    ),
+                    b = "b",
+                )
+            """.trimIndent()
+        val formattedCode =
+            """
+            // $MAX_LINE_LENGTH_MARKER      $EOL_CHAR
+            val foo6 =
+                foo(
+                    a = bar(1, foo2("foo2")),
+                    b = "b",
+                )
+            """.trimIndent()
+        argumentListJoiningRuleAssertThat(code)
+            .setMaxLineLength()
+            .hasLintViolations(
+                LintViolation(4, 16, "Argument list can be written on a single line"),
+                LintViolation(6, 17, "Argument list can be written on a single line"),
+            ).isFormattedAs(formattedCode)
     }
 
     @Test

@@ -80,10 +80,10 @@ public class ArgumentListJoiningRule :
         ignoreWhenParameterCountGreaterOrEqualThan = editorConfig[IGNORE_WHEN_PARAMETER_COUNT_GREATER_OR_EQUAL_THAN_PROPERTY]
     }
 
-    override fun beforeVisitChildNodes(node: ASTNode) {
+    override fun afterVisitChildNodes(node: ASTNode) {
         if (node.elementType == VALUE_ARGUMENT_LIST) {
             node
-                .takeIf { it.shouldRewriteToSingleLineNew() }
+                .takeIf { it.shouldRewriteToSingleLine() }
                 ?.rewriteToSingleLine()
         } else if (node.elementType == VALUE_ARGUMENT) {
             node
@@ -97,18 +97,16 @@ public class ArgumentListJoiningRule :
         }
     }
 
-    private fun ASTNode.shouldRewriteToSingleLineNew(): Boolean {
+    private fun ASTNode.shouldRewriteToSingleLine(): Boolean {
         val arguments = children.filter { it.elementType == VALUE_ARGUMENT }.toList()
         return !(
             arguments.isEmpty() ||
                 !textContains('\n') ||
                 arguments.size >= ignoreWhenParameterCountGreaterOrEqualThan ||
-                arguments.any { !it.isSingleLineArgument() } ||
+                arguments.any { it.singleLineText().contains('\n') } ||
                 containsComment()
         )
     }
-
-    private fun ASTNode.isSingleLineArgument() = !textContains('\n') || valueOnNextLineWhiteSpace() != null
 
     /**
      * The whitespace between the equals sign of a named argument and the value of that argument, if that whitespace contains a newline and
@@ -118,16 +116,48 @@ public class ArgumentListJoiningRule :
         findChildByType(EQ)
             ?.nextSibling
             ?.takeIf { it.isWhiteSpaceWithNewline && it.nextSibling != null }
-            ?.takeIf { whiteSpace -> !singleLineText().contains('\n') && !containsComment() && whiteSpace.parent == this }
+            ?.takeIf { whiteSpace -> !shallowSingleLineText().contains('\n') && !containsComment() && whiteSpace.parent == this }
 
     private fun ASTNode.containsComment(): Boolean = children.any { it.isPartOfComment || it.containsComment() }
 
     /**
      * The text of the value argument in which the newline between the name and the value of a named argument is replaced with a space.
+     * Nested nodes are not changed.
+     */
+    private fun ASTNode.shallowSingleLineText(): String =
+        children.joinToString("") { child ->
+            if (child.isWhiteSpaceWithNewline && child.prevSibling?.elementType == EQ) {
+                " "
+            } else {
+                child.text
+            }
+        }
+
+    /**
+     * The text of the node as it would be after joining. Nested value argument lists which can be joined to a single line are joined as
+     * well, so that a parent can be reported when it can be joined once its children have been joined.
      */
     private fun ASTNode.singleLineText(): String =
-        children.joinToString("") { child ->
-            if (child.isWhiteSpaceWithNewline && child.prevSibling?.elementType == EQ) " " else child.text
+        when {
+            firstChildNode == null -> {
+                text
+            }
+
+            elementType == VALUE_ARGUMENT_LIST && shouldRewriteToSingleLine() -> {
+                children
+                    .filter { it.elementType == VALUE_ARGUMENT }
+                    .joinToString(separator = ", ", prefix = "(", postfix = ")") { it.singleLineText() }
+            }
+
+            else -> {
+                children.joinToString("") { child ->
+                    if (elementType == VALUE_ARGUMENT && child.isWhiteSpaceWithNewline && child.prevSibling?.elementType == EQ) {
+                        " "
+                    } else {
+                        child.singleLineText()
+                    }
+                }
+            }
         }
 
     private val allowedElementTypes =
