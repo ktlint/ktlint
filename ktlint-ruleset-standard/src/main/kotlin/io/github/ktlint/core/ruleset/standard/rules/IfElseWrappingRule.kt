@@ -43,23 +43,13 @@ import org.jetbrains.kotlin.utils.addToStdlib.applyIf
 @SinceKtlint("0.49", EXPERIMENTAL)
 @SinceKtlint("1.0", STABLE)
 public class IfElseWrappingRule :
-    StandardRule(
-        id = "if-else-wrapping",
-        usesEditorConfigProperties =
-            setOf(
-                INDENT_SIZE_PROPERTY,
-                INDENT_STYLE_PROPERTY,
-            ),
-    ),
+    StandardRule(id = "if-else-wrapping", usesEditorConfigProperties = setOf(INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY)),
     RuleV2.OfficialCodeStyle {
     private var indentConfig = IndentConfig.DEFAULT_INDENT_CONFIG
 
     override fun beforeFirstNode(editorConfig: EditorConfig) {
         indentConfig =
-            IndentConfig(
-                indentStyle = editorConfig[INDENT_STYLE_PROPERTY],
-                tabWidth = editorConfig[INDENT_SIZE_PROPERTY],
-            )
+            IndentConfig(indentStyle = editorConfig[INDENT_STYLE_PROPERTY], tabWidth = editorConfig[INDENT_SIZE_PROPERTY])
     }
 
     override fun beforeVisitChildNodes(node: ASTNode) {
@@ -97,10 +87,7 @@ public class IfElseWrappingRule :
             ?.let {
                 // The then or else block is part of single line if-statement. To enforce that such statements are readable and
                 // simple, blocks are forbidden entirely in single line if-statements.
-                emit(
-                    startOffset,
-                    "A single line if-statement should be kept simple. The '$elementType' may not be wrapped in a block.",
-                )
+                emit(startOffset, "A single line if-statement should be kept simple. The '$elementType' may not be wrapped in a block.")
             }
     }
 

@@ -37,10 +37,7 @@ import org.jetbrains.kotlin.psi.KtImportDirective
 @SinceKtlint("0.48", EXPERIMENTAL)
 @SinceKtlint("1.0", STABLE)
 public class FunctionNamingRule :
-    StandardRule(
-        id = "function-naming",
-        usesEditorConfigProperties = setOf(IGNORE_WHEN_ANNOTATED_WITH_PROPERTY),
-    ) {
+    StandardRule(id = "function-naming", usesEditorConfigProperties = setOf(IGNORE_WHEN_ANNOTATED_WITH_PROPERTY)) {
     private var isTestClass = false
     private var ignoreWhenAnnotatedWith = IGNORE_WHEN_ANNOTATED_WITH_PROPERTY.defaultValue
 
@@ -200,13 +197,7 @@ public class FunctionNamingRule :
                     keyword.any { it.isUpperCase() }
                 }.toSet()
         private val TEST_LIBRARIES_SET =
-            setOf(
-                "io.kotest",
-                "junit.framework",
-                "kotlin.test",
-                "org.junit",
-                "org.testng",
-            )
+            setOf("io.kotest", "junit.framework", "kotlin.test", "org.junit", "org.testng")
     }
 }
 

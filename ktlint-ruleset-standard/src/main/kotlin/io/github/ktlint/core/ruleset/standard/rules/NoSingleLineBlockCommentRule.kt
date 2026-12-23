@@ -28,14 +28,7 @@ import org.jetbrains.kotlin.psi.psiUtil.leaves
 @SinceKtlint("0.49", EXPERIMENTAL)
 @SinceKtlint("1.0", STABLE)
 public class NoSingleLineBlockCommentRule :
-    StandardRule(
-        id = "no-single-line-block-comment",
-        usesEditorConfigProperties =
-            setOf(
-                INDENT_SIZE_PROPERTY,
-                INDENT_STYLE_PROPERTY,
-            ),
-    ),
+    StandardRule(id = "no-single-line-block-comment", usesEditorConfigProperties = setOf(INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY)),
     RuleV2.OfficialCodeStyle {
     override fun beforeVisitChildNodes(node: ASTNode) {
         if (node.elementType == BLOCK_COMMENT) {

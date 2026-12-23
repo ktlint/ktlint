@@ -22,10 +22,7 @@ import org.jetbrains.kotlin.psi.KtPsiUtil
 @SinceKtlint("0.36", EXPERIMENTAL)
 @SinceKtlint("0.46", STABLE)
 public class EnumEntryNameCaseRule :
-    StandardRule(
-        id = "enum-entry-name-case",
-        usesEditorConfigProperties = setOf(ENUM_ENTRY_NAME_CASING_PROPERTY),
-    ) {
+    StandardRule(id = "enum-entry-name-case", usesEditorConfigProperties = setOf(ENUM_ENTRY_NAME_CASING_PROPERTY)) {
     private lateinit var enumEntryCasingRegex: Regex
     private lateinit var enumEntryCasingViolation: String
 
@@ -90,10 +87,7 @@ public class EnumEntryNameCaseRule :
             )
 
         public val ENUM_ENTRY_NAME_CASING_PROPERTY: EditorConfigProperty<EnumEntryNameCasing> =
-            EditorConfigProperty(
-                type = ENUM_ENTRY_NAME_CASING_PROPERTY_TYPE,
-                defaultValue = EnumEntryNameCasing.UPPER_OR_CAMEL_CASES,
-            )
+            EditorConfigProperty(type = ENUM_ENTRY_NAME_CASING_PROPERTY_TYPE, defaultValue = EnumEntryNameCasing.UPPER_OR_CAMEL_CASES)
     }
 }
 

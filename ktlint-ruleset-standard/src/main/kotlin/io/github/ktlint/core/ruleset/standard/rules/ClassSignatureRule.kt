@@ -87,10 +87,7 @@ public class ClassSignatureRule :
         codeStyle = editorConfig[CODE_STYLE_PROPERTY]
         classSignatureWrappingMinimumParameters = editorConfig[FORCE_MULTILINE_WHEN_PARAMETER_COUNT_GREATER_OR_EQUAL_THAN_PROPERTY]
         indentConfig =
-            IndentConfig(
-                indentStyle = editorConfig[INDENT_STYLE_PROPERTY],
-                tabWidth = editorConfig[INDENT_SIZE_PROPERTY],
-            )
+            IndentConfig(indentStyle = editorConfig[INDENT_STYLE_PROPERTY], tabWidth = editorConfig[INDENT_SIZE_PROPERTY])
         maxLineLength = editorConfig.maxLineLength()
     }
 

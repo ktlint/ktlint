@@ -90,10 +90,8 @@ class SpacingAroundCommaRuleTest {
             ) = Unit
             """.trimIndent()
         spacingAroundCommaRuleAssertThat(code)
-            .hasLintViolations(
-                LintViolation(2, 14, "Unexpected spacing before ','"),
-                LintViolation(3, 14, "Unexpected spacing before ','"),
-            ).isFormattedAs(formattedCode)
+            .hasLintViolations(LintViolation(2, 14, "Unexpected spacing before ','"), LintViolation(3, 14, "Unexpected spacing before ','"))
+            .isFormattedAs(formattedCode)
     }
 
     @Test

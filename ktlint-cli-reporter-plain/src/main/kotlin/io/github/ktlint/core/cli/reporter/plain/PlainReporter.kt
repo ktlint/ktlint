@@ -57,10 +57,7 @@ public class PlainReporter(
                 val statusCount = previous ?: StatusCount()
                 when (status) {
                     BASELINE_IGNORED -> {
-                        statusCount.copy(
-                            baselineIgnored = statusCount.baselineIgnored + 1,
-                            notIgnored = statusCount.notIgnored + 1,
-                        )
+                        statusCount.copy(baselineIgnored = statusCount.baselineIgnored + 1, notIgnored = statusCount.notIgnored + 1)
                     }
 
                     LINT_CAN_NOT_BE_AUTOCORRECTED, KOTLIN_PARSE_EXCEPTION, KTLINT_RULE_ENGINE_EXCEPTION -> {

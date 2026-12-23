@@ -712,10 +712,8 @@ class ChainMethodContinuationRuleTest {
                     ?.foobar()
             """.trimIndent()
         chainMethodContinuationRuleAssertThat(code)
-            .hasLintViolations(
-                LintViolation(2, 21, "Expected newline before '.'"),
-                LintViolation(2, 28, "Expected newline before '.'"),
-            ).isFormattedAs(formattedCode)
+            .hasLintViolations(LintViolation(2, 21, "Expected newline before '.'"), LintViolation(2, 28, "Expected newline before '.'"))
+            .isFormattedAs(formattedCode)
     }
 
     @Nested
@@ -854,10 +852,8 @@ class ChainMethodContinuationRuleTest {
                     .sum()
                 """.trimIndent()
             chainMethodContinuationRuleAssertThat(code)
-                .hasLintViolations(
-                    LintViolation(1, 33, "Expected newline before '.'"),
-                    LintViolation(3, 13, "Expected newline before '.'"),
-                ).isFormattedAs(formattedCode)
+                .hasLintViolations(LintViolation(1, 33, "Expected newline before '.'"), LintViolation(3, 13, "Expected newline before '.'"))
+                .isFormattedAs(formattedCode)
         }
 
         @Test
@@ -880,10 +876,8 @@ class ChainMethodContinuationRuleTest {
                 """.trimIndent()
             chainMethodContinuationRuleAssertThat(code)
                 .addAdditionalRuleProvider { IndentationRule() }
-                .hasLintViolations(
-                    LintViolation(1, 26, "Expected newline before '.'"),
-                    LintViolation(4, 10, "Expected newline before '.'"),
-                ).isFormattedAs(formattedCode)
+                .hasLintViolations(LintViolation(1, 26, "Expected newline before '.'"), LintViolation(4, 10, "Expected newline before '.'"))
+                .isFormattedAs(formattedCode)
         }
 
         @Test
@@ -1013,9 +1007,8 @@ class ChainMethodContinuationRuleTest {
         chainMethodContinuationRuleAssertThat(code)
             .setMaxLineLength()
             .addAdditionalRuleProvider { MaxLineLengthRule() }
-            .hasLintViolationsForAdditionalRule(
-                LintViolation(6, 46, "Exceeded max line length (45)", false),
-            ).hasNoLintViolationsExceptInAdditionalRules()
+            .hasLintViolationsForAdditionalRule(LintViolation(6, 46, "Exceeded max line length (45)", false))
+            .hasNoLintViolationsExceptInAdditionalRules()
     }
 
     @Test

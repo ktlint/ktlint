@@ -71,14 +71,7 @@ public class Code private constructor(
         public fun fromSnippet(
             content: String,
             script: Boolean = false,
-        ): Code =
-            Code(
-                content = content,
-                filePath = null,
-                fileName = null,
-                script = script,
-                isStdIn = true,
-            )
+        ): Code = Code(content = content, filePath = null, fileName = null, script = script, isStdIn = true)
 
         /**
          * The [content] represent a valid piece of Kotlin code or Kotlin script. The '.editorconfig' file on the filesystem is based on

@@ -60,10 +60,8 @@ class CallExpressionWrappingRuleTest {
             """.trimIndent()
         callExpressionWrappingRuleAssertThat(code)
             .setMaxLineLength()
-            .hasLintViolations(
-                LintViolation(2, 17, "Expected new line after '{'"),
-                LintViolation(2, 34, "Expected new line before '}'"),
-            ).isFormattedAs(formattedCode)
+            .hasLintViolations(LintViolation(2, 17, "Expected new line after '{'"), LintViolation(2, 34, "Expected new line before '}'"))
+            .isFormattedAs(formattedCode)
     }
 
     @Test
@@ -82,10 +80,8 @@ class CallExpressionWrappingRuleTest {
             """.trimIndent()
         callExpressionWrappingRuleAssertThat(code)
             .setMaxLineLength()
-            .hasLintViolations(
-                LintViolation(2, 28, "Expected new line after '->'"),
-                LintViolation(2, 45, "Expected new line before '}'"),
-            ).isFormattedAs(formattedCode)
+            .hasLintViolations(LintViolation(2, 28, "Expected new line after '->'"), LintViolation(2, 45, "Expected new line before '}'"))
+            .isFormattedAs(formattedCode)
     }
 
     @Test
@@ -104,10 +100,8 @@ class CallExpressionWrappingRuleTest {
             """.trimIndent()
         callExpressionWrappingRuleAssertThat(code)
             .setMaxLineLength()
-            .hasLintViolations(
-                LintViolation(2, 20, "Expected new line after '{'"),
-                LintViolation(2, 48, "Expected new line before '}'"),
-            ).isFormattedAs(formattedCode)
+            .hasLintViolations(LintViolation(2, 20, "Expected new line after '{'"), LintViolation(2, 48, "Expected new line before '}'"))
+            .isFormattedAs(formattedCode)
     }
 
     @Test

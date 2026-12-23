@@ -111,9 +111,7 @@ internal object DocumentationExampleExtractor {
                         try {
                             codeStylesFor(tabLabel)
                         } catch (e: IllegalStateException) {
-                            error(
-                                "${e.message} on line $currentTabLine in file ${markdownFile.path}",
-                            )
+                            error("${e.message} on line $currentTabLine in file ${markdownFile.path}")
                         }
                     for (codeStyle in codeStyles) {
                         pendingExamples.add(
@@ -149,10 +147,12 @@ internal object DocumentationExampleExtractor {
      * The [LintResultExpectation] based on the icon at the start of the label.
      */
     private fun lintResultExpectation(label: String): LintResultExpectation =
-        if (label.startsWith("[:material-heart-off-outline:]()")) {
+        if (label.startsWith("[:material-heart-off-outline:]")) {
             LintResultExpectation.WITH_VIOLATIONS
-        } else {
+        } else if (label.startsWith("[:material-heart:]")) {
             LintResultExpectation.NO_VIOLATIONS
+        } else {
+            error("Unexpected label '$label'")
         }
 
     /**

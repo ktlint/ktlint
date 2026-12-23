@@ -26,15 +26,7 @@ import io.github.ktlint.core.ruleset.standard.StandardRule
  */
 @SinceKtlint("1.2", EXPERIMENTAL)
 @SinceKtlint("1.8", STABLE)
-public class KdocRule :
-    StandardRule(
-        id = "kdoc",
-        usesEditorConfigProperties =
-            setOf(
-                INDENT_SIZE_PROPERTY,
-                INDENT_STYLE_PROPERTY,
-            ),
-    ) {
+public class KdocRule : StandardRule(id = "kdoc", usesEditorConfigProperties = setOf(INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY)) {
     override fun beforeVisitChildNodes(node: ASTNode) {
         node
             .takeIf { it.elementType == KDOC }
@@ -54,16 +46,7 @@ public class KdocRule :
 
     private companion object {
         val allowedParentElementTypes =
-            TokenSet.create(
-                CLASS,
-                ENUM_ENTRY,
-                FUN,
-                OBJECT_DECLARATION,
-                PROPERTY,
-                SECONDARY_CONSTRUCTOR,
-                TYPEALIAS,
-                VALUE_PARAMETER,
-            )
+            TokenSet.create(CLASS, ENUM_ENTRY, FUN, OBJECT_DECLARATION, PROPERTY, SECONDARY_CONSTRUCTOR, TYPEALIAS, VALUE_PARAMETER)
     }
 }
 

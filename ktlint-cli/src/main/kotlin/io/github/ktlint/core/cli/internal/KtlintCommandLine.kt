@@ -136,17 +136,10 @@ internal class KtlintCommandLine : CliktCommand(name = "ktlint") {
         ).multiple()
 
     private val rulesetJarPaths: List<String> by
-        option(
-            "--ruleset",
-            "-R",
-            help = "A path to a JAR file containing additional ruleset(s)",
-        ).split(",").default(emptyList())
+        option("--ruleset", "-R", help = "A path to a JAR file containing additional ruleset(s)").split(",").default(emptyList())
 
     private val stdin: Boolean by
-        option(
-            "--stdin",
-            help = "Read file from stdin",
-        ).flag()
+        option("--stdin", help = "Read file from stdin").flag()
 
     private val stdinPath: String? by
         option(
@@ -190,10 +183,7 @@ internal class KtlintCommandLine : CliktCommand(name = "ktlint") {
             .default("")
 
     private val logToStderr: Boolean by
-        option(
-            "--log-stderr",
-            help = "Write log messages to stderr instead of stdout",
-        ).flag()
+        option("--log-stderr", help = "Write log messages to stderr instead of stdout").flag()
 
     private val arguments: List<String> by argument().multiple()
 
@@ -252,15 +242,7 @@ internal class KtlintCommandLine : CliktCommand(name = "ktlint") {
         )
 
     private fun reporter(baseline: Baseline): ReporterV2 =
-        ReporterAggregator(
-            baseline,
-            reporterConfigurations,
-            color,
-            colorName,
-            stdin,
-            format,
-            relative,
-        ).aggregatedReporter()
+        ReporterAggregator(baseline, reporterConfigurations, color, colorName, stdin, format, relative).aggregatedReporter()
 
     private fun buildEditorConfigOverride(): EditorConfigOverride =
         EditorConfigOverride

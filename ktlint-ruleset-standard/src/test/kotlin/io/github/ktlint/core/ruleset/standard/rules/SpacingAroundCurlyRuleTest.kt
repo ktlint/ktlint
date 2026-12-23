@@ -19,10 +19,8 @@ class SpacingAroundCurlyRuleTest {
             fun foo() { println("bar") }
             """.trimIndent()
         spacingAroundCurlyRuleAssertThat(code)
-            .hasLintViolations(
-                LintViolation(1, 10, "Missing spacing around '{'"),
-                LintViolation(1, 25, "Missing spacing before '}'"),
-            ).isFormattedAs(formattedCode)
+            .hasLintViolations(LintViolation(1, 10, "Missing spacing around '{'"), LintViolation(1, 25, "Missing spacing before '}'"))
+            .isFormattedAs(formattedCode)
     }
 
     @Test
@@ -80,10 +78,8 @@ class SpacingAroundCurlyRuleTest {
             val foo3 = foo({})
             """.trimIndent()
         spacingAroundCurlyRuleAssertThat(code)
-            .hasLintViolations(
-                LintViolation(1, 17, "Missing spacing after '{'"),
-                LintViolation(1, 23, "Missing spacing before '}'"),
-            ).isFormattedAs(formattedCode)
+            .hasLintViolations(LintViolation(1, 17, "Missing spacing after '{'"), LintViolation(1, 23, "Missing spacing before '}'"))
+            .isFormattedAs(formattedCode)
     }
 
     @Nested
@@ -482,10 +478,8 @@ class SpacingAroundCurlyRuleTest {
             }
             """.trimIndent()
         spacingAroundCurlyRuleAssertThat(code)
-            .hasLintViolations(
-                LintViolation(2, 1, "Unexpected newline before '{'"),
-                LintViolation(5, 1, "Unexpected newline before '{'"),
-            ).isFormattedAs(formattedCode)
+            .hasLintViolations(LintViolation(2, 1, "Unexpected newline before '{'"), LintViolation(5, 1, "Unexpected newline before '{'"))
+            .isFormattedAs(formattedCode)
     }
 
     @Test
@@ -560,10 +554,8 @@ class SpacingAroundCurlyRuleTest {
             }
             """.trimIndent()
         spacingAroundCurlyRuleAssertThat(code)
-            .hasLintViolations(
-                LintViolation(2, 1, "Unexpected newline before '{'"),
-                LintViolation(5, 1, "Unexpected newline before '{'"),
-            ).isFormattedAs(formattedCode)
+            .hasLintViolations(LintViolation(2, 1, "Unexpected newline before '{'"), LintViolation(5, 1, "Unexpected newline before '{'"))
+            .isFormattedAs(formattedCode)
     }
 
     @Nested

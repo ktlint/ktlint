@@ -40,10 +40,7 @@ import org.ec4j.core.model.PropertyType.PropertyValueParser
 @SinceKtlint("0.43", EXPERIMENTAL)
 @SinceKtlint("0.47", STABLE)
 public class TrailingCommaOnCallSiteRule :
-    StandardRule(
-        id = "trailing-comma-on-call-site",
-        usesEditorConfigProperties = setOf(TRAILING_COMMA_ON_CALL_SITE_PROPERTY),
-    ) {
+    StandardRule(id = "trailing-comma-on-call-site", usesEditorConfigProperties = setOf(TRAILING_COMMA_ON_CALL_SITE_PROPERTY)) {
     private var allowTrailingCommaOnCallSite = TRAILING_COMMA_ON_CALL_SITE_PROPERTY.defaultValue
 
     override fun beforeFirstNode(editorConfig: EditorConfig) {
@@ -65,33 +62,25 @@ public class TrailingCommaOnCallSiteRule :
     private fun ASTNode.visitEndOfCollectionLiteralExpression() {
         require(elementType == RBRACKET && parent!!.elementType == COLLECTION_LITERAL_EXPRESSION)
         if (prevCodeSibling?.elementType != LBRACKET) {
-            this.reportAndCorrectTrailingCommaNodeBefore(
-                isTrailingCommaAllowed = allowTrailingCommaOnCallSite,
-            )
+            this.reportAndCorrectTrailingCommaNodeBefore(isTrailingCommaAllowed = allowTrailingCommaOnCallSite)
         }
     }
 
     private fun ASTNode.visitEndOfIndices() {
         require(elementType == RBRACKET && parent!!.elementType == INDICES)
-        this.reportAndCorrectTrailingCommaNodeBefore(
-            isTrailingCommaAllowed = allowTrailingCommaOnCallSite,
-        )
+        this.reportAndCorrectTrailingCommaNodeBefore(isTrailingCommaAllowed = allowTrailingCommaOnCallSite)
     }
 
     private fun ASTNode.visitEndOfValueArgumentList() {
         require(elementType == RPAR && parent!!.elementType == VALUE_ARGUMENT_LIST)
         if (parent!!.parent?.elementType != FUNCTION_LITERAL) {
-            this.reportAndCorrectTrailingCommaNodeBefore(
-                isTrailingCommaAllowed = allowTrailingCommaOnCallSite,
-            )
+            this.reportAndCorrectTrailingCommaNodeBefore(isTrailingCommaAllowed = allowTrailingCommaOnCallSite)
         }
     }
 
     private fun ASTNode.visitEndOfTypeList() {
         require(elementType == GT && parent!!.elementType == TYPE_ARGUMENT_LIST)
-        this.reportAndCorrectTrailingCommaNodeBefore(
-            isTrailingCommaAllowed = allowTrailingCommaOnCallSite,
-        )
+        this.reportAndCorrectTrailingCommaNodeBefore(isTrailingCommaAllowed = allowTrailingCommaOnCallSite)
     }
 
     private fun ASTNode.reportAndCorrectTrailingCommaNodeBefore(isTrailingCommaAllowed: Boolean) {

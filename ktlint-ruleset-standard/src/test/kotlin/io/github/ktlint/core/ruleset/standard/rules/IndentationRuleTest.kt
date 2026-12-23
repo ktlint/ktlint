@@ -1026,11 +1026,7 @@ internal class IndentationRuleTest {
         }
 
         @ParameterizedTest(name = "CodeStyle: {0}")
-        @EnumSource(
-            value = CodeStyleValue::class,
-            mode = EnumSource.Mode.EXCLUDE,
-            names = ["KTLINT_OFFICIAL"],
-        )
+        @EnumSource(value = CodeStyleValue::class, mode = EnumSource.Mode.EXCLUDE, names = ["KTLINT_OFFICIAL"])
         fun `Given non-ktlint-official code style and a class declaration implementing a super type with generics`(
             codeStyleValue: CodeStyleValue,
         ) {
@@ -1058,11 +1054,7 @@ internal class IndentationRuleTest {
         }
 
         @ParameterizedTest(name = "CodeStyle: {0}")
-        @EnumSource(
-            value = CodeStyleValue::class,
-            mode = EnumSource.Mode.EXCLUDE,
-            names = ["KTLINT_OFFICIAL"],
-        )
+        @EnumSource(value = CodeStyleValue::class, mode = EnumSource.Mode.EXCLUDE, names = ["KTLINT_OFFICIAL"])
         fun `Given non-ktlint-official code style and a class declaration implementing a super type with generics (tab indentation)`(
             codeStyleValue: CodeStyleValue,
         ) {
@@ -2648,11 +2640,7 @@ internal class IndentationRuleTest {
         }
 
         @ParameterizedTest(name = "Code style: {0}")
-        @EnumSource(
-            value = CodeStyleValue::class,
-            mode = EnumSource.Mode.EXCLUDE,
-            names = ["KTLINT_OFFICIAL"],
-        )
+        @EnumSource(value = CodeStyleValue::class, mode = EnumSource.Mode.EXCLUDE, names = ["KTLINT_OFFICIAL"])
         fun `Given code style other than 'ktlint_official'`(codeStyleValue: CodeStyleValue) {
             val code =
                 """
@@ -4851,11 +4839,7 @@ internal class IndentationRuleTest {
         }
 
         @ParameterizedTest(name = "CodeStyle: {0}")
-        @EnumSource(
-            value = CodeStyleValue::class,
-            mode = EnumSource.Mode.EXCLUDE,
-            names = ["KTLINT_OFFICIAL"],
-        )
+        @EnumSource(value = CodeStyleValue::class, mode = EnumSource.Mode.EXCLUDE, names = ["KTLINT_OFFICIAL"])
         fun `Given non-ktlint-official code style and a nested type parameter list`(codeStyleValue: CodeStyleValue) {
             val code =
                 """
@@ -6172,11 +6156,7 @@ internal class IndentationRuleTest {
         }
 
         @ParameterizedTest(name = "CodeStyle: {0}")
-        @EnumSource(
-            value = CodeStyleValue::class,
-            mode = EnumSource.Mode.EXCLUDE,
-            names = ["KTLINT_OFFICIAL"],
-        )
+        @EnumSource(value = CodeStyleValue::class, mode = EnumSource.Mode.EXCLUDE, names = ["KTLINT_OFFICIAL"])
         fun `Issue 2808 - Given non-ktlint_official code style, and property 'ij_kotlin_indent_before_arrow_on_new_line' is enabled`(
             codeStyleValue: CodeStyleValue,
         ) {
@@ -6259,11 +6239,7 @@ internal class IndentationRuleTest {
         }
 
         @ParameterizedTest(name = "CodeStyle: {0}")
-        @EnumSource(
-            value = CodeStyleValue::class,
-            mode = EnumSource.Mode.EXCLUDE,
-            names = ["KTLINT_OFFICIAL"],
-        )
+        @EnumSource(value = CodeStyleValue::class, mode = EnumSource.Mode.EXCLUDE, names = ["KTLINT_OFFICIAL"])
         fun `Issue 2808 - Given property 'ij_kotlin_indent_before_arrow_on_new_line' not set`(codeStyleValue: CodeStyleValue) {
             indentationRuleAssertThat(code)
                 .withEditorConfigOverride(CODE_STYLE_PROPERTY to codeStyleValue)

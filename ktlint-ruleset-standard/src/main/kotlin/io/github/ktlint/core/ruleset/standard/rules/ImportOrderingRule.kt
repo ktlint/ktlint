@@ -46,10 +46,7 @@ private val LOGGER = ktlintLogger {}
  */
 @SinceKtlint("0.10", STABLE)
 public class ImportOrderingRule :
-    StandardRule(
-        id = "import-ordering",
-        usesEditorConfigProperties = setOf(IJ_KOTLIN_IMPORTS_LAYOUT_PROPERTY),
-    ) {
+    StandardRule(id = "import-ordering", usesEditorConfigProperties = setOf(IJ_KOTLIN_IMPORTS_LAYOUT_PROPERTY)) {
     private lateinit var importsLayout: List<PatternEntry>
     private lateinit var importSorter: ImportSorter
 
@@ -77,10 +74,7 @@ public class ImportOrderingRule :
             val imports: List<ASTNode> = getUniqueImportsAndBlankLines(children)
             val sortedImportsWithSpaces = sortImportWithSpaces(imports)
             if (!importsAreEqual(imports, sortedImportsWithSpaces)) {
-                emit(
-                    node.startOffset,
-                    ERROR_MESSAGES.getOrDefault(importsLayout, CUSTOM_ERROR_MESSAGE),
-                ) {
+                emit(node.startOffset, ERROR_MESSAGES.getOrDefault(importsLayout, CUSTOM_ERROR_MESSAGE)) {
                     node.removeRange(node.firstChildNode, node.lastChildNode.nextSibling)
                     sortedImportsWithSpaces.reduce { current, next ->
                         node.addChild(current, null)
@@ -198,19 +192,13 @@ public class ImportOrderingRule :
         private const val CUSTOM_ERROR_MESSAGE = "Imports must be ordered according to the pattern specified in .editorconfig"
 
         private val ERROR_MESSAGES =
-            mapOf(
-                IDEA_PATTERN to IDEA_ERROR_MESSAGE,
-                ASCII_PATTERN to ASCII_ERROR_MESSAGE,
-            )
+            mapOf(IDEA_PATTERN to IDEA_ERROR_MESSAGE, ASCII_PATTERN to ASCII_ERROR_MESSAGE)
 
         private val EDITOR_CONFIG_PROPERTY_PARSER: (String, String?) -> PropertyType.PropertyValue<List<PatternEntry>> =
             { _, value ->
                 when {
                     value.isNullOrBlank() -> {
-                        PropertyType.PropertyValue.invalid(
-                            value,
-                            "Import layout must contain at least one entry of a wildcard symbol (*)",
-                        )
+                        PropertyType.PropertyValue.invalid(value, "Import layout must contain at least one entry of a wildcard symbol (*)")
                     }
 
                     value == "idea" -> {
@@ -218,33 +206,21 @@ public class ImportOrderingRule :
                             "`idea` is deprecated! Please use `*,java.**,javax.**,kotlin.**,^` instead to ensure that the Kotlin IDE " +
                                 "plugin recognizes the value"
                         }
-                        PropertyType.PropertyValue.valid(
-                            value,
-                            IDEA_PATTERN,
-                        )
+                        PropertyType.PropertyValue.valid(value, IDEA_PATTERN)
                     }
 
                     value == "ascii" -> {
                         LOGGER.warn {
                             "`ascii` is deprecated! Please use `*` instead to ensure that the Kotlin IDE plugin recognizes the value"
                         }
-                        PropertyType.PropertyValue.valid(
-                            value,
-                            ASCII_PATTERN,
-                        )
+                        PropertyType.PropertyValue.valid(value, ASCII_PATTERN)
                     }
 
                     else -> {
                         try {
-                            PropertyType.PropertyValue.valid(
-                                value,
-                                parseImportsLayout(value),
-                            )
+                            PropertyType.PropertyValue.valid(value, parseImportsLayout(value))
                         } catch (_: IllegalArgumentException) {
-                            PropertyType.PropertyValue.invalid(
-                                value,
-                                "Unexpected imports layout: $value",
-                            )
+                            PropertyType.PropertyValue.invalid(value, "Unexpected imports layout: $value")
                         }
                     }
                 }

@@ -14,10 +14,7 @@ class EditorConfigDefaultsLoaderCLITest {
         tempDir: Path,
     ) {
         CommandLineTestRunner(tempDir)
-            .run(
-                testProjectName = "editorconfig-path",
-                arguments = listOf("**/*.test"),
-            ) {
+            .run(testProjectName = "editorconfig-path", arguments = listOf("**/*.test")) {
                 SoftAssertions()
                     .apply {
                         assertErrorExitCode()
@@ -49,11 +46,7 @@ class EditorConfigDefaultsLoaderCLITest {
         CommandLineTestRunner(tempDir)
             .run(
                 testProjectName = "editorconfig-path",
-                arguments =
-                    listOf(
-                        "**/*.test",
-                        "--editorconfig=$tempDir/editorconfig-path/project/$editorconfigPath",
-                    ),
+                arguments = listOf("**/*.test", "--editorconfig=$tempDir/editorconfig-path/project/$editorconfigPath"),
             ) {
                 SoftAssertions()
                     .apply {
@@ -103,10 +96,7 @@ class EditorConfigDefaultsLoaderCLITest {
             .run(
                 testProjectName = "editorconfig-path",
                 arguments =
-                    listOf(
-                        "**/*.test",
-                        "--editorconfig=$tempDir/editorconfig-path/project/.editorconfig-disable-no-wildcard-imports-rule",
-                    ),
+                    listOf("**/*.test", "--editorconfig=$tempDir/editorconfig-path/project/.editorconfig-disable-no-wildcard-imports-rule"),
             ) {
                 SoftAssertions()
                     .apply {
@@ -126,11 +116,7 @@ class EditorConfigDefaultsLoaderCLITest {
         CommandLineTestRunner(tempDir)
             .run(
                 testProjectName = "editorconfig-path",
-                arguments =
-                    listOf(
-                        "**/*.test",
-                        "--editorconfig=$tempDir/editorconfig-path/project/editorconfig-boolean-setting",
-                    ),
+                arguments = listOf("**/*.test", "--editorconfig=$tempDir/editorconfig-path/project/editorconfig-boolean-setting"),
             ) {
                 SoftAssertions()
                     .apply {

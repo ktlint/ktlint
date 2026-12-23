@@ -16,11 +16,7 @@ class NoConsecutiveCommentsRuleTest {
     private val noConsecutiveBlankLinesRuleAssertThat = assertThatRule { NoConsecutiveCommentsRule() }
 
     @ParameterizedTest(name = "Code style: {0}")
-    @EnumSource(
-        value = CodeStyleValue::class,
-        mode = EnumSource.Mode.EXCLUDE,
-        names = ["KTLINT_OFFICIAL"],
-    )
+    @EnumSource(value = CodeStyleValue::class, mode = EnumSource.Mode.EXCLUDE, names = ["KTLINT_OFFICIAL"])
     fun `Given a code style other than ktlint_official and some consecutive block comments then do no report a violation`(
         codeStyle: CodeStyleValue,
     ) {
@@ -37,11 +33,7 @@ class NoConsecutiveCommentsRuleTest {
     }
 
     @ParameterizedTest(name = "Code style: {0}")
-    @EnumSource(
-        value = CodeStyleValue::class,
-        mode = EnumSource.Mode.EXCLUDE,
-        names = ["KTLINT_OFFICIAL"],
-    )
+    @EnumSource(value = CodeStyleValue::class, mode = EnumSource.Mode.EXCLUDE, names = ["KTLINT_OFFICIAL"])
     fun `Given a code style other than ktlint_official, and the rule has been enabled explicitly, and some consecutive block comments then do report a violation`(
         codeStyle: CodeStyleValue,
     ) {

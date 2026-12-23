@@ -18,9 +18,15 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.VALUE_PARAMETER_LI
 import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint.Status.STABLE
+import io.github.ktlint.core.rule.engine.core.api.editorconfig.EditorConfig
+import io.github.ktlint.core.rule.engine.core.api.editorconfig.MAX_LINE_LENGTH_PROPERTY
+import io.github.ktlint.core.rule.engine.core.api.hasNoMaxLineLengthSuppression
 import io.github.ktlint.core.rule.engine.core.api.isWhiteSpace
 import io.github.ktlint.core.rule.engine.core.api.isWhiteSpaceWithNewline
 import io.github.ktlint.core.rule.engine.core.api.isWhiteSpaceWithoutNewline
+import io.github.ktlint.core.rule.engine.core.api.leavesForwardsIncludingSelf
+import io.github.ktlint.core.rule.engine.core.api.leavesOnLine
+import io.github.ktlint.core.rule.engine.core.api.lineLength
 import io.github.ktlint.core.rule.engine.core.api.nextLeaf
 import io.github.ktlint.core.rule.engine.core.api.nextSibling
 import io.github.ktlint.core.rule.engine.core.api.parent
@@ -36,7 +42,14 @@ import org.jetbrains.kotlin.psi.psiUtil.siblings
  * See https://kotlinlang.org/docs/reference/coding-conventions.html#horizontal-whitespace
  */
 @SinceKtlint("0.24", STABLE)
-public class SpacingAroundParensRule : StandardRule("paren-spacing") {
+public class SpacingAroundParensRule :
+    StandardRule(id = "paren-spacing", usesEditorConfigProperties = setOf(MAX_LINE_LENGTH_PROPERTY)) {
+    private var maxLineLength = MAX_LINE_LENGTH_PROPERTY.defaultValue
+
+    override fun beforeFirstNode(editorConfig: EditorConfig) {
+        maxLineLength = editorConfig.maxLineLength()
+    }
+
     override fun beforeVisitChildNodes(node: ASTNode) {
         if (node.elementType == LPAR || node.elementType == RPAR) {
             val spacingBefore = node.isUnexpectedSpacingBeforeParenthesis()
@@ -190,8 +203,38 @@ public class SpacingAroundParensRule : StandardRule("paren-spacing") {
     }
 
     private fun ASTNode.fixUnexpectedSpacingBefore() {
-        emit(prevLeaf!!.startOffset, "Unexpected spacing before '$text'") { prevLeaf?.remove() }
+        val offsetExceedingMaxLineLength = offsetExceedingMaxLineLengthWhenJoined()
+        if (offsetExceedingMaxLineLength == null) {
+            emit(prevLeaf!!.startOffset, "Unexpected spacing before '$text'") { prevLeaf?.remove() }
+        } else {
+            // Joining the lines would violate the max line length
+            emit(offsetExceedingMaxLineLength, "Unexpected spacing before '$text'")
+        }
     }
+
+    /**
+     * The offset of the first character that exceeds the maximum line length when the whitespace before this node is removed, or null when
+     * the joined line fits.
+     */
+    private fun ASTNode.offsetExceedingMaxLineLengthWhenJoined(): Int? =
+        prevLeaf
+            .takeIf { it.isWhiteSpaceWithNewline }
+            ?.let { whitespace ->
+                val lengthOfPreviousLine = whitespace.prevLeaf?.leavesOnLine?.lineLength ?: 0
+                val lengthOfRemainder =
+                    leavesForwardsIncludingSelf
+                        .takeWhile { !it.textContains('\n') }
+                        .sumOf { it.text.length }
+                if (hasNoMaxLineLengthSuppression() && maxLineLength < lengthOfPreviousLine + lengthOfRemainder) {
+                    if (maxLineLength < lengthOfPreviousLine) {
+                        whitespace.startOffset - lengthOfPreviousLine + maxLineLength
+                    } else {
+                        whitespace.startOffset
+                    }
+                } else {
+                    null
+                }
+            }
 
     private fun ASTNode.fixUnexpectSpacingAfter() {
         emit(startOffset + 1, "Unexpected spacing after '$text'") { nextLeaf!!.remove() }

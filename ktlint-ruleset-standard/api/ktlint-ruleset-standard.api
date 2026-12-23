@@ -42,6 +42,16 @@ public final class io/github/ktlint/core/ruleset/standard/rules/AnnotationSpacin
 	public static final fun getANNOTATION_SPACING_RULE_ID ()Lio/github/ktlint/core/rule/engine/core/api/RuleId;
 }
 
+public final class io/github/ktlint/core/ruleset/standard/rules/ArgumentListJoiningRule : io/github/ktlint/core/ruleset/standard/StandardRule, io/github/ktlint/core/rule/engine/core/api/RuleV2$Experimental {
+	public fun <init> ()V
+	public fun afterVisitChildNodes (Lcom/intellij/lang/ASTNode;)V
+	public fun beforeFirstNode (Lio/github/ktlint/core/rule/engine/core/api/editorconfig/EditorConfig;)V
+}
+
+public final class io/github/ktlint/core/ruleset/standard/rules/ArgumentListJoiningRuleKt {
+	public static final fun getARGUMENT_LIST_JOINING_RULE_ID ()Lio/github/ktlint/core/rule/engine/core/api/RuleId;
+}
+
 public final class io/github/ktlint/core/ruleset/standard/rules/ArgumentListWrappingRule : io/github/ktlint/core/ruleset/standard/StandardRule {
 	public static final field Companion Lio/github/ktlint/core/ruleset/standard/rules/ArgumentListWrappingRule$Companion;
 	public fun <init> ()V
@@ -908,6 +918,7 @@ public final class io/github/ktlint/core/ruleset/standard/rules/SpacingAroundOpe
 
 public final class io/github/ktlint/core/ruleset/standard/rules/SpacingAroundParensRule : io/github/ktlint/core/ruleset/standard/StandardRule {
 	public fun <init> ()V
+	public fun beforeFirstNode (Lio/github/ktlint/core/rule/engine/core/api/editorconfig/EditorConfig;)V
 	public fun beforeVisitChildNodes (Lcom/intellij/lang/ASTNode;)V
 }
 

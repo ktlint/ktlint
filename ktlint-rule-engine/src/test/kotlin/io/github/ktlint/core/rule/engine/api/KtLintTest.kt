@@ -68,12 +68,7 @@ class KtLintTest {
                     val bar = "$STRING_VALUE_TO_BE_AUTOCORRECTED"
                     """.trimIndent()
                 val callbacks = mutableListOf<CallbackResult>()
-                KtLintRuleEngine(
-                    ruleProviders =
-                        setOf(
-                            RuleV2Provider { AutoCorrectErrorRule() },
-                        ),
-                ).lint(Code.fromSnippet(code)) { e ->
+                KtLintRuleEngine(ruleProviders = setOf(RuleV2Provider { AutoCorrectErrorRule() })).lint(Code.fromSnippet(code)) { e ->
                     callbacks.add(
                         CallbackResult(
                             line = e.line,
@@ -140,12 +135,7 @@ class KtLintTest {
                     """.trimIndent()
                 val callbacks = mutableSetOf<CallbackResult>()
                 val actualFormattedCode =
-                    KtLintRuleEngine(
-                        ruleProviders =
-                            setOf(
-                                RuleV2Provider { AutoCorrectErrorRule() },
-                            ),
-                    ).format(Code.fromSnippet(code)) { e ->
+                    KtLintRuleEngine(ruleProviders = setOf(RuleV2Provider { AutoCorrectErrorRule() })).format(Code.fromSnippet(code)) { e ->
                         callbacks.add(
                             CallbackResult(
                                 line = e.line,
@@ -192,16 +182,10 @@ class KtLintTest {
             ruleProviders =
                 setOf(
                     RuleV2Provider {
-                        SimpleTestRule(
-                            ruleExecutionCalls = ruleExecutionCalls,
-                            ruleId = SimpleTestRule.RULE_ID_A,
-                        )
+                        SimpleTestRule(ruleExecutionCalls = ruleExecutionCalls, ruleId = SimpleTestRule.RULE_ID_A)
                     },
                     RuleV2Provider {
-                        SimpleTestRule(
-                            ruleExecutionCalls = ruleExecutionCalls,
-                            ruleId = SimpleTestRule.RULE_ID_B,
-                        )
+                        SimpleTestRule(ruleExecutionCalls = ruleExecutionCalls, ruleId = SimpleTestRule.RULE_ID_B)
                     },
                 ),
         ).lint(EMPTY_CODE_SNIPPET)
@@ -418,12 +402,8 @@ class KtLintTest {
          * Formatting some code with the [WithStateRule] does not result in a [KtLintRuleException] because [KtLintRuleEngine.format] is
          * able to request a new instance of the rule whenever the instance has been used before to traverse the AST.
          */
-        KtLintRuleEngine(
-            ruleProviders =
-                setOf(
-                    RuleV2Provider { WithStateRule() },
-                ),
-        ).format(EMPTY_CODE_SNIPPET) { _ -> AutocorrectDecision.ALLOW_AUTOCORRECT }
+        KtLintRuleEngine(ruleProviders = setOf(RuleV2Provider { WithStateRule() }))
+            .format(EMPTY_CODE_SNIPPET) { _ -> AutocorrectDecision.ALLOW_AUTOCORRECT }
     }
 
     @Test
@@ -435,12 +415,8 @@ class KtLintTest {
             val bar = "$STRING_VALUE_TO_BE_AUTOCORRECTED" // Won't be auto corrected due to suppress annotation
             """.trimIndent()
         val actualFormattedCode =
-            KtLintRuleEngine(
-                ruleProviders =
-                    setOf(
-                        RuleV2Provider { AutoCorrectErrorRule() },
-                    ),
-            ).format(Code.fromSnippet(code)) { _ -> AutocorrectDecision.ALLOW_AUTOCORRECT }
+            KtLintRuleEngine(ruleProviders = setOf(RuleV2Provider { AutoCorrectErrorRule() }))
+                .format(Code.fromSnippet(code)) { _ -> AutocorrectDecision.ALLOW_AUTOCORRECT }
         assertThat(actualFormattedCode).isEqualTo(code)
     }
 
@@ -458,10 +434,7 @@ class KtLintTest {
  */
 private open class DummyRule(
     val block: (node: ASTNode) -> Unit = {},
-) : RuleV2(
-        ruleId = RuleId("test:dummy"),
-        about = About(),
-    ) {
+) : RuleV2(ruleId = RuleId("test:dummy"), about = About()) {
     override fun beforeVisitChildNodes(node: ASTNode) {
         block(node)
     }
@@ -470,11 +443,7 @@ private open class DummyRule(
 /**
  * A dummy rule for testing
  */
-private class AutoCorrectErrorRule :
-    RuleV2(
-        ruleId = AUTOCORRECT_ERROR_RULE_ID,
-        about = About(),
-    ) {
+private class AutoCorrectErrorRule : RuleV2(ruleId = AUTOCORRECT_ERROR_RULE_ID, about = About()) {
     override fun beforeVisitChildNodes(node: ASTNode) {
         if (node.elementType == REGULAR_STRING_PART) {
             when (node.text) {
@@ -514,10 +483,7 @@ private class SimpleTestRule(
     private val stopTraversalInBeforeVisitChildNodes: (ASTNode) -> Boolean = { false },
     private val stopTraversalInAfterVisitChildNodes: (ASTNode) -> Boolean = { false },
     private val stopTraversalInAfterLastNode: Boolean = false,
-) : RuleV2(
-        ruleId = ruleId,
-        about = About(),
-    ) {
+) : RuleV2(ruleId = ruleId, about = About()) {
     override fun beforeFirstNode(editorConfig: EditorConfig) {
         ruleExecutionCalls.add(RuleExecutionCall(ruleId, BEFORE_FIRST))
         if (stopTraversalInBeforeFirstNode) {
@@ -605,11 +571,7 @@ private data class CallbackResult(
 /**
  * This rule throws an exception when it is visited more than once.
  */
-private class WithStateRule :
-    RuleV2(
-        ruleId = RuleId("test:with-state"),
-        about = About(),
-    ) {
+private class WithStateRule : RuleV2(ruleId = RuleId("test:with-state"), about = About()) {
     private var hasNotBeenVisitedYet = true
 
     override fun beforeFirstNode(editorConfig: EditorConfig) {

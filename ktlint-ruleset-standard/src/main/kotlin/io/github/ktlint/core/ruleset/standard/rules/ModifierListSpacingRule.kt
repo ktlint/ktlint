@@ -29,22 +29,12 @@ import io.github.ktlint.core.ruleset.standard.StandardRule
 @SinceKtlint("0.45", EXPERIMENTAL)
 @SinceKtlint("0.49", STABLE)
 public class ModifierListSpacingRule :
-    StandardRule(
-        id = "modifier-list-spacing",
-        usesEditorConfigProperties =
-            setOf(
-                INDENT_SIZE_PROPERTY,
-                INDENT_STYLE_PROPERTY,
-            ),
-    ) {
+    StandardRule(id = "modifier-list-spacing", usesEditorConfigProperties = setOf(INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY)) {
     private var indentConfig = DEFAULT_INDENT_CONFIG
 
     override fun beforeFirstNode(editorConfig: EditorConfig) {
         indentConfig =
-            IndentConfig(
-                indentStyle = editorConfig[INDENT_STYLE_PROPERTY],
-                tabWidth = editorConfig[INDENT_SIZE_PROPERTY],
-            )
+            IndentConfig(indentStyle = editorConfig[INDENT_STYLE_PROPERTY], tabWidth = editorConfig[INDENT_SIZE_PROPERTY])
     }
 
     override fun beforeVisitChildNodes(node: ASTNode) {

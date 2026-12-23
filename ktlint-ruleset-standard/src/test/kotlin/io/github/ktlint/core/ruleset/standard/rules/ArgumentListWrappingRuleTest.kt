@@ -1058,9 +1058,7 @@ class ArgumentListWrappingRuleTest {
             .addAdditionalRuleProvider { MaxLineLengthRule() }
             .addAdditionalRuleProvider { ValueParameterCommentRule() }
             .addAdditionalRuleProvider { ValueArgumentCommentRule() }
-            .hasLintViolationsForAdditionalRule(
-                LintViolation(2, 45, "Exceeded max line length (44)", false),
-            )
+            .hasLintViolationsForAdditionalRule(LintViolation(2, 45, "Exceeded max line length (44)", false))
     }
 
     @Nested
@@ -1168,11 +1166,7 @@ class ArgumentListWrappingRuleTest {
         @Nested
         inner class `Given non-default body expression wrapping` {
             @ParameterizedTest(name = "bodyExpressionWrapping: {0}")
-            @EnumSource(
-                value = FunctionBodyExpressionWrapping::class,
-                mode = EnumSource.Mode.EXCLUDE,
-                names = ["DEFAULT"],
-            )
+            @EnumSource(value = FunctionBodyExpressionWrapping::class, mode = EnumSource.Mode.EXCLUDE, names = ["DEFAULT"])
             fun `Given a single line function signature`(functionBodyExpressionWrapping: FunctionBodyExpressionWrapping) {
                 val code =
                     """
@@ -1197,11 +1191,7 @@ class ArgumentListWrappingRuleTest {
             }
 
             @ParameterizedTest(name = "bodyExpressionWrapping: {0}")
-            @EnumSource(
-                value = FunctionBodyExpressionWrapping::class,
-                mode = EnumSource.Mode.EXCLUDE,
-                names = ["DEFAULT"],
-            )
+            @EnumSource(value = FunctionBodyExpressionWrapping::class, mode = EnumSource.Mode.EXCLUDE, names = ["DEFAULT"])
             fun `Given a multiline function signature`(functionBodyExpressionWrapping: FunctionBodyExpressionWrapping) {
                 val code =
                     """
@@ -1236,11 +1226,7 @@ class ArgumentListWrappingRuleTest {
             }
 
             @ParameterizedTest(name = "bodyExpressionWrapping: {0}")
-            @EnumSource(
-                value = FunctionBodyExpressionWrapping::class,
-                mode = EnumSource.Mode.EXCLUDE,
-                names = ["DEFAULT"],
-            )
+            @EnumSource(value = FunctionBodyExpressionWrapping::class, mode = EnumSource.Mode.EXCLUDE, names = ["DEFAULT"])
             fun `Given a multiline function signature that should be single line`(
                 functionBodyExpressionWrapping: FunctionBodyExpressionWrapping,
             ) {

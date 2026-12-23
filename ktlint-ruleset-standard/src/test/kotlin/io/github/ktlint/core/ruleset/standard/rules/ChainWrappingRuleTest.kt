@@ -100,10 +100,8 @@ class ChainWrappingRuleTest {
                 ("bar" == "bar")
             """.trimIndent()
         chainWrappingRuleAssertThat(code)
-            .hasLintViolations(
-                LintViolation(2, 5, "Line must not begin with '&&'"),
-                LintViolation(4, 5, "Line must not begin with '||'"),
-            ).isFormattedAs(formattedCode)
+            .hasLintViolations(LintViolation(2, 5, "Line must not begin with '&&'"), LintViolation(4, 5, "Line must not begin with '||'"))
+            .isFormattedAs(formattedCode)
     }
 
     @Nested

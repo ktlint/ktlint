@@ -31,10 +31,7 @@ class RuleExecutionRuleFilterTest {
                     ),
             ).toRuleIds()
 
-        assertThat(actual).containsExactly(
-            STANDARD_RULE_A,
-            STANDARD_RULE_B,
-        )
+        assertThat(actual).containsExactly(STANDARD_RULE_A, STANDARD_RULE_B)
     }
 
     @Test
@@ -45,16 +42,10 @@ class RuleExecutionRuleFilterTest {
                 RuleV2Provider { ExperimentalRule(STANDARD_RULE_B) },
                 RuleV2Provider { NormalRule(STANDARD_RULE_C) },
                 RuleV2Provider { NormalRule(STANDARD_RULE_D) },
-                editorConfig =
-                    EditorConfig(
-                        ktLintRuleExecutionEditorConfigProperty(STANDARD_RULE_C, RuleExecution.DISABLED),
-                    ),
+                editorConfig = EditorConfig(ktLintRuleExecutionEditorConfigProperty(STANDARD_RULE_C, RuleExecution.DISABLED)),
             ).toRuleIds()
 
-        assertThat(actual).containsExactly(
-            STANDARD_RULE_A,
-            STANDARD_RULE_D,
-        )
+        assertThat(actual).containsExactly(STANDARD_RULE_A, STANDARD_RULE_D)
     }
 
     @Test
@@ -72,10 +63,7 @@ class RuleExecutionRuleFilterTest {
                     ),
             ).toRuleIds()
 
-        assertThat(actual).containsExactly(
-            STANDARD_RULE_A,
-            STANDARD_RULE_B,
-        )
+        assertThat(actual).containsExactly(STANDARD_RULE_A, STANDARD_RULE_B)
     }
 
     @Test
@@ -93,10 +81,7 @@ class RuleExecutionRuleFilterTest {
                     ),
             ).toRuleIds()
 
-        assertThat(actual).containsExactly(
-            STANDARD_RULE_B,
-            CUSTOM_RULE_B,
-        )
+        assertThat(actual).containsExactly(STANDARD_RULE_B, CUSTOM_RULE_B)
     }
 
     @Test
@@ -116,10 +101,7 @@ class RuleExecutionRuleFilterTest {
                     ),
             ).toRuleIds()
 
-        assertThat(actual).containsExactly(
-            STANDARD_RULE_B,
-            CUSTOM_RULE_B,
-        )
+        assertThat(actual).containsExactly(STANDARD_RULE_B, CUSTOM_RULE_B)
     }
 
     @Test
@@ -139,10 +121,7 @@ class RuleExecutionRuleFilterTest {
                     ),
             ).toRuleIds()
 
-        assertThat(actual).containsExactly(
-            STANDARD_RULE_B,
-            CUSTOM_RULE_B,
-        )
+        assertThat(actual).containsExactly(STANDARD_RULE_B, CUSTOM_RULE_B)
     }
 
     @Test
@@ -183,10 +162,7 @@ class RuleExecutionRuleFilterTest {
             runWithRuleExecutionRuleFilter(
                 RuleV2Provider { NormalRule(STANDARD_RULE_A) },
                 RuleV2Provider { KtlintSuppressionRule(listOf(STANDARD_RULE_A)) },
-                editorConfig =
-                    EditorConfig(
-                        ktLintDisableAllRuleExecutionEditorConfigProperty(),
-                    ),
+                editorConfig = EditorConfig(ktLintDisableAllRuleExecutionEditorConfigProperty()),
             ).toRuleIds()
 
         assertThat(actual).isEmpty()
@@ -208,10 +184,7 @@ class RuleExecutionRuleFilterTest {
         val actual =
             runWithRuleExecutionRuleFilter(
                 RuleV2Provider { OnlyWhenEnabledInEditorconfigRule(STANDARD_RULE_A) },
-                editorConfig =
-                    EditorConfig(
-                        ktLintRuleExecutionEditorConfigProperty(STANDARD_RULE_A, RuleExecution.ENABLED),
-                    ),
+                editorConfig = EditorConfig(ktLintRuleExecutionEditorConfigProperty(STANDARD_RULE_A, RuleExecution.ENABLED)),
             ).toRuleIds()
 
         assertThat(actual).containsExactly(STANDARD_RULE_A)
@@ -224,9 +197,7 @@ class RuleExecutionRuleFilterTest {
         vararg ruleProviders: RuleV2Provider,
         editorConfig: EditorConfig,
     ): Set<RuleV2Provider> =
-        RuleExecutionRuleFilter(
-            editorConfig = editorConfig.addPropertiesWithDefaultValueIfMissing(CODE_STYLE_PROPERTY),
-        ).filter(
+        RuleExecutionRuleFilter(editorConfig = editorConfig.addPropertiesWithDefaultValueIfMissing(CODE_STYLE_PROPERTY)).filter(
             ruleProviders.toSet(),
         )
 
@@ -268,24 +239,15 @@ class RuleExecutionRuleFilterTest {
 
     private open class NormalRule(
         ruleId: RuleId,
-    ) : RuleV2(
-            ruleId = ruleId,
-            about = About(),
-        )
+    ) : RuleV2(ruleId = ruleId, about = About())
 
     private open class ExperimentalRule(
         ruleId: RuleId,
-    ) : RuleV2(
-            ruleId = ruleId,
-            about = About(),
-        ),
+    ) : RuleV2(ruleId = ruleId, about = About()),
         RuleV2.Experimental
 
     private open class OnlyWhenEnabledInEditorconfigRule(
         ruleId: RuleId,
-    ) : RuleV2(
-            ruleId = ruleId,
-            about = About(),
-        ),
+    ) : RuleV2(ruleId = ruleId, about = About()),
         RuleV2.OnlyWhenEnabledInEditorconfig
 }

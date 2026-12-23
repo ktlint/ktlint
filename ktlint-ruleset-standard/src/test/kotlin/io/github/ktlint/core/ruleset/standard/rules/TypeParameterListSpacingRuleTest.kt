@@ -124,10 +124,8 @@ class TypeParameterListSpacingRuleTest {
                 get() = this[0]
             """.trimIndent()
         typeParameterListSpacingRuleAssertThat(code)
-            .hasLintViolations(
-                LintViolation(1, 4, "Expected a single space"),
-                LintViolation(1, 7, "Expected a single space"),
-            ).isFormattedAs(formattedCode)
+            .hasLintViolations(LintViolation(1, 4, "Expected a single space"), LintViolation(1, 7, "Expected a single space"))
+            .isFormattedAs(formattedCode)
     }
 
     @Test
@@ -151,10 +149,8 @@ class TypeParameterListSpacingRuleTest {
             }
             """.trimIndent()
         typeParameterListSpacingRuleAssertThat(code)
-            .hasLintViolations(
-                LintViolation(1, 13, "Expected a single space"),
-                LintViolation(4, 17, "Expected a single space"),
-            ).isFormattedAs(formattedCode)
+            .hasLintViolations(LintViolation(1, 13, "Expected a single space"), LintViolation(4, 17, "Expected a single space"))
+            .isFormattedAs(formattedCode)
     }
 
     @Test
@@ -242,10 +238,8 @@ class TypeParameterListSpacingRuleTest {
             class Bar<T>(val t: T)
             """.trimIndent()
         typeParameterListSpacingRuleAssertThat(code)
-            .hasLintViolations(
-                LintViolation(1, 10, "No whitespace expected"),
-                LintViolation(1, 14, "No whitespace expected"),
-            ).isFormattedAs(formattedCode)
+            .hasLintViolations(LintViolation(1, 10, "No whitespace expected"), LintViolation(1, 14, "No whitespace expected"))
+            .isFormattedAs(formattedCode)
     }
 
     @Test
@@ -261,10 +255,8 @@ class TypeParameterListSpacingRuleTest {
             class Bar<T>(val t: T)
             """.trimIndent()
         typeParameterListSpacingRuleAssertThat(code)
-            .hasLintViolations(
-                LintViolation(1, 6, "No whitespace expected"),
-                LintViolation(2, 11, "No whitespace expected"),
-            ).isFormattedAs(formattedCode)
+            .hasLintViolations(LintViolation(1, 6, "No whitespace expected"), LintViolation(2, 11, "No whitespace expected"))
+            .isFormattedAs(formattedCode)
     }
 
     @Test
@@ -280,10 +272,8 @@ class TypeParameterListSpacingRuleTest {
             class Bar<T>(val t: T)
             """.trimIndent()
         typeParameterListSpacingRuleAssertThat(code)
-            .hasLintViolations(
-                LintViolation(1, 7, "No whitespace expected"),
-                LintViolation(2, 12, "No whitespace expected"),
-            ).isFormattedAs(formattedCode)
+            .hasLintViolations(LintViolation(1, 7, "No whitespace expected"), LintViolation(2, 12, "No whitespace expected"))
+            .isFormattedAs(formattedCode)
     }
 
     @Test
@@ -297,10 +287,8 @@ class TypeParameterListSpacingRuleTest {
             typealias Bar<T> = () -> T
             """.trimIndent()
         typeParameterListSpacingRuleAssertThat(code)
-            .hasLintViolations(
-                LintViolation(1, 14, "No whitespace expected"),
-                LintViolation(1, 19, "Expected a single space"),
-            ).isFormattedAs(formattedCode)
+            .hasLintViolations(LintViolation(1, 14, "No whitespace expected"), LintViolation(1, 19, "Expected a single space"))
+            .isFormattedAs(formattedCode)
     }
 
     @Test

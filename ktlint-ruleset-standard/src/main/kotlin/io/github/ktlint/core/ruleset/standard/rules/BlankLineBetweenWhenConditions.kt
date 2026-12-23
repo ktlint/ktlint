@@ -36,10 +36,7 @@ import org.ec4j.core.model.PropertyType
 @SinceKtlint("1.2", EXPERIMENTAL)
 @SinceKtlint("1.8", STABLE)
 public class BlankLineBetweenWhenConditions :
-    StandardRule(
-        id = "blank-line-between-when-conditions",
-        usesEditorConfigProperties = setOf(LINE_BREAK_AFTER_WHEN_CONDITION_PROPERTY),
-    ) {
+    StandardRule(id = "blank-line-between-when-conditions", usesEditorConfigProperties = setOf(LINE_BREAK_AFTER_WHEN_CONDITION_PROPERTY)) {
     private var lineBreakAfterWhenCondition = LINE_BREAK_AFTER_WHEN_CONDITION_PROPERTY.defaultValue
 
     override fun beforeFirstNode(editorConfig: EditorConfig) {

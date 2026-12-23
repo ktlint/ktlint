@@ -19,9 +19,7 @@ private val LOGGER = ktlintLogger {}
 public class EditorConfig(
     private val properties: Map<String, Property> = emptyMap(),
 ) {
-    public constructor(vararg properties: Property) : this(
-        properties.associateBy { property -> property.name },
-    )
+    public constructor(vararg properties: Property) : this(properties.associateBy { property -> property.name })
 
     private val codeStyle: CodeStyleValue
         get() =
@@ -140,10 +138,7 @@ public class EditorConfig(
                 }
             }
 
-    private fun <T> PropertyType<T>.getPropertyValue(propertyName: String): PropertyValue<T> =
-        parse(
-            properties[propertyName]?.sourceValue,
-        )
+    private fun <T> PropertyType<T>.getPropertyValue(propertyName: String): PropertyValue<T> = parse(properties[propertyName]?.sourceValue)
 
     /**
      * Maps all properties with given [mapper] to a collection.

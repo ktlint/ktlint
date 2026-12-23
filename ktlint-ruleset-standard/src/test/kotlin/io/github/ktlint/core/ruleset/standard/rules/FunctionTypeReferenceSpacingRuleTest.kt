@@ -21,10 +21,8 @@ class FunctionTypeReferenceSpacingRuleTest {
             fun String.foo2() = "some-result"
             """.trimIndent()
         functionTypeReferenceSpacingRuleAssertThat(code)
-            .hasLintViolations(
-                LintViolation(1, 11, "Unexpected whitespace"),
-                LintViolation(2, 11, "Unexpected whitespace"),
-            ).isFormattedAs(formattedCode)
+            .hasLintViolations(LintViolation(1, 11, "Unexpected whitespace"), LintViolation(2, 11, "Unexpected whitespace"))
+            .isFormattedAs(formattedCode)
     }
 
     @Test
@@ -41,10 +39,8 @@ class FunctionTypeReferenceSpacingRuleTest {
             fun String?.foo2() = "some-result"
             """.trimIndent()
         functionTypeReferenceSpacingRuleAssertThat(code)
-            .hasLintViolations(
-                LintViolation(1, 11, "Unexpected whitespace"),
-                LintViolation(2, 11, "Unexpected whitespace"),
-            ).isFormattedAs(formattedCode)
+            .hasLintViolations(LintViolation(1, 11, "Unexpected whitespace"), LintViolation(2, 11, "Unexpected whitespace"))
+            .isFormattedAs(formattedCode)
     }
 
     @Test
@@ -61,10 +57,8 @@ class FunctionTypeReferenceSpacingRuleTest {
             fun String?.foo2() = "some-result"
             """.trimIndent()
         functionTypeReferenceSpacingRuleAssertThat(code)
-            .hasLintViolations(
-                LintViolation(1, 12, "Unexpected whitespace"),
-                LintViolation(2, 12, "Unexpected whitespace"),
-            ).isFormattedAs(formattedCode)
+            .hasLintViolations(LintViolation(1, 12, "Unexpected whitespace"), LintViolation(2, 12, "Unexpected whitespace"))
+            .isFormattedAs(formattedCode)
     }
 
     @Test

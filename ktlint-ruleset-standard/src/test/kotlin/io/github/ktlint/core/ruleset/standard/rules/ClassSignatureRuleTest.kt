@@ -196,11 +196,7 @@ class ClassSignatureRuleTest {
         }
 
         @ParameterizedTest(name = "Code style: {0}")
-        @EnumSource(
-            value = CodeStyleValue::class,
-            mode = EnumSource.Mode.EXCLUDE,
-            names = ["KTLINT_OFFICIAL"],
-        )
+        @EnumSource(value = CodeStyleValue::class, mode = EnumSource.Mode.EXCLUDE, names = ["KTLINT_OFFICIAL"])
         fun `Given non-ktlint_official code style`(codeStyle: CodeStyleValue) {
             val code =
                 """
@@ -677,11 +673,7 @@ class ClassSignatureRuleTest {
         }
 
         @ParameterizedTest(name = "Code style: {0}")
-        @EnumSource(
-            value = CodeStyleValue::class,
-            mode = EnumSource.Mode.EXCLUDE,
-            names = ["KTLINT_OFFICIAL"],
-        )
+        @EnumSource(value = CodeStyleValue::class, mode = EnumSource.Mode.EXCLUDE, names = ["KTLINT_OFFICIAL"])
         fun `Given non-ktlint_official code style`(codeStyle: CodeStyleValue) {
             val code =
                 """

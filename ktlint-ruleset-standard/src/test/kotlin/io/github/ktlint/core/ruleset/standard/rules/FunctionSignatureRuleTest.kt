@@ -788,10 +788,7 @@ class FunctionSignatureRuleTest {
     @Nested
     inner class `Given a single line function signature followed by a body expression starting on that same line` {
         @ParameterizedTest(name = "bodyExpressionWrapping: {0}")
-        @EnumSource(
-            value = FunctionBodyExpressionWrapping::class,
-            names = ["DEFAULT", "MULTILINE"],
-        )
+        @EnumSource(value = FunctionBodyExpressionWrapping::class, names = ["DEFAULT", "MULTILINE"])
         fun `Given that the function signature and a single line body expression body fit on the same line then do not reformat function signature or body expression`(
             bodyExpressionWrapping: FunctionBodyExpressionWrapping,
         ) {
@@ -858,10 +855,7 @@ class FunctionSignatureRuleTest {
         }
 
         @ParameterizedTest(name = "bodyExpressionWrapping: {0}")
-        @EnumSource(
-            value = FunctionBodyExpressionWrapping::class,
-            names = ["MULTILINE", "ALWAYS"],
-        )
+        @EnumSource(value = FunctionBodyExpressionWrapping::class, names = ["MULTILINE", "ALWAYS"])
         fun `Given that the function signature and first line of a multiline body expression body fit on the same line then do not reformat the function signature, move the body expression to a separate line`(
             bodyExpressionWrapping: FunctionBodyExpressionWrapping,
         ) {
@@ -891,10 +885,7 @@ class FunctionSignatureRuleTest {
     @Nested
     inner class `Given a multiline function signature followed by a body expression starting on a separate line` {
         @ParameterizedTest(name = "bodyExpressionWrapping: {0}")
-        @EnumSource(
-            value = FunctionBodyExpressionWrapping::class,
-            names = ["DEFAULT", "MULTILINE"],
-        )
+        @EnumSource(value = FunctionBodyExpressionWrapping::class, names = ["DEFAULT", "MULTILINE"])
         fun `Given that the function signature and a single line body expression body fit on the same line then do reformat as single line signature`(
             bodyExpressionWrapping: FunctionBodyExpressionWrapping,
         ) {
@@ -926,10 +917,7 @@ class FunctionSignatureRuleTest {
         }
 
         @ParameterizedTest(name = "bodyExpressionWrapping: {0}")
-        @EnumSource(
-            value = FunctionBodyExpressionWrapping::class,
-            names = ["DEFAULT", "MULTILINE", "ALWAYS"],
-        )
+        @EnumSource(value = FunctionBodyExpressionWrapping::class, names = ["DEFAULT", "MULTILINE", "ALWAYS"])
         fun `Given that the function signature and first line of a multi line body expression body do not fit on the same line then do reformat`(
             bodyExpressionWrapping: FunctionBodyExpressionWrapping,
         ) {
@@ -961,10 +949,7 @@ class FunctionSignatureRuleTest {
         }
 
         @ParameterizedTest(name = "bodyExpressionWrapping: {0}")
-        @EnumSource(
-            value = FunctionBodyExpressionWrapping::class,
-            names = ["MULTILINE", "ALWAYS"],
-        )
+        @EnumSource(value = FunctionBodyExpressionWrapping::class, names = ["MULTILINE", "ALWAYS"])
         fun `Given that the function signature and the first line of a multi line body expression body fit on the same line then reformat to single line signature but keep body expression on separate line`(
             bodyExpressionWrapping: FunctionBodyExpressionWrapping,
         ) {
@@ -998,10 +983,7 @@ class FunctionSignatureRuleTest {
         }
 
         @ParameterizedTest(name = "bodyExpressionWrapping: {0}")
-        @EnumSource(
-            value = FunctionBodyExpressionWrapping::class,
-            names = ["DEFAULT"],
-        )
+        @EnumSource(value = FunctionBodyExpressionWrapping::class, names = ["DEFAULT"])
         fun `Given that the function signature and first line of a multiline body expression body fit on the same line then do reformat as single line signature`(
             bodyExpressionWrapping: FunctionBodyExpressionWrapping,
         ) {
@@ -1035,10 +1017,7 @@ class FunctionSignatureRuleTest {
         }
 
         @ParameterizedTest(name = "bodyExpressionWrapping: {0}")
-        @EnumSource(
-            value = FunctionBodyExpressionWrapping::class,
-            names = ["ALWAYS"],
-        )
+        @EnumSource(value = FunctionBodyExpressionWrapping::class, names = ["ALWAYS"])
         fun `Given that the function signature and first line of a multiline body expression body fit on the same line then do reformat as single line signature, keep the body expression on a separate line`(
             bodyExpressionWrapping: FunctionBodyExpressionWrapping,
         ) {
@@ -1073,10 +1052,7 @@ class FunctionSignatureRuleTest {
     }
 
     @ParameterizedTest(name = "bodyExpressionWrapping: {0}")
-    @EnumSource(
-        value = FunctionBodyExpressionWrapping::class,
-        names = ["DEFAULT", "MULTILINE"],
-    )
+    @EnumSource(value = FunctionBodyExpressionWrapping::class, names = ["DEFAULT", "MULTILINE"])
     fun `Given a multiline function signature without explicit return type and start of body expression on next line then keep first line of body expression body on the same line as the last line of the function signature`(
         bodyExpressionWrapping: FunctionBodyExpressionWrapping,
     ) {
@@ -1108,10 +1084,7 @@ class FunctionSignatureRuleTest {
     }
 
     @ParameterizedTest(name = "bodyExpressionWrapping: {0}")
-    @EnumSource(
-        value = FunctionBodyExpressionWrapping::class,
-        names = ["DEFAULT", "MULTILINE"],
-    )
+    @EnumSource(value = FunctionBodyExpressionWrapping::class, names = ["DEFAULT", "MULTILINE"])
     fun `Given a multiline function signature without explicit return type and start of body expression on same line as last line of function signature then do not reformat`(
         bodyExpressionWrapping: FunctionBodyExpressionWrapping,
     ) {
@@ -1187,11 +1160,7 @@ class FunctionSignatureRuleTest {
         }
 
         @ParameterizedTest(name = "Code style: {0}")
-        @EnumSource(
-            value = CodeStyleValue::class,
-            mode = EnumSource.Mode.EXCLUDE,
-            names = ["KTLINT_OFFICIAL"],
-        )
+        @EnumSource(value = CodeStyleValue::class, mode = EnumSource.Mode.EXCLUDE, names = ["KTLINT_OFFICIAL"])
         fun `Given non-ktlint_official code style`(codeStyle: CodeStyleValue) {
             val code =
                 """

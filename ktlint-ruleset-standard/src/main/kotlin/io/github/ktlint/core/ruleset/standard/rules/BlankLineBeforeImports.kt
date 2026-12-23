@@ -41,10 +41,7 @@ public class BlankLineBeforeImports :
                 whitespace ->
                 whitespace.text.count { it == '\n' } == 1
             }?.let { whitespace ->
-                emit(
-                    whitespace.startOffset + 1,
-                    "Expected a blank line before the import(s)",
-                ) { whitespace.replaceTextWith("\n\n") }
+                emit(whitespace.startOffset + 1, "Expected a blank line before the import(s)") { whitespace.replaceTextWith("\n\n") }
             }
     }
 }

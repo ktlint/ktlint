@@ -707,9 +707,7 @@ class KtlintSuppressionKtTest {
             class SomeRule : RuleV2(ruleId = SOME_RULE_ID, about = About())
 
             val ktLintRuleEngine =
-                KtLintRuleEngine(
-                    ruleProviders = setOf(RuleV2Provider { SomeRule() }),
-                )
+                KtLintRuleEngine(ruleProviders = setOf(RuleV2Provider { SomeRule() }))
         }
     }
 

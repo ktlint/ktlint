@@ -172,10 +172,8 @@ class NoTrailingSpacesRuleTest {
             }
             """.trimIndent()
         noTrailingSpacesRuleAssertThat(code)
-            .hasLintViolations(
-                LintViolation(3, 1, "Trailing space(s)"),
-                LintViolation(8, 1, "Trailing space(s)"),
-            ).isFormattedAs(formattedCode)
+            .hasLintViolations(LintViolation(3, 1, "Trailing space(s)"), LintViolation(8, 1, "Trailing space(s)"))
+            .isFormattedAs(formattedCode)
     }
 
     @Test

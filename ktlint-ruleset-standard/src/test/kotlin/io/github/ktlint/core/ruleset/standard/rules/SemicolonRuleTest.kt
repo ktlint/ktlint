@@ -42,10 +42,8 @@ class SemicolonRuleTest {
             """.trimIndent()
         semicolonRuleAssertThat(code)
             .addAdditionalRuleProvider { StatementWrappingRule() }
-            .hasLintViolations(
-                LintViolation(1, 16, "Replace ';' with newline"),
-                LintViolation(2, 17, "Replace ';' with newline"),
-            ).isFormattedAs(formattedCode)
+            .hasLintViolations(LintViolation(1, 16, "Replace ';' with newline"), LintViolation(2, 17, "Replace ';' with newline"))
+            .isFormattedAs(formattedCode)
     }
 
     @Test
@@ -91,10 +89,8 @@ class SemicolonRuleTest {
             // some comment
             """.trimIndent()
         semicolonRuleAssertThat(code)
-            .hasLintViolations(
-                LintViolation(1, 1, "Unnecessary semicolon"),
-                LintViolation(2, 1, "Unnecessary semicolon"),
-            ).isFormattedAs(formattedCode)
+            .hasLintViolations(LintViolation(1, 1, "Unnecessary semicolon"), LintViolation(2, 1, "Unnecessary semicolon"))
+            .isFormattedAs(formattedCode)
     }
 
     @Test
@@ -404,10 +400,8 @@ class SemicolonRuleTest {
                 }
                 """.trimIndent()
             semicolonRuleAssertThat(code)
-                .hasLintViolations(
-                    LintViolation(4, 5, "Unnecessary semicolon"),
-                    LintViolation(9, 5, "Unnecessary semicolon"),
-                ).isFormattedAs(formattedCode)
+                .hasLintViolations(LintViolation(4, 5, "Unnecessary semicolon"), LintViolation(9, 5, "Unnecessary semicolon"))
+                .isFormattedAs(formattedCode)
         }
 
         @Test
@@ -609,10 +603,8 @@ class SemicolonRuleTest {
                     }
                     """.trimIndent()
                 semicolonRuleAssertThat(code)
-                    .hasLintViolations(
-                        LintViolation(2, 17, "Replace ';' with newline"),
-                        LintViolation(3, 29, "Replace ';' with newline"),
-                    ).isFormattedAs(formattedCode)
+                    .hasLintViolations(LintViolation(2, 17, "Replace ';' with newline"), LintViolation(3, 29, "Replace ';' with newline"))
+                    .isFormattedAs(formattedCode)
             }
 
             @Test
@@ -634,10 +626,8 @@ class SemicolonRuleTest {
                     }
                     """.trimIndent()
                 semicolonRuleAssertThat(code)
-                    .hasLintViolations(
-                        LintViolation(2, 17, "Replace ';' with newline"),
-                        LintViolation(3, 29, "Replace ';' with newline"),
-                    ).isFormattedAs(formattedCode)
+                    .hasLintViolations(LintViolation(2, 17, "Replace ';' with newline"), LintViolation(3, 29, "Replace ';' with newline"))
+                    .isFormattedAs(formattedCode)
             }
 
             @Test
@@ -756,10 +746,8 @@ class SemicolonRuleTest {
                     fun foo3() = 0 // single line comment
                     """.trimIndent()
                 semicolonRuleAssertThat(code)
-                    .hasLintViolations(
-                        LintViolation(3, 2, "Replace ';' with newline"),
-                        LintViolation(5, 2, "Replace ';' with newline"),
-                    ).isFormattedAs(formattedCode)
+                    .hasLintViolations(LintViolation(3, 2, "Replace ';' with newline"), LintViolation(5, 2, "Replace ';' with newline"))
+                    .isFormattedAs(formattedCode)
             }
 
             @Test
@@ -791,10 +779,8 @@ class SemicolonRuleTest {
                     }
                     """.trimIndent()
                 semicolonRuleAssertThat(code)
-                    .hasLintViolations(
-                        LintViolation(7, 15, "Replace ';' with newline"),
-                        LintViolation(7, 26, "Replace ';' with newline"),
-                    ).isFormattedAs(formattedCode)
+                    .hasLintViolations(LintViolation(7, 15, "Replace ';' with newline"), LintViolation(7, 26, "Replace ';' with newline"))
+                    .isFormattedAs(formattedCode)
             }
 
             @Test
@@ -822,10 +808,8 @@ class SemicolonRuleTest {
                     public class FooBar4
                     """.trimIndent()
                 semicolonRuleAssertThat(code)
-                    .hasLintViolations(
-                        LintViolation(3, 2, "Replace ';' with newline"),
-                        LintViolation(7, 21, "Replace ';' with newline"),
-                    ).isFormattedAs(formattedCode)
+                    .hasLintViolations(LintViolation(3, 2, "Replace ';' with newline"), LintViolation(7, 21, "Replace ';' with newline"))
+                    .isFormattedAs(formattedCode)
             }
 
             @Test
@@ -853,10 +837,8 @@ class SemicolonRuleTest {
                     } // single line comment
                     """.trimIndent()
                 semicolonRuleAssertThat(code)
-                    .hasLintViolations(
-                        LintViolation(3, 2, "Replace ';' with newline"),
-                        LintViolation(5, 2, "Replace ';' with newline"),
-                    ).isFormattedAs(formattedCode)
+                    .hasLintViolations(LintViolation(3, 2, "Replace ';' with newline"), LintViolation(5, 2, "Replace ';' with newline"))
+                    .isFormattedAs(formattedCode)
             }
 
             @Test
@@ -954,10 +936,8 @@ class SemicolonRuleTest {
                     }
                     """.trimIndent()
                 semicolonRuleAssertThat(code)
-                    .hasLintViolations(
-                        LintViolation(4, 6, "Replace ';' with newline"),
-                        LintViolation(6, 6, "Replace ';' with newline"),
-                    ).isFormattedAs(formattedCode)
+                    .hasLintViolations(LintViolation(4, 6, "Replace ';' with newline"), LintViolation(6, 6, "Replace ';' with newline"))
+                    .isFormattedAs(formattedCode)
             }
 
             @Test
@@ -1017,10 +997,8 @@ class SemicolonRuleTest {
                     }
                     """.trimIndent()
                 semicolonRuleAssertThat(code)
-                    .hasLintViolations(
-                        LintViolation(4, 6, "Replace ';' with newline"),
-                        LintViolation(6, 51, "Replace ';' with newline"),
-                    ).isFormattedAs(formattedCode)
+                    .hasLintViolations(LintViolation(4, 6, "Replace ';' with newline"), LintViolation(6, 51, "Replace ';' with newline"))
+                    .isFormattedAs(formattedCode)
             }
 
             @Test
@@ -1285,10 +1263,8 @@ class SemicolonRuleTest {
             semicolonRuleAssertThat(code)
                 .addAdditionalRuleProvider { StatementWrappingRule() }
                 .addAdditionalRuleProvider { IndentationRule() }
-                .hasLintViolations(
-                    LintViolation(3, 21, "Replace ';' with newline"),
-                    LintViolation(4, 24, "Replace ';' with newline"),
-                ).isFormattedAs(formattedCode)
+                .hasLintViolations(LintViolation(3, 21, "Replace ';' with newline"), LintViolation(4, 24, "Replace ';' with newline"))
+                .isFormattedAs(formattedCode)
         }
     }
 

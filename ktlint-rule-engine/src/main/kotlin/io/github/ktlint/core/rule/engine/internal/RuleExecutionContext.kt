@@ -302,18 +302,9 @@ internal class RuleExecutionContext private constructor(
 
             val ruleProviders =
                 ktLintRuleEngine
-                    .applyRuleFilters(
-                        InternalRuleProvidersFilter(ktLintRuleEngine),
-                        RuleExecutionRuleFilter(editorConfig),
-                    )
+                    .applyRuleFilters(InternalRuleProvidersFilter(ktLintRuleEngine), RuleExecutionRuleFilter(editorConfig))
 
-            return RuleExecutionContext(
-                code,
-                rootNode,
-                ruleProviders,
-                editorConfig,
-                positionInTextLocator,
-            )
+            return RuleExecutionContext(code, rootNode, ruleProviders, editorConfig, positionInTextLocator)
         }
 
         private fun normalizeText(text: String): String =

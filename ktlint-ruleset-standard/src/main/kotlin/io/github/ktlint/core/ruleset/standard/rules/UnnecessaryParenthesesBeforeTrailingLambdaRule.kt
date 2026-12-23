@@ -29,10 +29,7 @@ import org.jetbrains.kotlin.psi.psiUtil.leaves
 public class UnnecessaryParenthesesBeforeTrailingLambdaRule : StandardRule("unnecessary-parentheses-before-trailing-lambda") {
     override fun beforeVisitChildNodes(node: ASTNode) {
         if (node.isUnnecessaryEmptyArgumentListBeforeLambda()) {
-            emit(
-                node.startOffset,
-                "Empty parentheses in function call followed by lambda are unnecessary",
-            ) { node.remove() }
+            emit(node.startOffset, "Empty parentheses in function call followed by lambda are unnecessary") { node.remove() }
         }
     }
 

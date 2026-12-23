@@ -54,10 +54,8 @@ class FunctionStartOfBodySpacingRuleTest {
                     fun bar(): String = "some-result"
                     """.trimIndent()
                 functionStartOfBodySpacingRuleAssertThat(code)
-                    .hasLintViolations(
-                        LintViolation(1, 10, "Unexpected whitespace"),
-                        LintViolation(2, 18, "Unexpected whitespace"),
-                    ).isFormattedAs(formattedCode)
+                    .hasLintViolations(LintViolation(1, 10, "Unexpected whitespace"), LintViolation(2, 18, "Unexpected whitespace"))
+                    .isFormattedAs(formattedCode)
             }
 
             @Test
@@ -75,10 +73,8 @@ class FunctionStartOfBodySpacingRuleTest {
                     fun bar(): String = "some-result"
                     """.trimIndent()
                 functionStartOfBodySpacingRuleAssertThat(code)
-                    .hasLintViolations(
-                        LintViolation(1, 10, "Unexpected whitespace"),
-                        LintViolation(3, 18, "Unexpected whitespace"),
-                    ).isFormattedAs(formattedCode)
+                    .hasLintViolations(LintViolation(1, 10, "Unexpected whitespace"), LintViolation(3, 18, "Unexpected whitespace"))
+                    .isFormattedAs(formattedCode)
             }
         }
 

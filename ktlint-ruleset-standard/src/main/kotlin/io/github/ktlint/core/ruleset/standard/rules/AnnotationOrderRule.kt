@@ -42,10 +42,7 @@ import org.jetbrains.kotlin.psi.psiUtil.siblings
  */
 @SinceKtlint("2.0", EXPERIMENTAL)
 public class AnnotationOrderRule :
-    StandardRule(
-        id = "annotation-ordering",
-        usesEditorConfigProperties = setOf(KTLINT_ANNOTATION_ORDERING_PROPERTY),
-    ),
+    StandardRule(id = "annotation-ordering", usesEditorConfigProperties = setOf(KTLINT_ANNOTATION_ORDERING_PROPERTY)),
     RuleV2.Experimental {
     private var customAnnotationOrder: List<String> = emptyList()
 
@@ -481,10 +478,7 @@ private val ANNOTATION_ORDERING_PROPERTY_PARSER: (String, String?) -> PropertyTy
             }
 
             else -> {
-                PropertyType.PropertyValue.valid(
-                    value,
-                    value.split(",").map { it.trim() }.filter { it.isNotEmpty() },
-                )
+                PropertyType.PropertyValue.valid(value, value.split(",").map { it.trim() }.filter { it.isNotEmpty() })
             }
         }
     }

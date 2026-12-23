@@ -92,11 +92,7 @@ public class AnnotationRule :
     StandardRule(
         id = "annotation",
         usesEditorConfigProperties =
-            setOf(
-                INDENT_SIZE_PROPERTY,
-                INDENT_STYLE_PROPERTY,
-                ANNOTATIONS_WITH_PARAMETERS_NOT_TO_BE_WRAPPED_PROPERTY,
-            ),
+            setOf(INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY, ANNOTATIONS_WITH_PARAMETERS_NOT_TO_BE_WRAPPED_PROPERTY),
     ) {
     private var codeStyle = CODE_STYLE_PROPERTY.defaultValue
     private var indentConfig = IndentConfig.DEFAULT_INDENT_CONFIG
@@ -110,10 +106,7 @@ public class AnnotationRule :
     override fun beforeFirstNode(editorConfig: EditorConfig) {
         codeStyle = editorConfig[CODE_STYLE_PROPERTY]
         indentConfig =
-            IndentConfig(
-                indentStyle = editorConfig[INDENT_STYLE_PROPERTY],
-                tabWidth = editorConfig[INDENT_SIZE_PROPERTY],
-            )
+            IndentConfig(indentStyle = editorConfig[INDENT_STYLE_PROPERTY], tabWidth = editorConfig[INDENT_SIZE_PROPERTY])
         annotationsWithParametersNoToBeWrapped =
             editorConfig[ANNOTATIONS_WITH_PARAMETERS_NOT_TO_BE_WRAPPED_PROPERTY]
     }
@@ -475,11 +468,7 @@ public class AnnotationRule :
 
     public companion object {
         private val ANNOTATION_CONTAINER =
-            listOf(
-                ANNOTATED_EXPRESSION,
-                FILE_ANNOTATION_LIST,
-                MODIFIER_LIST,
-            )
+            listOf(ANNOTATED_EXPRESSION, FILE_ANNOTATION_LIST, MODIFIER_LIST)
         private val USE_SITE_TARGETS = AnnotationUseSiteTarget.entries.associateBy { it.renderName }
         public val ANNOTATIONS_WITH_PARAMETERS_NOT_TO_BE_WRAPPED_PROPERTY: EditorConfigProperty<Set<String>> =
             EditorConfigProperty(

@@ -33,10 +33,8 @@ class RuleFilterKtTest {
     fun `Given multiple rule filters then the list of rule providers contains only rule ids that match all filters`() {
         val actual =
             createKtLintRuleEngine(arrayOf(RULE_SET_A_RULE_A, RULE_SET_A_RULE_B, RULE_SET_B_RULE_B))
-                .applyRuleFilters(
-                    RuleIdRuleFilter(RULE_SET_A),
-                    RuleIdRuleFilter(RULE_B),
-                ).map { it.ruleId }
+                .applyRuleFilters(RuleIdRuleFilter(RULE_SET_A), RuleIdRuleFilter(RULE_B))
+                .map { it.ruleId }
 
         assertThat(actual).containsExactlyInAnyOrder(RULE_SET_A_RULE_B)
     }
@@ -45,10 +43,8 @@ class RuleFilterKtTest {
     fun `Given multiple rule filters that exclude each other then the list of rule providers is empty`() {
         val actual =
             createKtLintRuleEngine(arrayOf(RULE_SET_A_RULE_A))
-                .applyRuleFilters(
-                    RuleIdRuleFilter(RULE_A),
-                    RuleIdRuleFilter(RULE_SET_B),
-                ).map { it.ruleId }
+                .applyRuleFilters(RuleIdRuleFilter(RULE_A), RuleIdRuleFilter(RULE_SET_B))
+                .map { it.ruleId }
 
         assertThat(actual).isEmpty()
     }
@@ -66,10 +62,7 @@ class RuleFilterKtTest {
         ruleIds
             .map {
                 RuleV2Provider {
-                    RuleV2(
-                        ruleId = it,
-                        about = About(),
-                    )
+                    RuleV2(ruleId = it, about = About())
                 }
             }.toSet()
             .let { KtLintRuleEngine(it) }

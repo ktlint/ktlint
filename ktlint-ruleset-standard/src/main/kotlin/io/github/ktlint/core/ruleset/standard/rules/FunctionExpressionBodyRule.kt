@@ -65,12 +65,7 @@ import io.github.ktlint.core.ruleset.standard.StandardRule
 public class FunctionExpressionBodyRule :
     StandardRule(
         id = "function-expression-body",
-        usesEditorConfigProperties =
-            setOf(
-                CODE_STYLE_PROPERTY,
-                INDENT_SIZE_PROPERTY,
-                INDENT_STYLE_PROPERTY,
-            ),
+        usesEditorConfigProperties = setOf(CODE_STYLE_PROPERTY, INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY),
     ) {
     private var codeStyle = CODE_STYLE_PROPERTY.defaultValue
     private var indentConfig = IndentConfig.DEFAULT_INDENT_CONFIG
@@ -78,10 +73,7 @@ public class FunctionExpressionBodyRule :
     override fun beforeFirstNode(editorConfig: EditorConfig) {
         codeStyle = editorConfig[CODE_STYLE_PROPERTY]
         indentConfig =
-            IndentConfig(
-                indentStyle = editorConfig[INDENT_STYLE_PROPERTY],
-                tabWidth = editorConfig[INDENT_SIZE_PROPERTY],
-            )
+            IndentConfig(indentStyle = editorConfig[INDENT_STYLE_PROPERTY], tabWidth = editorConfig[INDENT_SIZE_PROPERTY])
         if (indentConfig.disabled) {
             stopTraversalOfAST()
         }

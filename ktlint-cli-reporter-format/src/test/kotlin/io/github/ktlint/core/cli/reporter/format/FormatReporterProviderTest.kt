@@ -12,24 +12,14 @@ class FormatReporterProviderTest {
         assertThatExceptionOfType(IllegalArgumentException::class.java)
             .isThrownBy {
                 FormatReporterProvider()
-                    .get(
-                        out = PrintStream(out, true),
-                        opt = emptyMap(),
-                    )
+                    .get(out = PrintStream(out, true), opt = emptyMap())
             }.withMessage("Format is not specified in config options")
     }
 
     @Test
     fun `Given that the format configuration and a valid color name is provided then the format reporter provider is created without exception`() {
         val formatReporter =
-            FormatReporterProvider().get(
-                out = PrintStream(out, true),
-                opt =
-                    mapOf(
-                        "format" to "true",
-                        "color_name" to "RED",
-                    ),
-            )
+            FormatReporterProvider().get(out = PrintStream(out, true), opt = mapOf("format" to "true", "color_name" to "RED"))
 
         assertThat(formatReporter).isNotNull
     }
@@ -39,14 +29,7 @@ class FormatReporterProviderTest {
         assertThatExceptionOfType(IllegalArgumentException::class.java)
             .isThrownBy {
                 FormatReporterProvider()
-                    .get(
-                        out = PrintStream(out, true),
-                        opt =
-                            mapOf(
-                                "format" to "invalid",
-                                "color_name" to "RED",
-                            ),
-                    )
+                    .get(out = PrintStream(out, true), opt = mapOf("format" to "invalid", "color_name" to "RED"))
             }.withMessage("The string doesn't represent a boolean value: invalid")
     }
 
@@ -55,10 +38,7 @@ class FormatReporterProviderTest {
         assertThatExceptionOfType(IllegalArgumentException::class.java)
             .isThrownBy {
                 FormatReporterProvider()
-                    .get(
-                        out = PrintStream(out, true),
-                        opt = mapOf("format" to "true"),
-                    )
+                    .get(out = PrintStream(out, true), opt = mapOf("format" to "true"))
             }.withMessage("Invalid color parameter.")
     }
 
@@ -67,14 +47,7 @@ class FormatReporterProviderTest {
         assertThatExceptionOfType(IllegalArgumentException::class.java)
             .isThrownBy {
                 FormatReporterProvider()
-                    .get(
-                        out = PrintStream(out, true),
-                        opt =
-                            mapOf(
-                                "format" to "true",
-                                "color_name" to "",
-                            ),
-                    )
+                    .get(out = PrintStream(out, true), opt = mapOf("format" to "true", "color_name" to ""))
             }.withMessage("Invalid color parameter.")
     }
 
@@ -83,14 +56,7 @@ class FormatReporterProviderTest {
         assertThatExceptionOfType(IllegalArgumentException::class.java)
             .isThrownBy {
                 FormatReporterProvider()
-                    .get(
-                        out = PrintStream(out, true),
-                        opt =
-                            mapOf(
-                                "format" to "true",
-                                "color_name" to "GARBAGE_INPUT",
-                            ),
-                    )
+                    .get(out = PrintStream(out, true), opt = mapOf("format" to "true", "color_name" to "GARBAGE_INPUT"))
             }.withMessage("Invalid color parameter.")
     }
 }

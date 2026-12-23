@@ -74,10 +74,8 @@ class StringTemplateRuleTest {
             val foo2 = "$foo"
             """.trimIndent()
         stringTemplateRuleAssertThat(code)
-            .hasLintViolations(
-                LintViolation(1, 14, "Redundant curly braces"),
-                LintViolation(2, 14, "Redundant curly braces"),
-            ).isFormattedAs(formattedCode)
+            .hasLintViolations(LintViolation(1, 14, "Redundant curly braces"), LintViolation(2, 14, "Redundant curly braces"))
+            .isFormattedAs(formattedCode)
     }
 
     @Test
@@ -93,10 +91,8 @@ class StringTemplateRuleTest {
             val foo2 = "$_foo"
             """.trimIndent()
         stringTemplateRuleAssertThat(code)
-            .hasLintViolations(
-                LintViolation(1, 14, "Redundant curly braces"),
-                LintViolation(2, 14, "Redundant curly braces"),
-            ).isFormattedAs(formattedCode)
+            .hasLintViolations(LintViolation(1, 14, "Redundant curly braces"), LintViolation(2, 14, "Redundant curly braces"))
+            .isFormattedAs(formattedCode)
     }
 
     @Test

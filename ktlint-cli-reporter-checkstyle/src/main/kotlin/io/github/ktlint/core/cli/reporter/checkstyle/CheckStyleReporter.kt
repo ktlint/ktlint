@@ -29,9 +29,7 @@ public class CheckStyleReporter(
             for (err in errList) {
                 with(err) {
                     val message = detail.escapeXMLAttrValue()
-                    out.println(
-                        """        <error line="$line" column="$col" severity="error" message="$message" source="$ruleId" />""",
-                    )
+                    out.println("""        <error line="$line" column="$col" severity="error" message="$message" source="$ruleId" />""")
                 }
             }
             out.println("""    </file>""")

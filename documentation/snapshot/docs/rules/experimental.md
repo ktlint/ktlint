@@ -93,6 +93,105 @@ Suppress or disable rule (1)
     ktlint_standard_annotation-ordering = disabled
     ```
 
+## Argument list joining
+
+Joins a value argument list to a single line when it can be written as a single line that fits within `max_line_length`. A value argument list that contains a multiline argument value, or a comment, is not rewritten to a single line even if it would fit. 
+
+!!! note
+    When property `max-line-length` is set to `off` this rule is not executed.
+
+=== "[:material-heart:]() Ktlint"
+
+    ```kotlin
+    val foo1 = foo(a = "a", b = "b")
+
+    val foo2 = foo(a = "a", b = "b") {
+        bar()
+    }
+
+    val foo3 =
+        foo(
+            a = "a",
+            b = {
+                bar()
+            },
+        )
+    ```
+
+=== "[:material-heart-off-outline:]() Disallowed (ktlint_official, android_studio)"
+
+    ```kotlin
+    // Assume that the last allowed character is
+    // at the X character on the right   X
+    val foo1 =
+        foo(
+            a = "a",
+            b =
+                "b",
+        )
+    // Reports violations below:
+    //    line 4, col 8: Argument list can be written on a single line [standard:argument-list-joining]
+    //    line 6, col 12: Value of named argument can be written on the same line as the argument name [standard:argument-list-joining]
+    
+    // Assume that the last allowed character is
+    // at the X character on the right       X
+    public class Foo : Bar(
+        "foo",
+        bar =
+            "Bar",
+    ) 
+    // Reports violations below:
+    //    line 3, col 23: Argument list can be written on a single line [standard:argument-list-joining]
+    //    line 5, col 10: Value of named argument can be written on the same line as the argument name [standard:argument-list-joining]
+
+    // Assume that the last allowed character is
+    // at the X character on the right                       X
+    @Target(
+        AnnotationTarget.CLASS,
+        AnnotationTarget.FUNCTION,
+    )
+    annotation class Foo
+    // Reports violations below:
+    //    line 3, col 8: Argument list can be written on a single line [standard:argument-list-joining]
+
+    // Assume that the last allowed character is
+    // at the X character on the right                X
+    class Foo {
+        public constructor() : this(
+            "foo",
+            bar =
+                "bar"
+        )
+    }
+    // Reports violations below:
+    //    line 4, col 32: Argument list can be written on a single line [standard:argument-list-joining]
+    //    line 6, col 14: Value of named argument can be written on the same line as the argument name [standard:argument-list-joining]
+    ```
+
+
+| Configuration setting                                                                                                                                                                                                         | ktlint_official | intellij_idea | android_studio |
+|:------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:---------------:|:-------------:|:--------------:|
+| `ktlint_argument_list_wrapping_ignore_when_parameter_count_greater_or_equal_than`                                                                                                                                             |     `unset`     |       8       |       8        |
+| `max_line_length`<br/><i>Maximum length of a (regular) line. This property is ignored in case the `max-line-length` rule is disabled, or when using Ktlint via a third party integration that does not provide this rule.</i> |       140       |     `off`     |     `100`      |
+
+Rule id: `standard:argument-list-joining`
+
+Suppress or disable rule (1)
+{ .annotate }
+
+1. Suppress rule in code with annotation below:
+    ```kotlin
+    @Suppress("ktlint:standard:argument-list-joining")
+    ```
+   Enable rule via `.editorconfig`
+    ```editorconfig
+    ktlint_standard_argument-list-joining = enabled
+    ```
+   Disable rule via `.editorconfig`
+    ```editorconfig
+    ktlint_standard_argument-list-joining = disabled
+    ```
+
 ## Blank line before file annotation
 
 Requires a blank line before the file annotation unless that file annotation is on the first line of the file.

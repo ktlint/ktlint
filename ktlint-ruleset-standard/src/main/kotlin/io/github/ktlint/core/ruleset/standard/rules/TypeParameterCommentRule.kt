@@ -54,10 +54,7 @@ public class TypeParameterCommentRule : StandardRule("type-parameter-comment") {
                             //     >
                             // It is not clear whether "some comment 2" belongs to bar1 as a continuation of "some comment 1" or that it
                             // belongs to bar2. Note both comments are direct children of the value_argument_list.
-                            emit(
-                                node.startOffset,
-                                "A comment in a 'value_argument_list' is only allowed when placed on a separate line",
-                            )
+                            emit(node.startOffset, "A comment in a 'value_argument_list' is only allowed when placed on a separate line")
                         }
                     }
                 }

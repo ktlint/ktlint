@@ -35,11 +35,7 @@ import org.ec4j.core.model.PropertyType
 public class MaxLineLengthRule :
     StandardRule(
         id = "max-line-length",
-        usesEditorConfigProperties =
-            setOf(
-                MAX_LINE_LENGTH_PROPERTY,
-                IGNORE_BACKTICKED_IDENTIFIER_PROPERTY,
-            ),
+        usesEditorConfigProperties = setOf(MAX_LINE_LENGTH_PROPERTY, IGNORE_BACKTICKED_IDENTIFIER_PROPERTY),
     ) {
     private var maxLineLength: Int = MAX_LINE_LENGTH_PROPERTY.defaultValue
     private var ignoreBackTickedIdentifier = IGNORE_BACKTICKED_IDENTIFIER_PROPERTY.defaultValue
@@ -141,9 +137,6 @@ public fun EditorConfig.maxLineLength(): Int =
 
 private fun EditorConfig.maxLineLengthRuleEnabled(): Boolean =
     RuleExecution.ENABLED ==
-        getEditorConfigValueOrNull(
-            RULE_EXECUTION_PROPERTY_TYPE,
-            MAX_LINE_LENGTH_RULE_ID.ktLintRuleExecutionPropertyName(),
-        )
+        getEditorConfigValueOrNull(RULE_EXECUTION_PROPERTY_TYPE, MAX_LINE_LENGTH_RULE_ID.ktLintRuleExecutionPropertyName())
 
 public val MAX_LINE_LENGTH_RULE_ID: RuleId = MaxLineLengthRule().ruleId

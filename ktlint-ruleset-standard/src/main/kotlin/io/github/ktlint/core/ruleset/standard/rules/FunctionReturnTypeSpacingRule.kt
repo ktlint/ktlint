@@ -22,10 +22,7 @@ import org.jetbrains.kotlin.psi.psiUtil.leaves
 @SinceKtlint("0.46", EXPERIMENTAL)
 @SinceKtlint("0.49", STABLE)
 public class FunctionReturnTypeSpacingRule :
-    StandardRule(
-        id = "function-return-type-spacing",
-        usesEditorConfigProperties = setOf(MAX_LINE_LENGTH_PROPERTY),
-    ) {
+    StandardRule(id = "function-return-type-spacing", usesEditorConfigProperties = setOf(MAX_LINE_LENGTH_PROPERTY)) {
     private var maxLineLength = MAX_LINE_LENGTH_PROPERTY.defaultValue
 
     override fun beforeFirstNode(editorConfig: EditorConfig) {

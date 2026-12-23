@@ -41,10 +41,7 @@ public fun KLogger.setDefaultLoggerModifier(loggerModifier: (KLogger) -> Unit): 
  * val LOGGER = ktlintLogger {}
  * ```
  */
-@Deprecated(
-    message = "Replace 'KotlinLogging.logger {}.initKtLintKLogger()' with 'ktlintLogger {}'",
-    level = DeprecationLevel.WARNING,
-)
+@Deprecated(message = "Replace 'KotlinLogging.logger {}.initKtLintKLogger()' with 'ktlintLogger {}'", level = DeprecationLevel.WARNING)
 public fun KLogger.initKtLintKLogger(): KLogger {
     if (!::defaultLoggerModifier.isInitialized) {
         // Initialize the defaultLoggerModifier on the first invocation of initKtlintLogger when it is not yet set.

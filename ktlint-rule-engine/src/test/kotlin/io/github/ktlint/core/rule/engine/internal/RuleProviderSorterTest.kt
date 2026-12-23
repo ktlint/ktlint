@@ -14,16 +14,10 @@ class RuleProviderSorterTest {
         val actual =
             RuleProviderSorter()
                 .getGroupedAndSortedRuleProviders(
-                    ruleProviders =
-                        createRuleProviders(
-                            NormalRule(STANDARD_RULE_B),
-                            NormalRule(STANDARD_RULE_A),
-                        ),
+                    ruleProviders = createRuleProviders(NormalRule(STANDARD_RULE_B), NormalRule(STANDARD_RULE_A)),
                 ).map { ruleProviders -> ruleProviders.map { it.ruleId } }
 
-        assertThat(actual).containsExactly(
-            listOf(STANDARD_RULE_A, STANDARD_RULE_B),
-        )
+        assertThat(actual).containsExactly(listOf(STANDARD_RULE_A, STANDARD_RULE_B))
     }
 
     @Test
@@ -45,19 +39,9 @@ class RuleProviderSorterTest {
                 ).map { ruleProviders -> ruleProviders.map { it.ruleId } }
 
         assertThat(actual).containsExactly(
-            listOf(
-                STANDARD_RULE_A,
-                STANDARD_RULE_B,
-                STANDARD_RULE_C,
-                STANDARD_RULE_D,
-            ),
+            listOf(STANDARD_RULE_A, STANDARD_RULE_B, STANDARD_RULE_C, STANDARD_RULE_D),
             // Rules from custom rule sets are all grouped together
-            listOf(
-                CUSTOM_RULE_SET_A_RULE_A,
-                CUSTOM_RULE_SET_A_RULE_B,
-                CUSTOM_RULE_SET_B_RULE_A,
-                CUSTOM_RULE_SET_B_RULE_B,
-            ),
+            listOf(CUSTOM_RULE_SET_A_RULE_A, CUSTOM_RULE_SET_A_RULE_B, CUSTOM_RULE_SET_B_RULE_A, CUSTOM_RULE_SET_B_RULE_B),
         )
     }
 
@@ -92,13 +76,8 @@ class RuleProviderSorterTest {
 
     private open class R(
         ruleId: RuleId,
-    ) : RuleV2(
-            ruleId = ruleId,
-            about = About(),
-        ) {
+    ) : RuleV2(ruleId = ruleId, about = About()) {
         override fun beforeVisitChildNodes(node: ASTNode): Unit =
-            throw UnsupportedOperationException(
-                "Rule should never be really invoked because that is not the aim of this unit test.",
-            )
+            throw UnsupportedOperationException("Rule should never be really invoked because that is not the aim of this unit test.")
     }
 }
