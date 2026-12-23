@@ -233,6 +233,11 @@ class ArgumentListJoiningRuleTest {
                         file1,
                         file2,
                     ).doesNotContain(file3)
+                assertThat(foundFiles)
+                    .containsExactly(
+                        file1,
+                        file2,
+                    )?.doesNotContain(file3)
             }
             """.trimIndent()
         val formattedCode =
@@ -242,12 +247,17 @@ class ArgumentListJoiningRuleTest {
                 assertThat(foundFiles)
                     .containsExactly(file1, file2)
                     .doesNotContain(file3)
+                assertThat(foundFiles)
+                    .containsExactly(file1, file2)
+                    ?.doesNotContain(file3)
             }
             """.trimIndent()
         argumentListJoiningRuleAssertThat(code)
             .setMaxLineLength()
-            .hasLintViolation(4, 25, "Argument list can be written on a single line")
-            .isFormattedAs(formattedCode)
+            .hasLintViolations(
+                LintViolation(4, 25, "Argument list can be written on a single line"),
+                LintViolation(9, 25, "Argument list can be written on a single line"),
+            ).isFormattedAs(formattedCode)
     }
 
     @Test

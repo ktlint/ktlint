@@ -227,8 +227,8 @@ public class ArgumentListJoiningRule :
 
     private fun ASTNode.findRootOfMethodChain(): ASTNode? =
         parents()
-            .dropWhile { it.elementType != DOT_QUALIFIED_EXPRESSION }
-            .takeWhile { it.elementType == DOT_QUALIFIED_EXPRESSION }
+            .dropWhile { it.elementType !in CHAIN_EXPRESSIONS }
+            .takeWhile { it.elementType in CHAIN_EXPRESSIONS }
             .lastOrNull()
 
     /**
