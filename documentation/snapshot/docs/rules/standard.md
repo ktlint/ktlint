@@ -2,7 +2,7 @@
 
 Multiple annotations should be on a separate line than the annotated declaration. Annotations with parameters should be on separate lines. Annotations should be followed by a space.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     // A single annotation (without parameters) is allowed on same line as annotated construct
@@ -36,7 +36,7 @@ Multiple annotations should be on a separate line than the annotated declaration
     }
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     // An annotation with parameter(s) is not allowed on same line as annotated construct
@@ -89,7 +89,7 @@ Consistently add or remove a blank line between when-conditions in a when-statem
 !!! note
     Ktlint uses `.editorconfig` property `ij_kotlin_line_break_after_multiline_when_entry` but applies it also on single line entries to increase consistency.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     // When condition with only single line where clauses
@@ -142,7 +142,7 @@ Consistently add or remove a blank line between when-conditions in a when-statem
         }
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     // When condition with only single line where clauses
@@ -231,7 +231,7 @@ Suppress or disable rule (1)
 
 Wraps binary expression at the operator reference whenever the binary expression does not fit on the line. In case the binary expression is nested, the expression is evaluated from outside to inside. If the left and right hand sides of the binary expression, after wrapping, fit on a single line then the inner binary expressions will not be wrapped. If one or both inner binary expression still do not fit on a single after wrapping of the outer binary expression, then each of those inner binary expressions will be wrapped.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     // A function with a complex if statement that does not fit on a single line
@@ -249,7 +249,7 @@ Wraps binary expression at the operator reference whenever the binary expression
     }
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     // A function with a complex if statement that does not fit on a single line
@@ -295,7 +295,7 @@ Requires a blank line before any class or function declaration. No blank line is
 !!! note
     This rule is not applicable for code style `intellij_idea`.
 
-=== "[:material-heart:](#) Ktlint (ktlint_official, android_studio)"
+=== "[:material-heart:]() Ktlint (ktlint_official, android_studio)"
 
     ```kotlin
     // Top level property declarations do not need to be separated with blank line
@@ -321,7 +321,7 @@ Requires a blank line before any class or function declaration. No blank line is
     }
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed (ktlint_official, android_studio)"
+=== "[:material-heart-off-outline:]() Disallowed (ktlint_official, android_studio)"
 
     ```kotlin
     // Class with mixed declarations
@@ -370,7 +370,7 @@ Suppress or disable rule (1)
 Lines in a block comment which (excluding the indentation) start with a `*` should have this `*` aligned with the `*` in the opening of the block comment.
 This rule only applies when the opening `/*` is the first non-whitespace element on its line.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     /*
@@ -378,7 +378,7 @@ This rule only applies when the opening `/*` is the first non-whitespace element
      */
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     /*
@@ -418,7 +418,7 @@ The `.` in `java.class` is ignored when wrapping on chain operators.
 !!! warning
     A binary expression for which the left and/or right operand consist of a method chain are currently being ignored by this rule. Please reach out, if you can help to determine what the best strategy is to deal with such kind of expressions.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     // Method chain with chain operators at start of line and continuing on same line as closing brace of previous element in chain
@@ -453,7 +453,7 @@ The `.` in `java.class` is ignored when wrapping on chain operators.
           .bar()
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     // Method chain with chain operators at the end of the line
@@ -543,7 +543,7 @@ Suppress or disable rule (1)
 Rewrites the class signature to a consistent format respecting the `.editorconfig` property `max_line_length` if set. In the `ktlint_official` code style all class parameters are wrapped by default. Set `.editorconfig` property `ktlint_class_signature_rule_force_multiline_when_parameter_count_greater_or_equal_than` to a value greater than 1 to allow classes with a few parameters to be placed on a single line.
 The other code styles allow an infinite amount of parameters on the same line (as long as the `max_line_length` is not exceeded) unless `.editorconfig` property `ktlint_class_signature_rule_force_multiline_when_parameter_count_greater_or_equal_than` is set explicitly.
 
-=== "[:material-heart:](#) Ktlint (ktlint_official)"
+=== "[:material-heart:]() Ktlint (ktlint_official)"
 
     ```kotlin
     // Class without parameters
@@ -635,7 +635,7 @@ The other code styles allow an infinite amount of parameters on the same line (a
         }
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed (ktlint_official)"
+=== "[:material-heart-off-outline:]() Disallowed (ktlint_official)"
 
     ```kotlin
     // Class without parameters
@@ -752,7 +752,7 @@ The other code styles allow an infinite amount of parameters on the same line (a
     //    line 5, col 47: Exceeded max line length (46) [standard:max-line-length]
     ```
 
-=== "[:material-heart:](#) Ktlint (intellij_idea, android_studio)"
+=== "[:material-heart:]() Ktlint (intellij_idea, android_studio)"
 
     ```kotlin
     // Class without parameters
@@ -856,7 +856,7 @@ The other code styles allow an infinite amount of parameters on the same line (a
     } 
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed (intellij_idea, android_studio)"
+=== "[:material-heart-off-outline:]() Disallowed (intellij_idea, android_studio)"
 
     ```kotlin
     // Class without parameters has unnecessary parentheses
@@ -981,7 +981,7 @@ Suppress or disable rule (1)
 
 Enum entry names should be uppercase underscore-separated or upper camel-case separated.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     // Enum with valid entry values
@@ -1002,7 +1002,7 @@ Enum entry names should be uppercase underscore-separated or upper camel-case se
     }
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     // Enum with invalid entry values
@@ -1108,7 +1108,7 @@ Rewrites a function body only containing a `return` or `throw` expression to an 
 !!! note
     If the function body contains a comment, it is not rewritten to an expression body.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     // Function body expession without explicit return type
@@ -1147,7 +1147,7 @@ Rewrites a function body only containing a `return` or `throw` expression to an 
     }
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     // Function body with return statement only should be replaced with expression
@@ -1196,7 +1196,7 @@ Enforces the parameters of a function literal and the arrow to be written on the
 
 If the function literal contains multiple parameters and at least one parameter other than the first parameter starts on a new line than all parameters and the arrow are wrapped to separate lines.
 
-=== "[:material-heart:](#) Ktlint (ktlint_official)"
+=== "[:material-heart:]() Ktlint (ktlint_official)"
 
     ```kotlin
     // Single line function literal without parameters
@@ -1243,7 +1243,7 @@ If the function literal contains multiple parameters and at least one parameter 
         }
     ```
 
-=== "[:material-heart:](#) Ktlint (android_studio, intellij_idea)"
+=== "[:material-heart:]() Ktlint (android_studio, intellij_idea)"
 
     ```kotlin
     // Multiline function literal with multiline parameterlist, and code after arrow starts on new line
@@ -1266,7 +1266,7 @@ If the function literal contains multiple parameters and at least one parameter 
         }
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     // Multiline function literal with single parameter starting on new line
@@ -1330,7 +1330,7 @@ Rewrites the function signature to a single line when possible (e.g. when not ex
 !!! note
     Wrapping of parameters is also influenced by the `parameter-list-wrapping` rule.
 
-=== "[:material-heart:](#) Ktlint (ktlint_official)"
+=== "[:material-heart:]() Ktlint (ktlint_official)"
 
     ```kotlin
     // Function with 1 parameter not fitting on single line
@@ -1351,7 +1351,7 @@ Rewrites the function signature to a single line when possible (e.g. when not ex
     }
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed (ktlint_official)"
+=== "[:material-heart-off-outline:]() Disallowed (ktlint_official)"
 
     ```kotlin
     // Function with 1 parameter not fitting on single line
@@ -1375,7 +1375,7 @@ Rewrites the function signature to a single line when possible (e.g. when not ex
     //    line 2, col 24: Newline expected before closing parenthesis [standard:function-signature]
     ```
 
-=== "[:material-heart:](#) Ktlint (android_studio, intellij_idea)"
+=== "[:material-heart:]() Ktlint (android_studio, intellij_idea)"
 
     ```kotlin
     // Function with 1 parameter not fitting on single line
@@ -1399,7 +1399,7 @@ Rewrites the function signature to a single line when possible (e.g. when not ex
     }
     ```
     
-=== "[:material-heart-off-outline:](#) Disallowed (android_studio, intellij_idea)"
+=== "[:material-heart-off-outline:]() Disallowed (android_studio, intellij_idea)"
 
     ```kotlin
     // Function with 1 parameter not fitting on single line
@@ -1428,7 +1428,7 @@ Determines how to wrap the body of function in case it is an expression.
 
 When `ktlint_function_signature_body_expression_wrapping` is set to `default`, the first line of a body expression is appended to the function signature as long as the max line length is not exceeded.
 
-=== "[:material-heart:](#) Ktlint (ktlint_official)"
+=== "[:material-heart:]() Ktlint (ktlint_official)"
 
     ```kotlin title="Wrap body expression unless first line of expression fits on same line as function signature"
     // Additional '.editorconfig' settings:
@@ -1439,7 +1439,7 @@ When `ktlint_function_signature_body_expression_wrapping` is set to `default`, t
         .uppercase()
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed (ktlint_official)"
+=== "[:material-heart-off-outline:]() Disallowed (ktlint_official)"
 
     ```kotlin title="Wrap body expression unless first line of expression fits on same line as function signature"
     // Additional '.editorconfig' settings:
@@ -1453,7 +1453,7 @@ When `ktlint_function_signature_body_expression_wrapping` is set to `default`, t
     //    line 5, col 26: First line of body expression fits on same line as function signature [standard:function-signature]
     ```
 
-=== "[:material-heart:](#) Ktlint (android_studio, intellij_idea)"
+=== "[:material-heart:]() Ktlint (android_studio, intellij_idea)"
 
     ```kotlin title="Wrap body expression unless first line of expression fits on same line as function signature"
     // Assume that the last allowed character is
@@ -1462,7 +1462,7 @@ When `ktlint_function_signature_body_expression_wrapping` is set to `default`, t
         .uppercase()
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed (android_studio, intellij_idea)"
+=== "[:material-heart-off-outline:]() Disallowed (android_studio, intellij_idea)"
 
     ```kotlin title="Wrap body expression unless first line of expression fits on same line as function signature"
     // Assume that the last allowed character is
@@ -1478,7 +1478,7 @@ When `ktlint_function_signature_body_expression_wrapping` is set to `default`, t
 
 When `ktlint_function_signature_body_expression_wrapping` is set to `multiline`, the body expression starts on a separate line in case it is a multiline expression. A single line body expression is wrapped only when it does not fit on the same line as the function signature.
 
-=== "[:material-heart:](#) Ktlint (ktlint_official)"
+=== "[:material-heart:]() Ktlint (ktlint_official)"
 
     ```kotlin title="Wrap body expression when multiline expression only"
     // Assume that the last allowed character is
@@ -1488,7 +1488,7 @@ When `ktlint_function_signature_body_expression_wrapping` is set to `multiline`,
             .uppercase()
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed (ktlint_official)"
+=== "[:material-heart-off-outline:]() Disallowed (ktlint_official)"
 
     ```kotlin title="Wrap body expression when multiline expression only"
     // Assume that the last allowed character is
@@ -1499,7 +1499,7 @@ When `ktlint_function_signature_body_expression_wrapping` is set to `multiline`,
     //    line 3, col 27: Newline expected before expression body [standard:function-signature]
     ```
 
-=== "[:material-heart:](#) Ktlint (android_studio, intellij_idea)"
+=== "[:material-heart:]() Ktlint (android_studio, intellij_idea)"
 
     ```kotlin title="Wrap body expression when multiline expression only"
     // Additional '.editorconfig' settings:
@@ -1511,7 +1511,7 @@ When `ktlint_function_signature_body_expression_wrapping` is set to `multiline`,
             .uppercase()
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed (android_studio, intellij_idea)"
+=== "[:material-heart-off-outline:]() Disallowed (android_studio, intellij_idea)"
 
     ```kotlin title="Wrap body expression when multiline expression only"
     // Additional '.editorconfig' settings:
@@ -1528,7 +1528,7 @@ When `ktlint_function_signature_body_expression_wrapping` is set to `multiline`,
 
 When `ktlint_function_signature_body_expression_wrapping` is  set to `always` the body expression is always wrapped to a separate line.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin title="Wrap body expression always"
     // Additional '.editorconfig' settings:
@@ -1539,7 +1539,7 @@ When `ktlint_function_signature_body_expression_wrapping` is  set to `always` th
         "some-result"
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin title="Wrap body expression always"
     // Additional '.editorconfig' settings:
@@ -1555,7 +1555,7 @@ When `ktlint_function_signature_body_expression_wrapping` is  set to `always` th
 
 Forces a multiline function signature in case the function contains the specified minimum number of parameters even in case the function signature would fit on a single line. Use value `unset` (default) to disable this setting.
 
-=== "[:material-heart:](#) Ktlint (ktlint_official)"
+=== "[:material-heart:]() Ktlint (ktlint_official)"
 
     ```kotlin title="Function with multiple parameters"
     // Function having two or more parameters must wrap each parameter
@@ -1581,7 +1581,7 @@ Forces a multiline function signature in case the function contains the specifie
     }
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed (ktlint_official)"
+=== "[:material-heart-off-outline:]() Disallowed (ktlint_official)"
 
     ```kotlin title="Function with multiple parameters"
     // Function having two or more parameters must wrap each parameter
@@ -1609,7 +1609,7 @@ Forces a multiline function signature in case the function contains the specifie
     //    line 7, col 32: Newline expected before closing parenthesis [standard:function-signature]
     ```
 
-=== "[:material-heart:](#) Ktlint (android_studio, intellij_idea)"
+=== "[:material-heart:]() Ktlint (android_studio, intellij_idea)"
 
     ```kotlin title="Function with multiple parameters"
     // Function with any number of parameters may be written as single line (as long as max line length is not exceeded)
@@ -1635,7 +1635,7 @@ Forces a multiline function signature in case the function contains the specifie
     }
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed (android_studio, intellij_idea)"
+=== "[:material-heart-off-outline:]() Disallowed (android_studio, intellij_idea)"
 
     ```kotlin title="Function with multiple parameters"
     // Function having three or more parameters must wrap each parameter
@@ -1673,7 +1673,7 @@ Suppress or disable rule (1)
 
 Enforce a single whitespace between the modifier list and the function type.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     val foo: suspend () -> Unit = {}
@@ -1681,7 +1681,7 @@ Enforce a single whitespace between the modifier list and the function type.
     suspend fun bar(baz: suspend () -> Unit) = baz()
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     val foo: suspend() -> Unit = {}
@@ -1715,7 +1715,7 @@ Suppress or disable rule (1)
 
 If at least one branch of an if-else statement or an if-else-if statement is wrapped between curly braces, then all branches should be wrapped between braces.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     fun foo(value: Int) {
@@ -1729,7 +1729,7 @@ If at least one branch of an if-else statement or an if-else-if statement is wra
     }
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     fun foo(value: Int) {
@@ -1770,7 +1770,7 @@ Suppress or disable rule (1)
 
 Ensures that imports are ordered consistently.
 
-=== "[:material-heart:](#) Ktlint (ktlint_official, intellij_idea)"
+=== "[:material-heart:]() Ktlint (ktlint_official, intellij_idea)"
 
     ```kotlin
     import com.bar.Bar
@@ -1779,7 +1779,7 @@ Ensures that imports are ordered consistently.
     import java.util.concurrent.ConcurrentHashMap
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed (ktlint_official, intellij_idea)"
+=== "[:material-heart-off-outline:]() Disallowed (ktlint_official, intellij_idea)"
 
     ```kotlin
     import com.bar.Bar
@@ -1790,7 +1790,7 @@ Ensures that imports are ordered consistently.
     //    line 1, col 1: Imports must be ordered in lexicographic order without any empty lines in-between with 'java', 'javax', 'kotlin' and aliases in the end [standard:import-ordering]
     ```
 
-=== "[:material-heart:](#) Ktlint (android_studio)"
+=== "[:material-heart:]() Ktlint (android_studio)"
 
     ```kotlin
     import com.bar.Bar
@@ -1799,7 +1799,7 @@ Ensures that imports are ordered consistently.
     import org.foo.bar.FooBar
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed (android_studio)"
+=== "[:material-heart-off-outline:]() Disallowed (android_studio)"
 
     ```kotlin
     import com.bar.Bar
@@ -1857,7 +1857,7 @@ Suppress or disable rule (1)
 
 Indentation formatting - respects `.editorconfig` `indent_size` with no continuation indent (see [EditorConfig](configuration-ktlint.md) section for more).
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     fun main() {
@@ -1869,7 +1869,7 @@ Indentation formatting - respects `.editorconfig` `indent_size` with no continua
     }
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     fun main() {
@@ -1921,7 +1921,7 @@ KDoc's should only be used on elements for which KDoc is to be transformed to do
 !!! note
     Access modifiers are ignored. Strictly speaking, one could argue that private declarations should not have a KDoc as no documentation will be generated for it. However, for internal use of developers, the KDoc still serves documentation purposes.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     /** some KDoc */
@@ -1955,7 +1955,7 @@ KDoc's should only be used on elements for which KDoc is to be transformed to do
     typealias Foo7 = (Foo8) -> Bar
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     /**
@@ -2002,14 +2002,14 @@ Suppress or disable rule (1)
 
 Conditions cannot use both `&&` and `||` operators between operators at the same level. By using parenthesis the expression is to be clarified.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     val foo1 = bar1 && (bar2 || bar3) && bar4
     val foo2 = bar1 && (bar2 || (bar3 && bar4)) && bar5
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     val foo1 = bar1 &&
@@ -2045,7 +2045,7 @@ Suppress or disable rule (1)
 
 Allows property names to start with `_` in case the property is a backing property. `ktlint_official` and `intellij_idea` code styles require the correlated property/function to be non-private (`public`, `internal`, or `protected`).
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     class Bar {
@@ -2064,7 +2064,7 @@ Allows property names to start with `_` in case the property is a backing proper
     }
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     class Bar {
@@ -2103,7 +2103,7 @@ Suppress or disable rule (1)
 
 Enforce naming of class and objects.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     // Class name starting with uppercase, only alphabetics, digits, and diacritics
@@ -2124,7 +2124,7 @@ Enforce naming of class and objects.
     } 
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     // Class name not starting with uppercase
@@ -2170,7 +2170,7 @@ Suppress or disable rule (1)
 
 Enforce naming of function.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     // Function name starting with lowercase, only alphabetics, digits, and diacritics
@@ -2199,7 +2199,7 @@ Enforce naming of function.
     fun `foo`() {}
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     // Function name starting with uppercase
@@ -2252,7 +2252,7 @@ Suppress or disable rule (1)
 
 Validates that the package name matches the regular expression `[a-z][a-zA-Z\d]*(\.[a-z][a-zA-Z\d]*)*`.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     // Package name valid
@@ -2262,7 +2262,7 @@ Validates that the package name matches the regular expression `[a-z][a-zA-Z\d]*
     package foo.bar
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     // Package name not starting with lowercase
@@ -2311,7 +2311,7 @@ Enforce naming of property.
 !!! note
     This rule can not reliably detect all situations in which incorrect property naming is used. So it only detects in which it is certain that naming is incorrect.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     // A 'val' property which is not guarranteed to be deeply immutable  (developer judgement!)
@@ -2344,7 +2344,7 @@ Enforce naming of property.
     var `package` = "foo" // Any keyword is allowed when wrapped between backticks
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     // A 'const val' property (by definition deeply immutable)
@@ -2398,7 +2398,7 @@ Disallow blank lines to be used in lists before the first element, between eleme
 
 *Super type*
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     class FooBar :
@@ -2408,7 +2408,7 @@ Disallow blank lines to be used in lists before the first element, between eleme
     }
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
     <!-- ktlint-doc: do-not-split-in-sub-examples-on-blank-line -->
 
     ```kotlin
@@ -2426,7 +2426,7 @@ Disallow blank lines to be used in lists before the first element, between eleme
 
 *Type argument list*
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     val foobar: FooBar<
@@ -2435,7 +2435,7 @@ Disallow blank lines to be used in lists before the first element, between eleme
         > = FooBar(Foo(), Bar())
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     class `Keep blank lines in example` {
@@ -2455,7 +2455,7 @@ Disallow blank lines to be used in lists before the first element, between eleme
 
 *Type constraint list*
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     class BiAdapter<C : RecyclerView.ViewHolder, V1 : C, V2 : C, out A1, out A2>(
@@ -2468,7 +2468,7 @@ Disallow blank lines to be used in lists before the first element, between eleme
     }
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
     <!-- ktlint-doc: do-not-split-in-sub-examples-on-blank-line -->
 
     ```kotlin
@@ -2493,7 +2493,7 @@ Disallow blank lines to be used in lists before the first element, between eleme
 
 *Type parameter list*
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     fun <
@@ -2502,7 +2502,7 @@ Disallow blank lines to be used in lists before the first element, between eleme
         > foobar()
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     class `Keep blank lines in example` {
@@ -2522,7 +2522,7 @@ Disallow blank lines to be used in lists before the first element, between eleme
 
 *Value argument list*
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     val foobar =
@@ -2532,7 +2532,7 @@ Disallow blank lines to be used in lists before the first element, between eleme
         )
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
     <!-- ktlint-doc: do-not-split-in-sub-examples-on-blank-line -->
 
     ```kotlin
@@ -2552,7 +2552,7 @@ Disallow blank lines to be used in lists before the first element, between eleme
 
 *Value parameter list*
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     fun foobar(
@@ -2561,7 +2561,7 @@ Disallow blank lines to be used in lists before the first element, between eleme
     )
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     class `Keep blank lines in example` {
@@ -2612,7 +2612,7 @@ Consecutive comments are disallowed in following cases:
 
 Consecutive EOL comments are always allowed as they are often used instead of a block comment.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     class `Consecutive EOL comments` {
@@ -2635,7 +2635,7 @@ Consecutive EOL comments are always allowed as they are often used instead of a 
     }
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     class `Consecutive block comments` {
@@ -2709,7 +2709,7 @@ Suppress or disable rule (1)
 
 Detect blank lines at the start of a class body.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     class Foo {
@@ -2717,7 +2717,7 @@ Detect blank lines at the start of a class body.
     }
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     class Foo {
@@ -2754,7 +2754,7 @@ Suppress or disable rule (1)
 
 A single line block comment should be replaced with an EOL comment when possible.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     // A single line comment not preceded or followed by a code element 
@@ -2767,7 +2767,7 @@ A single line block comment should be replaced with an EOL comment when possible
     val foo2 = { /* no-op */ }
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     // A single line comment not preceded or followed by a code element 
@@ -2805,7 +2805,7 @@ The `ktlint-disable` and `ktlint-enable` directives are no longer supported as o
 
 Identifiers in the @Suppress and @SuppressWarnings annotations to suppress ktlint rules are checked for validity and autocorrected when possible.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     @file:Suppress("ktlint:standard:no-wildcard-imports")
@@ -2824,7 +2824,7 @@ Identifiers in the @Suppress and @SuppressWarnings annotations to suppress ktlin
     }
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     /* ktlint-disable standard:no-wildcard-imports */
@@ -2854,7 +2854,7 @@ Ensures that lines do not exceed the maximum length of a line as specified in `.
 
 This rule does not apply in a number of situations. The `.editorconfig` property `ktlint_ignore_back_ticked_identifier` can be set to ignore identifiers which are enclosed in backticks, which for example is very useful when you want to allow longer names for unit tests.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     // Package and import statement exceeding max line length
@@ -2887,7 +2887,7 @@ This rule does not apply in a number of situations. The `.editorconfig` property
     }
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     // Assume that the last allowed character is
@@ -2937,7 +2937,7 @@ Suppress or disable rule (1)
 
 Requires consistent order of modifiers.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     abstract class A {
@@ -2949,7 +2949,7 @@ Requires consistent order of modifiers.
     }
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     abstract class A {
@@ -2987,7 +2987,7 @@ Suppress or disable rule (1)
 
 Braces required for multiline if/else statements.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     val foo =
@@ -2998,7 +2998,7 @@ Braces required for multiline if/else statements.
         }
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     val foo =
@@ -3033,7 +3033,7 @@ Suppress or disable rule (1)
 
 Braces required for multiline for, while, and do statements.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     fun foo() {
@@ -3043,7 +3043,7 @@ Braces required for multiline for, while, and do statements.
     }
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     fun foo() {
@@ -3076,7 +3076,7 @@ Suppress or disable rule (1)
 
 No blank lines before `}`.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     // Empty function with multiline body
@@ -3097,7 +3097,7 @@ No blank lines before `}`.
     }
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     // Empty function with multiline body
@@ -3145,7 +3145,7 @@ Suppress or disable rule (1)
 
 ## No blank lines in chained method calls
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     fun foo(inputText: String) {
@@ -3154,7 +3154,7 @@ Suppress or disable rule (1)
     }
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     fun foo(inputText: String) {
@@ -3186,7 +3186,7 @@ Suppress or disable rule (1)
 
 ## No consecutive blank lines
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     fun foo1() {
@@ -3202,7 +3202,7 @@ Suppress or disable rule (1)
     }
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     fun foo1() {
@@ -3244,7 +3244,7 @@ Suppress or disable rule (1)
 
 ## No empty (`{}`) class bodies
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     // Class without body
@@ -3260,7 +3260,7 @@ Suppress or disable rule (1)
     object Foo4
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     // Class with empty body
@@ -3305,7 +3305,7 @@ Suppress or disable rule (1)
 
 ## No leading empty lines in method blocks
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     fun bar() {
@@ -3313,7 +3313,7 @@ Suppress or disable rule (1)
     }
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     fun bar() {
@@ -3346,7 +3346,7 @@ Suppress or disable rule (1)
 
 Disallows line breaks after the else keyword if that could lead to confusion, for example:
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     fun funA() {
@@ -3358,7 +3358,7 @@ Disallows line breaks after the else keyword if that could lead to confusion, fo
     }
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     fun funA() {
@@ -3395,14 +3395,14 @@ Suppress or disable rule (1)
 
 When a line is broken at an assignment (`=`) operator the break comes after the symbol.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     val foo =
         ""
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     val foo
@@ -3433,7 +3433,7 @@ Suppress or disable rule (1)
 
 Except in strings, indentation and in KDoc's it is not allowed to have multiple consecutive spaces.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     fun foo() {
@@ -3441,7 +3441,7 @@ Except in strings, indentation and in KDoc's it is not allowed to have multiple 
     }
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     fun    foo(  )    {
@@ -3497,13 +3497,13 @@ Suppress or disable rule (1)
 
 The `Unit` type is not allowed as return-type of a function.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     fun foo() {}
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     fun foo(): Unit {}
@@ -3561,14 +3561,14 @@ Suppress or disable rule (1)
 
 No wildcard imports except whitelisted imports.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     import foobar.Bar
     import foobar.Foo
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     import foobar.*
@@ -3608,7 +3608,7 @@ Suppress or disable rule (1)
 
 Avoid using unnecessary semicolons. Wrap statements on same line separated by semicolon.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     fun foo() {
@@ -3618,7 +3618,7 @@ Avoid using unnecessary semicolons. Wrap statements on same line separated by se
     }
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     fun foo() {
@@ -3660,7 +3660,7 @@ Suppress or disable rule (1)
 
 No spaces around angle brackets when used for typing.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     val foo1: Map<Int, String> = mapOf()
@@ -3668,7 +3668,7 @@ No spaces around angle brackets when used for typing.
     val foo3: Map<Int, String> = mapOf()
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     val foo1: Map< Int, String> = mapOf()
@@ -3702,7 +3702,7 @@ Suppress or disable rule (1)
 
 Annotations should be separated by a single line break.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     class Foo1 {
@@ -3718,7 +3718,7 @@ Annotations should be separated by a single line break.
     }
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     class Foo1 {
@@ -3761,7 +3761,7 @@ Suppress or disable rule (1)
 
 Declarations with annotations should be separated by a blank line.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     class `Foo` {
@@ -3772,7 +3772,7 @@ Declarations with annotations should be separated by a blank line.
     }
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     class `Foo` {
@@ -3806,7 +3806,7 @@ Suppress or disable rule (1)
 
 Declarations with comments should be separated by a blank line.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     class Foo {
@@ -3820,7 +3820,7 @@ Declarations with comments should be separated by a blank line.
     }
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     class Foo {
@@ -3857,7 +3857,7 @@ Suppress or disable rule (1)
 
 Consistent spacing around colon.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     class Foo1 : Bar
@@ -3865,7 +3865,7 @@ Consistent spacing around colon.
     val foo2: String = "foo2" 
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     class Foo2: Bar
@@ -3916,13 +3916,13 @@ Suppress or disable rule (1)
 
 Consistent spacing around comma.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     val foo1 = Foo(1, 3)
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     val foo2 = Foo(1 ,3)
@@ -3961,7 +3961,7 @@ Suppress or disable rule (1)
 
 The end of line comment sign `//` should be preceded and followed by exactly a space.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     // comment
@@ -3980,7 +3980,7 @@ The end of line comment sign `//` should be preceded and followed by exactly a s
      } // comment
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     //comment
@@ -4040,13 +4040,13 @@ Suppress or disable rule (1)
 
 Consistent spacing around curly braces.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     val foo = bar { foo() }
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     val foo = bar{foo()}
@@ -4077,13 +4077,13 @@ Suppress or disable rule (1)
 
 Consistent spacing around dots.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     fun String.foo() = "foo"
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     fun String . foo() = "foo"
@@ -4114,13 +4114,13 @@ Suppress or disable rule (1)
 
 No spaces around `::`.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     val foo1 = Foo::class
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     val foo2 = Foo ::class
@@ -4163,13 +4163,13 @@ Suppress or disable rule (1)
 
 Consistent spacing around the function return type.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     fun foo1(): String = "some-result"
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     fun foo2() : String = "some-result"
@@ -4216,7 +4216,7 @@ Suppress or disable rule (1)
 
 Consistent spacing before start of function body.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     fun foo1() {
@@ -4240,7 +4240,7 @@ Consistent spacing before start of function body.
     fun foo6(): String = "some-result"
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     fun foo1()
@@ -4308,13 +4308,13 @@ Suppress or disable rule (1)
 
 Consistent spacing in the type reference before a function.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     fun String.foo1() = "some-result"
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     fun String .foo2() = "some-result"
@@ -4358,13 +4358,13 @@ Suppress or disable rule (1)
 
 Consistent spacing after the fun keyword.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     fun foo1() = "some-result"
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     fun  foo2() = "some-result"
@@ -4399,14 +4399,14 @@ Suppress or disable rule (1)
 
 A KDoc comment should start and end on a line that does not contain any other element.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     /** Some KDoc comment 1 */
     val foo1 = "foo1"
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     /** Some KDoc comment 1 */ val foo1 = "foo1"
@@ -4442,7 +4442,7 @@ Suppress or disable rule (1)
 
 Requires consistent spacing around keywords.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     fun foo() {
@@ -4452,7 +4452,7 @@ Requires consistent spacing around keywords.
     }
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     fun foo() {
@@ -4486,7 +4486,7 @@ Suppress or disable rule (1)
 
 Requires consistent spacing between modifiers in and after the last modifier in a modifier list.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     abstract class Foo1 {
@@ -4494,7 +4494,7 @@ Requires consistent spacing between modifiers in and after the last modifier in 
     }
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     abstract  class Foo1 {
@@ -4542,7 +4542,7 @@ Suppress or disable rule (1)
 
 Disallows spaces in a nullable type.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     val foo1: String? = null
@@ -4550,7 +4550,7 @@ Disallows spaces in a nullable type.
     val foo2: List<String?> = listOf(null)
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     val foo1: String ? = null
@@ -4584,13 +4584,13 @@ Suppress or disable rule (1)
 
 Requires consistent spacing around operators.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     val foo1 = 1 + 2
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     val foo2 = 1+2
@@ -4628,7 +4628,7 @@ Suppress or disable rule (1)
 
 Requires consistent spacing inside the parameter list.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     fun foo1(a: Any) = "some-result"
@@ -4636,7 +4636,7 @@ Requires consistent spacing inside the parameter list.
     fun foo2() = "some-result"
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     fun foo2(a : Any) = "some-result"
@@ -4688,7 +4688,7 @@ Suppress or disable rule (1)
 
 Requires consistent spacing around parenthesis.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin 
     val foo = ((1 + 2) / 3)
@@ -4698,7 +4698,7 @@ Requires consistent spacing around parenthesis.
     }
     ```
     
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     val foo = ( ( 1 + 2 ) / 3 )
@@ -4737,13 +4737,13 @@ Suppress or disable rule (1)
 
 Requires consistent spacing around range operators.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     val foo1 = (1..12 step 2).last
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     val foo2 = (1.. 12 step 2).last
@@ -4781,13 +4781,13 @@ Suppress or disable rule (1)
 
 Requires consistent spacing between function name and opening parenthesis.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     fun foo() = "foo"
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     fun foo () = "foo"
@@ -4817,7 +4817,7 @@ Suppress or disable rule (1)
 
 Checks for spacing around square brackets.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     val foo1 = bar[1]
@@ -4838,7 +4838,7 @@ Checks for spacing around square brackets.
     fun foo() {}
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     val foo1a = bar [ 1]
@@ -4888,7 +4888,7 @@ Suppress or disable rule (1)
 ### Then spacing
 
 Enforces consistent spacing around the `then` block in an `if`-statement.
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     fun foo() {
@@ -4898,7 +4898,7 @@ Enforces consistent spacing around the `then` block in an `if`-statement.
     }
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     fun foo() {
@@ -4936,7 +4936,7 @@ Suppress or disable rule (1)
 
 Enforces consistent spacing in `try { .. } catch { .. } finally { .. }`.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     fun foo1() =
@@ -4949,7 +4949,7 @@ Enforces consistent spacing in `try { .. } catch { .. } finally { .. }`.
         }
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     fun foo2() =
@@ -5002,7 +5002,7 @@ Suppress or disable rule (1)
 
 Disallows spacing before and after the angle brackets of a type argument list.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     val foo = ArrayList<Foo>()
@@ -5012,7 +5012,7 @@ Disallows spacing before and after the angle brackets of a type argument list.
     }
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     val foo = ArrayList < Foo > ()
@@ -5051,13 +5051,13 @@ Suppress or disable rule (1)
 
 Disallows spacing after a type parameter list in function and class declarations.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     fun <T> foo1(t: T) = "some-result"
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     fun<T> foo2(t: T) = "some-result"
@@ -5096,7 +5096,7 @@ Suppress or disable rule (1)
 
 Disallows spaces around unary operators.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     fun foo1(i: Int) = i++
@@ -5104,7 +5104,7 @@ Disallows spaces around unary operators.
     fun foo2(i: Int) = ++i
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     fun foo1(i: Int) = i ++
@@ -5141,13 +5141,13 @@ Suppress or disable rule (1)
 
 Enforces consistent string templates (`$v` instead of `${v}`, `${p.v}` instead of `${p.v.toString()}`)
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     val foo = "$foo hello"
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     val foo = "${foo} hello"
@@ -5177,7 +5177,7 @@ Suppress or disable rule (1)
 
 Enforces consistent string template indentation for multiline string templates which are post-fixed with `.trimIndent()`. The opening and closing `"""` are placed on separate lines and the indentation of the content of the template is aligned with the `"""`.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     val foo =
@@ -5195,7 +5195,7 @@ Enforces consistent string template indentation for multiline string templates w
     }
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     val foo = """
@@ -5265,7 +5265,7 @@ Suppress or disable rule (1)
 
 Enforces consistent removal (default) or adding of trailing commas on call site.
 
-=== "[:material-heart:](#) Ktlint (ktlint_official, intellij_idea)"
+=== "[:material-heart:]() Ktlint (ktlint_official, intellij_idea)"
 
     ```kotlin
     val foo =
@@ -5277,7 +5277,7 @@ Enforces consistent removal (default) or adding of trailing commas on call site.
         )
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed (ktlint_official, intellij_idea)"
+=== "[:material-heart-off-outline:]() Disallowed (ktlint_official, intellij_idea)"
 
     ```kotlin
     val foo =
@@ -5289,7 +5289,7 @@ Enforces consistent removal (default) or adding of trailing commas on call site.
     //    line 5, col 6: Unnecessary trailing comma before ')' [standard:trailing-comma-on-call-site]
     ```
 
-=== "[:material-heart:](#) Ktlint (android_studio)"
+=== "[:material-heart:]() Ktlint (android_studio)"
 
     ```kotlin
     val foo =
@@ -5301,7 +5301,7 @@ Enforces consistent removal (default) or adding of trailing commas on call site.
         )
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed (android_studio)"
+=== "[:material-heart-off-outline:]() Disallowed (android_studio)"
 
     ```kotlin
     val foo =
@@ -5349,7 +5349,7 @@ Suppress or disable rule (1)
 
 Enforces consistent removal (default) or adding of trailing commas on declaration site.
 
-=== "[:material-heart:](#) Ktlint (ktlint_official, intellij_idea)"
+=== "[:material-heart:]() Ktlint (ktlint_official, intellij_idea)"
 
     ```kotlin
     class FooWrapper(
@@ -5360,7 +5360,7 @@ Enforces consistent removal (default) or adding of trailing commas on declaratio
     )
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed (ktlint_official, intellij_idea)"
+=== "[:material-heart-off-outline:]() Disallowed (ktlint_official, intellij_idea)"
 
     ```kotlin
     class FooWrapper(val foo: Foo = Foo(
@@ -5371,7 +5371,7 @@ Enforces consistent removal (default) or adding of trailing commas on declaratio
     //    line 4, col 2: Missing trailing comma before ')' [standard:trailing-comma-on-declaration-site]
     ```
 
-=== "[:material-heart:](#) Ktlint (android_studio)"
+=== "[:material-heart:]() Ktlint (android_studio)"
 
     ```kotlin
     class FooWrapper(
@@ -5382,7 +5382,7 @@ Enforces consistent removal (default) or adding of trailing commas on declaratio
     )
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed (android_studio)"
+=== "[:material-heart-off-outline:]() Disallowed (android_studio)"
 
     ```kotlin
     class FooWrapper(val foo: Foo = Foo(
@@ -5428,7 +5428,7 @@ Suppress or disable rule (1)
 
 Disallows comments to be placed at certain locations inside a type argument.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     fun Foo<
@@ -5442,7 +5442,7 @@ Disallows comments to be placed at certain locations inside a type argument.
         >.foo2() {}
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     fun Foo<out /* some comment */ Any>.foo1() {}
@@ -5488,7 +5488,7 @@ Suppress or disable rule (1)
 
 Disallows comments to be placed at certain locations inside a type parameter.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     class Foo1<
@@ -5502,7 +5502,7 @@ Disallows comments to be placed at certain locations inside a type parameter.
         >
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     class Foo1<in /* some comment */ Bar>
@@ -5548,13 +5548,13 @@ Suppress or disable rule (1)
 
 An empty parentheses block before a lambda is redundant.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     val foo = "some-string".count { it == '-' }
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     val foo = "some-string".count() { it == '-' }
@@ -5584,7 +5584,7 @@ Suppress or disable rule (1)
 
 Disallows comments to be placed at certain locations inside a value argument.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     val foo1 =
@@ -5600,7 +5600,7 @@ Disallows comments to be placed at certain locations inside a value argument.
         )
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     val foo1 = foo(bar /* some comment */ = "bar")
@@ -5638,7 +5638,7 @@ Suppress or disable rule (1)
 
 Disallows comments to be placed at certain locations inside a value argument.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     class Foo1(
@@ -5657,7 +5657,7 @@ Disallows comments to be placed at certain locations inside a value argument.
     )
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     class Foo1(
@@ -5708,7 +5708,7 @@ Braces are helpful for following reasons:
 - Bodies of the when-conditions are all aligned at same column position
 - Closing braces helps in separating the when-conditions
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     val foo1 =
@@ -5732,7 +5732,7 @@ Braces are helpful for following reasons:
         }
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     val foo3 =
@@ -5787,7 +5787,7 @@ Suppress or disable rule (1)
 
 All arguments should either be on the same line, or on a separate line.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     val foo =
@@ -5798,7 +5798,7 @@ All arguments should either be on the same line, or on a separate line.
         )
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     val foo =
@@ -5837,7 +5837,7 @@ Suppress or disable rule (1)
 
 When wrapping chained calls `.`, `?.` and `?:` should be placed on the next line
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     val foo1 =
@@ -5851,7 +5851,7 @@ When wrapping chained calls `.`, `?.` and `?:` should be placed on the next line
             ?: bar
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     val foo1 =
@@ -5893,7 +5893,7 @@ Suppress or disable rule (1)
 
 A block comment cannot precede other code on the same line. No multiline block comment can start after code on the same line.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     // Some comment 1
@@ -5902,7 +5902,7 @@ A block comment cannot precede other code on the same line. No multiline block c
     val foo2 = { /* no-op */ } 
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     /* Some comment 1 */ val foo1 = "foo1"
@@ -5944,7 +5944,7 @@ Suppress or disable rule (1)
 
 Wraps the context receiver list containing a context receiver to a separate line regardless of maximum line length. If the maximum line length is configured and is exceeded, wrap the context receivers and if needed its projection types to separate lines.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     // Context receiver fits on single line
@@ -5972,7 +5972,7 @@ Wraps the context receiver list containing a context receiver to a separate line
     fun foo3()
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     // Should be wrapped regardless of whether max line length is set
@@ -6034,7 +6034,7 @@ Suppress or disable rule (1)
 
 Wraps the context receiver list containing a context parameter to a separate line regardless of maximum line length. If the maximum line length is configured and is exceeded, wrap the context receivers and if needed its projection types to separate lines.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     // Context parameter list fits on single line
@@ -6062,7 +6062,7 @@ Wraps the context receiver list containing a context parameter to a separate lin
     fun foo3()
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     // Should be wrapped regardless of whether max line length is set
@@ -6118,7 +6118,7 @@ Suppress or disable rule (1)
 
 Each individual enum entry should be on a separate line. Multiple enums cannot be on the same line. In case the enumeration contains enum entries and declarations, those are to be separated by a blank line.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     enum class Foo1 { A, B, C, D }
@@ -6134,7 +6134,7 @@ Each individual enum entry should be on a separate line. Multiple enums cannot b
     }
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     enum class Foo1 {
@@ -6175,7 +6175,7 @@ Suppress or disable rule (1)
 
 A single line if-statement should be kept simple. It may contain no more than one else-branch. The branches may not be wrapped in a block.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     fun foo1() {
@@ -6184,7 +6184,7 @@ A single line if-statement should be kept simple. It may contain no more than on
     }
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     fun foo1() {
@@ -6234,7 +6234,7 @@ Multiline expressions on the right hand side of an expression are forced to star
 
 Setting `ktlint_function_signature_body_expression_wrapping` of the `function-signature` rule takes precedence when set to `default`. This setting keeps the first line of a multiline expression body on the same line as the end of function signature as long as the max line length is not exceeded. In that case, this rule does not wrap the multiline expression. 
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     val foo =
@@ -6246,7 +6246,7 @@ Setting `ktlint_function_signature_body_expression_wrapping` of the `function-si
         )
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     val foo = foo(
@@ -6287,7 +6287,7 @@ When class/function signature doesn't fit on a single line, each parameter must 
 !!! Note
     Wrapping of parameters is also influenced by the `function-signature` rule.
 
-=== "[:material-heart:](#) Ktlint (ktlint_official)"
+=== "[:material-heart:]() Ktlint (ktlint_official)"
 
     ```kotlin
     class Foo1a(a: String, b: String, c: String)
@@ -6309,7 +6309,7 @@ When class/function signature doesn't fit on a single line, each parameter must 
     )
     ```
     
-=== "[:material-heart-off-outline:](#) Disallowed (ktlint_official)"
+=== "[:material-heart-off-outline:]() Disallowed (ktlint_official)"
 
     ```kotlin
     class Foo(
@@ -6332,7 +6332,7 @@ When class/function signature doesn't fit on a single line, each parameter must 
     //    line 1, col 29: Missing newline before ')' [standard:parameter-list-wrapping]
     ```
 
-=== "[:material-heart:](#) Ktlint (android_studio, intellij_idea)"
+=== "[:material-heart:]() Ktlint (android_studio, intellij_idea)"
 
     ```kotlin
     class Foo1a(a: String, b: String, c: String)
@@ -6355,7 +6355,7 @@ When class/function signature doesn't fit on a single line, each parameter must 
     )
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed (android_studio, intellij_idea)"
+=== "[:material-heart-off-outline:]() Disallowed (android_studio, intellij_idea)"
 
     ```kotlin
     class Foo(
@@ -6399,7 +6399,7 @@ Suppress or disable rule (1)
 
 When a function or class parameter doesn't fit on a single line, wrap the type or value to a separate line.
 
-=== "[:material-heart:](#) Ktlint (ktlint_official)"
+=== "[:material-heart:]() Ktlint (ktlint_official)"
 
     ```kotlin
     // Class parameter is too long to fit on single line
@@ -6419,7 +6419,7 @@ When a function or class parameter doesn't fit on a single line, wrap the type o
     )
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed (ktlint_official)"
+=== "[:material-heart-off-outline:]() Disallowed (ktlint_official)"
 
     ```kotlin
     // Class parameter is too long to fit on single line
@@ -6443,7 +6443,7 @@ When a function or class parameter doesn't fit on a single line, wrap the type o
     //    line 5, col 47: Exceeded max line length (46) [standard:max-line-length]
     ```
 
-=== "[:material-heart:](#) Ktlint (android_studio, intellij_idea)"
+=== "[:material-heart:]() Ktlint (android_studio, intellij_idea)"
 
     ```kotlin
     // Class parameter is too long to fit on single line
@@ -6463,7 +6463,7 @@ When a function or class parameter doesn't fit on a single line, wrap the type o
     )
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed (android_studio, intellij_idea)"
+=== "[:material-heart-off-outline:]() Disallowed (android_studio, intellij_idea)"
 
     ```kotlin
     // Class parameter is too long to fit on single line
@@ -6513,7 +6513,7 @@ Suppress or disable rule (1)
 
 When a property doesn't fit on a single line, wrap the type or value to a separate line.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     // Assume that the last allowed character is
@@ -6522,7 +6522,7 @@ When a property doesn't fit on a single line, wrap the type or value to a separa
         String
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     // Assume that the last allowed character is
@@ -6559,7 +6559,7 @@ Suppress or disable rule (1)
 
 A function, class/object body or other block body statement has to be placed on different line than the braces of the body block.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     fun foo() {
@@ -6581,7 +6581,7 @@ A function, class/object body or other block body statement has to be placed on 
     }
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     fun foo() { if (true) {
@@ -6620,7 +6620,7 @@ Suppress or disable rule (1)
 
 Inserts missing newlines (for example, between parentheses of a multi-line function call).
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     val foo =
@@ -6631,7 +6631,7 @@ Inserts missing newlines (for example, between parentheses of a multi-line funct
         )
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     val foo = foo(

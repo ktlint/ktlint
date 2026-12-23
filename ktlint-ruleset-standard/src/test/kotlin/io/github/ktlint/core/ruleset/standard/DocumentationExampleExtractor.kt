@@ -149,7 +149,7 @@ internal object DocumentationExampleExtractor {
      * The [LintResultExpectation] based on the icon at the start of the label.
      */
     private fun lintResultExpectation(label: String): LintResultExpectation =
-        if (label.startsWith("[:material-heart-off-outline:](#)")) {
+        if (label.startsWith("[:material-heart-off-outline:]()")) {
             LintResultExpectation.WITH_VIOLATIONS
         } else {
             LintResultExpectation.NO_VIOLATIONS
@@ -160,8 +160,8 @@ internal object DocumentationExampleExtractor {
      */
     private fun codeStylesFor(label: String): List<CodeStyleValue> =
         label
-            // Get rid of the icon ("[:material-heart-off-outline:](#)" or "[:material-heart:](#)" in the tab label
-            .substringAfter("(#) ", "")
+            // Get rid of the icon ("[:material-heart-off-outline:]()" or "[:material-heart:]()" in the tab label
+            .substringAfter("() ", "")
             // Find text between parentheses
             .substringAfter("(", "")
             .substringBefore(")")
@@ -350,7 +350,7 @@ internal data class ExpectedViolation(
 
 /**
  * A documentation example is always contained in a single mkdoc tab container for which the tab name starts with either
- * "[:material-heart:](#)" for code that is valid (e.g. has no ktlint violations) or "[:material-heart-off-outline:](#)" for code that
+ * "[:material-heart:]()" for code that is valid (e.g. has no ktlint violations) or "[:material-heart-off-outline:]()" for code that
  * contains at least one ktlint violation. A single [DocumentationExample] consists of one or more [SubExample]. [SubExample]'s are
  * separated by a blank line. Each [SubExample] can set relevant `.editorconfig` settings.
  */

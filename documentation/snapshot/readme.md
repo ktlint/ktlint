@@ -18,13 +18,13 @@ Each rule has its own section. The general layout of a rule section is:
 
 Description
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     Well formatted code (does not emit lint violations)
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     Code that does emit lint violations
@@ -63,7 +63,7 @@ Rule id: `standard:function-type-modifier-spacing`
 
 The code examples can be found in tabs. A tab is noted in Markdown as `=== "<tab name>"`, followed by an indented code block:
 ````markdown
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     val foo = "foo"
@@ -77,19 +77,19 @@ Requirements for the code block:
 The following tab names are supported:
 * [Ktlint](TabAllowedGeneric.png) when applicable to all code styles. Or in Markdown noted as:
   ```markdown
-  === "[:material-heart:](#) Ktlint"
+  === "[:material-heart:]() Ktlint"
   ```
 * [Disallowed](TabDisallowedGeneric.png) when applicable to all code styles. Or in Markdown noted as:
   ```markdown
-  === "[:material-heart-off-outline:](#) Disallowed"
+  === "[:material-heart-off-outline:]() Disallowed"
   ```
 * [Ktlint (ktlint_official)](TabAllowedKtlintOfficialOnly.png) when applicable to `ktlint_official` code style only. Or in Markdown noted as:
   ```markdown
-  === "[:material-heart:](#) Ktlint (ktlint_official)"
+  === "[:material-heart:]() Ktlint (ktlint_official)"
   ```
 * [Disallowed (android_studio, intellij_idea)](TabDisallowedAndroidStudioAndIntellijIdea.png) when applicable to code styles `android_studio` and `intellij_idea`. Or in Markdown noted as:
   ```markdown
-  === "[:material-heart-off-outline:](#) Disallowed (android_studio, intellij_idea)"
+  === "[:material-heart-off-outline:]() Disallowed (android_studio, intellij_idea)"
   ```
 
 The code styles between parentheses must be listed explicitly, separated by commas. Valid values are `ktlint_official`, `intellij_idea` and `android_studio`. When no code styles are specified, the tab applies to all code styles.
@@ -134,7 +134,7 @@ Note: the top level is detected by counting opening and closing brackets (`{`, `
 
 In rare cases where the blank line should not be used as a separator, you can add a special marker between the tab name and the example block like shown below:
 ````markdown
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
     <!-- ktlint-doc: do-not-split-in-sub-examples-on-blank-line -->
 
     ```kotlin
