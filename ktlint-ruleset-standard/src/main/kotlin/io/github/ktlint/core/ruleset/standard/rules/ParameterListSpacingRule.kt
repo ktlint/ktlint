@@ -4,6 +4,7 @@ import com.intellij.lang.ASTNode
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ANNOTATION_ENTRY
 import io.github.ktlint.core.rule.engine.core.api.ElementType.COLON
 import io.github.ktlint.core.rule.engine.core.api.ElementType.COMMA
+import io.github.ktlint.core.rule.engine.core.api.ElementType.EOL_COMMENT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.MODIFIER_LIST
 import io.github.ktlint.core.rule.engine.core.api.ElementType.RPAR
 import io.github.ktlint.core.rule.engine.core.api.ElementType.TYPE_REFERENCE
@@ -197,7 +198,12 @@ public class ParameterListSpacingRule :
     }
 
     private fun ASTNode.removeUnexpectedWhiteSpace() {
-        emit(startOffset, "Unexpected whitespace") { remove() }
+        if (prevLeaf?.elementType == EOL_COMMENT) {
+            // Removing the newline after an EOL comment would move the comma or colon into that comment
+            emit(prevLeaf!!.startOffset, "Unexpected EOL comment in parameter")
+        } else {
+            emit(startOffset, "Unexpected whitespace") { remove() }
+        }
     }
 
     private fun ASTNode.replaceWithSingleSpace() {

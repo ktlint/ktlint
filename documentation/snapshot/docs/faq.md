@@ -99,7 +99,7 @@ In Kotlin, it is possible to insert a comment everywhere. It is very challenging
 
 For example, in sample below it is unclear whether the comment applies to the `if` block, or to the `else` block without interpreting the comment itself.
 
-=== "[:material-heart-off-outline:](#) Unclear comment"
+=== "[:material-heart-off-outline:]() Unclear comment"
 
     ```kotlin
     if (someCondition) {
@@ -110,7 +110,7 @@ For example, in sample below it is unclear whether the comment applies to the `i
     }
     ```
 
-=== "[:material-heart:](#) Clear comment"
+=== "[:material-heart:]() Clear comment"
 
     ```kotlin
     if (someCondition) {
@@ -123,7 +123,7 @@ For example, in sample below it is unclear whether the comment applies to the `i
 
 In other cases, a comment location is more widely used but semantically still incorrect. For example, in sample below the EOL comment is placed after the comma, but it obviously is related to the part before the comma:
 
-=== "[:material-heart-off-outline:](#) Unclear comment"
+=== "[:material-heart-off-outline:]() Unclear comment"
 
     ```kotlin
     fun fooBar(
@@ -132,7 +132,7 @@ In other cases, a comment location is more widely used but semantically still in
     ) {}
     ```
 
-=== "[:material-heart:](#) Clear comment"
+=== "[:material-heart:]() Clear comment"
 
     ```kotlin
     fun fooBar(
@@ -163,7 +163,7 @@ As of Ktlint 0.50, an error can only be suppressed using @Suppress or @SuppressW
 !!! warning
     Import statements can not be annotated in Kotlin. The rules related to import statements can be suppressed with file annotations only.
 
-=== "[:material-heart:](#) Allowed"
+=== "[:material-heart:]() Allowed"
 
     ```kotlin
     // Suppressing all rules for the entire file

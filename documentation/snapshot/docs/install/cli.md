@@ -169,6 +169,8 @@ ktlint --baseline=ktlint-baseline.xml # Baseline is created when not existing
 
 Logging information is written to `stdout`. The amount of logging can be influenced by setting the minimal log level using option `--log-level` or `-l` to one of values `trace`, `debug`, `info`, `warn`, `error`, or `none` to suppress all logging.
 
+Use option `--log-stderr` to write the logging to `stderr` instead of `stdout`. This is useful when formatting from `stdin` to `stdout`, as it keeps the formatted code free of log messages.
+
 By default, the `info` log level is used meaning that all log lines at level `info`, `warn` and `error` are shown while suppressing log lines at level `debug` or `trace`.
 
 ### Rule configuration (`.editorconfig`)
@@ -197,23 +199,19 @@ ktlint --editorconfig=/path/to/.editorconfig
 
 ### Stdin && stdout
 
-With command below, the input is read from `stdin` and the violations are printed to `stderr`. Logging is written to `stdout`.
+With command below, the input is read from `stdin` and the logging is written to `stdout`.
 
 ```shell title="Lint from stdin"
 ktlint --stdin
 ```
 
-When combined with the `--format` option, the formatted code is written to `stdout` and the violations are printed to `stderr`:
+When combined with the `--format` and `--log-stderr` options, only the formatted code is written to `stdout`, and logging is printed to `stderr`:
 
-```shell title="Format from stdin and write to stdout"
-ktlint --stdin -F
+```shell title="Format from stdin and write to stdout and stderr"
+ktlint --stdin --log-stderr -F
 ```
 
-!!! tip "Suppress logging and error output"
-    Logging output printed to `stdout` can be suppressed by setting `--log-level=none` (see [logging](#logging)).
-    Output printed to `stderr` can be suppressed in different ways. To ignore all error output, add `2> /dev/null` to the end of the command line. Otherwise, specify a [reporter](#violation-reporting) to write the error output to a file.
-    
-    If input from `stdin` represents the contents of a file, the file path can be supplied with `stdin-path`. This path is made available for rules to use, the `--format` option will not modify this file. 
+If input from `stdin` represents the contents of a file, the file path can be supplied with `stdin-path`. This path is made available for rules to use, the `--format` option will not modify this file. 
 
 ```shell title="file path from stdin-path"
 ktlint --stdin --stdin-path /path/to/file/Foo.kt

@@ -523,7 +523,25 @@ class SimpleCLITest {
     }
 
     @Test
-    fun `Issue 3278 - Given some code containing a string with a percent character, the code is provided via stdin then write the formatted code without interpreting the percent character as format instruction`(
+    fun `Issue 2246 - Given code provided via stdin and option --log-stderr then write log messages to stderr and only the formatted code to stdout`(
+        @TempDir
+        tempDir: Path,
+    ) {
+        CommandLineTestRunner(tempDir)
+            .run(
+                testProjectName = "too-many-empty-lines",
+                arguments = listOf("--stdin", "--format", "--log-stderr"),
+                stdin = ByteArrayInputStream("val foo = 1".toByteArray()),
+                // The exit code is logged to stderr instead of stdout
+                expectExitCodeLoggedWhenKtlintIsFinished = false,
+            ) {
+                assertThat(normalOutput.joinToString(separator = "\n")).isEqualTo("val foo = 1")
+                assertThat(errorOutput).anyMatch { it.contains("DEBUG") }
+            }
+    }
+
+    @Test
+    fun `Issue 3278 -Given some code containing a string with a percent character, the code is provided via stdin then write the formatted code without interpreting the percent character as format instruction`(
         @TempDir
         tempDir: Path,
     ) {

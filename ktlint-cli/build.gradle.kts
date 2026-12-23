@@ -77,6 +77,12 @@ val signKtlintCliFiles =
 tasks.withType<Test>().configureEach {
     dependsOn(ktlintCliFiles)
 
+    // Print the assertion messages (including stdout/stderr of the CLI process) in the build log. Without it, failures on GitHub CI/CD
+    // are hard to analyse as only the exception class is shown.
+    testLogging {
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+    }
+
     // TODO: Use providers directly after https://github.com/gradle/gradle/issues/12247 is fixed.
     val ktlintCliExecutableFilePath = ktlintCliFiles.flatMap { it.ktlintCliExecutable }.map { it.absolutePath }.get()
     val ktlintVersion = providers.provider { version }.get()

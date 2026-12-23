@@ -20,7 +20,7 @@ Within each group the annotations are sorted alphabetically. Optionally, specifi
 
 If the `annotation` rule is configured to allow multiple annotations to be placed on the same line, those annotation are sorted in a similar way.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     @Alpha
@@ -42,7 +42,7 @@ If the `annotation` rule is configured to allow multiple annotations to be place
     @Alpha @Delta @[Beta Epsilon] @get:[Gamma Kappa] @set:Lambda val foo: String
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     @set:Lambda
@@ -199,7 +199,7 @@ Requires a blank line before the file annotation unless that file annotation is 
 !!! note
     This rule is ignored for `intellij_idea` code style.
 
-=== "[:material-heart:](#) Ktlint (ktlint_official, android_studio)"
+=== "[:material-heart:]() Ktlint (ktlint_official, android_studio)"
     <!-- ktlint-doc: do-not-split-in-sub-examples-on-blank-line -->
 
     ```kotlin
@@ -210,7 +210,7 @@ Requires a blank line before the file annotation unless that file annotation is 
     @file:Foo
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed (ktlint_official, android_studio)"
+=== "[:material-heart-off-outline:]() Disallowed (ktlint_official, android_studio)"
 
     ```kotlin
     /*
@@ -246,7 +246,7 @@ Requires a blank line before the imports unless the imports starts at the first 
 !!! note
     This rule is ignored for `intellij_idea` code style.
 
-=== "[:material-heart:](#) Ktlint (ktlint_official, android_studio)"
+=== "[:material-heart:]() Ktlint (ktlint_official, android_studio)"
 
     ```kotlin
     package bar
@@ -254,7 +254,7 @@ Requires a blank line before the imports unless the imports starts at the first 
     import foo
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed (ktlint_official, android_studio)"
+=== "[:material-heart-off-outline:]() Disallowed (ktlint_official, android_studio)"
 
     ```kotlin
     package bar
@@ -288,7 +288,7 @@ Requires a blank line before the package statement unless the package statement 
 !!! note
     This rule is ignored for `intellij_idea` code style.
 
-=== "[:material-heart:](#) Ktlint (ktlint_official, android_studio)"
+=== "[:material-heart:]() Ktlint (ktlint_official, android_studio)"
 
     ```kotlin
     @file:Bar
@@ -296,7 +296,7 @@ Requires a blank line before the package statement unless the package statement 
     package foo
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed (ktlint_official, android_studio)"
+=== "[:material-heart-off-outline:]() Disallowed (ktlint_official, android_studio)"
 
     ```kotlin
     @file:Bar
@@ -330,7 +330,7 @@ Suppress or disable rule (1)
 
 In case a call expression does not fit on the line, the lambda expression, and/or the value argument list after a reference expression are wrapped. 
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     // Assume that the last allowed character is
@@ -354,7 +354,7 @@ In case a call expression does not fit on the line, the lambda expression, and/o
     }
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     // Assume that the last allowed character is
@@ -408,7 +408,7 @@ Suppress or disable rule (1)
 
 Wraps each operand in a multiline expression to a separate line.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     // Single line binary expression 
@@ -446,7 +446,7 @@ Wraps each operand in a multiline expression to a separate line.
     }
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     // Multiline binary expression 
@@ -507,7 +507,7 @@ A single-line KDoc comment starts with `/** ` and ends with ` */`. A multi-line 
 
 Autocorrect is only applied to whitespace and delimiters, and only when doing so will not change the meaning, or the visual indentation, of the actual content of the KDoc comment. Most notably, a continuation line which is missing its leading asterisk is always reported without being autocorrected, as inserting the asterisk could change the intended visual indentation of that content.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     /** A group of *members* */
@@ -522,7 +522,7 @@ Autocorrect is only applied to whitespace and delimiters, and only when doing so
      * @constructor Creates an empty group.
      */
     ```
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     /***
@@ -592,7 +592,7 @@ Suppress or disable rule (1)
 
 Do not use a labeled return for the last statement in a lambda if that label refers to the lambda itself.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin
     val foo =
@@ -614,7 +614,7 @@ Do not use a labeled return for the last statement in a lambda if that label ref
             }.let { "$it (let after also)" }
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
     val foo =
@@ -663,13 +663,13 @@ Suppress or disable rule (1)
 
 Don't allow whitespace at the start of the file.
 
-=== "[:material-heart:](#) Ktlint"
+=== "[:material-heart:]() Ktlint"
 
     ```kotlin 
     package foo
     ```
 
-=== "[:material-heart-off-outline:](#) Disallowed"
+=== "[:material-heart-off-outline:]() Disallowed"
     <!-- ktlint-doc: do-not-split-in-sub-examples-on-blank-line -->
 
     <div height="0">x</div>

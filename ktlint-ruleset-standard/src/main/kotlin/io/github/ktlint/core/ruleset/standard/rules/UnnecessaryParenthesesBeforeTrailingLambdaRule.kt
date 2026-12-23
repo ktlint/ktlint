@@ -13,11 +13,13 @@ import io.github.ktlint.core.rule.engine.core.api.SinceKtlint
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint.Status.EXPERIMENTAL
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint.Status.STABLE
 import io.github.ktlint.core.rule.engine.core.api.children
+import io.github.ktlint.core.rule.engine.core.api.isCode
 import io.github.ktlint.core.rule.engine.core.api.isPartOf
 import io.github.ktlint.core.rule.engine.core.api.nextCodeSibling
 import io.github.ktlint.core.rule.engine.core.api.prevCodeSibling
 import io.github.ktlint.core.rule.engine.core.api.remove
 import io.github.ktlint.core.ruleset.standard.StandardRule
+import org.jetbrains.kotlin.psi.psiUtil.leaves
 
 /**
  * Ensures there are no unnecessary parentheses before a trailing lambda.
@@ -36,13 +38,21 @@ public class UnnecessaryParenthesesBeforeTrailingLambdaRule : StandardRule("unne
             isPartOf(CALL_EXPRESSION) &&
             isNotPrecededByCallExpressionEndingWithLambdaArgument() &&
             nextCodeSibling?.elementType == LAMBDA_ARGUMENT &&
-            prevCodeSibling?.elementType != CALL_EXPRESSION
+            prevCodeSibling?.elementType != CALL_EXPRESSION &&
+            isOnSameLineAsLambdaArgument()
 
     private fun ASTNode.isEmptyArgumentList(): Boolean =
         elementType == VALUE_ARGUMENT_LIST &&
             children
                 .filterNot { it.elementType == LPAR || it.elementType == RPAR }
                 .none()
+
+    // Without the empty argument list, a lambda on the next line is no longer parsed as the trailing lambda argument of the call
+    private fun ASTNode.isOnSameLineAsLambdaArgument() =
+        lastChildNode
+            .leaves()
+            .takeWhile { !it.isCode }
+            .none { it.textContains('\n') }
 
     private fun ASTNode.isNotPrecededByCallExpressionEndingWithLambdaArgument() =
         prevCodeSibling

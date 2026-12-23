@@ -40,6 +40,9 @@ public class CheckStyleReporter(
     private fun String.escapeXMLAttrValue() =
         this
             .replace("&", "&amp;")
+            .replace("\n", "&#10;")
+            .replace("\r", "&#13;")
+            .replace("\t", "&#9;")
             .replace("\"", "&quot;")
             .replace("'", "&apos;")
             .replace("<", "&lt;")

@@ -54,4 +54,15 @@ public class JsonReporter(
             .replace("\n", "\\n")
             .replace("\r", "\\r")
             .replace("\t", "\\t")
+            .replace(CONTROL_CHARACTER) { it.toUnicode() }
+
+    private fun MatchResult.toUnicode(): String = "\\u" + this.toShortHexValue()
+
+    private fun MatchResult.toShortHexValue(): String =
+        value[0]
+            .code
+            .toShort()
+            .toHexString()
 }
+
+private val CONTROL_CHARACTER = Regex("[\\x00-\\x1f]")
