@@ -489,6 +489,59 @@ class SpacingAroundCurlyRuleTest {
     }
 
     @Test
+    fun `Issue 3591 - Given an EOL comment before opening curly brace, and code on the same line as that brace, then do not move the code into the comment`() {
+        val code =
+            """
+            fun foo1() // some comment
+            { bar() }
+
+            fun foo2() // some comment
+            {bar() }
+
+            fun foo3() // some comment
+            {}
+
+            class Foo {
+                fun foo4() // some comment 1
+                // some comment 2
+                { bar() }
+
+                class Bar // some comment
+                { }
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            fun foo1() { // some comment
+                bar() }
+
+            fun foo2() { // some comment
+                bar() }
+
+            fun foo3() { // some comment
+            }
+
+            class Foo {
+                fun foo4() { // some comment 1
+                // some comment 2
+                    bar() }
+
+                class Bar { // some comment
+                }
+            }
+            """.trimIndent()
+        spacingAroundCurlyRuleAssertThat(code)
+            .hasLintViolations(
+                LintViolation(2, 1, "Unexpected newline before '{'"),
+                LintViolation(5, 1, "Unexpected newline before '{'"),
+                LintViolation(5, 2, "Missing spacing after '{'"),
+                LintViolation(8, 1, "Unexpected newline before '{'"),
+                LintViolation(13, 5, "Unexpected newline before '{'"),
+                LintViolation(16, 5, "Unexpected newline before '{'"),
+            ).isFormattedAs(formattedCode)
+    }
+
+    @Test
     fun `Given a block comment before opening curly brace of function`() {
         val code =
             """

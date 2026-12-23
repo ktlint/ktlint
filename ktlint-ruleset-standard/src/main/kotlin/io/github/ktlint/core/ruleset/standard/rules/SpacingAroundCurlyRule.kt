@@ -7,6 +7,7 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.CLASS_BODY
 import io.github.ktlint.core.rule.engine.core.api.ElementType.COLONCOLON
 import io.github.ktlint.core.rule.engine.core.api.ElementType.COMMA
 import io.github.ktlint.core.rule.engine.core.api.ElementType.DOT
+import io.github.ktlint.core.rule.engine.core.api.ElementType.EOL_COMMENT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.EXCLEXCL
 import io.github.ktlint.core.rule.engine.core.api.ElementType.LAMBDA_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.LBRACE
@@ -27,6 +28,7 @@ import io.github.ktlint.core.rule.engine.core.api.editorconfig.CODE_STYLE_PROPER
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.EditorConfig
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.INDENT_SIZE_PROPERTY
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.INDENT_STYLE_PROPERTY
+import io.github.ktlint.core.rule.engine.core.api.indent
 import io.github.ktlint.core.rule.engine.core.api.isCode
 import io.github.ktlint.core.rule.engine.core.api.isLeaf
 import io.github.ktlint.core.rule.engine.core.api.isPartOfComment
@@ -34,6 +36,7 @@ import io.github.ktlint.core.rule.engine.core.api.isPartOfString
 import io.github.ktlint.core.rule.engine.core.api.isWhiteSpace
 import io.github.ktlint.core.rule.engine.core.api.isWhiteSpaceWithNewline
 import io.github.ktlint.core.rule.engine.core.api.isWhiteSpaceWithoutNewline
+import io.github.ktlint.core.rule.engine.core.api.nextCodeSibling
 import io.github.ktlint.core.rule.engine.core.api.nextLeaf
 import io.github.ktlint.core.rule.engine.core.api.nextSibling
 import io.github.ktlint.core.rule.engine.core.api.parent
@@ -127,18 +130,7 @@ public class SpacingAroundCurlyRule :
             ?.let { whitespace ->
                 emit(startOffset, "Unexpected newline before '$text'") {
                     if (whitespace.isPrecededByComment()) {
-                        // All consecutive whitespaces and comments preceding the curly have to be moved after the curly brace
-                        whitespace
-                            .leaves(forward = false)
-                            .takeWhile { !it.isCode }
-                            .toList()
-                            .forEach { parent?.addChild(it, nextSibling) }
-                        // Fix white space before the CLASS_BODY / BLOCK
-                        parent?.upsertWhitespaceBeforeMe(" ")
-                        // Fix whitespace after LBRACE only when missing
-                        if (parent?.findChildByType(LBRACE)?.nextLeaf?.isWhiteSpace == false) {
-                            parent?.findChildByType(LBRACE)?.upsertWhitespaceAfterMe(" ")
-                        }
+                        whitespace.movePrecedingCommentsAfterLbrace()
                     } else {
                         whitespace.replaceTextWith(" ")
                     }
@@ -159,6 +151,33 @@ public class SpacingAroundCurlyRule :
             }
         return Pair(spacingBefore, spacingAfter)
     }
+
+    private fun ASTNode.movePrecedingCommentsAfterLbrace() {
+        require(nextLeaf!!.elementType == LBRACE)
+        val lbrace = nextLeaf!!
+        // Move all consecutive whitespaces and comments preceding the whitespace after the LBRACE
+        leaves(forward = false)
+            .takeWhile { !it.isCode }
+            .toList()
+            .onEach { lbrace.parent?.addChild(it, lbrace.nextSibling) }
+            // Leaves are moved in reversed order. So the first element is actually the node before the whitespace. If that element is an
+            // EOL-comment then ensure that it is followed by a newline
+            .first()
+            .takeIf { it.elementType == EOL_COMMENT && !it.nextLeaf.isWhiteSpaceWithNewline }
+            ?.let { it.upsertWhitespaceAfterMe(it.indentOfNextCodeLeaf()) }
+        // Fix white space around LBRACE
+        lbrace.parent?.upsertWhitespaceBeforeMe(" ")
+        if (lbrace.nextLeaf?.isWhiteSpace == false) {
+            lbrace.upsertWhitespaceAfterMe(" ")
+        }
+    }
+
+    private fun ASTNode.indentOfNextCodeLeaf() =
+        if (nextCodeSibling?.elementType == RBRACE) {
+            parent!!.indent
+        } else {
+            indentConfig.childIndentOf(parent!!)
+        }
 
     private fun ASTNode.isPrecededByComment() =
         prevLeaf
