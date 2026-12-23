@@ -1922,6 +1922,38 @@ class ClassSignatureRuleTest {
             ).isFormattedAs(formattedCode)
     }
 
+    @Test
+    fun `Given an EOL comment after the super type preceding the super type call then do not move the super type call as this moves code into the EOL comment`() {
+        val code =
+            """
+            class Foo :
+                Bar1, // some comment
+                Bar2() {
+                fun foo() = "foo"
+            }
+            """.trimIndent()
+        classSignatureWrappingRuleAssertThat(code)
+            .hasLintViolationWithoutAutoCorrect(3, 5, "Super type call must be first super type")
+            .doesNotChangeOriginalCode()
+    }
+
+    @Test
+    fun `Given an EOL comment on the line before the super type call then do not move the super type call as this moves code into the EOL comment`() {
+        val code =
+            """
+            class Foo :
+                Bar1,
+                // some comment
+                Bar2(),
+                Bar3 {
+                fun foo() = "foo"
+            }
+            """.trimIndent()
+        classSignatureWrappingRuleAssertThat(code)
+            .hasLintViolationWithoutAutoCorrect(4, 5, "Super type call must be first super type")
+            .doesNotChangeOriginalCode()
+    }
+
     private companion object {
         const val UNEXPECTED_SPACES = "  "
         const val NO_SPACE = ""

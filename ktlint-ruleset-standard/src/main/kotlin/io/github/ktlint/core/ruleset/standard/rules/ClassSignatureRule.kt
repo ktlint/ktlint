@@ -453,8 +453,13 @@ public class ClassSignatureRule :
         val firstSuperType = findFirstSuperType()
         findChildByType(SUPER_TYPE_LIST)!!
             .findChildByType(SUPER_TYPE_CALL_ENTRY)
+            ?.takeIf { it != firstSuperType }
             ?.let { superTypeCallEntry ->
-                if (superTypeCallEntry != firstSuperType) {
+                if (superTypeCallEntry.prevLeaf?.prevLeaf?.elementType == EOL_COMMENT) {
+                    // Moving the super type call removes the newline after the EOL comment. The code that ends up after that comment (a
+                    // comma or the class body) then becomes part of the comment, so it can not be autocorrected
+                    emit(superTypeCallEntry.startOffset, "Super type call must be first super type")
+                } else {
                     emit(superTypeCallEntry.startOffset, "Super type call must be first super type") {
                         val superTypeList = superTypeCallEntry.parent!!
                         val commaBeforeSuperTypeCall = requireNotNull(superTypeCallEntry.prevSibling { it.elementType == COMMA })
