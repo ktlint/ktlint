@@ -183,10 +183,7 @@ internal class KtlintCommandLine : CliktCommand(name = "ktlint") {
             .default("")
 
     private val logToStderr: Boolean by
-        option(
-            "--log-stderr",
-            help = "Write log messages to stderr instead of stdout",
-        ).flag()
+        option("--log-stderr", help = "Write log messages to stderr instead of stdout").flag()
 
     private val arguments: List<String> by argument().multiple()
 
