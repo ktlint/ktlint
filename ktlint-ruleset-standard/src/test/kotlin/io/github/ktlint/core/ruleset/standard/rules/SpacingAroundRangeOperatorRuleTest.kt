@@ -107,7 +107,7 @@ class SpacingAroundRangeOperatorRuleTest {
                 ..12)
             """.trimIndent()
         spacingAroundRangeOperatorRuleAssertThat(code)
-            .hasLintViolationWithoutAutoCorrect(1, 29, "Unexpected spacing before '..'")
+            .hasLintViolationWithoutAutoCorrect(1, 29, "Unexpected EOL-comment before '..'")
             .doesNotChangeOriginalCode()
     }
 
@@ -125,7 +125,7 @@ class SpacingAroundRangeOperatorRuleTest {
             """.trimIndent()
         spacingAroundRangeOperatorRuleAssertThat(code)
             .hasLintViolations(
-                LintViolation(1, 29, "Unexpected spacing before '..'", canBeAutoCorrected = false),
+                LintViolation(1, 29, "Unexpected EOL-comment before '..'", canBeAutoCorrected = false),
                 LintViolation(2, 7, "Unexpected spacing after '..'"),
             ).isFormattedAs(formattedCode)
     }

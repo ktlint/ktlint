@@ -33,7 +33,7 @@ public class SpacingAroundRangeOperatorRule : StandardRule("range-spacing") {
                 else -> {
                     if (prevLeaf != null && prevLeaf.isWhiteSpace) {
                         if (isPrecededByEolComment) {
-                            emit(prevLeaf.startOffset, "Unexpected spacing before '${node.elementTypeDescription()}'")
+                            emit(prevLeaf.startOffset, "Unexpected EOL-comment before '${node.elementTypeDescription()}'")
                         } else {
                             emit(prevLeaf.startOffset, "Unexpected spacing before '${node.elementTypeDescription()}'") { prevLeaf.remove() }
                         }
