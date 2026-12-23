@@ -18,30 +18,36 @@ import org.jetbrains.kotlin.lexer.KtSingleValueToken
 public class SpacingAroundRangeOperatorRule : StandardRule("range-spacing") {
     override fun beforeVisitChildNodes(node: ASTNode) {
         if (node.elementType == RANGE || node.elementType == RANGE_UNTIL) {
-            val prevLeaf = node.prevLeaf
-            val nextLeaf = node.nextLeaf
-            // Removing the newline after an EOL comment would move the range operator and its right operand into that comment
-            val isPrecededByEolComment = prevLeaf?.prevLeaf?.elementType == EOL_COMMENT
-            when {
-                prevLeaf.isWhiteSpace && nextLeaf.isWhiteSpace && !isPrecededByEolComment -> {
-                    emit(node.startOffset, "Unexpected spacing around '${node.elementTypeDescription()}'") {
-                        prevLeaf?.remove()
-                        nextLeaf?.remove()
-                    }
-                }
+            node.visitRange()
+        }
+    }
 
-                else -> {
-                    if (prevLeaf != null && prevLeaf.isWhiteSpace) {
+    private fun ASTNode.visitRange() {
+        // Removing the newline after an EOL comment would move the range operator and its right operand into that comment
+        val isPrecededByEolComment = prevLeaf?.prevLeaf?.elementType == EOL_COMMENT
+        when {
+            prevLeaf.isWhiteSpace && nextLeaf.isWhiteSpace && !isPrecededByEolComment -> {
+                emit(this.startOffset, "Unexpected spacing around '${elementTypeDescription()}'") {
+                    prevLeaf?.remove()
+                    nextLeaf?.remove()
+                }
+            }
+
+            else -> {
+                prevLeaf
+                    ?.takeIf { it.isWhiteSpace }
+                    ?.let {
                         if (isPrecededByEolComment) {
-                            emit(prevLeaf.startOffset, "Unexpected EOL-comment before '${node.elementTypeDescription()}'")
+                            emit(it.startOffset, "Unexpected EOL-comment before '${elementTypeDescription()}'")
                         } else {
-                            emit(prevLeaf.startOffset, "Unexpected spacing before '${node.elementTypeDescription()}'") { prevLeaf.remove() }
+                            emit(it.startOffset, "Unexpected spacing before '${elementTypeDescription()}'") { it.remove() }
                         }
                     }
-                    if (nextLeaf != null && nextLeaf.isWhiteSpace) {
-                        emit(nextLeaf.startOffset, "Unexpected spacing after '${node.elementTypeDescription()}'") { nextLeaf.remove() }
+                nextLeaf
+                    ?.takeIf { it.isWhiteSpace }
+                    ?.let {
+                        emit(it.startOffset, "Unexpected spacing after '${elementTypeDescription()}'") { it.remove() }
                     }
-                }
             }
         }
     }
