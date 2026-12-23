@@ -1,6 +1,7 @@
 package io.github.ktlint.core.ruleset.standard.rules
 
 import com.intellij.lang.ASTNode
+import io.github.ktlint.core.rule.engine.core.api.ElementType.EOL_COMMENT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.RANGE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.RANGE_UNTIL
 import io.github.ktlint.core.rule.engine.core.api.RuleId
@@ -11,34 +12,44 @@ import io.github.ktlint.core.rule.engine.core.api.nextLeaf
 import io.github.ktlint.core.rule.engine.core.api.prevLeaf
 import io.github.ktlint.core.rule.engine.core.api.remove
 import io.github.ktlint.core.ruleset.standard.StandardRule
-import org.jetbrains.kotlin.lexer.KtSingleValueToken
 
 @SinceKtlint("0.13", STABLE)
 public class SpacingAroundRangeOperatorRule : StandardRule("range-spacing") {
     override fun beforeVisitChildNodes(node: ASTNode) {
         if (node.elementType == RANGE || node.elementType == RANGE_UNTIL) {
-            val prevLeaf = node.prevLeaf
-            val nextLeaf = node.nextLeaf
-            when {
-                prevLeaf.isWhiteSpace && nextLeaf.isWhiteSpace -> {
-                    emit(node.startOffset, "Unexpected spacing around '${node.elementTypeDescription()}'") {
-                        prevLeaf?.remove()
-                        nextLeaf?.remove()
-                    }
-                }
-
-                prevLeaf != null && prevLeaf.isWhiteSpace -> {
-                    emit(prevLeaf.startOffset, "Unexpected spacing before '${node.elementTypeDescription()}'") { prevLeaf.remove() }
-                }
-
-                nextLeaf != null && nextLeaf.isWhiteSpace -> {
-                    emit(nextLeaf.startOffset, "Unexpected spacing after '${node.elementTypeDescription()}'") { nextLeaf.remove() }
-                }
-            }
+            node.visitRange()
         }
     }
 
-    private fun ASTNode.elementTypeDescription() = (elementType as? KtSingleValueToken)?.value ?: elementType
+    private fun ASTNode.visitRange() {
+        // Removing the newline after an EOL comment would move the range operator and its right operand into that comment
+        val isPrecededByEolComment = prevLeaf?.prevLeaf?.elementType == EOL_COMMENT
+        when {
+            prevLeaf.isWhiteSpace && nextLeaf.isWhiteSpace && !isPrecededByEolComment -> {
+                emit(this.startOffset, "Unexpected spacing around '$text'") {
+                    prevLeaf?.remove()
+                    nextLeaf?.remove()
+                }
+            }
+
+            else -> {
+                prevLeaf
+                    ?.takeIf { it.isWhiteSpace }
+                    ?.let {
+                        if (isPrecededByEolComment) {
+                            emit(it.startOffset, "Unexpected EOL-comment before '$text'")
+                        } else {
+                            emit(it.startOffset, "Unexpected spacing before '$text'") { it.remove() }
+                        }
+                    }
+                nextLeaf
+                    ?.takeIf { it.isWhiteSpace }
+                    ?.let {
+                        emit(it.startOffset, "Unexpected spacing after '$text'") { it.remove() }
+                    }
+            }
+        }
+    }
 }
 
 public val SPACING_AROUND_RANGE_OPERATOR_RULE_ID: RuleId = SpacingAroundRangeOperatorRule().ruleId
