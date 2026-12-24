@@ -57,6 +57,8 @@ public class StringTemplateRule : StandardRule("string-template") {
                                 dotQualifiedExpression.parent?.addChild(receiver, dotQualifiedExpression)
                                 dotQualifiedExpression.remove()
                                 takeIf { it.isStringTemplate() }
+                                    ?.takeIf { receiver.elementType == REFERENCE_EXPRESSION || receiver.elementType == THIS_EXPRESSION }
+                                    ?.takeUnless { it.isFollowedByIdentifierCharacter() }
                                     ?.removeCurlyBracesIfRedundant()
                             }
                         }
@@ -91,6 +93,14 @@ public class StringTemplateRule : StandardRule("string-template") {
                     }
             }
     }
+
+    private fun ASTNode.isFollowedByIdentifierCharacter() =
+        nextSibling
+            ?.takeIf { it.elementType == LITERAL_STRING_TEMPLATE_ENTRY }
+            ?.text
+            ?.substring(0, 1)
+            ?.isPartOfIdentifier()
+            ?: false
 
     private fun ASTNode.removeCurlyBracesIfRedundant() {
         if (isStringTemplate()) {
