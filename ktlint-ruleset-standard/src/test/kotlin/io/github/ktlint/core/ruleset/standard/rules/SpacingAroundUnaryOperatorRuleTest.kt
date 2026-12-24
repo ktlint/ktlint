@@ -108,6 +108,41 @@ class SpacingAroundUnaryOperatorRuleTest {
     }
 
     @Test
+    fun `Issue 3603 - Given a prefix operator followed by a space and an operator starting with the same character then do not remove the space`() {
+        val code =
+            """
+            val foo1 = - -1
+            val foo2 = + +1
+            val foo3 = ! !bar
+            val foo4 = - --bar
+            val foo5 = + ++bar
+            val foo6 = -
+                -1
+            """.trimIndent()
+        spacingAroundUnaryOperatorRuleAssertThat(code).hasNoLintViolations()
+    }
+
+    @Test
+    fun `Issue 3603 - Given a prefix operator followed by a space and an operator starting with other character then do remove the space`() {
+        val code =
+            """
+            val foo1 = - +1
+            val foo2 = + -1
+            """.trimIndent()
+        val formattedCode =
+            """
+            val foo1 = -+1
+            val foo2 = +-1
+            """.trimIndent()
+        @Suppress("ktlint")
+        spacingAroundUnaryOperatorRuleAssertThat(code)
+            .hasLintViolations(
+                LintViolation(1, 13, "Unexpected spacing in - +1"),
+                LintViolation(2, 13, "Unexpected spacing in + -1")
+            ).isFormattedAs(formattedCode)
+    }
+
+    @Test
     fun `Given the '!' operator`() {
         val code =
             """
