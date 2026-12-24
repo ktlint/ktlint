@@ -129,6 +129,11 @@ class FunctionExpressionBodyRuleTest {
             """,
             """
             fun foo() {
+                return /* some comment */ "foo"
+            }
+            """,
+            """
+            fun foo() {
                 return "foo"
                 // some comment
             }
