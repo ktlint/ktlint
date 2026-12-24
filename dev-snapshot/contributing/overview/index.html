@@ -1466,17 +1466,20 @@ You're viewing the SNAPSHOT version of the documentation. Be sure to use the
 <h2 id="development">Development<a class="headerlink" href="#development" title="Permanent link">&para;</a></h2>
 <p>Development starts with cloning and building the project on your local machine:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/ktlint/ktlint<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>ktlint
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>./gradlew<span class="w"> </span>tasks<span class="w"> </span><span class="c1"># shows how to build, test, run, etc. project</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>./gradlew<span class="w"> </span>ktlintCheck<span class="w"> </span>build
 </code></pre></div>
 <div class="admonition tip">
 <p class="admonition-title">Tip</p>
-<p>To open and run <code>ktlint</code> in IntelliJ IDEA:  </p>
-<ul>
-<li><kbd>File</kbd> -&gt; <kbd>Open...</kbd>.      </li>
-<li>You'll also need to set the "Project language level" to 8 in "Project Settings" (<kbd>File</kbd> -&gt; <kbd>Project Structure...</kbd> -&gt; <kbd>Project</kbd>).    </li>
-<li>To run <code>ktlint</code> - right-click on <code>ktlint/src/main/kotlin/com/ktlint/ktlint/Main.kt</code> -&gt; <kbd>Run</kbd>.</li>
-</ul>
+<p>Open the repository in IntelliJ IDEA using <kbd>File</kbd> -&gt; <kbd>Open...</kbd>.
+The build compiles with Java 27 and produces bytecode for Java 17, as configured by <code>java-compilation</code> and <code>java-target</code> in <code>gradle/libs.versions.toml</code>.
+The Gradle Foojay toolchain resolver may download the required JDK.</p>
 </div>
+<p>Useful commands:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>./gradlew<span class="w"> </span><span class="nb">test</span><span class="w">                          </span><span class="c1"># Run all tests</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>./gradlew<span class="w"> </span>ktlintFormat<span class="w">                  </span><span class="c1"># Format Kotlin and Kotlin script sources</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>./gradlew<span class="w"> </span>testOnJdk17<span class="w"> </span>-PtestJdkVersion<span class="o">=</span><span class="m">17</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>./gradlew<span class="w"> </span>testOnJdk21<span class="w"> </span>-PtestJdkVersion<span class="o">=</span><span class="m">21</span>
+</code></pre></div>
 
 
 

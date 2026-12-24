@@ -1626,9 +1626,9 @@ You're viewing the SNAPSHOT version of the documentation. Be sure to use the
 <li>Write a good commit message</li>
 <li>Provide context in the pull request description.</li>
 </ul>
-<p>New rules have to implement the <code>Rule.Experimental</code> interface so that the rule will only be run for user who have opted in to use experimental rules. Once the rule is stable, the marker interface <code>Rule.Experimental</code> can be removed.</p>
+<p>New rules must implement <code>RuleV2.Experimental</code> so that the rule is only run when experimental rules are enabled. Once the rule is stable, remove the marker interface.</p>
 <h2 id="updating-dependencies">Updating dependencies<a class="headerlink" href="#updating-dependencies" title="Permanent link">&para;</a></h2>
-<p>This project has enabled <a href="https://docs.gradle.org/6.2/userguide/dependency_verification.html">Gradle dependencies verification</a>. On adding/updating any dependency, ensure that you've added dependency provided checksum/signature to <code>gradle/verification-metadata.xml</code> file.</p>
+<p>Dependency versions are declared in <code>gradle/libs.versions.toml</code>. When adding or updating a dependency, update the catalog (and the relevant build script only if a new Gradle plugin or configuration is required), then run <code>./gradlew ktlintCheck build</code> to verify that the dependency works across the project.</p>
 <h2 id="using-kotlin-development-versions">Using kotlin development versions<a class="headerlink" href="#using-kotlin-development-versions" title="Permanent link">&para;</a></h2>
 <p>Add following flag - <code>-PkotlinDev</code> to enable kotlin development version.</p>
 <h2 id="license">License<a class="headerlink" href="#license" title="Permanent link">&para;</a></h2>
