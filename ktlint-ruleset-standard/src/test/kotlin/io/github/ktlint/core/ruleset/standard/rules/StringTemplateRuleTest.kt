@@ -53,7 +53,7 @@ class StringTemplateRuleTest {
     }
 
     @Test
-    fun `Given a redundant toString call followed by an identifier character then do not remove the curly braces after removal of toString`() {
+    fun `Issue 3602 - Given a redundant toString call followed by an identifier character then do not remove the curly braces after removal of toString`() {
         val code =
             $$"""
             val foo1 = "${foo.toString()}bar"
@@ -78,7 +78,7 @@ class StringTemplateRuleTest {
     }
 
     @Test
-    fun `Given a redundant toString call on a constant then do not remove the curly braces after removal of toString`() {
+    fun `Issue 3602 - Given a redundant toString call on a constant then do not remove the curly braces after removal of toString`() {
         val code =
             $$"""
             val foo1 = "${1.toString()}"
