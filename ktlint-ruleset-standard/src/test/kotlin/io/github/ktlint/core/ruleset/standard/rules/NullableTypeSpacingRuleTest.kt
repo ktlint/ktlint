@@ -1,6 +1,7 @@
 package io.github.ktlint.core.ruleset.standard.rules
 
 import io.github.ktlint.core.test.KtLintAssertThat.Companion.assertThatRule
+import io.github.ktlint.core.test.LintViolation
 import org.junit.jupiter.api.Test
 
 class NullableTypeSpacingRuleTest {
@@ -154,5 +155,21 @@ class NullableTypeSpacingRuleTest {
         nullableTypeSpacingRuleAssertThat(code)
             .hasLintViolation(1, 24, "Unexpected whitespace")
             .isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Given a nullable type with an EOL comment before the quest then do not join the quest with the comment`() {
+        val code =
+            """
+            val foo: String // some comment
+                ? = null
+            fun bar(): String // some comment
+                ? = null
+            """.trimIndent()
+        nullableTypeSpacingRuleAssertThat(code)
+            .hasLintViolationsWithoutAutoCorrect(
+                LintViolation(1, 32, "Unexpected EOL-comment before '?'"),
+                LintViolation(3, 34, "Unexpected EOL-comment before '?'"),
+            ).doesNotChangeOriginalCode()
     }
 }

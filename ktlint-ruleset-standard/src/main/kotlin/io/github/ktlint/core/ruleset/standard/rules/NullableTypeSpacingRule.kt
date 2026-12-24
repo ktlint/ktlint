@@ -2,6 +2,7 @@ package io.github.ktlint.core.ruleset.standard.rules
 
 import com.intellij.lang.ASTNode
 import com.intellij.psi.impl.source.tree.LeafPsiElement
+import io.github.ktlint.core.rule.engine.core.api.ElementType.EOL_COMMENT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.QUEST
 import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint
@@ -20,8 +21,13 @@ public class NullableTypeSpacingRule : StandardRule("nullable-type-spacing") {
             ?.prevLeaf
             ?.takeIf { it.isWhiteSpace }
             ?.let { whiteSpaceBeforeQuest ->
-                emit(whiteSpaceBeforeQuest.startOffset, "Unexpected whitespace") {
-                    (whiteSpaceBeforeQuest as LeafPsiElement).rawRemove()
+                if (whiteSpaceBeforeQuest.prevLeaf?.elementType == EOL_COMMENT) {
+                    // Removing the newline after an EOL comment would move the quest, and the code after it, into that comment
+                    emit(whiteSpaceBeforeQuest.startOffset, "Unexpected EOL-comment before '?'")
+                } else {
+                    emit(whiteSpaceBeforeQuest.startOffset, "Unexpected whitespace") {
+                        (whiteSpaceBeforeQuest as LeafPsiElement).rawRemove()
+                    }
                 }
             }
     }
