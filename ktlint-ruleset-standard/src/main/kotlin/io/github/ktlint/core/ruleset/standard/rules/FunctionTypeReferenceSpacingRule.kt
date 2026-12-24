@@ -1,6 +1,7 @@
 package io.github.ktlint.core.ruleset.standard.rules
 
 import com.intellij.lang.ASTNode
+import io.github.ktlint.core.rule.engine.core.api.ElementType.EOL_COMMENT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.FUN
 import io.github.ktlint.core.rule.engine.core.api.ElementType.NULLABLE_TYPE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.TYPE_REFERENCE
@@ -11,6 +12,7 @@ import io.github.ktlint.core.rule.engine.core.api.SinceKtlint.Status.EXPERIMENTA
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint.Status.STABLE
 import io.github.ktlint.core.rule.engine.core.api.isWhiteSpace
 import io.github.ktlint.core.rule.engine.core.api.nextSibling
+import io.github.ktlint.core.rule.engine.core.api.prevSibling
 import io.github.ktlint.core.rule.engine.core.api.remove
 import io.github.ktlint.core.ruleset.standard.StandardRule
 
@@ -58,7 +60,21 @@ public class FunctionTypeReferenceSpacingRule : StandardRule("function-type-refe
 
     private fun ASTNode.removeIfNonEmptyWhiteSpace() {
         if (isWhiteSpace && text.isNotEmpty()) {
-            emit(startOffset, "Unexpected whitespace") { remove() }
+            when {
+                nextSibling?.elementType == EOL_COMMENT -> {
+                    // The EOL comment can not be moved, so the whitespace before it is kept as well
+                    Unit
+                }
+
+                prevSibling?.elementType == EOL_COMMENT -> {
+                    // Removing the newline after an EOL comment would move the remainder of the function signature into that comment
+                    emit(startOffset, "Unexpected EOL-comment in the receiver type of the function signature")
+                }
+
+                else -> {
+                    emit(startOffset, "Unexpected whitespace") { remove() }
+                }
+            }
         }
     }
 }

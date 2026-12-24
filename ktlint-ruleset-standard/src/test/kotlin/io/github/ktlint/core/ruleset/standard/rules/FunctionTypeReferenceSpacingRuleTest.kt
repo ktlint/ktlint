@@ -105,4 +105,23 @@ class FunctionTypeReferenceSpacingRuleTest {
                 LintViolation(1, 40, "Unexpected whitespace"),
             ).isFormattedAs(formattedCode)
     }
+
+    @Test
+    fun `Given a function signature with an EOL comment after the receiver type then do not join the function name with the comment`() {
+        val code =
+            """
+            fun String // some comment
+                .foo1() = "some-result"
+            fun String // some comment
+                ?.foo2() = "some-result"
+            fun String? // some comment
+                .foo3() = "some-result"
+            """.trimIndent()
+        functionTypeReferenceSpacingRuleAssertThat(code)
+            .hasLintViolationsWithoutAutoCorrect(
+                LintViolation(1, 27, "Unexpected EOL-comment in the receiver type of the function signature"),
+                LintViolation(3, 27, "Unexpected EOL-comment in the receiver type of the function signature"),
+                LintViolation(5, 28, "Unexpected EOL-comment in the receiver type of the function signature"),
+            ).doesNotChangeOriginalCode()
+    }
 }
