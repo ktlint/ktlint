@@ -537,7 +537,7 @@ class ParameterListSpacingRuleTest {
             )
             """.trimIndent()
         parameterListSpacingRuleAssertThat(code)
-            .hasLintViolationWithoutAutoCorrect(2, 16, "Unexpected EOL comment in parameter")
+            .hasLintViolationWithoutAutoCorrect(2, 16, "Unexpected EOL-comment in parameter")
             .doesNotChangeOriginalCode()
     }
 
@@ -551,7 +551,7 @@ class ParameterListSpacingRuleTest {
             ) = a
             """.trimIndent()
         parameterListSpacingRuleAssertThat(code)
-            .hasLintViolationWithoutAutoCorrect(2, 7, "Unexpected EOL comment in parameter")
+            .hasLintViolationWithoutAutoCorrect(2, 7, "Unexpected EOL-comment in parameter")
             .doesNotChangeOriginalCode()
     }
 
@@ -567,8 +567,8 @@ class ParameterListSpacingRuleTest {
             """.trimIndent()
         parameterListSpacingRuleAssertThat(code)
             .hasLintViolationsWithoutAutoCorrect(
-                LintViolation(2, 16, "Unexpected EOL comment in parameter"),
-                LintViolation(3, 5, "Unexpected EOL comment in parameter"),
+                LintViolation(2, 16, "Unexpected EOL-comment in parameter"),
+                LintViolation(3, 5, "Unexpected EOL-comment in parameter"),
             ).doesNotChangeOriginalCode()
     }
 
