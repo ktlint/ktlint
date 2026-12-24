@@ -152,9 +152,13 @@ public class WhenEntryBracing :
 
     private fun createWhenEntryNode(whenEntry: String) =
         KtlintKotlinCompiler
-            // Do not use trimMargin, as it also strips the first "|" of when-entry lines starting with "||" or "|" (e.g. in a raw string)
-            .createASTNodeFromText("when {\n$whenEntry\n}")
-            ?.findChildByType(WHEN)
+            .createASTNodeFromText(
+                """
+                when {
+                $whenEntry
+                }
+                """,
+            )?.findChildByType(WHEN)
             ?.findChildByType(WHEN_ENTRY)
 }
 

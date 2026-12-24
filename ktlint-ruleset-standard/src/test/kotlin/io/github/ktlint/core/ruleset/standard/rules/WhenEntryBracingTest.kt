@@ -338,7 +338,7 @@ class WhenEntryBracingTest {
     }
 
     @Test
-    fun `Given a when-entry with a raw string literal containing lines starting with a pipe then do not change the string value`() {
+    fun `Issue 3597 - Given a when-entry with a raw string literal containing lines starting with a pipe then do not change the string value`() {
         val code =
             """
             val foo =
@@ -365,13 +365,12 @@ class WhenEntryBracingTest {
             """.trimIndent()
         @Suppress("ktlint:standard:max-line-length")
         whenEntryBracingRuleAssertThat(code)
-            .hasLintViolations(
-                LintViolation(4, 17, "Body of when entry should be surrounded by braces if any when entry body is surrounded by braces or has a multiline body"),
-            ).isFormattedAs(formattedCode)
+            .hasLintViolation(4, 17, "Body of when entry should be surrounded by braces if any when entry body is surrounded by braces or has a multiline body")
+            .isFormattedAs(formattedCode)
     }
 
     @Test
-    fun `Given a when-entry with a condition and a body containing a line starting with an OR operator then keep that operator`() {
+    fun `Issue 3597 - Given a when-entry with a condition and a body containing a line starting with an OR operator then keep that operator`() {
         val code =
             """
             val foo =
@@ -397,8 +396,7 @@ class WhenEntryBracingTest {
         @Suppress("ktlint:standard:max-line-length")
         whenEntryBracingRuleAssertThat(code)
             .addAdditionalRuleProvider { IndentationRule() }
-            .hasLintViolations(
-                LintViolation(4, 24, "Body of when entry should be surrounded by braces if any when entry body is surrounded by braces or has a multiline body"),
-            ).isFormattedAs(formattedCode)
+            .hasLintViolation(4, 24, "Body of when entry should be surrounded by braces if any when entry body is surrounded by braces or has a multiline body")
+            .isFormattedAs(formattedCode)
     }
 }
