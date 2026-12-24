@@ -2,6 +2,7 @@ package io.github.ktlint.core.ruleset.standard.rules
 
 import io.github.ktlint.core.test.KtLintAssertThat.Companion.assertThatRule
 import io.github.ktlint.core.test.LintViolation
+import io.github.ktlint.core.test.MULTILINE_STRING_QUOTE
 import org.junit.jupiter.api.Test
 
 class WhenEntryBracingTest {
@@ -334,5 +335,68 @@ class WhenEntryBracingTest {
                 LintViolation(6, 17, "Body of when entry should be surrounded by braces if any when entry body is surrounded by braces or has a multiline body"),
                 LintViolation(7, 17, "Body of when entry should be surrounded by braces if any when entry body is surrounded by braces or has a multiline body"),
             ).isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Issue 3597 - Given a when-entry with a raw string literal containing lines starting with a pipe then do not change the string value`() {
+        val code =
+            """
+            val foo =
+                when (bar) {
+                    BAR1 -> { "bar1" }
+                    else -> $MULTILINE_STRING_QUOTE
+                        | name | value |
+                        |------|-------|
+                        $MULTILINE_STRING_QUOTE.trimIndent()
+                }
+            """.trimIndent()
+        val formattedCode =
+            """
+            val foo =
+                when (bar) {
+                    BAR1 -> { "bar1" }
+                    else -> {
+                        $MULTILINE_STRING_QUOTE
+                        | name | value |
+                        |------|-------|
+                        $MULTILINE_STRING_QUOTE.trimIndent()
+                    }
+                }
+            """.trimIndent()
+        @Suppress("ktlint:standard:max-line-length")
+        whenEntryBracingRuleAssertThat(code)
+            .hasLintViolation(4, 17, "Body of when entry should be surrounded by braces if any when entry body is surrounded by braces or has a multiline body")
+            .isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Issue 3597 - Given a when-entry with a condition and a body containing a line starting with an OR operator then keep that operator`() {
+        val code =
+            """
+            val foo =
+                when {
+                    bar1
+                        || bar2 -> bar3
+                        || bar4
+                    else -> { false }
+                }
+            """.trimIndent()
+        val formattedCode =
+            """
+            val foo =
+                when {
+                    bar1
+                        || bar2 -> {
+                        bar3
+                            || bar4
+                    }
+                    else -> { false }
+                }
+            """.trimIndent()
+        @Suppress("ktlint:standard:max-line-length")
+        whenEntryBracingRuleAssertThat(code)
+            .addAdditionalRuleProvider { IndentationRule() }
+            .hasLintViolation(4, 24, "Body of when entry should be surrounded by braces if any when entry body is surrounded by braces or has a multiline body")
+            .isFormattedAs(formattedCode)
     }
 }

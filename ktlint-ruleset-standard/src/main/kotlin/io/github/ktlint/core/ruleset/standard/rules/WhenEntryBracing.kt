@@ -144,10 +144,10 @@ public class WhenEntryBracing :
         KtlintKotlinCompiler
             .createASTNodeFromText(
                 """
-                |when {
-                |$whenEntry
-                |}
-                """.trimMargin(),
+                when {
+                $whenEntry
+                }
+                """,
             )?.findChildByType(WHEN)
             ?.findChildByType(WHEN_ENTRY)
 }
