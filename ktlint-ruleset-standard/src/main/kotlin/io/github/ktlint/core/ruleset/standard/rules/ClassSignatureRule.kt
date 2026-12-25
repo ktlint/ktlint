@@ -160,7 +160,7 @@ public class ClassSignatureRule :
 
     private fun ASTNode.containsEolComment() =
         getPrimaryConstructorParameterListOrNull()
-            ?.children
+            ?.collectLeavesRecursively()
             ?.any { it.elementType == EOL_COMMENT }
             ?: false
 
