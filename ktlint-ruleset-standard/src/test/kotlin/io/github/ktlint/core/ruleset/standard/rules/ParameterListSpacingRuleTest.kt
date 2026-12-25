@@ -301,6 +301,20 @@ class ParameterListSpacingRuleTest {
     }
 
     @Test
+    fun `Given a function signature with an EOL-comment between the modifiers in the modifier list then do not move the modifier into the comment`() {
+        val code =
+            """
+            fun foo(
+                vararg // some comment
+                noinline a: Any
+            ) = "some-result"
+            """.trimIndent()
+        parameterListSpacingRuleAssertThat(code)
+            .hasLintViolationWithoutAutoCorrect(2, 12, "Unexpected EOL-comment in parameter")
+            .doesNotChangeOriginalCode()
+    }
+
+    @Test
     fun `Given a function signature with newlines between the modifiers in the modifier list then reformat`() {
         val code =
             """

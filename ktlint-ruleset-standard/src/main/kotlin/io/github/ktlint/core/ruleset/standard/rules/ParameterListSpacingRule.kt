@@ -207,7 +207,12 @@ public class ParameterListSpacingRule :
     }
 
     private fun ASTNode.replaceWithSingleSpace() {
-        emit(startOffset, "Expected a single space") { replaceTextWith(" ") }
+        if (prevLeaf?.elementType == EOL_COMMENT) {
+            // Replacing the newline after an EOL comment would move the next element into that comment
+            emit(prevLeaf!!.startOffset, "Unexpected EOL-comment in parameter")
+        } else {
+            emit(startOffset, "Expected a single space") { replaceTextWith(" ") }
+        }
     }
 
     private fun ASTNode.getPrecedingModifier(): ASTNode? =
