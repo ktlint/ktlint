@@ -353,6 +353,30 @@ class TypeParameterListSpacingRuleTest {
     }
 
     @Test
+    fun `Given a function with an EOL-comment before the type parameter list then do not move the type parameter list into the comment`() {
+        val code =
+            """
+            fun // some comment
+            <T> foo(t: T) = "some-result"
+            """.trimIndent()
+        typeParameterListSpacingRuleAssertThat(code)
+            .hasLintViolationWithoutAutoCorrect(1, 20, "Expected a single space instead of newline")
+            .doesNotChangeOriginalCode()
+    }
+
+    @Test
+    fun `Given a class with an EOL-comment before the type parameter list then do not move the type parameter list into the comment`() {
+        val code =
+            """
+            class Foo // some comment
+            <T>
+            """.trimIndent()
+        typeParameterListSpacingRuleAssertThat(code)
+            .hasLintViolationWithoutAutoCorrect(1, 11, "Unexpected EOL-comment")
+            .doesNotChangeOriginalCode()
+    }
+
+    @Test
     fun `Issue 2360`() {
         val code =
             """
