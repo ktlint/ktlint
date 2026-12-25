@@ -695,4 +695,18 @@ class MultiLineIfElseRuleTest {
             """.trimIndent()
         multiLineIfElseRuleAssertThat(code).hasNoLintViolations()
     }
+
+    @Test
+    fun `Given an if-statement with an empty then-branch and the else on the next line then do not throw an exception`() {
+        val code =
+            """
+            fun foo() {
+                if (bar)
+                else {
+                    baz()
+                }
+            }
+            """.trimIndent()
+        multiLineIfElseRuleAssertThat(code).hasNoLintViolations()
+    }
 }
