@@ -384,4 +384,64 @@ class ChainWrappingRuleTest {
             .hasLintViolation(3, 9, "Line must not end with '.'")
             .isFormattedAs(formattedCode)
     }
+
+    @Test
+    fun `Given a dot on a separate line then join it with the next line`() {
+        val code =
+            """
+            val foo =
+                listOf(1, 2, 3)
+                    .
+                    map { it * 2 }
+            """.trimIndent()
+        val formattedCode =
+            """
+            val foo =
+                listOf(1, 2, 3)
+                    .map { it * 2 }
+            """.trimIndent()
+        chainWrappingRuleAssertThat(code)
+            .hasLintViolation(3, 9, "Line must not end with '.'")
+            .isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Given a safe access operator on a separate line which is followed by a blank line then join it with the next line`() {
+        val code =
+            """
+            val foo =
+                bar
+                    ?.
+
+                    baz()
+            """.trimIndent()
+        val formattedCode =
+            """
+            val foo =
+                bar
+                    ?.baz()
+            """.trimIndent()
+        chainWrappingRuleAssertThat(code)
+            .hasLintViolation(3, 9, "Line must not end with '?.'")
+            .isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Given a dot at the end of the line which is preceded by a space then move the dot to the next line`() {
+        val code =
+            """
+            val foo =
+                listOf(1, 2, 3) .
+                    map { it * 2 }
+            """.trimIndent()
+        val formattedCode =
+            """
+            val foo =
+                listOf(1, 2, 3)
+                    .map { it * 2 }
+            """.trimIndent()
+        chainWrappingRuleAssertThat(code)
+            .hasLintViolation(2, 21, "Line must not end with '.'")
+            .isFormattedAs(formattedCode)
+    }
 }
