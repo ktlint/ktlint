@@ -105,4 +105,28 @@ class FunctionTypeReferenceSpacingRuleTest {
                 LintViolation(1, 40, "Unexpected whitespace"),
             ).isFormattedAs(formattedCode)
     }
+
+    @Test
+    fun `Given a function signature with an EOL-comment after a non nullable receiver type then do not move the dot into the comment`() {
+        val code =
+            """
+            fun String// some comment
+            .foo() = "some-result"
+            """.trimIndent()
+        functionTypeReferenceSpacingRuleAssertThat(code)
+            .hasLintViolationWithoutAutoCorrect(1, 11, "Unexpected EOL-comment")
+            .doesNotChangeOriginalCode()
+    }
+
+    @Test
+    fun `Given a function signature with an EOL-comment after a nullable receiver type then do not move the question mark into the comment`() {
+        val code =
+            """
+            fun String// some comment
+            ?.foo() = "some-result"
+            """.trimIndent()
+        functionTypeReferenceSpacingRuleAssertThat(code)
+            .hasLintViolationWithoutAutoCorrect(1, 11, "Unexpected EOL-comment")
+            .doesNotChangeOriginalCode()
+    }
 }
