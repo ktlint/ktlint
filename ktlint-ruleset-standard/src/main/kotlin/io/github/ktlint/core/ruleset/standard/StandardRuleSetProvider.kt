@@ -25,6 +25,7 @@ import io.github.ktlint.core.ruleset.standard.rules.CommentSpacingRule
 import io.github.ktlint.core.ruleset.standard.rules.CommentWrappingRule
 import io.github.ktlint.core.ruleset.standard.rules.ContextParameterListWrappingRule
 import io.github.ktlint.core.ruleset.standard.rules.ContextReceiverWrappingRule
+import io.github.ktlint.core.ruleset.standard.rules.ElvisChainWrappingRule
 import io.github.ktlint.core.ruleset.standard.rules.EnumEntryNameCaseRule
 import io.github.ktlint.core.ruleset.standard.rules.EnumWrappingRule
 import io.github.ktlint.core.ruleset.standard.rules.ExpressionOperandWrappingRule
@@ -138,6 +139,7 @@ public class StandardRuleSetProvider : RuleSetV2Provider(RuleSetId.STANDARD) {
             RuleV2Provider { CommentWrappingRule() },
             RuleV2Provider { ContextReceiverWrappingRule() },
             RuleV2Provider { ContextParameterListWrappingRule() },
+            RuleV2Provider { ElvisChainWrappingRule() },
             RuleV2Provider { EnumEntryNameCaseRule() },
             RuleV2Provider { EnumWrappingRule() },
             RuleV2Provider { ExpressionOperandWrappingRule() },
