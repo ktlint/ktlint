@@ -231,57 +231,53 @@ public class ParameterListWrappingRule :
 
     private fun ASTNode.wrapParameterInList() {
         when (elementType) {
-            LPAR -> {
-                parent
-                    ?.takeUnless { it.isValueParameterListInFunctionType() }
-                    ?.prevLeaf
-                    ?.takeIf { it.isWhiteSpaceWithNewline }
-                    ?.let { whitespace ->
-                        val elementBeforeWhitespace = whitespace.prevLeaf
-                        if (elementBeforeWhitespace?.elementType == EOL_COMMENT) {
-                            // Removing the newline after an EOL comment would move the opening parenthesis into that comment
-                            emit(elementBeforeWhitespace.startOffset, "Unexpected EOL-comment before '('")
-                        } else {
-                            emit(startOffset, "Unnecessary newline before '('") { whitespace.remove() }
-                        }
-                    }
-            }
+            LPAR -> wrapAfterLpar()
+            VALUE_PARAMETER, RPAR -> wrapAfterValueParameter()
+        }
+    }
 
-            VALUE_PARAMETER,
-            RPAR,
-            -> {
-                // aiming for
-                // ... LPAR
-                // <line indent + indentSize> VALUE_PARAMETER...
-                // <line indent> RPAR
-                val intendedIndent = intendedIndent()
-                val prevLeaf = prevLeaf
-                when {
-                    prevLeaf.isWhiteSpaceWithNewline -> {
-                        // The current child is already wrapped to a new line. Checking and fixing the
-                        // correct size of the indent is the responsibility of the IndentationRule.
-                        return
-                    }
-
-                    prevLeaf.isWhiteSpace -> {
-                        // The current child needs to be wrapped to a newline.
-                        emit(startOffset, errorMessage()) {
-                            // The indentation is purely based on the previous leaf only. Note that in
-                            // autoCorrect mode the indent rule, if enabled, runs after this rule and
-                            // determines the final indentation. But if the indent rule is disabled then the
-                            // indent of this rule is kept.
-                            prevLeaf?.replaceTextWith(intendedIndent)
-                        }
-                    }
-
-                    else -> {
-                        // Insert a new whitespace element in order to wrap the current child to a new line.
-                        emit(startOffset, errorMessage()) {
-                            parent?.addChild(PsiWhiteSpaceImpl(intendedIndent), this)
-                        }
-                    }
+    private fun ASTNode.wrapAfterLpar() {
+        parent
+            ?.takeUnless { it.isValueParameterListInFunctionType() }
+            ?.prevLeaf
+            ?.takeIf { it.isWhiteSpaceWithNewline }
+            ?.let { whitespace ->
+                val elementBeforeWhitespace = whitespace.prevLeaf
+                if (elementBeforeWhitespace?.elementType == EOL_COMMENT) {
+                    // Removing the newline after an EOL comment would move the opening parenthesis into that comment
+                    emit(elementBeforeWhitespace.startOffset, "Unexpected EOL-comment before '('")
+                } else {
+                    emit(startOffset, "Unnecessary newline before '('") { whitespace.remove() }
                 }
-                // Indentation of child nodes need to be fixed by the IndentationRule.
+            }
+    }
+
+    private fun ASTNode.wrapAfterValueParameter() {
+        require(elementType == VALUE_PARAMETER || elementType == RPAR)
+        if (prevLeaf.isWhiteSpaceWithNewline) {
+            // The current element is already wrapped to a new line. Checking and fixing the correct size of the indent is the
+            // responsibility of the IndentationRule.
+        } else {
+            // aiming for
+            // ... LPAR
+            // <line indent + indentSize> VALUE_PARAMETER...
+            // <line indent> RPAR
+            val errorMessage =
+                when (elementType) {
+                    VALUE_PARAMETER -> "Parameter should start on a newline"
+                    RPAR -> "Missing newline before ')'"
+                    else -> throw UnsupportedOperationException()
+                }
+            emit(startOffset, errorMessage) {
+                if (prevLeaf.isWhiteSpace) {
+                    // The current element needs to be wrapped to a newline. The indentation is purely based on the previous leaf only. Note
+                    // that in autoCorrect mode the indent rule, if enabled, runs after this rule and determines the final indentation. But
+                    // if the indent rule is disabled then the indent of this rule is kept.
+                    prevLeaf?.replaceTextWith(intendedIndent())
+                } else {
+                    // Insert a new whitespace element in order to wrap the current child to a new line.
+                    parent?.addChild(PsiWhiteSpaceImpl(intendedIndent()), this)
+                }
             }
         }
     }
@@ -305,13 +301,6 @@ public class ParameterListWrappingRule :
             lineContent.length > maxLineLength
         } else {
             false
-        }
-
-    private fun ASTNode.errorMessage() =
-        when (elementType) {
-            VALUE_PARAMETER -> "Parameter should start on a newline"
-            RPAR -> "Missing newline before ')'"
-            else -> throw UnsupportedOperationException()
         }
 
     private fun ASTNode.isFunWithTypeParameterListInFront() =
