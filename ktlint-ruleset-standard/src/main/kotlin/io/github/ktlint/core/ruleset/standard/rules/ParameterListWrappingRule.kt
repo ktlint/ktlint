@@ -4,6 +4,7 @@ import com.intellij.lang.ASTNode
 import com.intellij.psi.impl.source.tree.PsiWhiteSpaceImpl
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ANNOTATION_ENTRY
 import io.github.ktlint.core.rule.engine.core.api.ElementType.CALL_EXPRESSION
+import io.github.ktlint.core.rule.engine.core.api.ElementType.EOL_COMMENT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.FUN
 import io.github.ktlint.core.rule.engine.core.api.ElementType.FUNCTION_LITERAL
 import io.github.ktlint.core.rule.engine.core.api.ElementType.FUNCTION_TYPE
@@ -236,7 +237,13 @@ public class ParameterListWrappingRule :
                     ?.prevLeaf
                     ?.takeIf { it.isWhiteSpaceWithNewline }
                     ?.let { whitespace ->
-                        emit(startOffset, errorMessage()) { whitespace.remove() }
+                        val elementBeforeWhitespace = whitespace.prevLeaf
+                        if (elementBeforeWhitespace?.elementType == EOL_COMMENT) {
+                            // Removing the newline after an EOL comment would move the opening parenthesis into that comment
+                            emit(elementBeforeWhitespace.startOffset, "Unexpected EOL-comment before '('")
+                        } else {
+                            emit(startOffset, "Unnecessary newline before '('") { whitespace.remove() }
+                        }
                     }
             }
 
@@ -302,7 +309,6 @@ public class ParameterListWrappingRule :
 
     private fun ASTNode.errorMessage() =
         when (elementType) {
-            LPAR -> "Unnecessary newline before '('"
             VALUE_PARAMETER -> "Parameter should start on a newline"
             RPAR -> "Missing newline before ')'"
             else -> throw UnsupportedOperationException()
