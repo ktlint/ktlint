@@ -385,4 +385,27 @@ class TypeParameterListSpacingRuleTest {
         typeParameterListSpacingRuleAssertThat(code)
             .hasNoLintViolations()
     }
+
+    @Test
+    fun `Given a function with multiline type parameter list which is separated from the left angle by a space`() {
+        val code =
+            """
+            fun < Foo,
+                Bar > foobar()
+            """.trimIndent()
+        val formattedCode =
+            """
+            fun <
+                Foo,
+                Bar,
+                > foobar()
+            """.trimIndent()
+        @Suppress("ktlint")
+        typeParameterListSpacingRuleAssertThat(code)
+            .addAdditionalRuleProvider { TrailingCommaOnDeclarationSiteRule() }
+            .hasLintViolations(
+                LintViolation(1, 6, "Expected a newline"),
+                LintViolation(2, 8, "Expected a newline"),
+            ).isFormattedAs(formattedCode)
+    }
 }
