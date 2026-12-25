@@ -196,10 +196,6 @@ public class TypeParameterListSpacingRule :
                     expectedWhitespace.isEmpty() -> {
                         emit(startOffset, "No whitespace expected") { remove() }
                     }
-
-                    expectedWhitespace == " " -> {
-                        emit(startOffset, "Expected a single space") { replaceTextWith(expectedWhitespace) }
-                    }
                 }
             }
         }
