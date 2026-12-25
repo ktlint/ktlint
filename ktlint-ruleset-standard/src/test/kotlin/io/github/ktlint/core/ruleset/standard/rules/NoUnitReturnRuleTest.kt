@@ -49,6 +49,52 @@ class NoUnitReturnRuleTest {
     }
 
     @Test
+    fun `Given a function with Unit as return type preceded by an EOL comment then do not move the function body into the EOL comment`() {
+        val code =
+            """
+            fun foo(): // some comment
+            Unit {}
+            fun bar(): // some comment
+                Unit {
+                println()
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            fun foo() // some comment
+            {}
+            fun bar() // some comment
+                {
+                println()
+            }
+            """.trimIndent()
+        noUnitReturnRuleAssertThat(code)
+            .hasLintViolations(LintViolation(2, 1, "Unnecessary 'Unit' return type"), LintViolation(4, 5, "Unnecessary 'Unit' return type"))
+            .isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Given a function with Unit as return type preceded by an EOL comment and the curly-spacing rule then move the function body before the EOL comment`() {
+        val code =
+            """
+            fun foo(): // some comment
+                Unit {
+                println()
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            fun foo() { // some comment
+                println()
+            }
+            """.trimIndent()
+        noUnitReturnRuleAssertThat(code)
+            .addAdditionalRuleProvider { SpacingAroundCurlyRule() }
+            .hasLintViolation(2, 5, "Unnecessary 'Unit' return type")
+            .isFormattedAs(formattedCode)
+    }
+
+    @Test
     @Disabled("To be fixed")
     fun `Given a function that does have Unit as return type and is followed by a comment before the body then do return a lint error`() {
         val code =
