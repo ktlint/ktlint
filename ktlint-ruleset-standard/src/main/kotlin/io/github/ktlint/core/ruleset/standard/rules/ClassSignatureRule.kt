@@ -1,6 +1,7 @@
 package io.github.ktlint.core.ruleset.standard.rules
 
 import com.intellij.lang.ASTNode
+import com.intellij.util.takeWhileInclusive
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ANNOTATION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ANNOTATION_ENTRY
 import io.github.ktlint.core.rule.engine.core.api.ElementType.CLASS
@@ -36,6 +37,7 @@ import io.github.ktlint.core.rule.engine.core.api.editorconfig.INDENT_SIZE_PROPE
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.INDENT_STYLE_PROPERTY
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.MAX_LINE_LENGTH_PROPERTY
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.MAX_LINE_LENGTH_PROPERTY_OFF
+import io.github.ktlint.core.rule.engine.core.api.firstChildLeafOrSelf
 import io.github.ktlint.core.rule.engine.core.api.hasModifier
 import io.github.ktlint.core.rule.engine.core.api.hasNoMaxLineLengthSuppression
 import io.github.ktlint.core.rule.engine.core.api.indent
@@ -46,6 +48,8 @@ import io.github.ktlint.core.rule.engine.core.api.isPartOfComment
 import io.github.ktlint.core.rule.engine.core.api.isWhiteSpace
 import io.github.ktlint.core.rule.engine.core.api.isWhiteSpaceWithNewline
 import io.github.ktlint.core.rule.engine.core.api.isWhiteSpaceWithoutNewlineOrNull
+import io.github.ktlint.core.rule.engine.core.api.lastChildLeafOrSelf
+import io.github.ktlint.core.rule.engine.core.api.leavesForwardsIncludingSelf
 import io.github.ktlint.core.rule.engine.core.api.nextCodeLeaf
 import io.github.ktlint.core.rule.engine.core.api.nextCodeSibling
 import io.github.ktlint.core.rule.engine.core.api.nextLeaf
@@ -149,19 +153,26 @@ public class ClassSignatureRule :
         val wrapPrimaryConstructorParameters =
             hasTooManyParameters() ||
                 containsMultilineParameter() ||
+                containsEolComment() ||
                 (codeStyle == KTLINT_OFFICIAL && containsAnnotatedParameter()) ||
                 (isMaxLineLengthSet() && hasNoMaxLineLengthSuppression() && classSignatureExcludingSuperTypesExceedsMaxLineLength()) ||
-                (!isMaxLineLengthSet() && classSignatureExcludingSuperTypesIsMultiline()) ||
-                containsEolComment()
+                (!isMaxLineLengthSet() && classSignatureExcludingSuperTypesIsMultiline())
         fixWhiteSpacesInValueParameterList(multiline = wrapPrimaryConstructorParameters, dryRun = false)
         fixWhitespacesInSuperTypeList(wrapPrimaryConstructor = wrapPrimaryConstructorParameters)
         fixClassBody(dryRun = false)
     }
 
-    private fun ASTNode.containsEolComment() =
+    private fun ASTNode.containsEolComment(): Boolean =
         getPrimaryConstructorParameterListOrNull()
-            ?.children
-            ?.any { it.elementType == EOL_COMMENT }
+            ?.let { parameterList ->
+                val stopAtLeaf = parameterList.lastChildLeafOrSelf
+                // EOL-comment in the parameter list can be nested into a parameter, so inspect all leaves of the parameter list
+                parameterList
+                    .firstChildLeafOrSelf
+                    .leavesForwardsIncludingSelf
+                    .takeWhileInclusive { it != stopAtLeaf }
+                    .any { it.elementType == EOL_COMMENT }
+            }
             ?: false
 
     private fun ASTNode.classSignatureExcludingSuperTypesExceedsMaxLineLength(): Boolean {

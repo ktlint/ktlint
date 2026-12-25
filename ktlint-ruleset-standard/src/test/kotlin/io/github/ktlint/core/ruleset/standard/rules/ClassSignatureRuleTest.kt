@@ -1346,6 +1346,21 @@ class ClassSignatureRuleTest {
             ).isFormattedAs(formattedCode)
     }
 
+    @Test
+    fun `Given a multiline class signature with an EOL-comment after the last parameter then do not move the closing parenthesis into the comment`() {
+        val code =
+            """
+            class Foo(
+                a: Any,
+                b: Any,
+                c: Any // Some comment
+            ) : FooBar(a, c)
+            """.trimIndent()
+        classSignatureWrappingRuleAssertThat(code)
+            .withEditorConfigOverride(FORCE_MULTILINE_WHEN_PARAMETER_COUNT_GREATER_OR_EQUAL_THAN_PROPERTY to "unset")
+            .hasNoLintViolations()
+    }
+
     @Nested
     inner class `Given a single line class signature extending another class and some interfaces and fitting on a single line` {
         @Test
