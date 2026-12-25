@@ -20,7 +20,7 @@ import io.github.ktlint.core.ruleset.standard.StandardRule
 @SinceKtlint("1.8", STABLE)
 public class ThenSpacingRule : StandardRule(id = "then-spacing") {
     override fun beforeVisitChildNodes(node: ASTNode) {
-        if (node.elementType == THEN) {
+        if (node.elementType == THEN && node.firstChildNode != null) {
             node.visitThen()
         }
     }

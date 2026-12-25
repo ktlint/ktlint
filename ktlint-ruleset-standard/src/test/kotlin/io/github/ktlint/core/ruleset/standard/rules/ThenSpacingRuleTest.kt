@@ -34,4 +34,13 @@ class ThenSpacingRuleTest {
                 LintViolation(4, 22, "Expected a whitespace after 'then' block"),
             ).isFormattedAs(formattedCode)
     }
+
+    @Test
+    fun `Given an if-statement with an empty then-branch followed by an else-branch then do not throw an exception`() {
+        val code =
+            """
+            val foo = if (bar) else "bar"
+            """.trimIndent()
+        thenSpacingRuleAssertThat(code).hasNoLintViolations()
+    }
 }

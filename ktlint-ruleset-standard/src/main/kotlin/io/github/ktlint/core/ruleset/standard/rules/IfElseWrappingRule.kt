@@ -66,7 +66,7 @@ public class IfElseWrappingRule :
         val multilineIf = outerIf.textContains('\n')
         val nestedIf = outerIf.isNestedIf()
         with(this) {
-            findChildByType(THEN)?.visitElement(multilineIf, nestedIf)
+            findChildByType(THEN)?.takeIf { it.firstChildNode != null }?.visitElement(multilineIf, nestedIf)
             findChildByType(ELSE_KEYWORD)?.visitElement(multilineIf, nestedIf)
             findChildByType(ELSE)?.visitElement(multilineIf, nestedIf)
         }

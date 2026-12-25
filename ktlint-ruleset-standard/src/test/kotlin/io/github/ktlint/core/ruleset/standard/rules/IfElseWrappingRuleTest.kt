@@ -581,4 +581,16 @@ class IfElseWrappingRuleTest {
             .hasLintViolation(4, 38, "Expected a newline")
             .isFormattedAs(formattedCode)
     }
+
+    @Test
+    fun `Given a multiline if-statement with an empty then-branch then do not throw an exception`() {
+        val code =
+            """
+            fun foo() {
+                if (bar
+                );
+            }
+            """.trimIndent()
+        ifElseWrappingRuleAssertThat(code).hasNoLintViolations()
+    }
 }
