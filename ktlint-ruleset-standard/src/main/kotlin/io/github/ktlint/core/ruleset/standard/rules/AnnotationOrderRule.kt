@@ -341,6 +341,16 @@ public class AnnotationOrderRule :
                         )
                     }
 
+                    currentAnnotationGroup == ANNOTATION_WITH_USE_SITE_TARGET &&
+                        sortedAnnotationGroup == ANNOTATION_WITH_USE_SITE_TARGET &&
+                        currentFirstAnnotation.elementType != sortedFirstAnnotation.elementType -> {
+                        // Both annotations have a use-site target, but only one of them is a grouped annotation
+                        ViolationDetails(
+                            currentFirstAnnotation.startOffset,
+                            "Annotation '${currentFirstAnnotation.shortenedText()}' should be sorted after '${sortedFirstAnnotation.shortenedText()}'",
+                        )
+                    }
+
                     currentFirstAnnotation.elementType == ANNOTATION && sortedFirstAnnotation.elementType == ANNOTATION -> {
                         if (!currentFirstAnnotation.isGroupedAnnotationWithUnsortedAnnotationEntries() &&
                             !sortedFirstAnnotation.isGroupedAnnotationWithUnsortedAnnotationEntries()
