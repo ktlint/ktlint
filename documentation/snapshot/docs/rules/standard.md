@@ -2843,7 +2843,7 @@ Identifiers in the @Suppress and @SuppressWarnings annotations to suppress ktlin
     }
     ```
 
-Rule id: `standard:ktlint-suppression`
+Rule id: `internal:ktlint-suppression`
 
 !!! note
     This rule cannot be suppressed via `@Suppress` or be disabled in the `.editorconfig`.
