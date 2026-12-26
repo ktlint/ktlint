@@ -1267,6 +1267,25 @@ class ASTNodeExtensionTest {
         }
     }
 
+    @Nested
+    inner class InnerLeaves {
+        @Test
+        fun `Given a node with complex nodes having child nodes`() {
+            val code =
+                """
+                fun foo(string: String) = 42
+                """.trimIndent()
+
+            val actual =
+                transformCodeToAST(code)
+                    .findChildByTypeRecursively(FUN)
+                    ?.innerLeaves()
+                    ?.joinToString(separator = "") { it.text }
+
+            assertThat(actual).isEqualTo(code)
+        }
+    }
+
     private inline fun String.transformAst(block: FileASTNode.() -> Unit): FileASTNode =
         transformCodeToAST(this)
             .apply(block)

@@ -30,6 +30,7 @@ public final class io/github/ktlint/core/rule/engine/core/api/ASTNodeExtensionKt
 	public static final fun hasModifier (Lcom/intellij/lang/ASTNode;Lcom/intellij/psi/tree/IElementType;)Z
 	public static final fun hasNewLineInClosedRange (Lcom/intellij/lang/ASTNode;Lcom/intellij/lang/ASTNode;)Z
 	public static final fun hasNoMaxLineLengthSuppression (Lcom/intellij/lang/ASTNode;)Z
+	public static final fun innerLeaves (Lcom/intellij/lang/ASTNode;)Lkotlin/sequences/Sequence;
 	public static final fun isCode (Lcom/intellij/lang/ASTNode;)Z
 	public static final fun isDeclaration (Lcom/intellij/lang/ASTNode;)Z
 	public static final fun isKtAnnotated (Lcom/intellij/lang/ASTNode;)Z
