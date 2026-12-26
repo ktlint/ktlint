@@ -50,6 +50,7 @@ import io.github.ktlint.core.rule.engine.core.api.nextCodeLeaf
 import io.github.ktlint.core.rule.engine.core.api.nextCodeSibling
 import io.github.ktlint.core.rule.engine.core.api.nextLeaf
 import io.github.ktlint.core.rule.engine.core.api.parent
+import io.github.ktlint.core.rule.engine.core.api.prevCodeLeaf
 import io.github.ktlint.core.rule.engine.core.api.prevCodeSibling
 import io.github.ktlint.core.rule.engine.core.api.prevLeaf
 import io.github.ktlint.core.rule.engine.core.api.prevSibling
@@ -453,24 +454,44 @@ public class ClassSignatureRule :
         val firstSuperType = findFirstSuperType()
         findChildByType(SUPER_TYPE_LIST)!!
             .findChildByType(SUPER_TYPE_CALL_ENTRY)
+            ?.takeIf { it != firstSuperType }
             ?.let { superTypeCallEntry ->
-                if (superTypeCallEntry != firstSuperType) {
-                    emit(superTypeCallEntry.startOffset, "Super type call must be first super type") {
-                        val superTypeList = superTypeCallEntry.parent!!
-                        val commaBeforeSuperTypeCall = requireNotNull(superTypeCallEntry.prevSibling { it.elementType == COMMA })
+                emit(superTypeCallEntry.startOffset, "Super type call must be first super type") {
+                    val superTypeList = superTypeCallEntry.parent!!
+                    val commaBeforeSuperTypeCall = requireNotNull(superTypeCallEntry.prevSibling { it.elementType == COMMA })
 
-                        // Remove the whitespace before the super type call and do not insert a new whitespace as it will be fixed later
-                        superTypeCallEntry
-                            .prevSibling
-                            ?.takeIf { it.isWhiteSpace }
-                            ?.remove()
+                    // An EOL comment before the super type call ends up at the end of the super type list
+                    val eolComment = superTypeCallEntry.prevLeaf?.prevLeaf?.takeIf { it.elementType == EOL_COMMENT }
 
-                        superTypeList.addChild(commaBeforeSuperTypeCall, superTypeList.firstChildNode)
-                        superTypeList.addChild(superTypeCallEntry, superTypeList.firstChildNode)
-                    }
+                    // Remove the whitespace before the super type call and do not insert a new whitespace as it will be fixed later
+                    superTypeCallEntry
+                        .prevSibling
+                        ?.takeIf { it.isWhiteSpace }
+                        ?.remove()
+
+                    superTypeList.addChild(commaBeforeSuperTypeCall, superTypeList.firstChildNode)
+                    superTypeList.addChild(superTypeCallEntry, superTypeList.firstChildNode)
+
+                    eolComment?.keepCodeOutOfEolComment()
                 }
             }
     }
+
+    private fun ASTNode.keepCodeOutOfEolComment() {
+        // A comma after the EOL comment belongs to the super type before that comment
+        nextLeaf
+            ?.takeIf { it.elementType == COMMA }
+            ?.let { comma ->
+                val superTypeEntry = prevCodeLeaf?.parentInSuperTypeList()
+                superTypeEntry?.treeParent?.addChild(comma, superTypeEntry.treeNext)
+            }
+        // The code after an EOL comment has to start on a new line, otherwise it becomes part of that comment
+        if (!nextLeaf.isWhiteSpaceWithNewline) {
+            upsertWhitespaceAfterMe(indent)
+        }
+    }
+
+    private fun ASTNode.parentInSuperTypeList(): ASTNode? = parent { it.treeParent?.elementType == SUPER_TYPE_LIST }
 
     private fun ASTNode.fixWhitespaceInSuperTypeCallEntry() {
         findChildByType(SUPER_TYPE_LIST)

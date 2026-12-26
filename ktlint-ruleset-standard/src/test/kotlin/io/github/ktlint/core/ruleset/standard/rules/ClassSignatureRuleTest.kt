@@ -1922,6 +1922,81 @@ class ClassSignatureRuleTest {
             ).isFormattedAs(formattedCode)
     }
 
+    @Test
+    fun `Given an EOL comment after the super type preceding the super type call then do not move the class body into the EOL comment`() {
+        val code =
+            """
+            class Foo :
+                Bar1, // some comment
+                Bar2() {
+                fun foo() = "foo"
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            class Foo :
+                Bar2(),
+                Bar1 // some comment
+                {
+                fun foo() = "foo"
+            }
+            """.trimIndent()
+        classSignatureWrappingRuleAssertThat(code)
+            .hasLintViolation(3, 5, "Super type call must be first super type")
+            .isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Given an EOL comment after the super type preceding the super type call and the curly-spacing rule then move the class body before the EOL comment`() {
+        val code =
+            """
+            class Foo :
+                Bar1, // some comment
+                Bar2() {
+                fun foo() = "foo"
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            class Foo :
+                Bar2(),
+                Bar1 { // some comment
+                fun foo() = "foo"
+            }
+            """.trimIndent()
+        classSignatureWrappingRuleAssertThat(code)
+            .addAdditionalRuleProvider { SpacingAroundCurlyRule() }
+            .hasLintViolation(3, 5, "Super type call must be first super type")
+            .isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Given an EOL comment on the line before the super type call then do not move the comma into the EOL comment`() {
+        val code =
+            """
+            class Foo :
+                Bar1,
+                // some comment
+                Bar2(),
+                Bar3 {
+                fun foo() = "foo"
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            class Foo :
+                Bar2(),
+                Bar1,
+                // some comment
+                Bar3 {
+                fun foo() = "foo"
+            }
+            """.trimIndent()
+        classSignatureWrappingRuleAssertThat(code)
+            .hasLintViolation(4, 5, "Super type call must be first super type")
+            .isFormattedAs(formattedCode)
+    }
+
     private companion object {
         const val UNEXPECTED_SPACES = "  "
         const val NO_SPACE = ""
