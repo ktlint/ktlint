@@ -5,6 +5,7 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.ANNOTATED_EXPRESSI
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ANNOTATION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ANNOTATION_ENTRY
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ANNOTATION_TARGET
+import io.github.ktlint.core.rule.engine.core.api.ElementType.BLOCK
 import io.github.ktlint.core.rule.engine.core.api.ElementType.CLASS
 import io.github.ktlint.core.rule.engine.core.api.ElementType.COLON
 import io.github.ktlint.core.rule.engine.core.api.ElementType.CONSTRUCTOR_CALLEE
@@ -228,7 +229,7 @@ public class AnnotationRule :
     }
 
     private fun ASTNode.shouldWrapAnnotations() =
-        if (isAnnotatedExpressionBeforeLambdaExpression()) {
+        if (isAnnotatedExpressionBeforeLambdaExpression() || isAnnotatedBlock()) {
             false
         } else {
             hasAnnotationWithParameter() ||
@@ -241,6 +242,8 @@ public class AnnotationRule :
             takeIf { it.elementType == ANNOTATED_EXPRESSION }
                 ?.findChildByType(ANNOTATION_ENTRY)
                 ?.takeIf { it.nextCodeSibling?.elementType == LAMBDA_EXPRESSION }
+
+    private fun ASTNode.isAnnotatedBlock() = elementType == ANNOTATED_EXPRESSION && lastChildNode?.elementType == BLOCK
 
     private fun ASTNode.hasAnnotationWithParameter(): Boolean {
         require(elementType in ANNOTATION_CONTAINER)
