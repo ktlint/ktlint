@@ -119,8 +119,8 @@ public class LambdaReturnRule :
         // For lambda argument not having an explicit label, extract the identifier (e.g. "let") for code like:
         // .    foo.let { ... }
         parent { it.elementType == LAMBDA_EXPRESSION }
-            ?.takeIf { it.treeParent.elementType != LABELED_EXPRESSION }
-            ?.parent { it.elementType == LAMBDA_ARGUMENT }
+            ?.parent { it.elementType != ANNOTATED_EXPRESSION }
+            ?.takeIf { it.elementType == LAMBDA_ARGUMENT }
             ?.parent { it.elementType == CALL_EXPRESSION }
             ?.findChildByType(REFERENCE_EXPRESSION)
             ?.findChildByType(IDENTIFIER)

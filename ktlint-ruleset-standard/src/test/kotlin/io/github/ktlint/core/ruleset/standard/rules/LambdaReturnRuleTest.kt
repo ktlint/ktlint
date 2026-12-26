@@ -127,6 +127,59 @@ class LambdaReturnRuleTest {
         lambdaReturnRuleAssertThat(code).hasNoLintViolations()
     }
 
+    @Test
+    fun `Given a return to an outer lambda in a lambda which is not a trailing lambda then do not remove the return`() {
+        val code =
+            """
+            val foo1 = bar {
+                baz(onSuccess = { return@bar it }, onFailure = { null })
+                "value"
+            }
+            val foo2 = bar {
+                baz({ return@bar it })
+                "value"
+            }
+            val foo3 = bar {
+                baz(@Suppress("UNUSED") { return@bar it })
+                "value"
+            }
+            val foo4 = bar {
+                baz(({ return@bar it }))
+                "value"
+            }
+            val foo5 = bar {
+                1 baz { return@bar it }
+                "value"
+            }
+            """.trimIndent()
+        lambdaReturnRuleAssertThat(code).hasNoLintViolations()
+    }
+
+    @Test
+    fun `Given a return to the lambda itself in a lambda which is not a trailing lambda then do not emit`() {
+        val code =
+            """
+            val foo1 = bar({ return@bar "value" })
+            val foo2 = bar { bar({ return@bar "value" }) }
+            """.trimIndent()
+        lambdaReturnRuleAssertThat(code).hasNoLintViolations()
+    }
+
+    @Test
+    fun `Given an annotated trailing lambda with an unnecessary return statement then remove the return`() {
+        val code =
+            """
+            val foo = bar @Suppress("UNUSED") { return@bar "value" }
+            """.trimIndent()
+        val formattedCode =
+            """
+            val foo = bar @Suppress("UNUSED") { "value" }
+            """.trimIndent()
+        lambdaReturnRuleAssertThat(code)
+            .hasLintViolation(1, 37, "Unnecessary return")
+            .isFormattedAs(formattedCode)
+    }
+
     @KtlintDocumentationTest
     fun `Given some nested lambda arguments then only remove return when it refers to the inner most lambda`() {
         val code =
