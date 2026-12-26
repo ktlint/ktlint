@@ -1,6 +1,7 @@
 package io.github.ktlint.core.ruleset.standard.rules
 
 import com.intellij.lang.ASTNode
+import io.github.ktlint.core.rule.engine.core.api.ElementType.ANNOTATED_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.BLOCK
 import io.github.ktlint.core.rule.engine.core.api.ElementType.CALL_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.FUNCTION_LITERAL
@@ -77,6 +78,7 @@ public class LambdaReturnRule :
             ?.dropWhile { it.isWhiteSpace }
             ?.takeIf { it.count() > 0 }
             ?.takeIf { refersToInnerMostLambdaArgument(labelQualifier.qualifierIdentifier()) }
+            ?.takeUnless { prevCodeSibling != null && labelQualifier.nextCodeSibling.isLambdaExpression() }
             ?.let { siblings ->
                 emit(startOffset, "Unnecessary return") {
                     val parent = parent!!
@@ -89,6 +91,18 @@ public class LambdaReturnRule :
                 }
             }
     }
+
+    private fun ASTNode?.isLambdaExpression(): Boolean =
+        // Without the return keyword, the lambda expression is parsed as trailing lambda of the preceding statement in code like:
+        // .    foo {
+        // .        bar()
+        // .        return@foo { ... }
+        // .    }
+        when (this?.elementType) {
+            LAMBDA_EXPRESSION -> true
+            LABELED_EXPRESSION, ANNOTATED_EXPRESSION -> lastChildNode.isLambdaExpression()
+            else -> false
+        }
 
     private fun ASTNode.refersToInnerMostLambdaArgument(qualifierIdentifier: String?) =
         qualifierIdentifier == listOfNotNull(labeledLambdaArgumentIdentifier(), unlabeledLambdaArgumentIdentifier()).firstOrNull()
