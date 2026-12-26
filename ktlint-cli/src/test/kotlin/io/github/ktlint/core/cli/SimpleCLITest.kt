@@ -523,6 +523,23 @@ class SimpleCLITest {
     }
 
     @Test
+    fun `Issue 3612 - When formatting stdin then report only uncorrected violations on stderr`(
+        @TempDir
+        tempDir: Path,
+    ) {
+        CommandLineTestRunner(tempDir)
+            .run(
+                testProjectName = "too-many-empty-lines",
+                arguments = listOf("--stdin", "--format", "--log-level=none"),
+                stdin = ByteArrayInputStream("fun test() {\n    val BadName=1\n}\n".toByteArray()),
+                expectExitCodeLoggedWhenKtlintIsFinished = false,
+            ) {
+                assertThat(normalOutput).contains("    val BadName = 1")
+                assertThat(errorOutput).isNotEmpty().allMatch { it.contains("standard:property-naming") }
+            }
+    }
+
+    @Test
     fun `Issue 2246 - Given code provided via stdin and option --log-stderr then write log messages to stderr and only the formatted code to stdout`(
         @TempDir
         tempDir: Path,
