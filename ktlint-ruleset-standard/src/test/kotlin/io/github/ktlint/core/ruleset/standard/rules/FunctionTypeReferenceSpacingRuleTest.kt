@@ -110,23 +110,53 @@ class FunctionTypeReferenceSpacingRuleTest {
     fun `Given a function signature with an EOL-comment after a non nullable receiver type then do not move the dot into the comment`() {
         val code =
             """
-            fun String// some comment
-            .foo() = "some-result"
+            fun String // some comment
+                .foo() = "some-result"
             """.trimIndent()
+        val formattedCode =
+            """
+            fun String// some comment
+                .foo() = "some-result"
+            """.trimIndent()
+        @Suppress("ktlint")
         functionTypeReferenceSpacingRuleAssertThat(code)
-            .hasLintViolationWithoutAutoCorrect(1, 11, "Unexpected EOL-comment")
-            .doesNotChangeOriginalCode()
+            .hasLintViolations(
+                LintViolation(1, 11, "Unexpected whitespace", true),
+                LintViolation(1, 12, "Unexpected EOL-comment", false),
+            ).isFormattedAs(formattedCode)
     }
 
     @Test
     fun `Given a function signature with an EOL-comment after a nullable receiver type then do not move the question mark into the comment`() {
         val code =
             """
+            fun String // some comment
+                ?.foo() = "some-result"
+            """.trimIndent()
+        val formattedCode =
+            """
             fun String// some comment
-            ?.foo() = "some-result"
+                ?.foo() = "some-result"
             """.trimIndent()
         functionTypeReferenceSpacingRuleAssertThat(code)
-            .hasLintViolationWithoutAutoCorrect(1, 11, "Unexpected EOL-comment")
-            .doesNotChangeOriginalCode()
+            .hasLintViolations(LintViolation(1, 11, "Unexpected whitespace", true), LintViolation(1, 12, "Unexpected EOL-comment", false))
+            .isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Given a function signature with an EOL-comment inside a nullable receiver type then do not move the question mark into the comment`() {
+        val code =
+            """
+            fun String? // some comment
+                .foo() = "some-result"
+            """.trimIndent()
+        val formattedCode =
+            """
+            fun String?// some comment
+                .foo() = "some-result"
+            """.trimIndent()
+        functionTypeReferenceSpacingRuleAssertThat(code)
+            .hasLintViolations(LintViolation(1, 12, "Unexpected whitespace", true), LintViolation(1, 13, "Unexpected EOL-comment", false))
+            .isFormattedAs(formattedCode)
     }
 }
