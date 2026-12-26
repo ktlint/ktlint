@@ -53,6 +53,53 @@ class StringTemplateRuleTest {
     }
 
     @Test
+    fun `Issue 3602 - Given a redundant toString call followed by an identifier character then do not remove the curly braces after removal of toString`() {
+        val code =
+            $$"""
+            val foo1 = "${foo.toString()}bar"
+            val foo2 = "${foo.toString()}_bar"
+            val foo3 = "${foo.toString()}123"
+            val foo4 = "${foo.toString()}.bar"
+            """.trimIndent()
+        val formattedCode =
+            $$"""
+            val foo1 = "${foo}bar"
+            val foo2 = "${foo}_bar"
+            val foo3 = "${foo}123"
+            val foo4 = "$foo.bar"
+            """.trimIndent()
+        stringTemplateRuleAssertThat(code)
+            .hasLintViolations(
+                LintViolation(1, 18, "Redundant '.toString()' call in string template"),
+                LintViolation(2, 18, "Redundant '.toString()' call in string template"),
+                LintViolation(3, 18, "Redundant '.toString()' call in string template"),
+                LintViolation(4, 18, "Redundant '.toString()' call in string template"),
+            ).isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Issue 3602 - Given a redundant toString call on a constant then do not remove the curly braces after removal of toString`() {
+        val code =
+            $$"""
+            val foo1 = "${1.toString()}"
+            val foo2 = "${true.toString()}"
+            val foo3 = "${null.toString()}"
+            """.trimIndent()
+        val formattedCode =
+            $$"""
+            val foo1 = "${1}"
+            val foo2 = "${true}"
+            val foo3 = "${null}"
+            """.trimIndent()
+        stringTemplateRuleAssertThat(code)
+            .hasLintViolations(
+                LintViolation(1, 16, "Redundant '.toString()' call in string template"),
+                LintViolation(2, 19, "Redundant '.toString()' call in string template"),
+                LintViolation(3, 19, "Redundant '.toString()' call in string template"),
+            ).isFormattedAs(formattedCode)
+    }
+
+    @Test
     fun `Given 'super' as receiver, followed by a toString call then do not remove the toString call`() {
         val code =
             $$"""

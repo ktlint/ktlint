@@ -91,6 +91,42 @@ class LambdaReturnRuleTest {
             .isFormattedAs(formattedCode)
     }
 
+    @Test
+    fun `Given a lambda returning a lambda as single statement then remove the return`() {
+        val code =
+            """
+            val foo = bar { return@bar { "value" } }
+            """.trimIndent()
+        val formattedCode =
+            """
+            val foo = bar { { "value" } }
+            """.trimIndent()
+        lambdaReturnRuleAssertThat(code)
+            .hasLintViolation(1, 17, "Unnecessary return")
+            .isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Given a lambda returning a lambda after another statement then do not remove the return as the lambda would become the trailing lambda of that statement`() {
+        val code =
+            """
+            val foo1 = bar {
+                baz()
+                return@bar { "value" }
+            }
+            val foo2 = bar {
+                baz()
+                return@bar label@{ "value" }
+            }
+            val foo3 = bar {
+                baz()
+                // some comment
+                return@bar @Suppress("UNUSED") { "value" }
+            }
+            """.trimIndent()
+        lambdaReturnRuleAssertThat(code).hasNoLintViolations()
+    }
+
     @KtlintDocumentationTest
     fun `Given some nested lambda arguments then only remove return when it refers to the inner most lambda`() {
         val code =

@@ -183,6 +183,38 @@ class NoBlankLineInListRuleTest {
         }
     }
 
+    @Test
+    fun `Given an EOL comment after the where keyword followed by blank lines before the first type constraint then do not move the constraint into the comment`() {
+        val code =
+            """
+            class BiAdapter<A1, A2>(
+                val adapter1: A1,
+                val adapter2: A2
+            ) : RecyclerView.Adapter<C>()
+                where // some comment
+                $SPACE
+            ${TAB}$TAB
+                A1 : RecyclerView.Adapter<V1>,
+                A2 : RecyclerView.Adapter<V2> {
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            class BiAdapter<A1, A2>(
+                val adapter1: A1,
+                val adapter2: A2
+            ) : RecyclerView.Adapter<C>()
+                where // some comment
+                A1 : RecyclerView.Adapter<V1>,
+                A2 : RecyclerView.Adapter<V2> {
+            }
+            """.trimIndent()
+        noBlankLineInListRuleAssertThat(code)
+            .withEditorConfigOverride(CODE_STYLE_PROPERTY to KTLINT_OFFICIAL)
+            .hasLintViolation(6, 1, "Unexpected blank line(s) in type constraint list")
+            .isFormattedAs(formattedCode)
+    }
+
     @Nested
     inner class `Given a type argument list` {
         val formattedCode =
@@ -246,6 +278,33 @@ class NoBlankLineInListRuleTest {
                 .hasLintViolation(3, 1, "Unexpected blank line(s) in type argument list")
                 .isFormattedAs(formattedCode)
         }
+    }
+
+    @Test
+    fun `Given a type argument list with some EOL-comment followed by blank lines then do not move the type argument into the comment`() {
+        val code =
+            """
+            val foobar: FooBar<
+                // Some comment
+
+                $SPACE
+            ${TAB}$TAB
+                Foo,
+                Bar,
+                > = FooBar(Foo(), Bar())
+            """.trimIndent()
+        val formattedCode =
+            """
+            val foobar: FooBar<
+                // Some comment
+                Foo,
+                Bar,
+                > = FooBar(Foo(), Bar())
+            """.trimIndent()
+        noBlankLineInListRuleAssertThat(code)
+            .withEditorConfigOverride(CODE_STYLE_PROPERTY to KTLINT_OFFICIAL)
+            .hasLintViolation(3, 1, "Unexpected blank line(s) in type argument list")
+            .isFormattedAs(formattedCode)
     }
 
     @Nested
@@ -378,8 +437,35 @@ class NoBlankLineInListRuleTest {
         }
     }
 
+    @Test
+    fun `Given a value argument list with an EOL-comment followed by one or more blank lines then do not move the value argument into the comment`() {
+        val code =
+            """
+            fun <
+                // Some comment
+
+                $SPACE
+            ${TAB}$TAB
+                Foo,
+                Bar,
+                > foobar()
+            """.trimIndent()
+        val formattedCode =
+            """
+            fun <
+                // Some comment
+                Foo,
+                Bar,
+                > foobar()
+            """.trimIndent()
+        noBlankLineInListRuleAssertThat(code)
+            .withEditorConfigOverride(CODE_STYLE_PROPERTY to KTLINT_OFFICIAL)
+            .hasLintViolation(3, 1, "Unexpected blank line(s) in type parameter list")
+            .isFormattedAs(formattedCode)
+    }
+
     @Nested
-    inner class `Given a value parameter list` {
+    inner class `Given a function signature` {
         val formattedCode =
             """
             fun foobar(
@@ -442,5 +528,32 @@ class NoBlankLineInListRuleTest {
                 .hasLintViolation(4, 1, "Unexpected blank line(s) in value parameter list")
                 .isFormattedAs(formattedCode)
         }
+    }
+
+    @Test
+    fun `Given a function signature with an EOL-comment followed by one or more blank lines before the first parameter then do not move the parameter into the comment`() {
+        val code =
+            """
+            fun foobar(
+                // Some comment
+
+                $SPACE
+            ${TAB}$TAB
+                foo: String,
+                bar: String,
+            )
+            """.trimIndent()
+        val formattedCode =
+            """
+            fun foobar(
+                // Some comment
+                foo: String,
+                bar: String,
+            )
+            """.trimIndent()
+        noBlankLineInListRuleAssertThat(code)
+            .withEditorConfigOverride(CODE_STYLE_PROPERTY to KTLINT_OFFICIAL)
+            .hasLintViolation(3, 1, "Unexpected blank line(s) in value parameter list")
+            .isFormattedAs(formattedCode)
     }
 }

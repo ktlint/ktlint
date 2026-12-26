@@ -528,7 +528,10 @@ public class FunctionSignatureRule :
                         )
                     ) {
                         if (whiteSpaceBeforeFunctionBodyExpression == null || whiteSpaceBeforeFunctionBodyExpression.text != " ") {
-                            functionBodyExpressionNodes.first().insertSpaceBeforeFunctionExpressionBody()
+                            val first = whiteSpaceBeforeFunctionBodyExpression ?: functionBodyExpressionNodes.first()
+                            emit(first.startOffset, "Single whitespace expected before expression body") {
+                                first.upsertWhitespaceBeforeMe(" ")
+                            }
                         }
                     } else if (
                         shouldWrapFunctionBodyExpression(functionBodyExpressionLines, maxLengthRemainingForFirstLineOfBodyExpression)
@@ -572,10 +575,6 @@ public class FunctionSignatureRule :
         isMultilineFunctionSignatureWithoutExplicitReturnType() &&
             firstLineOfBodyExpression.length + 1 <= maxLengthRemainingForFirstLineOfBodyExpression &&
             functionBodyExpressionWrapping != ALWAYS
-
-    private fun ASTNode.insertSpaceBeforeFunctionExpressionBody() {
-        emit(startOffset, "Single whitespace expected before expression body") { upsertWhitespaceBeforeMe(" ") }
-    }
 
     private fun ASTNode.shouldWrapFunctionBodyExpression(
         functionBodyExpressionLines: List<String>,

@@ -1,6 +1,7 @@
 package io.github.ktlint.core.ruleset.standard.rules
 
 import com.intellij.lang.ASTNode
+import com.intellij.util.takeWhileInclusive
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ANNOTATION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ANNOTATION_ENTRY
 import io.github.ktlint.core.rule.engine.core.api.ElementType.CLASS
@@ -36,6 +37,7 @@ import io.github.ktlint.core.rule.engine.core.api.editorconfig.INDENT_SIZE_PROPE
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.INDENT_STYLE_PROPERTY
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.MAX_LINE_LENGTH_PROPERTY
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.MAX_LINE_LENGTH_PROPERTY_OFF
+import io.github.ktlint.core.rule.engine.core.api.firstChildLeafOrSelf
 import io.github.ktlint.core.rule.engine.core.api.hasModifier
 import io.github.ktlint.core.rule.engine.core.api.hasNoMaxLineLengthSuppression
 import io.github.ktlint.core.rule.engine.core.api.indent
@@ -46,10 +48,13 @@ import io.github.ktlint.core.rule.engine.core.api.isPartOfComment
 import io.github.ktlint.core.rule.engine.core.api.isWhiteSpace
 import io.github.ktlint.core.rule.engine.core.api.isWhiteSpaceWithNewline
 import io.github.ktlint.core.rule.engine.core.api.isWhiteSpaceWithoutNewlineOrNull
+import io.github.ktlint.core.rule.engine.core.api.lastChildLeafOrSelf
+import io.github.ktlint.core.rule.engine.core.api.leavesForwardsIncludingSelf
 import io.github.ktlint.core.rule.engine.core.api.nextCodeLeaf
 import io.github.ktlint.core.rule.engine.core.api.nextCodeSibling
 import io.github.ktlint.core.rule.engine.core.api.nextLeaf
 import io.github.ktlint.core.rule.engine.core.api.parent
+import io.github.ktlint.core.rule.engine.core.api.prevCodeLeaf
 import io.github.ktlint.core.rule.engine.core.api.prevCodeSibling
 import io.github.ktlint.core.rule.engine.core.api.prevLeaf
 import io.github.ktlint.core.rule.engine.core.api.prevSibling
@@ -149,19 +154,26 @@ public class ClassSignatureRule :
         val wrapPrimaryConstructorParameters =
             hasTooManyParameters() ||
                 containsMultilineParameter() ||
+                containsEolComment() ||
                 (codeStyle == KTLINT_OFFICIAL && containsAnnotatedParameter()) ||
                 (isMaxLineLengthSet() && hasNoMaxLineLengthSuppression() && classSignatureExcludingSuperTypesExceedsMaxLineLength()) ||
-                (!isMaxLineLengthSet() && classSignatureExcludingSuperTypesIsMultiline()) ||
-                containsEolComment()
+                (!isMaxLineLengthSet() && classSignatureExcludingSuperTypesIsMultiline())
         fixWhiteSpacesInValueParameterList(multiline = wrapPrimaryConstructorParameters, dryRun = false)
         fixWhitespacesInSuperTypeList(wrapPrimaryConstructor = wrapPrimaryConstructorParameters)
         fixClassBody(dryRun = false)
     }
 
-    private fun ASTNode.containsEolComment() =
+    private fun ASTNode.containsEolComment(): Boolean =
         getPrimaryConstructorParameterListOrNull()
-            ?.children
-            ?.any { it.elementType == EOL_COMMENT }
+            ?.let { parameterList ->
+                val stopAtLeaf = parameterList.lastChildLeafOrSelf
+                // EOL-comment in the parameter list can be nested into a parameter, so inspect all leaves of the parameter list
+                parameterList
+                    .firstChildLeafOrSelf
+                    .leavesForwardsIncludingSelf
+                    .takeWhileInclusive { it != stopAtLeaf }
+                    .any { it.elementType == EOL_COMMENT }
+            }
             ?: false
 
     private fun ASTNode.classSignatureExcludingSuperTypesExceedsMaxLineLength(): Boolean {
@@ -453,24 +465,44 @@ public class ClassSignatureRule :
         val firstSuperType = findFirstSuperType()
         findChildByType(SUPER_TYPE_LIST)!!
             .findChildByType(SUPER_TYPE_CALL_ENTRY)
+            ?.takeIf { it != firstSuperType }
             ?.let { superTypeCallEntry ->
-                if (superTypeCallEntry != firstSuperType) {
-                    emit(superTypeCallEntry.startOffset, "Super type call must be first super type") {
-                        val superTypeList = superTypeCallEntry.parent!!
-                        val commaBeforeSuperTypeCall = requireNotNull(superTypeCallEntry.prevSibling { it.elementType == COMMA })
+                emit(superTypeCallEntry.startOffset, "Super type call must be first super type") {
+                    val superTypeList = superTypeCallEntry.parent!!
+                    val commaBeforeSuperTypeCall = requireNotNull(superTypeCallEntry.prevSibling { it.elementType == COMMA })
 
-                        // Remove the whitespace before the super type call and do not insert a new whitespace as it will be fixed later
-                        superTypeCallEntry
-                            .prevSibling
-                            ?.takeIf { it.isWhiteSpace }
-                            ?.remove()
+                    // An EOL comment before the super type call ends up at the end of the super type list
+                    val eolComment = superTypeCallEntry.prevLeaf?.prevLeaf?.takeIf { it.elementType == EOL_COMMENT }
 
-                        superTypeList.addChild(commaBeforeSuperTypeCall, superTypeList.firstChildNode)
-                        superTypeList.addChild(superTypeCallEntry, superTypeList.firstChildNode)
-                    }
+                    // Remove the whitespace before the super type call and do not insert a new whitespace as it will be fixed later
+                    superTypeCallEntry
+                        .prevSibling
+                        ?.takeIf { it.isWhiteSpace }
+                        ?.remove()
+
+                    superTypeList.addChild(commaBeforeSuperTypeCall, superTypeList.firstChildNode)
+                    superTypeList.addChild(superTypeCallEntry, superTypeList.firstChildNode)
+
+                    eolComment?.keepCodeOutOfEolComment()
                 }
             }
     }
+
+    private fun ASTNode.keepCodeOutOfEolComment() {
+        // A comma after the EOL comment belongs to the super type before that comment
+        nextLeaf
+            ?.takeIf { it.elementType == COMMA }
+            ?.let { comma ->
+                val superTypeEntry = prevCodeLeaf?.parentInSuperTypeList()
+                superTypeEntry?.treeParent?.addChild(comma, superTypeEntry.treeNext)
+            }
+        // The code after an EOL comment has to start on a new line, otherwise it becomes part of that comment
+        if (!nextLeaf.isWhiteSpaceWithNewline) {
+            upsertWhitespaceAfterMe(indent)
+        }
+    }
+
+    private fun ASTNode.parentInSuperTypeList(): ASTNode? = parent { it.treeParent?.elementType == SUPER_TYPE_LIST }
 
     private fun ASTNode.fixWhitespaceInSuperTypeCallEntry() {
         findChildByType(SUPER_TYPE_LIST)

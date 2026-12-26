@@ -4,6 +4,7 @@ import com.intellij.lang.ASTNode
 import io.github.ktlint.core.rule.engine.core.api.ElementType.CLASS
 import io.github.ktlint.core.rule.engine.core.api.ElementType.CLASS_BODY
 import io.github.ktlint.core.rule.engine.core.api.ElementType.CONSTRUCTOR_KEYWORD
+import io.github.ktlint.core.rule.engine.core.api.ElementType.EOL_COMMENT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.EQ
 import io.github.ktlint.core.rule.engine.core.api.ElementType.FUN
 import io.github.ktlint.core.rule.engine.core.api.ElementType.GT
@@ -182,22 +183,33 @@ public class TypeParameterListSpacingRule :
     }
 
     private fun ASTNode.visitWhitespace(expectedWhitespace: String = "") {
-        if (text == expectedWhitespace) {
-            return
+        if (text != expectedWhitespace) {
+            if (prevLeaf?.elementType == EOL_COMMENT) {
+                // Changing the whitespace after an EOL comment would move the next element into that comment
+                emit(prevLeaf!!.startOffset, "Unexpected EOL-comment")
+            } else {
+                when {
+                    isWhiteSpaceWithoutNewline && expectedWhitespace.startsWith("\n") -> {
+                        emit(startOffset, "Expected a newline") { replaceTextWith(expectedWhitespace) }
+                    }
+
+                    expectedWhitespace.isEmpty() -> {
+                        emit(startOffset, "No whitespace expected") { remove() }
+                    }
+                }
+            }
         }
+    }
 
-        when {
-            expectedWhitespace.isEmpty() -> {
-                emit(startOffset, "No whitespace expected") { remove() }
-            }
-
-            isWhiteSpaceWithoutNewline && expectedWhitespace.startsWith("\n") -> {
-                emit(startOffset, "Expected a newline") { replaceTextWith(expectedWhitespace) }
-            }
-
-            expectedWhitespace == " " -> {
-                emit(startOffset, "Expected a single space") { replaceTextWith(expectedWhitespace) }
-            }
+    private fun ASTNode.emitUnlessPrecededByEolComment(
+        errorMessage: String,
+        autoCorrect: () -> Unit,
+    ) {
+        if (prevLeaf?.elementType == EOL_COMMENT) {
+            // Changing the whitespace after an EOL comment would move the next element into that comment
+            emit(startOffset, errorMessage)
+        } else {
+            emit(startOffset, errorMessage, autoCorrect)
         }
     }
 
@@ -208,7 +220,7 @@ public class TypeParameterListSpacingRule :
             }
 
             isWhiteSpaceWithNewline -> {
-                emit(startOffset, "Expected a single space instead of newline") { replaceTextWith(" ") }
+                emitUnlessPrecededByEolComment("Expected a single space instead of newline") { replaceTextWith(" ") }
             }
 
             else -> {

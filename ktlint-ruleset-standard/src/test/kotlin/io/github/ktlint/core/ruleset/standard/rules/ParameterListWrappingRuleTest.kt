@@ -432,6 +432,38 @@ class ParameterListWrappingRuleTest {
     }
 
     @Test
+    fun `Given a class declaration with an EOL-comment before a dangling opening parenthesis then do not move the parenthesis into the comment`() {
+        val code =
+            """
+            class ClassA // some comment
+            (
+                paramA: String,
+                paramB: String,
+                paramC: String
+            )
+            """.trimIndent()
+        parameterListWrappingRuleAssertThat(code)
+            .hasLintViolationWithoutAutoCorrect(1, 14, "Unexpected EOL-comment before '('")
+            .doesNotChangeOriginalCode()
+    }
+
+    @Test
+    fun `Given a function declaration with an EOL-comment before a dangling opening parenthesis then do not move the parenthesis into the comment`() {
+        val code =
+            """
+            fun doSomething // some comment
+            (
+                paramA: String,
+                paramB: String,
+                paramC: String
+            )
+            """.trimIndent()
+        parameterListWrappingRuleAssertThat(code)
+            .hasLintViolationWithoutAutoCorrect(1, 17, "Unexpected EOL-comment before '('")
+            .doesNotChangeOriginalCode()
+    }
+
+    @Test
     fun `Given a function declaration with a dangling opening parenthesis`() {
         val code =
             """

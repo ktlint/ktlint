@@ -1613,6 +1613,36 @@ class FunctionSignatureRuleTest {
         }
     }
 
+    @Test
+    fun `Given a multiline function signature without return type and incorrect number of spaces before start of a multiline function body expression then reformat it as a multiline signature`() {
+        val code =
+            """
+            fun foo1(
+            ) ="some-result"
+                .trimIndent()
+            fun foo2(
+            ) =  "some-result"
+                .trimIndent()
+            """.trimIndent()
+        val formattedCode =
+            """
+            fun foo1() =
+                "some-result"
+                    .trimIndent()
+            fun foo2() =
+                "some-result"
+                    .trimIndent()
+            """.trimIndent()
+        functionSignatureWrappingRuleAssertThat(code)
+            .addAdditionalRuleProvider { IndentationRule() }
+            .hasLintViolations(
+                LintViolation(1, 10, "No whitespace expected in empty parameter list"),
+                LintViolation(2, 4, "Single whitespace expected before expression body"),
+                LintViolation(4, 10, "No whitespace expected in empty parameter list"),
+                LintViolation(5, 4, "Single whitespace expected before expression body"),
+            ).isFormattedAs(formattedCode)
+    }
+
     private companion object {
         const val UNEXPECTED_SPACES = "  "
         const val NO_SPACE = ""
