@@ -118,6 +118,7 @@ class FunctionTypeReferenceSpacingRuleTest {
             fun String// some comment
                 .foo() = "some-result"
             """.trimIndent()
+        @Suppress("ktlint")
         functionTypeReferenceSpacingRuleAssertThat(code)
             .hasLintViolations(
                 LintViolation(1, 11, "Unexpected whitespace", true),
@@ -138,10 +139,8 @@ class FunctionTypeReferenceSpacingRuleTest {
                 ?.foo() = "some-result"
             """.trimIndent()
         functionTypeReferenceSpacingRuleAssertThat(code)
-            .hasLintViolations(
-                LintViolation(1, 11, "Unexpected whitespace", true),
-                LintViolation(1, 12, "Unexpected EOL-comment", false),
-            ).isFormattedAs(formattedCode)
+            .hasLintViolations(LintViolation(1, 11, "Unexpected whitespace", true), LintViolation(1, 12, "Unexpected EOL-comment", false))
+            .isFormattedAs(formattedCode)
     }
 
     @Test
@@ -157,9 +156,7 @@ class FunctionTypeReferenceSpacingRuleTest {
                 .foo() = "some-result"
             """.trimIndent()
         functionTypeReferenceSpacingRuleAssertThat(code)
-            .hasLintViolations(
-                LintViolation(1, 12, "Unexpected whitespace", true),
-                LintViolation(1, 13, "Unexpected EOL-comment", false),
-            ).isFormattedAs(formattedCode)
+            .hasLintViolations(LintViolation(1, 12, "Unexpected whitespace", true), LintViolation(1, 13, "Unexpected EOL-comment", false))
+            .isFormattedAs(formattedCode)
     }
 }
