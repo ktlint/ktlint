@@ -3,6 +3,7 @@ package io.github.ktlint.core.ruleset.standard.rules
 import com.intellij.lang.ASTNode
 import com.intellij.psi.impl.source.tree.LeafPsiElement
 import com.intellij.psi.impl.source.tree.PsiWhiteSpaceImpl
+import io.github.ktlint.core.rule.engine.core.api.ElementType.ANNOTATED_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.BINARY_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.BLOCK
 import io.github.ktlint.core.rule.engine.core.api.ElementType.DOT_QUALIFIED_EXPRESSION
@@ -63,11 +64,23 @@ public class MultiLineIfElseRule :
 
     private fun ASTNode.wrapInBlock() =
         !isWrappedInBlock() &&
+            !isAnnotatedBlock() &&
             !elseIfFollowedByBinaryExpression() &&
             !elseIfFollowedByDotQualifiedExpression() &&
             !isSimpleSingleLineIfStatement()
 
     private fun ASTNode.isWrappedInBlock(): Boolean = firstChildNode?.elementType == BLOCK
+
+    // Allow
+    // if (bar) {
+    //     doSomething()
+    // } else @Suppress("DEPRECATION") {
+    //     doSomethingElse()
+    // }
+    // as wrapping the annotated block in another block turns it into a lambda which is never invoked
+    private fun ASTNode.isAnnotatedBlock(): Boolean =
+        firstChildNode?.elementType == ANNOTATED_EXPRESSION &&
+            firstChildNode.lastChildNode?.elementType == BLOCK
 
     // Allow
     // val foo2 = if (bar1) {

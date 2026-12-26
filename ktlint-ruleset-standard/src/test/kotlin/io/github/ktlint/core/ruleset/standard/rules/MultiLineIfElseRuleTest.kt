@@ -695,4 +695,19 @@ class MultiLineIfElseRuleTest {
             """.trimIndent()
         multiLineIfElseRuleAssertThat(code).hasNoLintViolations()
     }
+
+    @Test
+    fun `Given an if-else-statement with an annotated block in the else branch then do not wrap it in another block`() {
+        val code =
+            """
+            fun foo() {
+                if (true) {
+                    bar()
+                } else @Suppress("DEPRECATION") {
+                    baz()
+                }
+            }
+            """.trimIndent()
+        multiLineIfElseRuleAssertThat(code).hasNoLintViolations()
+    }
 }

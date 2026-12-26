@@ -180,6 +180,23 @@ class IfElseBracingRuleTest {
                 .withEditorConfigOverride(CODE_STYLE_PROPERTY to KTLINT_OFFICIAL)
                 .hasNoLintViolations()
         }
+
+        @Test
+        fun `Given a then-with-braces and an else with an annotated block then do not reformat`() {
+            val code =
+                """
+                fun foo() {
+                    if (true) {
+                        doSomething()
+                    } else @Suppress("DEPRECATION") {
+                        doSomethingElse()
+                    }
+                }
+                """.trimIndent()
+            multiLineIfElseRuleAssertThat(code)
+                .withEditorConfigOverride(CODE_STYLE_PROPERTY to KTLINT_OFFICIAL)
+                .hasNoLintViolations()
+        }
     }
 
     @Nested

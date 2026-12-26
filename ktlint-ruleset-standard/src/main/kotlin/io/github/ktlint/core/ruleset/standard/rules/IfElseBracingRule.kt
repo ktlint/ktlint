@@ -3,6 +3,7 @@ package io.github.ktlint.core.ruleset.standard.rules
 import com.intellij.lang.ASTNode
 import com.intellij.psi.impl.source.tree.LeafPsiElement
 import com.intellij.psi.impl.source.tree.PsiWhiteSpaceImpl
+import io.github.ktlint.core.rule.engine.core.api.ElementType.ANNOTATED_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.BLOCK
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ELSE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ELSE_KEYWORD
@@ -88,6 +89,10 @@ public class IfElseBracingRule :
 
             elementType == BLOCK -> {
                 true
+            }
+
+            elementType == ANNOTATED_EXPRESSION -> {
+                lastChildNode.hasBracing()
             }
 
             elementType == IF -> {
