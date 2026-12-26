@@ -12,6 +12,7 @@ import com.intellij.psi.tree.IElementType
 import com.intellij.psi.tree.IFileElementType
 import com.intellij.psi.tree.ILazyParseableElementTypeBase
 import com.intellij.psi.tree.TokenSet
+import com.intellij.util.takeWhileInclusive
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ANNOTATED_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ANNOTATION_ENTRY
 import io.github.ktlint.core.rule.engine.core.api.ElementType.EOL_COMMENT
@@ -725,3 +726,13 @@ private fun ASTNode?.containsMaxLineLengthSuppression(): Boolean =
         ?.children
         ?.any { it.elementType == VALUE_ARGUMENT && it.text == "\"ktlint:standard:max-line-length\"" }
         ?: false
+
+/**
+ * Collect all leaves of the [ASTNode].
+ */
+public fun ASTNode.innerLeaves(): Sequence<ASTNode> {
+    val stopAtLeaf = lastChildLeafOrSelf
+    return firstChildLeafOrSelf
+        .leavesForwardsIncludingSelf
+        .takeWhileInclusive { it != stopAtLeaf }
+}

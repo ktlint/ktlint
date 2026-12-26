@@ -2016,4 +2016,19 @@ class ClassSignatureRuleTest {
         const val UNEXPECTED_SPACES = "  "
         const val NO_SPACE = ""
     }
+
+    @Test
+    fun `Given a class signature with a single parameter followed by an EOL comment then do not move the closing parenthesis into the EOL comment`() {
+        val code =
+            """
+            // $MAX_LINE_LENGTH_MARKER                   $EOL_CHAR
+            class Foo(
+                val bar: Int // some comment
+            )
+            """.trimIndent()
+        classSignatureWrappingRuleAssertThat(code)
+            .setMaxLineLength()
+            .withEditorConfigOverride(CODE_STYLE_PROPERTY to INTELLIJ_IDEA)
+            .hasNoLintViolations()
+    }
 }
