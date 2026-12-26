@@ -1,6 +1,7 @@
 package io.github.ktlint.core.ruleset.standard.rules
 
 import com.intellij.lang.ASTNode
+import io.github.ktlint.core.rule.engine.core.api.ElementType.ANNOTATED_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.BLOCK
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ELSE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ELSE_KEYWORD
@@ -26,6 +27,7 @@ import io.github.ktlint.core.rule.engine.core.api.isPartOfComment
 import io.github.ktlint.core.rule.engine.core.api.isWhiteSpaceWithNewline
 import io.github.ktlint.core.rule.engine.core.api.isWhiteSpaceWithoutNewline
 import io.github.ktlint.core.rule.engine.core.api.nextCodeLeaf
+import io.github.ktlint.core.rule.engine.core.api.nextCodeSibling
 import io.github.ktlint.core.rule.engine.core.api.nextLeaf
 import io.github.ktlint.core.rule.engine.core.api.nextSibling
 import io.github.ktlint.core.rule.engine.core.api.parent
@@ -125,6 +127,11 @@ public class IfElseWrappingRule :
                 false
             }
 
+            multilineIf && elementType == ELSE_KEYWORD && nextCodeSibling?.findBlock() != null -> {
+                // Allow "else @Suppress("...") {" on single line
+                false
+            }
+
             // Outer if statement is a single line statement
             !multilineIf && elementType == ELSE && nextCodeLeaf?.elementType == IF_KEYWORD -> {
                 // Ignore "else if" as it is reported via another message
@@ -144,13 +151,17 @@ public class IfElseWrappingRule :
         }
 
     private fun ASTNode.findFirstNodeInBlockToBeWrapped(): ASTNode? =
-        findChildByType(BLOCK)
+        findBlock()
             ?.children
             ?.first {
                 it.elementType != LBRACE &&
                     !it.isWhitespaceBeforeComment() &&
                     !it.isPartOfComment
             }
+
+    private fun ASTNode.findBlock(): ASTNode? =
+        findChildByType(BLOCK)
+            ?: findChildByType(ANNOTATED_EXPRESSION)?.findChildByType(BLOCK)
 
     private fun ASTNode.isWhitespaceBeforeComment() = isWhiteSpaceWithoutNewline && nextLeaf?.isPartOfComment == true
 
