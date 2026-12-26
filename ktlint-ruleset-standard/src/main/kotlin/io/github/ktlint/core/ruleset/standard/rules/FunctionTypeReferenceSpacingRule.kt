@@ -60,20 +60,11 @@ public class FunctionTypeReferenceSpacingRule : StandardRule("function-type-refe
 
     private fun ASTNode.removeIfNonEmptyWhiteSpace() {
         if (isWhiteSpace && text.isNotEmpty()) {
-            when {
-                nextSibling?.elementType == EOL_COMMENT -> {
-                    // The EOL comment can not be moved, so the whitespace before it is kept as well
-                    Unit
-                }
-
-                prevSibling?.elementType == EOL_COMMENT -> {
-                    // Removing the newline after an EOL comment would move the remainder of the function signature into that comment
-                    emit(startOffset, "Unexpected EOL-comment in the receiver type of the function signature")
-                }
-
-                else -> {
-                    emit(startOffset, "Unexpected whitespace") { remove() }
-                }
+            if (prevSibling?.elementType == EOL_COMMENT) {
+                // Removing the newline after an EOL comment would move the remainder of the function signature into that comment
+                emit(prevSibling!!.startOffset, "Unexpected EOL-comment in the receiver type of the function signature")
+            } else {
+                emit(startOffset, "Unexpected whitespace") { remove() }
             }
         }
     }

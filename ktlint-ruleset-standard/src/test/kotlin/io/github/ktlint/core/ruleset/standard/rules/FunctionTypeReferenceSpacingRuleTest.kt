@@ -117,11 +117,23 @@ class FunctionTypeReferenceSpacingRuleTest {
             fun String? // some comment
                 .foo3() = "some-result"
             """.trimIndent()
+        val formattedCode =
+            """
+            fun String// some comment
+                .foo1() = "some-result"
+            fun String// some comment
+                ?.foo2() = "some-result"
+            fun String?// some comment
+                .foo3() = "some-result"
+            """.trimIndent()
         functionTypeReferenceSpacingRuleAssertThat(code)
-            .hasLintViolationsWithoutAutoCorrect(
-                LintViolation(1, 27, "Unexpected EOL-comment in the receiver type of the function signature"),
-                LintViolation(3, 27, "Unexpected EOL-comment in the receiver type of the function signature"),
-                LintViolation(5, 28, "Unexpected EOL-comment in the receiver type of the function signature"),
-            ).doesNotChangeOriginalCode()
+            .hasLintViolations(
+                LintViolation(1, 11, "Unexpected whitespace", true),
+                LintViolation(1, 12, "Unexpected EOL-comment in the receiver type of the function signature", false),
+                LintViolation(3, 11, "Unexpected whitespace", true),
+                LintViolation(3, 12, "Unexpected EOL-comment in the receiver type of the function signature", false),
+                LintViolation(5, 12, "Unexpected whitespace", true),
+                LintViolation(5, 13, "Unexpected EOL-comment in the receiver type of the function signature", false),
+            ).isFormattedAs(formattedCode)
     }
 }
