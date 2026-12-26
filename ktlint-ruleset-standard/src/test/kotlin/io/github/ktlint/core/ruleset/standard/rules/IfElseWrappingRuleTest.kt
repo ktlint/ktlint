@@ -111,6 +111,21 @@ class IfElseWrappingRuleTest {
         ifElseWrappingRuleAssertThat(code).hasNoLintViolations()
     }
 
+    @Test
+    fun `Given a multiline if with an annotated block in the else branch then do not report a violation`() {
+        val code =
+            """
+            fun foobar() {
+                if (true) {
+                    foo()
+                } else @Suppress("DEPRECATION") {
+                    bar()
+                }
+            }
+            """.trimIndent()
+        ifElseWrappingRuleAssertThat(code).hasNoLintViolations()
+    }
+
     @Nested
     inner class `Given a single line nested if-statement where the inner if is not wrapped in a block` {
         @Test
