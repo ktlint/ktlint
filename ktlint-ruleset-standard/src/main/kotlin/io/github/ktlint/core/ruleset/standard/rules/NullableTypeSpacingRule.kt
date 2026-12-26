@@ -21,9 +21,10 @@ public class NullableTypeSpacingRule : StandardRule("nullable-type-spacing") {
             ?.prevLeaf
             ?.takeIf { it.isWhiteSpace }
             ?.let { whiteSpaceBeforeQuest ->
-                if (whiteSpaceBeforeQuest.prevLeaf?.elementType == EOL_COMMENT) {
+                val eolCommentBeforeWhiteSpace = whiteSpaceBeforeQuest.prevLeaf
+                if (eolCommentBeforeWhiteSpace?.elementType == EOL_COMMENT) {
                     // Removing the newline after an EOL comment would move the quest, and the code after it, into that comment
-                    emit(whiteSpaceBeforeQuest.startOffset, "Unexpected EOL-comment before '?'")
+                    emit(eolCommentBeforeWhiteSpace.startOffset, "Unexpected EOL-comment before '?'")
                 } else {
                     emit(whiteSpaceBeforeQuest.startOffset, "Unexpected whitespace") {
                         (whiteSpaceBeforeQuest as LeafPsiElement).rawRemove()

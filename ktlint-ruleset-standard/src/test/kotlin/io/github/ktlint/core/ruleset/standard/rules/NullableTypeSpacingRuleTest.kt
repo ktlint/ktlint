@@ -168,8 +168,8 @@ class NullableTypeSpacingRuleTest {
             """.trimIndent()
         nullableTypeSpacingRuleAssertThat(code)
             .hasLintViolationsWithoutAutoCorrect(
-                LintViolation(1, 32, "Unexpected EOL-comment before '?'"),
-                LintViolation(3, 34, "Unexpected EOL-comment before '?'"),
+                LintViolation(1, 17, "Unexpected EOL-comment before '?'"),
+                LintViolation(3, 19, "Unexpected EOL-comment before '?'"),
             ).doesNotChangeOriginalCode()
     }
 }
