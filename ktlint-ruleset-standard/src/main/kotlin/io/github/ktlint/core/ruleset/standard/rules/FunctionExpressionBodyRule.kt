@@ -14,6 +14,7 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.RETURN
 import io.github.ktlint.core.rule.engine.core.api.ElementType.RETURN_KEYWORD
 import io.github.ktlint.core.rule.engine.core.api.ElementType.THROW
 import io.github.ktlint.core.rule.engine.core.api.ElementType.TYPE_REFERENCE
+import io.github.ktlint.core.rule.engine.core.api.ElementType.VALUE_PARAMETER_LIST
 import io.github.ktlint.core.rule.engine.core.api.IndentConfig
 import io.github.ktlint.core.rule.engine.core.api.KtlintKotlinCompiler
 import io.github.ktlint.core.rule.engine.core.api.RuleId
@@ -128,11 +129,15 @@ public class FunctionExpressionBodyRule :
                         prevSibling
                             .takeIf { it.isWhiteSpace }
                             ?.remove()
-                        if (parent.findChildByType(TYPE_REFERENCE) == null) {
+                        if (parent.findChildByType(COLON) == null) {
                             // Insert Unit as return type as otherwise a compilation error results
-                            parent.addChild(LeafPsiElement(COLON, ":"), this)
-                            parent.addChild(PsiWhiteSpaceImpl(" "), this)
-                            parent.addChild(createUnitTypeReference(), this)
+                            val returnTypeAnchor = requireNotNull(parent.findChildByType(VALUE_PARAMETER_LIST)).nextSibling
+                            parent.addChild(LeafPsiElement(COLON, ":"), returnTypeAnchor)
+                            parent.addChild(PsiWhiteSpaceImpl(" "), returnTypeAnchor)
+                            parent.addChild(createUnitTypeReference(), returnTypeAnchor)
+                            if (returnTypeAnchor != this && !returnTypeAnchor.isWhiteSpace) {
+                                parent.addChild(PsiWhiteSpaceImpl(" "), returnTypeAnchor)
+                            }
                         }
                         parent.addChild(PsiWhiteSpaceImpl(" "), this)
                         parent.addChild(LeafPsiElement(EQ, "="), this)

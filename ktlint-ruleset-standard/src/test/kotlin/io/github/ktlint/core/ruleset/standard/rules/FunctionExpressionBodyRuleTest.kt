@@ -185,6 +185,91 @@ class FunctionExpressionBodyRuleTest {
     }
 
     @Test
+    fun `Issue 3613 - Given an extension function without return type and body with throws expression as only statement then convert to body expression and add Unit return type`() {
+        val code =
+            """
+            fun Foo.foo() {
+                throw IllegalArgumentException("some message")
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            fun Foo.foo(): Unit = throw IllegalArgumentException("some message")
+            """.trimIndent()
+        functionExpressionBodyRule(code)
+            .hasLintViolation(1, 15, "Function body should be replaced with body expression")
+            .isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Issue 3613 - Given an extension function with return type and body with throws expression as only statement then convert to body expression and keep original return type`() {
+        val code =
+            """
+            fun Foo.foo(): Bar {
+                throw IllegalArgumentException("some message")
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            fun Foo.foo(): Bar = throw IllegalArgumentException("some message")
+            """.trimIndent()
+        functionExpressionBodyRule(code)
+            .hasLintViolation(1, 20, "Function body should be replaced with body expression")
+            .isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Issue 3613 - Given a function with a type constraint and body with throws expression as only statement then add Unit return type before the type constraint`() {
+        val code =
+            """
+            fun <T> foo(bar: T) where T : Foo {
+                throw IllegalArgumentException("some message")
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            fun <T> foo(bar: T): Unit where T : Foo = throw IllegalArgumentException("some message")
+            """.trimIndent()
+        functionExpressionBodyRule(code)
+            .hasLintViolation(1, 35, "Function body should be replaced with body expression")
+            .isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Issue 3613 - Given an extension function with a type constraint not preceded by a space and body with throws expression as only statement then add a space after the Unit return type`() {
+        val code =
+            """
+            fun <T> T.foo()where T : Foo {
+                throw IllegalArgumentException("some message")
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            fun <T> T.foo(): Unit where T : Foo = throw IllegalArgumentException("some message")
+            """.trimIndent()
+        functionExpressionBodyRule(code)
+            .hasLintViolation(1, 30, "Function body should be replaced with body expression")
+            .isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Issue 3613 - Given a function with a block comment before the body and body with throws expression as only statement then add Unit return type before the comment`() {
+        val code =
+            """
+            fun foo() /* some comment */ {
+                throw IllegalArgumentException("some message")
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            fun foo(): Unit /* some comment */ = throw IllegalArgumentException("some message")
+            """.trimIndent()
+        functionExpressionBodyRule(code)
+            .hasLintViolation(1, 30, "Function body should be replaced with body expression")
+            .isFormattedAs(formattedCode)
+    }
+
+    @Test
     fun `Given a function with a single expression but having multiple return expression inside then do not convert as it results in a compilation error`() {
         val code =
             """
