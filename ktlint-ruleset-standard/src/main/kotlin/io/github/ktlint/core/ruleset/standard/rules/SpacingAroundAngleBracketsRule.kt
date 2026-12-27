@@ -39,7 +39,9 @@ public class SpacingAroundAngleBracketsRule : StandardRule("spacing-around-angle
                         emit(elementBeforeWhitespace.startOffset, "Unexpected EOL-comment before '<'")
                     } else if (!ELEMENT_TYPES_ALLOWING_PRECEDING_WHITESPACE.contains(elementBeforeWhitespace?.elementType)) {
                         // Ignore when the whitespace is preceded by certain keywords, e.g. fun <T> func(arg: T) {}
-                        emit(whitespaceBeforeLeftAngle.startOffset, "Unexpected spacing before '<'") { whitespaceBeforeLeftAngle.remove(WHITE_SPACE) }
+                        emit(whitespaceBeforeLeftAngle.startOffset, "Unexpected spacing before '<'") {
+                            whitespaceBeforeLeftAngle.remove(WHITE_SPACE)
+                        }
                     }
                 }
 
