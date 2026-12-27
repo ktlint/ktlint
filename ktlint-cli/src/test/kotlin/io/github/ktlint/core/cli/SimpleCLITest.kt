@@ -527,11 +527,18 @@ class SimpleCLITest {
         @TempDir
         tempDir: Path,
     ) {
+        val code =
+            """
+            fun test() {
+                val BadName=1
+            }
+            """.trimIndent()
+
         CommandLineTestRunner(tempDir)
             .run(
                 testProjectName = "too-many-empty-lines",
                 arguments = listOf("--stdin", "--format", "--log-level=none"),
-                stdin = ByteArrayInputStream("fun test() {\n    val BadName=1\n}\n".toByteArray()),
+                stdin = ByteArrayInputStream(code.toByteArray()),
                 expectExitCodeLoggedWhenKtlintIsFinished = false,
             ) {
                 assertThat(normalOutput).contains("    val BadName = 1")
