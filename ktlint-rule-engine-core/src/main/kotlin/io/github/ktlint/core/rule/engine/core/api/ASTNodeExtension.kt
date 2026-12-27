@@ -14,6 +14,7 @@ import com.intellij.psi.tree.ILazyParseableElementTypeBase
 import com.intellij.psi.tree.TokenSet
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ANNOTATED_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ANNOTATION_ENTRY
+import io.github.ktlint.core.rule.engine.core.api.ElementType.BLOCK
 import io.github.ktlint.core.rule.engine.core.api.ElementType.EOL_COMMENT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.FILE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.FILE_ANNOTATION_LIST
@@ -725,3 +726,9 @@ private fun ASTNode?.containsMaxLineLengthSuppression(): Boolean =
         ?.children
         ?.any { it.elementType == VALUE_ARGUMENT && it.text == "\"ktlint:standard:max-line-length\"" }
         ?: false
+
+/**
+ * Checks whether the node is an annotated block, e.g. the body of `if (foo) @Suppress("DEPRECATION") { bar() }`. Such a block may never be
+ * wrapped in another block, as that turns the inner annotated block into a lambda expression which is never invoked.
+ */
+public fun ASTNode.isAnnotatedBlock(): Boolean = elementType == ANNOTATED_EXPRESSION && lastChildNode?.elementType == BLOCK
