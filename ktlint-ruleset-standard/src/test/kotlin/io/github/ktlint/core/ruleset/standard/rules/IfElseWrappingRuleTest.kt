@@ -111,6 +111,21 @@ class IfElseWrappingRuleTest {
         ifElseWrappingRuleAssertThat(code).hasNoLintViolations()
     }
 
+    @Test
+    fun `Given a multiline if with an annotated block in the else branch then do not report a violation`() {
+        val code =
+            """
+            fun foobar() {
+                if (true) {
+                    foo()
+                } else @Suppress("DEPRECATION") {
+                    bar()
+                }
+            }
+            """.trimIndent()
+        ifElseWrappingRuleAssertThat(code).hasNoLintViolations()
+    }
+
     @Nested
     inner class `Given a single line nested if-statement where the inner if is not wrapped in a block` {
         @Test
@@ -527,5 +542,43 @@ class IfElseWrappingRuleTest {
                 .hasLintViolationWithoutAutoCorrect(5, 9, "No comment expected at this location")
                 .doesNotChangeOriginalCode()
         }
+    }
+
+    @Test
+    fun `Issue 3619 - Given a single line if-else with an annotated block in the else branch then report a violation`() {
+        val code =
+            """
+            val foo = if (true) 1 else @Suppress("DEPRECATION") { 2 }
+            """.trimIndent()
+        @Suppress("ktlint:standard:max-line-length")
+        ifElseWrappingRuleAssertThat(code)
+            .hasLintViolationWithoutAutoCorrect(1, 28, "A single line if-statement should be kept simple. The 'ELSE' may not be wrapped in a block.")
+            .doesNotChangeOriginalCode()
+    }
+
+    @Test
+    fun `Issue 3619 - Given a multiline if with the statement of an annotated else block on the same line then wrap the statement`() {
+        val code =
+            """
+            fun foobar() {
+                if (true) {
+                    foo()
+                } else @Suppress("DEPRECATION") { bar() }
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            fun foobar() {
+                if (true) {
+                    foo()
+                } else @Suppress("DEPRECATION") {
+                    bar()
+                }
+            }
+            """.trimIndent()
+        ifElseWrappingRuleAssertThat(code)
+            .addAdditionalRuleProvider { StatementWrappingRule() }
+            .hasLintViolation(4, 38, "Expected a newline")
+            .isFormattedAs(formattedCode)
     }
 }

@@ -3,6 +3,8 @@ package io.github.ktlint.core.ruleset.standard.rules
 import io.github.ktlint.core.test.KtLintAssertThat.Companion.assertThatRule
 import io.github.ktlint.core.test.LintViolation
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 
 class MultilineLoopRuleTest {
     private val multilineLoopRuleAssertThat = assertThatRule { MultilineLoopRule() }
@@ -230,6 +232,38 @@ class MultilineLoopRuleTest {
             """
             fun foo() {
                 while (depth.get() > 0);
+            }
+            """.trimIndent()
+        multilineLoopRuleAssertThat(code).hasNoLintViolations()
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = [
+            """
+            while (true) @Suppress("DEPRECATION") {
+                bar()
+            }
+            """,
+            """
+            for (i in 1..2) @Suppress("DEPRECATION") {
+                bar()
+            }
+            """,
+            """
+             when {
+                a -> @Suppress("DEPRECATION") {
+                    bar()
+                }
+            }
+            """,
+        ],
+    )
+    fun `Issue 3619 - Given a multiline loop with an annotated block then do not wrap it in another block`(block: String) {
+        val code =
+            """
+            fun foo() {
+                $block
             }
             """.trimIndent()
         multilineLoopRuleAssertThat(code).hasNoLintViolations()

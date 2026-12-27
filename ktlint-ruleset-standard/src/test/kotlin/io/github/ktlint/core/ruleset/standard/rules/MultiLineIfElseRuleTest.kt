@@ -695,4 +695,76 @@ class MultiLineIfElseRuleTest {
             """.trimIndent()
         multiLineIfElseRuleAssertThat(code).hasNoLintViolations()
     }
+
+    @Test
+    fun `Given an if-else-statement with an annotated block in the else branch then do not wrap it in another block`() {
+        val code =
+            """
+            fun foo() {
+                if (true) {
+                    bar()
+                } else @Suppress("DEPRECATION") {
+                    baz()
+                }
+            }
+            """.trimIndent()
+        multiLineIfElseRuleAssertThat(code).hasNoLintViolations()
+    }
+
+    @Test
+    fun `Issue 3619 - Given an if-else-statement with an annotated block in the then branch then do not wrap it in another block`() {
+        val code =
+            """
+            fun foo() {
+                if (true) @Suppress("DEPRECATION") {
+                    bar()
+                } else {
+                    baz()
+                }
+            }
+            """.trimIndent()
+        multiLineIfElseRuleAssertThat(code).hasNoLintViolations()
+    }
+
+    @Test
+    fun `Issue 3619 - Given an if-else-statement with an annotated non-block expression in the else branch then wrap it in a block`() {
+        val code =
+            """
+            fun foo() {
+                if (true) {
+                    bar()
+                } else @Suppress("DEPRECATION") baz()
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            fun foo() {
+                if (true) {
+                    bar()
+                } else {
+                    @Suppress("DEPRECATION") baz()
+                }
+            }
+            """.trimIndent()
+        multiLineIfElseRuleAssertThat(code)
+            .hasLintViolation(4, 12, "Missing { ... }")
+            .isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Issue 3619 - Given a nested if-else-statement with annotated blocks and multiple annotations then do not wrap them in another block`() {
+        val code =
+            """
+            fun foo() {
+                if (true) {
+                    bar()
+                } else if (false) @Suppress("A") @Suppress("B") {
+                    baz()
+                } else @Suppress("A") @Suppress("B") {
+                    qux()
+                }
+            }
+            """.trimIndent()
+        multiLineIfElseRuleAssertThat(code).hasNoLintViolations()
+    }
 }
