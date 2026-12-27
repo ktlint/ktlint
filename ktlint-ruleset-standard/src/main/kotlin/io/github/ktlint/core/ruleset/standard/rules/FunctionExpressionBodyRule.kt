@@ -6,6 +6,7 @@ import com.intellij.psi.impl.source.tree.PsiWhiteSpaceImpl
 import com.intellij.psi.tree.IElementType
 import io.github.ktlint.core.rule.engine.core.api.ElementType.BLOCK
 import io.github.ktlint.core.rule.engine.core.api.ElementType.COLON
+import io.github.ktlint.core.rule.engine.core.api.ElementType.EOL_COMMENT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.EQ
 import io.github.ktlint.core.rule.engine.core.api.ElementType.FUN
 import io.github.ktlint.core.rule.engine.core.api.ElementType.LBRACE
@@ -125,10 +126,13 @@ public class FunctionExpressionBodyRule :
             ?.let { throwNode ->
                 emit(startOffset, "Function body should be replaced with body expression") {
                     parent!!.let { parent ->
-                        // Remove whitespace before block
-                        prevSibling
-                            .takeIf { it.isWhiteSpace }
-                            ?.remove()
+                        // Remove whitespace before block, unless it ends an EOL comment
+                        val isPrecededByEolComment = prevSibling { !it.isWhiteSpace }?.elementType == EOL_COMMENT
+                        if (!isPrecededByEolComment) {
+                            prevSibling
+                                .takeIf { it.isWhiteSpace }
+                                ?.remove()
+                        }
                         if (parent.findChildByType(COLON) == null) {
                             // Insert Unit as return type as otherwise a compilation error results
                             val returnTypeAnchor = requireNotNull(parent.findChildByType(VALUE_PARAMETER_LIST)).nextSibling
@@ -139,7 +143,9 @@ public class FunctionExpressionBodyRule :
                                 parent.addChild(PsiWhiteSpaceImpl(" "), returnTypeAnchor)
                             }
                         }
-                        parent.addChild(PsiWhiteSpaceImpl(" "), this)
+                        if (!isPrecededByEolComment) {
+                            parent.addChild(PsiWhiteSpaceImpl(" "), this)
+                        }
                         parent.addChild(LeafPsiElement(EQ, "="), this)
                         parent.addChild(PsiWhiteSpaceImpl(" "), this)
                         parent.addChild(throwNode, this)

@@ -4,6 +4,7 @@ import io.github.ktlint.core.test.KtLintAssertThat.Companion.assertThatRule
 import io.github.ktlint.core.test.LintViolation
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import org.junit.jupiter.params.provider.ValueSource
 
 class FunctionExpressionBodyRuleTest {
@@ -266,6 +267,29 @@ class FunctionExpressionBodyRuleTest {
             """.trimIndent()
         functionExpressionBodyRule(code)
             .hasLintViolation(1, 30, "Function body should be replaced with body expression")
+            .isFormattedAs(formattedCode)
+    }
+
+    @ParameterizedTest(name = "Signature: {0}, formatted: {1}")
+    @CsvSource("fun foo(): Foo,fun foo(): Foo", "fun foo(),fun foo(): Unit")
+    fun `Given a function with an EOL comment before the body and body with throws expression as only statement then do not move the expression into the comment`(
+        signature: String,
+        formattedSignature: String,
+    ) {
+        val code =
+            """
+            $signature // some comment
+            {
+                throw IllegalArgumentException("some message")
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            $formattedSignature // some comment
+            = throw IllegalArgumentException("some message")
+            """.trimIndent()
+        functionExpressionBodyRule(code)
+            .hasLintViolation(2, 1, "Function body should be replaced with body expression")
             .isFormattedAs(formattedCode)
     }
 
