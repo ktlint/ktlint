@@ -22,6 +22,7 @@ import io.github.ktlint.core.rule.engine.core.api.editorconfig.RuleExecution
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.createRuleExecutionEditorConfigProperty
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.createRuleSetExecutionEditorConfigProperty
 import io.github.ktlint.core.rule.engine.core.api.propertyTypes
+import io.github.ktlint.core.rule.engine.internal.rules.KTLINT_SUPPRESSION_RULE_ID
 import io.github.ktlint.core.ruleset.standard.rules.MAX_LINE_LENGTH_RULE_ID
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.DynamicContainer
@@ -29,8 +30,11 @@ import org.junit.jupiter.api.DynamicContainer.dynamicContainer
 import org.junit.jupiter.api.DynamicNode
 import org.junit.jupiter.api.DynamicTest
 import org.junit.jupiter.api.DynamicTest.dynamicTest
+import org.junit.jupiter.api.Nested
+import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestFactory
 import java.io.File
+import kotlin.collections.filterNot
 
 private val LOGGER = ktlintLogger {}
 
@@ -65,6 +69,114 @@ class DocumentationExamplesTest {
             .map { (sourceFile, documentationExamples) ->
                 dynamicContainer("Documentation examples in file '$sourceFile' per rule", testsPerRule(documentationExamples))
             }
+
+    @Nested
+    inner class `Rules documentation describes all rules from StandardRuleSetProvider` {
+        private val experimentalRuleIdsProvided: Set<String>
+        private val standardRuleIdsProvided: Set<String>
+
+        // There is no RuleSetProvider for internal rules, so keep a static list here.
+        private val internalRuleIdsProvided: Set<String> = setOf(KTLINT_SUPPRESSION_RULE_ID.value)
+
+        init {
+            ruleProviders
+                .partition { it.createNewRuleInstance() is RuleV2.Experimental }
+                .also { (experimentalProviders, standardProviders) ->
+                    this.experimentalRuleIdsProvided = experimentalProviders.map { it.ruleId.value }.toSet()
+                    this.standardRuleIdsProvided =
+                        standardProviders
+                            .filterNot { it.ruleId.ruleSetId.value == "internal" }
+                            .map { it.ruleId.value }
+                            .toSet()
+                }
+        }
+
+        val standardRuleIdsDocumented = documentedRuleIds("standard.md")
+        val experimentalRuleIdsDocumented = documentedRuleIds("experimental.md")
+
+        @Test
+        fun `Documentation of standard rules contains all non-experimental rules`() {
+            val missingRules = standardRuleIdsProvided - standardRuleIdsDocumented
+
+            assertThat(missingRules)
+                .withFailMessage(
+                    missingRules.joinToString(prefix = "Standard (non-experimental) rules missing in 'standard.md':") { "\n  * $it" },
+                ).isEmpty()
+        }
+
+        @Test
+        fun `Documentation of experimental rules contains all experimental rules`() {
+            val missingRules = experimentalRuleIdsProvided - experimentalRuleIdsDocumented
+
+            assertThat(missingRules)
+                .withFailMessage(
+                    missingRules.joinToString(prefix = "Standard experimental rules missing in 'experimental.md':") { "\n  * $it" },
+                ).isEmpty()
+        }
+
+        @Test
+        fun `Documentation of standard rules does not contain any unknown rule`() {
+            val invalidRules =
+                standardRuleIdsDocumented - standardRuleIdsProvided - experimentalRuleIdsProvided - internalRuleIdsProvided
+
+            assertThat(invalidRules)
+                .withFailMessage(
+                    invalidRules
+                        .joinToString(prefix = "Rules found in 'standard.md' that are not provided by the StandardRuleSetProvider:") {
+                            "\n  * $it"
+                        },
+                ).isEmpty()
+        }
+
+        @Test
+        fun `Documentation of experimental rules does not contain any unknown rule`() {
+            val invalidRules =
+                experimentalRuleIdsDocumented - standardRuleIdsProvided - experimentalRuleIdsProvided - internalRuleIdsProvided
+
+            assertThat(invalidRules)
+                .withFailMessage(
+                    invalidRules
+                        .joinToString(prefix = "Rules found in 'experimental.md' that are not provided by the StandardRuleSetProvider:") {
+                            "\n  * $it"
+                        },
+                ).isEmpty()
+        }
+
+        @Test
+        fun `Documentation of standard rules does not contain any experimental rule`() {
+            val invalidRules = standardRuleIdsDocumented.intersect(experimentalRuleIdsProvided)
+
+            assertThat(invalidRules)
+                .withFailMessage(
+                    invalidRules
+                        .joinToString(prefix = "Rules found in 'standard.md' that are marked as experimental:") {
+                            "\n  * $it"
+                        },
+                ).isEmpty()
+        }
+
+        @Test
+        fun `Documentation of experimental rules does not contain any non-experimental rule`() {
+            val invalidRules = experimentalRuleIdsDocumented.intersect(standardRuleIdsProvided)
+
+            assertThat(invalidRules)
+                .withFailMessage(
+                    invalidRules
+                        .joinToString(prefix = "Rules found in 'experimental.md' that are marked as non-experimental:") {
+                            "\n  * $it"
+                        },
+                ).isEmpty()
+        }
+    }
+
+    private fun documentedRuleIds(fileName: String): Set<String> {
+        val file = File(DOCUMENTATION_DIR, fileName)
+        require(file.exists()) { "Documentation file not found: ${file.absolutePath}" }
+        return RULE_ID_LINE
+            .findAll(file.readText())
+            .map { it.groupValues[1] }
+            .toSet()
+    }
 
     private fun testsPerRule(documentationExamples: List<DocumentationExample>): List<DynamicNode> =
         documentationExamples
@@ -337,6 +449,8 @@ class DocumentationExamplesTest {
     companion object {
         private val VIOLATION_ORDER =
             compareBy<ExpectedViolation>({ it.line }, { it.col }, { it.ruleId }, { it.detail })
+
+        private val RULE_ID_LINE = Regex("^Rule id: `([^`]+)`", RegexOption.MULTILINE)
 
         private val DOCUMENTATION_DIR: File by lazy { findDocumentationDir() }
 

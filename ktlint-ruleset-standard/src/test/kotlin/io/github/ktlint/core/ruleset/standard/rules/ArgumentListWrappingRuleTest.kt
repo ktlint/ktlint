@@ -1289,4 +1289,41 @@ class ArgumentListWrappingRuleTest {
                 LintViolation(4, 38, "Missing newline before ')'"),
             ).isFormattedAs(formattedCode)
     }
+
+    @Test
+    fun `Given a super type call entry with an unexpected new line before the lpar`() {
+        val code =
+            """
+            class Foo : Bar
+                (
+                    "foo",
+                    "bar"
+                )
+            """.trimIndent()
+        val formattedCode =
+            """
+            class Foo : Bar(
+                    "foo",
+                    "bar"
+                )
+            """.trimIndent()
+        argumentListWrappingRuleAssertThat(code)
+            .hasLintViolation(2, 5, "Unnecessary newline before '('")
+            .isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Given a super type call entry with an unexpected EOL-comment before the LPAR then do not move the LPAR into the comment`() {
+        val code =
+            """
+            class Foo : Bar // some comment
+                (
+                    "foo",
+                    "bar"
+                )
+            """.trimIndent()
+        argumentListWrappingRuleAssertThat(code)
+            .hasLintViolationWithoutAutoCorrect(1, 17, "Unexpected EOL-comment before '('")
+            .doesNotChangeOriginalCode()
+    }
 }

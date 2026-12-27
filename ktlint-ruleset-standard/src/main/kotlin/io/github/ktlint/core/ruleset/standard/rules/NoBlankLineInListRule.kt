@@ -3,6 +3,7 @@ package io.github.ktlint.core.ruleset.standard.rules
 import com.intellij.lang.ASTNode
 import com.intellij.psi.tree.IElementType
 import io.github.ktlint.core.rule.engine.core.api.ElementType.CLASS_BODY
+import io.github.ktlint.core.rule.engine.core.api.ElementType.EOL_COMMENT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.SUPER_TYPE_LIST
 import io.github.ktlint.core.rule.engine.core.api.ElementType.TYPE_ARGUMENT_LIST
 import io.github.ktlint.core.rule.engine.core.api.ElementType.TYPE_CONSTRAINT_LIST
@@ -17,6 +18,7 @@ import io.github.ktlint.core.rule.engine.core.api.SinceKtlint.Status.STABLE
 import io.github.ktlint.core.rule.engine.core.api.isWhiteSpace
 import io.github.ktlint.core.rule.engine.core.api.nextSibling
 import io.github.ktlint.core.rule.engine.core.api.parent
+import io.github.ktlint.core.rule.engine.core.api.prevLeaf
 import io.github.ktlint.core.rule.engine.core.api.prevSibling
 import io.github.ktlint.core.rule.engine.core.api.replaceTextWith
 import io.github.ktlint.core.ruleset.standard.StandardRule
@@ -85,7 +87,8 @@ public class NoBlankLineInListRule :
             .let { lines ->
                 if (lines.size > 2) {
                     emit(node.startOffset + 1, "Unexpected blank line(s) in ${partOfElementType.elementTypeDescription()}") {
-                        if (replaceWithSingeSpace) {
+                        // Replacing the whitespace with a single space would move the next element into a preceding EOL-comment
+                        if (replaceWithSingeSpace && node.prevLeaf?.elementType != EOL_COMMENT) {
                             node.replaceTextWith(" ")
                         } else {
                             node.replaceTextWith("${lines.first()}\n${lines.last()}")

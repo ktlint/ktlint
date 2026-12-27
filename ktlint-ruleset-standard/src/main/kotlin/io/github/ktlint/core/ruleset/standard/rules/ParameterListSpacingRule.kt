@@ -200,14 +200,19 @@ public class ParameterListSpacingRule :
     private fun ASTNode.removeUnexpectedWhiteSpace() {
         if (prevLeaf?.elementType == EOL_COMMENT) {
             // Removing the newline after an EOL comment would move the comma or colon into that comment
-            emit(prevLeaf!!.startOffset, "Unexpected EOL comment in parameter")
+            emit(prevLeaf!!.startOffset, "Unexpected EOL-comment in parameter")
         } else {
             emit(startOffset, "Unexpected whitespace") { remove() }
         }
     }
 
     private fun ASTNode.replaceWithSingleSpace() {
-        emit(startOffset, "Expected a single space") { replaceTextWith(" ") }
+        if (prevLeaf?.elementType == EOL_COMMENT) {
+            // Replacing the newline after an EOL comment would move the next element into that comment
+            emit(prevLeaf!!.startOffset, "Unexpected EOL-comment in parameter")
+        } else {
+            emit(startOffset, "Expected a single space") { replaceTextWith(" ") }
+        }
     }
 
     private fun ASTNode.getPrecedingModifier(): ASTNode? =

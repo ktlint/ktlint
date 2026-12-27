@@ -53,12 +53,28 @@ public class SpacingAroundUnaryOperatorRule : StandardRule("unary-op-spacing") {
 
                  */
                 it.isWhiteSpaceWithNewline && isPrefixOperationOnMultilineStringTemplate()
+            }?.takeUnless {
+                // Removing the whitespace in "- -1", "+ +1" or "! !foo" results in another operator ("--", "++" or "!!")
+                isPrefixOperationOnOperandStartingWithSameOperatorCharacter()
             }?.let { whiteSpace ->
                 emit(whiteSpace.startOffset, "Unexpected spacing in ${text.replace("\n", "\\n")}") { whiteSpace.remove() }
             }
     }
 
     private fun Sequence<ASTNode>.containsComment(): Boolean = any { it.isPartOfComment }
+
+    private fun ASTNode.isPrefixOperationOnOperandStartingWithSameOperatorCharacter(): Boolean =
+        takeIf { it.elementType == PREFIX_EXPRESSION }
+            ?.findChildByType(OPERATION_REFERENCE)
+            ?.let { operationReference ->
+                operationReference.text.last() ==
+                    operationReference
+                        .nextCodeSibling
+                        ?.firstChildLeafOrSelf
+                        ?.text
+                        ?.firstOrNull()
+            }
+            ?: false
 
     private fun ASTNode.isPrefixOperationOnMultilineStringTemplate(): Boolean =
         takeIf { it.elementType == PREFIX_EXPRESSION }

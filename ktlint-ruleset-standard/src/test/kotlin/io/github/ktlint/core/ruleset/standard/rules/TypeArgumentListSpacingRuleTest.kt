@@ -100,4 +100,39 @@ class TypeArgumentListSpacingRuleTest {
             """.trimIndent()
         typeArgumentListSpacingRuleAssertThat(code).hasNoLintViolations()
     }
+
+    @Test
+    fun `Given a type argument list with first parameter separated from start angle bracket by space`() {
+        val code =
+            """
+            class FooBar(
+                foo: String,
+                bar: Int,
+            ) : Baz< String,
+                    Int >(
+                    foo,
+                    bar,
+                )
+            """.trimIndent()
+        val formattedCode =
+            """
+            class FooBar(
+                foo: String,
+                bar: Int,
+            ) : Baz<
+                    String,
+                    Int,
+                >(
+                    foo,
+                    bar,
+                )
+            """.trimIndent()
+        @Suppress("ktlint")
+        typeArgumentListSpacingRuleAssertThat(code)
+            .addAdditionalRuleProvider { TrailingCommaOnCallSiteRule() }
+            .hasLintViolations(
+                LintViolation(4, 9, "Expected newline"),
+                LintViolation(5, 12, "Expected newline"),
+            ).isFormattedAs(formattedCode)
+    }
 }

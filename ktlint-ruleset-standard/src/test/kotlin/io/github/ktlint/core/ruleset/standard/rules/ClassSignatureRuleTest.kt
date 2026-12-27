@@ -1346,6 +1346,21 @@ class ClassSignatureRuleTest {
             ).isFormattedAs(formattedCode)
     }
 
+    @Test
+    fun `Given a multiline class signature with an EOL-comment after the last parameter then do not move the closing parenthesis into the comment`() {
+        val code =
+            """
+            class Foo(
+                a: Any,
+                b: Any,
+                c: Any // Some comment
+            ) : FooBar(a, c)
+            """.trimIndent()
+        classSignatureWrappingRuleAssertThat(code)
+            .withEditorConfigOverride(FORCE_MULTILINE_WHEN_PARAMETER_COUNT_GREATER_OR_EQUAL_THAN_PROPERTY to "unset")
+            .hasNoLintViolations()
+    }
+
     @Nested
     inner class `Given a single line class signature extending another class and some interfaces and fitting on a single line` {
         @Test
@@ -1920,6 +1935,81 @@ class ClassSignatureRuleTest {
                 LintViolation(1, 21, "Newline expected before closing parenthesis"),
                 LintViolation(2, 1, "Expected a single space before class body", canBeAutoCorrected = false),
             ).isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Given an EOL comment after the super type preceding the super type call then do not move the class body into the EOL comment`() {
+        val code =
+            """
+            class Foo :
+                Bar1, // some comment
+                Bar2() {
+                fun foo() = "foo"
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            class Foo :
+                Bar2(),
+                Bar1 // some comment
+                {
+                fun foo() = "foo"
+            }
+            """.trimIndent()
+        classSignatureWrappingRuleAssertThat(code)
+            .hasLintViolation(3, 5, "Super type call must be first super type")
+            .isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Given an EOL comment after the super type preceding the super type call and the curly-spacing rule then move the class body before the EOL comment`() {
+        val code =
+            """
+            class Foo :
+                Bar1, // some comment
+                Bar2() {
+                fun foo() = "foo"
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            class Foo :
+                Bar2(),
+                Bar1 { // some comment
+                fun foo() = "foo"
+            }
+            """.trimIndent()
+        classSignatureWrappingRuleAssertThat(code)
+            .addAdditionalRuleProvider { SpacingAroundCurlyRule() }
+            .hasLintViolation(3, 5, "Super type call must be first super type")
+            .isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Given an EOL comment on the line before the super type call then do not move the comma into the EOL comment`() {
+        val code =
+            """
+            class Foo :
+                Bar1,
+                // some comment
+                Bar2(),
+                Bar3 {
+                fun foo() = "foo"
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            class Foo :
+                Bar2(),
+                Bar1,
+                // some comment
+                Bar3 {
+                fun foo() = "foo"
+            }
+            """.trimIndent()
+        classSignatureWrappingRuleAssertThat(code)
+            .hasLintViolation(4, 5, "Super type call must be first super type")
+            .isFormattedAs(formattedCode)
     }
 
     private companion object {

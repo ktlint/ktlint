@@ -5,6 +5,7 @@ import com.intellij.psi.impl.source.tree.PsiWhiteSpaceImpl
 import io.github.ktlint.core.rule.engine.core.api.ElementType.BINARY_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.COLLECTION_LITERAL_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.DOT_QUALIFIED_EXPRESSION
+import io.github.ktlint.core.rule.engine.core.api.ElementType.EOL_COMMENT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.EQ
 import io.github.ktlint.core.rule.engine.core.api.ElementType.FUNCTION_LITERAL
 import io.github.ktlint.core.rule.engine.core.api.ElementType.LPAR
@@ -34,6 +35,7 @@ import io.github.ktlint.core.rule.engine.core.api.lineLength
 import io.github.ktlint.core.rule.engine.core.api.nextSibling
 import io.github.ktlint.core.rule.engine.core.api.parent
 import io.github.ktlint.core.rule.engine.core.api.prevLeaf
+import io.github.ktlint.core.rule.engine.core.api.remove
 import io.github.ktlint.core.rule.engine.core.api.replaceTextWith
 import io.github.ktlint.core.ruleset.standard.StandardRule
 import org.ec4j.core.model.PropertyType
@@ -81,7 +83,7 @@ public class ArgumentListWrappingRule :
             if (needToWrapArgumentList(node)) {
                 node
                     .children()
-                    .forEach { child -> wrapArgumentInList(child) }
+                    .forEach { child -> child.wrapArgumentInList() }
             }
         }
     }
@@ -164,66 +166,62 @@ public class ArgumentListWrappingRule :
             "\n" + editorConfigIndent.indent.repeat(maxOf(indentLevel, 0))
         }
 
-    private fun wrapArgumentInList(child: ASTNode) {
-        when (child.elementType) {
-            LPAR -> {
-                child
-                    .prevLeaf
-                    ?.let { prevLeaf ->
-                        if (prevLeaf.isWhiteSpaceWithNewline) {
-                            emit(child.startOffset, errorMessage(child)) {
-                                prevLeaf.psi.delete()
-                            }
-                        }
-                    }
-            }
-
-            VALUE_ARGUMENT,
-            RPAR,
-            -> {
-                // aiming for
-                // ... LPAR
-                // <line indent + indentSize> VALUE_PARAMETER...
-                // <line indent> RPAR
-                val intendedIndent = intendedIndent(child)
-                val prevLeaf = child.prevWhiteSpaceWithNewLine() ?: child.prevLeaf
-                when {
-                    prevLeaf.isWhiteSpaceWithNewline -> {
-                        // The current child is already wrapped to a new line. Checking and fixing the
-                        // correct size of the indent is the responsibility of the IndentationRule.
-                        return
-                    }
-
-                    prevLeaf.isWhiteSpace -> {
-                        // The current child needs to be wrapped to a newline.
-                        emit(child.startOffset, errorMessage(child)) {
-                            // The indentation is purely based on the previous leaf only. Note that in
-                            // autoCorrect mode the indent rule, if enabled, runs after this rule and
-                            // determines the final indentation. But if the indent rule is disabled then the
-                            // indent of this rule is kept.
-                            prevLeaf?.replaceTextWith(intendedIndent)
-                        }
-                    }
-
-                    else -> {
-                        // Insert a new whitespace element in order to wrap the current child to a new line.
-                        emit(child.startOffset, errorMessage(child)) {
-                            child.parent?.addChild(PsiWhiteSpaceImpl(intendedIndent), child)
-                        }
-                    }
-                }
-                // Indentation of child nodes need to be fixed by the IndentationRule.
-            }
+    private fun ASTNode.wrapArgumentInList() {
+        when (elementType) {
+            LPAR -> wrapAfterLpar()
+            VALUE_ARGUMENT, RPAR -> wrapAfterValueArgument()
         }
     }
 
-    private fun errorMessage(node: ASTNode) =
-        when (node.elementType) {
-            LPAR -> "Unnecessary newline before '('"
-            VALUE_ARGUMENT -> "Argument should be on a separate line (unless all arguments can fit a single line)"
-            RPAR -> "Missing newline before ')'"
-            else -> throw UnsupportedOperationException()
+    private fun ASTNode.wrapAfterLpar() {
+        prevLeaf
+            .takeIf { it.isWhiteSpaceWithNewline }
+            ?.let { whitespace ->
+                val elementBeforeWhitespace = whitespace.prevLeaf
+                if (elementBeforeWhitespace?.elementType == EOL_COMMENT) {
+                    // Removing the newline after an EOL comment would move the opening parenthesis into that comment
+                    emit(elementBeforeWhitespace.startOffset, "Unexpected EOL-comment before '('")
+                } else {
+                    emit(startOffset, "Unnecessary newline before '('") { whitespace.remove() }
+                }
+            }
+    }
+
+    private fun ASTNode.wrapAfterValueArgument() {
+        require(elementType == VALUE_ARGUMENT || elementType == RPAR)
+        // Allow in-line comments (simulate name base arguments for Java code)
+        //     val foo =
+        //         foo(
+        //             /* bar = */ "bar"
+        //         )
+        val prevLeaf = prevWhiteSpaceWithNewLine() ?: prevLeaf
+        if (prevLeaf.isWhiteSpaceWithNewline) {
+            // The current element is already wrapped to a new line. Checking and fixing the correct size of the indent is the
+            // responsibility of the IndentationRule.
+        } else {
+            // aiming for
+            // ... LPAR
+            // <line indent + indentSize> VALUE_ARGUMENT...
+            // <line indent> RPAR
+            val errorMessage =
+                when (elementType) {
+                    VALUE_ARGUMENT -> "Argument should be on a separate line (unless all arguments can fit a single line)"
+                    RPAR -> "Missing newline before ')'"
+                    else -> throw UnsupportedOperationException()
+                }
+            emit(this.startOffset, errorMessage) {
+                if (prevLeaf.isWhiteSpace) {
+                    // The current element needs to be wrapped to a newline. The indentation is purely based on the previous leaf only. Note
+                    // that in autoCorrect mode the indent rule, if enabled, runs after this rule and determines the final indentation. But
+                    // if the indent rule is disabled then the indent of this rule is kept.
+                    prevLeaf?.replaceTextWith(intendedIndent(this))
+                } else {
+                    // Insert a new whitespace element in order to wrap the current child to a new line.
+                    parent?.addChild(PsiWhiteSpaceImpl(intendedIndent(this)), this)
+                }
+            }
         }
+    }
 
     private fun ASTNode.textContainsIgnoringLambda(char: Char): Boolean =
         children().any { child ->

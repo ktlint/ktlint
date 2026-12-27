@@ -301,6 +301,20 @@ class ParameterListSpacingRuleTest {
     }
 
     @Test
+    fun `Given a function signature with an EOL-comment between the modifiers in the modifier list then do not move the modifier into the comment`() {
+        val code =
+            """
+            fun foo(
+                vararg // some comment
+                noinline a: Any
+            ) = "some-result"
+            """.trimIndent()
+        parameterListSpacingRuleAssertThat(code)
+            .hasLintViolationWithoutAutoCorrect(2, 12, "Unexpected EOL-comment in parameter")
+            .doesNotChangeOriginalCode()
+    }
+
+    @Test
     fun `Given a function signature with newlines between the modifiers in the modifier list then reformat`() {
         val code =
             """
@@ -537,7 +551,7 @@ class ParameterListSpacingRuleTest {
             )
             """.trimIndent()
         parameterListSpacingRuleAssertThat(code)
-            .hasLintViolationWithoutAutoCorrect(2, 16, "Unexpected EOL comment in parameter")
+            .hasLintViolationWithoutAutoCorrect(2, 16, "Unexpected EOL-comment in parameter")
             .doesNotChangeOriginalCode()
     }
 
@@ -551,7 +565,7 @@ class ParameterListSpacingRuleTest {
             ) = a
             """.trimIndent()
         parameterListSpacingRuleAssertThat(code)
-            .hasLintViolationWithoutAutoCorrect(2, 7, "Unexpected EOL comment in parameter")
+            .hasLintViolationWithoutAutoCorrect(2, 7, "Unexpected EOL-comment in parameter")
             .doesNotChangeOriginalCode()
     }
 
@@ -567,8 +581,8 @@ class ParameterListSpacingRuleTest {
             """.trimIndent()
         parameterListSpacingRuleAssertThat(code)
             .hasLintViolationsWithoutAutoCorrect(
-                LintViolation(2, 16, "Unexpected EOL comment in parameter"),
-                LintViolation(3, 5, "Unexpected EOL comment in parameter"),
+                LintViolation(2, 16, "Unexpected EOL-comment in parameter"),
+                LintViolation(3, 5, "Unexpected EOL-comment in parameter"),
             ).doesNotChangeOriginalCode()
     }
 

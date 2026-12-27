@@ -18,6 +18,7 @@ import io.github.ktlint.core.rule.engine.core.api.editorconfig.EditorConfig
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.INDENT_SIZE_PROPERTY
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.INDENT_STYLE_PROPERTY
 import io.github.ktlint.core.rule.engine.core.api.firstChildLeafOrSelf
+import io.github.ktlint.core.rule.engine.core.api.isAnnotatedBlock
 import io.github.ktlint.core.rule.engine.core.api.isWhiteSpace
 import io.github.ktlint.core.rule.engine.core.api.isWhiteSpaceWithNewline
 import io.github.ktlint.core.rule.engine.core.api.leavesForwardsIncludingSelf
@@ -66,7 +67,7 @@ public class WhenEntryBracing :
         return findChildByType(ARROW)
             ?.siblings()
             .orEmpty()
-            .any { it.elementType == BLOCK }
+            .any { it.elementType == BLOCK || it.isAnnotatedBlock() }
     }
 
     private fun ASTNode.hasAnyWhenEntryWithMultilineBody() = children.any { it.elementType == WHEN_ENTRY && it.hasMultilineBody() }

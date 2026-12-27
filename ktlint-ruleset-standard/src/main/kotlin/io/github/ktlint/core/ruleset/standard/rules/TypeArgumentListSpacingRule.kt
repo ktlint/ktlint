@@ -84,17 +84,12 @@ public class TypeArgumentListSpacingRule :
 
     private fun ASTNode.visitInsideTypeArgumentList() {
         val multiline = textContains('\n')
-        val expectedIndent =
-            if (multiline) {
-                indentConfig.childIndentOf(this)
-            } else {
-                indentConfig.siblingIndentOf(this)
-            }
 
         findChildByType(LT)
             ?.nextSibling
             ?.let { nextSibling ->
                 if (multiline) {
+                    val expectedIndent = indentConfig.childIndentOf(this).plus(indentConfig.indent)
                     if (nextSibling.text != expectedIndent) {
                         if (nextSibling.isWhiteSpaceWithoutNewline) {
                             emit(nextSibling.startOffset, "Expected newline") {
@@ -117,6 +112,7 @@ public class TypeArgumentListSpacingRule :
             ?.prevSibling
             ?.let { prevSibling ->
                 if (multiline) {
+                    val expectedIndent = indentConfig.childIndentOf(this)
                     if (prevSibling.text != expectedIndent) {
                         if (prevSibling.isWhiteSpaceWithoutNewline) {
                             emit(prevSibling.startOffset, "Expected newline") {

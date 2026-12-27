@@ -1,6 +1,7 @@
 package io.github.ktlint.core.ruleset.standard.rules
 
 import com.intellij.lang.ASTNode
+import io.github.ktlint.core.rule.engine.core.api.ElementType.EOL_COMMENT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.FUN_KEYWORD
 import io.github.ktlint.core.rule.engine.core.api.ElementType.TYPE_ARGUMENT_LIST
 import io.github.ktlint.core.rule.engine.core.api.ElementType.TYPE_PARAMETER_LIST
@@ -30,10 +31,14 @@ public class SpacingAroundAngleBracketsRule : StandardRule("spacing-around-angle
             openingBracket
                 .prevLeaf
                 .takeIf { it.isWhiteSpace }
-                ?.let { beforeLeftAngle ->
-                    // Ignore when the whitespace is preceded by certain keywords, e.g. fun <T> func(arg: T) {}
-                    if (!ELEMENT_TYPES_ALLOWING_PRECEDING_WHITESPACE.contains(beforeLeftAngle.prevLeaf?.elementType)) {
-                        emit(beforeLeftAngle.startOffset, "Unexpected spacing before '<'") { beforeLeftAngle.remove() }
+                ?.let { whitespaceBeforeLeftAngle ->
+                    val elementBeforeWhitespace = whitespaceBeforeLeftAngle.prevLeaf
+                    if (elementBeforeWhitespace?.elementType == EOL_COMMENT) {
+                        // Removing the newline after an EOL comment would move the opening bracket into that comment
+                        emit(elementBeforeWhitespace.startOffset, "Unexpected EOL-comment before '<'")
+                    } else if (!ELEMENT_TYPES_ALLOWING_PRECEDING_WHITESPACE.contains(elementBeforeWhitespace?.elementType)) {
+                        // Ignore when the whitespace is preceded by certain keywords, e.g. fun <T> func(arg: T) {}
+                        emit(whitespaceBeforeLeftAngle.startOffset, "Unexpected spacing before '<'") { whitespaceBeforeLeftAngle.remove() }
                     }
                 }
 
