@@ -395,4 +395,60 @@ class IfElseBracingRuleTest {
             .hasLintViolation(1, 22, "All branches of the if statement should be wrapped between braces if at least one branch is wrapped between braces")
             .isFormattedAs(formattedCode)
     }
+
+    @Test
+    fun `Issue 3619 - Given a then without braces and an else with an annotated block then only add braces to the then`() {
+        val code =
+            """
+            fun foo() {
+                if (true) doSomething() else @Suppress("DEPRECATION") {
+                    doSomethingElse()
+                }
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            fun foo() {
+                if (true) {
+                    doSomething()
+                } else @Suppress("DEPRECATION") {
+                    doSomethingElse()
+                }
+            }
+            """.trimIndent()
+        @Suppress("ktlint:standard:max-line-length")
+        multiLineIfElseRuleAssertThat(code)
+            .withEditorConfigOverride(CODE_STYLE_PROPERTY to KTLINT_OFFICIAL)
+            .hasLintViolation(2, 15, "All branches of the if statement should be wrapped between braces if at least one branch is wrapped between braces")
+            .isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Issue 3619 - Given a then with braces and an else with an annotated non-block expression then add braces to the else`() {
+        val code =
+            """
+            fun foo() {
+                if (true) {
+                    doSomething()
+                } else @Suppress("DEPRECATION") doSomethingElse()
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            fun foo() {
+                if (true) {
+                    doSomething()
+                } else {
+                    @Suppress("DEPRECATION") doSomethingElse()
+                }
+            }
+            """.trimIndent()
+        multiLineIfElseRuleAssertThat(code)
+            .withEditorConfigOverride(CODE_STYLE_PROPERTY to KTLINT_OFFICIAL)
+            .hasLintViolation(
+                4,
+                12,
+                "All branches of the if statement should be wrapped between braces if at least one branch is wrapped between braces",
+            ).isFormattedAs(formattedCode)
+    }
 }

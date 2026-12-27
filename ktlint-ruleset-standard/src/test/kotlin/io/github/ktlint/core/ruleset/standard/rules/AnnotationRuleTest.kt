@@ -1201,4 +1201,34 @@ class AnnotationRuleTest {
             """.trimIndent()
         annotationRuleAssertThat(code).hasNoLintViolations()
     }
+
+    @Test
+    fun `Issue 3619 - Given an annotated block in an if-branch then do not wrap the annotation to a new line`() {
+        val code =
+            """
+            fun foo() {
+                if (true) @Suppress("DEPRECATION") {
+                    bar()
+                } else {
+                    baz()
+                }
+            }
+            """.trimIndent()
+        annotationRuleAssertThat(code).hasNoLintViolations()
+    }
+
+    @Test
+    fun `Issue 3619 - Given multiple annotations on a block in an else-branch then do not wrap the annotations to a new line`() {
+        val code =
+            """
+            fun foo() {
+                if (true) {
+                    bar()
+                } else @Suppress("DEPRECATION") @Suppress("UNUSED") {
+                    baz()
+                }
+            }
+            """.trimIndent()
+        annotationRuleAssertThat(code).hasNoLintViolations()
+    }
 }

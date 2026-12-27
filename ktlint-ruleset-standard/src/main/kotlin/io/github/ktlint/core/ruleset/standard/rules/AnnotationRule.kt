@@ -10,6 +10,7 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.CLASS
 import io.github.ktlint.core.rule.engine.core.api.ElementType.COLON
 import io.github.ktlint.core.rule.engine.core.api.ElementType.CONSTRUCTOR_CALLEE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.CONSTRUCTOR_KEYWORD
+import io.github.ktlint.core.rule.engine.core.api.ElementType.ELSE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.FILE_ANNOTATION_LIST
 import io.github.ktlint.core.rule.engine.core.api.ElementType.GT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.IDENTIFIER
@@ -18,6 +19,7 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.MODIFIER_LIST
 import io.github.ktlint.core.rule.engine.core.api.ElementType.OPERATION_REFERENCE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.REFERENCE_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.RPAR
+import io.github.ktlint.core.rule.engine.core.api.ElementType.THEN
 import io.github.ktlint.core.rule.engine.core.api.ElementType.TYPE_ARGUMENT_LIST
 import io.github.ktlint.core.rule.engine.core.api.ElementType.TYPE_PROJECTION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.TYPE_REFERENCE
@@ -243,7 +245,10 @@ public class AnnotationRule :
                 ?.findChildByType(ANNOTATION_ENTRY)
                 ?.takeIf { it.nextCodeSibling?.elementType == LAMBDA_EXPRESSION }
 
-    private fun ASTNode.isAnnotatedBlock() = elementType == ANNOTATED_EXPRESSION && lastChildNode?.elementType == BLOCK
+    private fun ASTNode.isAnnotatedBlock() =
+        elementType == ANNOTATED_EXPRESSION &&
+            lastChildNode?.elementType == BLOCK &&
+            parent?.elementType in listOf(THEN, ELSE)
 
     private fun ASTNode.hasAnnotationWithParameter(): Boolean {
         require(elementType in ANNOTATION_CONTAINER)

@@ -85,7 +85,7 @@ public class IfElseWrappingRule :
     }
 
     private fun ASTNode.visitBranchSingleLineIf() {
-        findChildByType(BLOCK)
+        findBlock()
             ?.let {
                 // The then or else block is part of single line if-statement. To enforce that such statements are readable and
                 // simple, blocks are forbidden entirely in single line if-statements.
@@ -159,9 +159,9 @@ public class IfElseWrappingRule :
                     !it.isPartOfComment
             }
 
-    private fun ASTNode.findBlock(): ASTNode? =
-        findChildByType(BLOCK)
-            ?: findChildByType(ANNOTATED_EXPRESSION)?.findChildByType(BLOCK)
+    private fun ASTNode.findBlock(): ASTNode? = findChildByType(BLOCK) ?: findAnnotatedBlock()
+
+    private fun ASTNode.findAnnotatedBlock(): ASTNode? = findChildByType(ANNOTATED_EXPRESSION)?.findChildByType(BLOCK)
 
     private fun ASTNode.isWhitespaceBeforeComment() = isWhiteSpaceWithoutNewline && nextLeaf?.isPartOfComment == true
 
