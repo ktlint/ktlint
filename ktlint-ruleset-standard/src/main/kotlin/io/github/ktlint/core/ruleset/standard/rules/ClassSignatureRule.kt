@@ -272,7 +272,7 @@ public class ClassSignatureRule :
                     ?.elementType == CONSTRUCTOR_DELEGATION_REFERENCE
             }?.let { parameterList ->
                 if (!dryRun) {
-                    emit(parameterList.startOffset, "No parenthesis expected") { parameterList.remove() }
+                    emit(parameterList.startOffset, "No parenthesis expected") { parameterList.remove(VALUE_PARAMETER_LIST) }
                 } else {
                     whiteSpaceCorrection -= parameterList.textLength
                 }
@@ -316,7 +316,7 @@ public class ClassSignatureRule :
                 } else if (whiteSpaceBeforeIdentifier != null) {
                     if (!dryRun) {
                         emit(firstParameter!!.startOffset, "No whitespace expected between opening parenthesis and first parameter name") {
-                            whiteSpaceBeforeIdentifier.remove()
+                            whiteSpaceBeforeIdentifier.remove(WHITE_SPACE)
                         }
                     } else {
                         whiteSpaceCorrection -= whiteSpaceBeforeIdentifier.textLength
@@ -417,7 +417,7 @@ public class ClassSignatureRule :
                         emit(
                             whiteSpaceBeforeClosingParenthesis.startOffset,
                             "No whitespace expected between last parameter and closing parenthesis",
-                        ) { whiteSpaceBeforeClosingParenthesis.remove() }
+                        ) { whiteSpaceBeforeClosingParenthesis.remove(WHITE_SPACE) }
                     } else {
                         whiteSpaceCorrection -= whiteSpaceBeforeClosingParenthesis.textLength
                     }
@@ -478,7 +478,7 @@ public class ClassSignatureRule :
                     superTypeCallEntry
                         .prevSibling
                         ?.takeIf { it.isWhiteSpace }
-                        ?.remove()
+                        ?.remove(WHITE_SPACE)
 
                     superTypeList.addChild(commaBeforeSuperTypeCall, superTypeList.firstChildNode)
                     superTypeList.addChild(superTypeCallEntry, superTypeList.firstChildNode)
@@ -511,7 +511,7 @@ public class ClassSignatureRule :
             ?.let { whitespace ->
                 // Disallow:
                 //    class Foo : Bar<String> ("foobar")
-                emit(whitespace.startOffset, "No whitespace expected") { whitespace.remove() }
+                emit(whitespace.startOffset, "No whitespace expected") { whitespace.remove(WHITE_SPACE) }
             }
     }
 

@@ -7,6 +7,7 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.TYPE_ARGUMENT_LIST
 import io.github.ktlint.core.rule.engine.core.api.ElementType.TYPE_PARAMETER_LIST
 import io.github.ktlint.core.rule.engine.core.api.ElementType.VAL_KEYWORD
 import io.github.ktlint.core.rule.engine.core.api.ElementType.VAR_KEYWORD
+import io.github.ktlint.core.rule.engine.core.api.ElementType.WHITE_SPACE
 import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint.Status.STABLE
@@ -38,7 +39,7 @@ public class SpacingAroundAngleBracketsRule : StandardRule("spacing-around-angle
                         emit(elementBeforeWhitespace.startOffset, "Unexpected EOL-comment before '<'")
                     } else if (!ELEMENT_TYPES_ALLOWING_PRECEDING_WHITESPACE.contains(elementBeforeWhitespace?.elementType)) {
                         // Ignore when the whitespace is preceded by certain keywords, e.g. fun <T> func(arg: T) {}
-                        emit(whitespaceBeforeLeftAngle.startOffset, "Unexpected spacing before '<'") { whitespaceBeforeLeftAngle.remove() }
+                        emit(whitespaceBeforeLeftAngle.startOffset, "Unexpected spacing before '<'") { whitespaceBeforeLeftAngle.remove(WHITE_SPACE) }
                     }
                 }
 
@@ -50,7 +51,7 @@ public class SpacingAroundAngleBracketsRule : StandardRule("spacing-around-angle
                     if (afterLeftAngle.isWhiteSpaceWithoutNewline) {
                         emit(afterLeftAngle.startOffset, "Unexpected spacing after '<'") {
                             // when spacing does not include any new lines, e.g. Map< String, Int>
-                            afterLeftAngle.remove()
+                            afterLeftAngle.remove(WHITE_SPACE)
                         }
                     } else {
                         // when spacing contains at least one new line, e.g.
@@ -79,7 +80,7 @@ public class SpacingAroundAngleBracketsRule : StandardRule("spacing-around-angle
                 if (beforeRightAngle.isWhiteSpaceWithoutNewline) {
                     emit(beforeRightAngle.startOffset, "Unexpected spacing before '>'") {
                         // when spacing does not include any new lines, e.g. Map<String, Int >
-                        beforeRightAngle.remove()
+                        beforeRightAngle.remove(WHITE_SPACE)
                     }
                 } else {
                     // when spacing contains at least one new line, e.g.

@@ -202,7 +202,7 @@ public class ParameterListSpacingRule :
             // Removing the newline after an EOL comment would move the comma or colon into that comment
             emit(prevLeaf!!.startOffset, "Unexpected EOL-comment in parameter")
         } else {
-            emit(startOffset, "Unexpected whitespace") { remove() }
+            emit(startOffset, "Unexpected whitespace") { remove(WHITE_SPACE) }
         }
     }
 

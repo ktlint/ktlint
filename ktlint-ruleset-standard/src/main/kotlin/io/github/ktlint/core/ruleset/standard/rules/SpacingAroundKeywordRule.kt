@@ -19,6 +19,7 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.VALUE_PARAMETER_LI
 import io.github.ktlint.core.rule.engine.core.api.ElementType.WHEN_ENTRY
 import io.github.ktlint.core.rule.engine.core.api.ElementType.WHEN_KEYWORD
 import io.github.ktlint.core.rule.engine.core.api.ElementType.WHILE_KEYWORD
+import io.github.ktlint.core.rule.engine.core.api.ElementType.WHITE_SPACE
 import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint.Status.STABLE
@@ -50,7 +51,7 @@ public class SpacingAroundKeywordRule : StandardRule("keyword-spacing") {
             ?.nextLeaf
             ?.takeIf { it.isWhiteSpace }
             ?.also { nextLeaf ->
-                emit(node.startOffset, "Unexpected spacing after '${node.text}'") { nextLeaf.remove() }
+                emit(node.startOffset, "Unexpected spacing after '${node.text}'") { nextLeaf.remove(WHITE_SPACE) }
             }
         if (noLFBeforeSet.contains(node.elementType)) {
             val prevLeaf = node.prevLeaf

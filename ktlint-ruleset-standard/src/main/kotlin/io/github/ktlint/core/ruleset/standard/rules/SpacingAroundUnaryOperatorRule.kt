@@ -6,6 +6,7 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.OPERATION_REFERENC
 import io.github.ktlint.core.rule.engine.core.api.ElementType.POSTFIX_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.PREFIX_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.STRING_TEMPLATE
+import io.github.ktlint.core.rule.engine.core.api.ElementType.WHITE_SPACE
 import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint.Status.EXPERIMENTAL
@@ -57,7 +58,7 @@ public class SpacingAroundUnaryOperatorRule : StandardRule("unary-op-spacing") {
                 // Removing the whitespace in "- -1", "+ +1" or "! !foo" results in another operator ("--", "++" or "!!")
                 isPrefixOperationOnOperandStartingWithSameOperatorCharacter()
             }?.let { whiteSpace ->
-                emit(whiteSpace.startOffset, "Unexpected spacing in ${text.replace("\n", "\\n")}") { whiteSpace.remove() }
+                emit(whiteSpace.startOffset, "Unexpected spacing in ${text.replace("\n", "\\n")}") { whiteSpace.remove(WHITE_SPACE) }
             }
     }
 

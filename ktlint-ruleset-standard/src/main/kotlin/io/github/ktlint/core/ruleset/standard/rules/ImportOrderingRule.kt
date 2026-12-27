@@ -6,6 +6,7 @@ import com.intellij.psi.impl.source.tree.PsiWhiteSpaceImpl
 import io.github.ktlint.core.logger.api.ktlintLogger
 import io.github.ktlint.core.rule.engine.core.api.ElementType.IMPORT_DIRECTIVE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.IMPORT_LIST
+import io.github.ktlint.core.rule.engine.core.api.ElementType.WHITE_SPACE
 import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint.Status.STABLE
@@ -139,8 +140,8 @@ public class ImportOrderingRule :
                         uniqueImports += current
                     } else {
                         emit(current.startOffset, "Duplicate '${current.text}' found") {
-                            current.prevSibling.takeIf { it.isWhiteSpace }?.remove()
-                            current.remove()
+                            current.prevSibling.takeIf { it.isWhiteSpace }?.remove(WHITE_SPACE)
+                            current.remove(IMPORT_DIRECTIVE)
                         }
                     }
                 }

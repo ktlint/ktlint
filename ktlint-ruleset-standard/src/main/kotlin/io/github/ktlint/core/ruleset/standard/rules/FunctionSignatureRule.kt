@@ -313,7 +313,7 @@ public class FunctionSignatureRule :
             }.firstOrNull()
             ?.let { whiteSpace ->
                 if (!dryRun) {
-                    emit(whiteSpace.startOffset, "No whitespace expected in empty parameter list") { whiteSpace.remove() }
+                    emit(whiteSpace.startOffset, "No whitespace expected in empty parameter list") { whiteSpace.remove(WHITE_SPACE) }
                 } else {
                     whiteSpaceCorrection -= whiteSpace.textLength
                 }
@@ -358,7 +358,7 @@ public class FunctionSignatureRule :
                             emit(
                                 firstParameter!!.startOffset,
                                 "No whitespace expected between opening parenthesis and first parameter name",
-                            ) { whiteSpaceBeforeIdentifier.remove() }
+                            ) { whiteSpaceBeforeIdentifier.remove(WHITE_SPACE) }
                         } else {
                             whiteSpaceCorrection -= whiteSpaceBeforeIdentifier.textLength
                         }
@@ -481,7 +481,7 @@ public class FunctionSignatureRule :
                             emit(
                                 whiteSpaceBeforeClosingParenthesis.startOffset,
                                 "No whitespace expected between last parameter and closing parenthesis",
-                            ) { whiteSpaceBeforeClosingParenthesis.remove() }
+                            ) { whiteSpaceBeforeClosingParenthesis.remove(WHITE_SPACE) }
                         } else {
                             whiteSpaceCorrection -= whiteSpaceBeforeClosingParenthesis.textLength
                         }

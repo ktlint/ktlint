@@ -5,6 +5,7 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.COLON
 import io.github.ktlint.core.rule.engine.core.api.ElementType.FUN
 import io.github.ktlint.core.rule.engine.core.api.ElementType.LBRACE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.TYPE_REFERENCE
+import io.github.ktlint.core.rule.engine.core.api.ElementType.WHITE_SPACE
 import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint.Status.STABLE
@@ -30,15 +31,15 @@ public class NoUnitReturnRule : StandardRule("no-unit-return") {
                             .nextLeaf
                             .takeIf { it.isWhiteSpace }
                             ?.takeIf { it.nextLeaf != node }
-                            ?.remove()
-                        colonNode.remove()
+                            ?.remove(WHITE_SPACE)
+                        colonNode.remove(COLON)
                     }
                 node
                     .prevLeaf
                     .takeIf { it.isWhiteSpace }
                     ?.takeIf { it.prevLeaf?.elementType != COLON }
-                    ?.remove()
-                node.remove()
+                    ?.remove(WHITE_SPACE)
+                node.remove(TYPE_REFERENCE)
             }
         }
     }

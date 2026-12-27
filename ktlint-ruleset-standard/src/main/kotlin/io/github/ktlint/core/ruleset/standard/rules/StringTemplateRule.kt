@@ -55,7 +55,7 @@ public class StringTemplateRule : StandardRule("string-template") {
                         ) {
                             emit(dot.startOffset, "Redundant '.toString()' call in string template") {
                                 dotQualifiedExpression.parent?.addChild(receiver, dotQualifiedExpression)
-                                dotQualifiedExpression.remove()
+                                dotQualifiedExpression.remove(DOT_QUALIFIED_EXPRESSION)
                             }
                         }
                     }

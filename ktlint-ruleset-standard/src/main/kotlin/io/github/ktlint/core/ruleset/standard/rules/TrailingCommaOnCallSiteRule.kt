@@ -94,7 +94,7 @@ public class TrailingCommaOnCallSiteRule :
             TrailingCommaState.EXISTS -> {
                 if (!isTrailingCommaAllowed) {
                     emit(trailingCommaNode!!.startOffset, "Unnecessary trailing comma before '${this.text}'") {
-                        trailingCommaNode.remove()
+                        trailingCommaNode.remove(COMMA)
                     }
                 }
             }
@@ -114,7 +114,7 @@ public class TrailingCommaOnCallSiteRule :
 
             TrailingCommaState.REDUNDANT -> {
                 emit(trailingCommaNode!!.startOffset, "Unnecessary trailing comma before '${this.text}'") {
-                    trailingCommaNode.remove()
+                    trailingCommaNode.remove(COMMA)
                 }
             }
 

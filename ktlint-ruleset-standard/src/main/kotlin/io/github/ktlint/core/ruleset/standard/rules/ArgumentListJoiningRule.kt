@@ -17,6 +17,7 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.SAFE_ACCESS_EXPRES
 import io.github.ktlint.core.rule.engine.core.api.ElementType.SUPER_TYPE_CALL_ENTRY
 import io.github.ktlint.core.rule.engine.core.api.ElementType.VALUE_ARGUMENT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.VALUE_ARGUMENT_LIST
+import io.github.ktlint.core.rule.engine.core.api.ElementType.WHITE_SPACE
 import io.github.ktlint.core.rule.engine.core.api.IndentConfig
 import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.RuleV2
@@ -234,12 +235,12 @@ public class ArgumentListJoiningRule :
                 val next = child.nextSibling
                 when {
                     child.elementType == COMMA && next?.skipWhiteSpace()?.elementType == RPAR -> {
-                        child.remove()
+                        child.remove(COMMA)
                     }
 
                     child.isWhiteSpaceWithNewline &&
                         (child.prevSibling?.elementType == LPAR || next?.elementType == RPAR || next?.elementType == COMMA) -> {
-                        child.remove()
+                        child.remove(WHITE_SPACE)
                     }
 
                     child.elementType == VALUE_ARGUMENT -> {

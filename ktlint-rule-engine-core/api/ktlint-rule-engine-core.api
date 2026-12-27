@@ -54,6 +54,8 @@ public final class io/github/ktlint/core/rule/engine/core/api/ASTNodeExtensionKt
 	public static final fun prevSibling (Lcom/intellij/lang/ASTNode;Lkotlin/jvm/functions/Function1;)Lcom/intellij/lang/ASTNode;
 	public static synthetic fun prevSibling$default (Lcom/intellij/lang/ASTNode;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/intellij/lang/ASTNode;
 	public static final fun remove (Lcom/intellij/lang/ASTNode;)V
+	public static final fun remove (Lcom/intellij/lang/ASTNode;Lcom/intellij/psi/tree/IElementType;)V
+	public static final fun remove (Lcom/intellij/lang/ASTNode;Lcom/intellij/psi/tree/TokenSet;)V
 	public static final fun replaceTextWith (Lcom/intellij/lang/ASTNode;Ljava/lang/String;)V
 	public static final fun replaceWith (Lcom/intellij/lang/ASTNode;Lcom/intellij/lang/ASTNode;)V
 	public static final fun upsertWhitespaceAfterMe (Lcom/intellij/lang/ASTNode;Ljava/lang/String;)V

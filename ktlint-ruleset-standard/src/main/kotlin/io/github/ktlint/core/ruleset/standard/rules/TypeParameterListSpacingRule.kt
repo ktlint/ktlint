@@ -13,6 +13,7 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.PRIMARY_CONSTRUCTO
 import io.github.ktlint.core.rule.engine.core.api.ElementType.PROPERTY
 import io.github.ktlint.core.rule.engine.core.api.ElementType.TYPEALIAS
 import io.github.ktlint.core.rule.engine.core.api.ElementType.TYPE_PARAMETER_LIST
+import io.github.ktlint.core.rule.engine.core.api.ElementType.WHITE_SPACE
 import io.github.ktlint.core.rule.engine.core.api.IndentConfig
 import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint
@@ -194,7 +195,7 @@ public class TypeParameterListSpacingRule :
                     }
 
                     expectedWhitespace.isEmpty() -> {
-                        emit(startOffset, "No whitespace expected") { remove() }
+                        emit(startOffset, "No whitespace expected") { remove(WHITE_SPACE) }
                     }
                 }
             }

@@ -150,8 +150,8 @@ public class KdocDelimiterRule :
             ?.takeIf { it.isWhiteSpaceWithNewline }
             ?.let { whitespaceAfterLeadingAsterisk ->
                 emit(startOffset, "No empty line expected after opening delimiter") {
-                    whitespaceAfterLeadingAsterisk.remove()
-                    remove()
+                    whitespaceAfterLeadingAsterisk.remove(WHITE_SPACE)
+                    remove(KDOC_LEADING_ASTERISK)
                 }
                 // Remainder of checks (improper indentation, and context after asterisk) are not relevant when the line is (to be)
                 // removed.
@@ -170,8 +170,8 @@ public class KdocDelimiterRule :
             ?.takeIf { it.isWhiteSpaceWithNewline }
             ?.let { whitespaceAfterLeadingAsterisk ->
                 emit(startOffset, "No empty line expected before closing delimiter") {
-                    whitespaceAfterLeadingAsterisk.remove()
-                    remove()
+                    whitespaceAfterLeadingAsterisk.remove(WHITE_SPACE)
+                    remove(KDOC_LEADING_ASTERISK)
                 }
                 // Remainder of checks (improper indentation, and context after asterisk) are not relevant when the line is (to be)
                 // removed.
@@ -224,7 +224,7 @@ public class KdocDelimiterRule :
                             emit(
                                 startOffset + textLength,
                                 "An empty line in a KDoc comment should not contain trailing whitespace after the leading asterisk",
-                            ) { nextSibling.remove() }
+                            ) { nextSibling.remove(nextSibling.elementType) }
                         }
                     }
 
@@ -245,8 +245,8 @@ public class KdocDelimiterRule :
             ?.takeIf { it.elementType == KDOC_LEADING_ASTERISK }
             ?.let {
                 emit(startOffset, "Unexpected consecutive blank line") {
-                    prevSibling.takeIf { it.isWhiteSpace }?.remove()
-                    remove()
+                    prevSibling.takeIf { it.isWhiteSpace }?.remove(WHITE_SPACE)
+                    remove(KDOC_LEADING_ASTERISK)
                 }
             }
     }
@@ -357,8 +357,8 @@ public class KdocDelimiterRule :
                     .lastChildLeafOrSelf
                     .let { kdocText ->
                         emit(kdocText.prevSibling!!.startOffset, "Unexpected leading asterisk followed by Closing '*/' om same line") {
-                            kdocText.prevSibling?.remove()
-                            kdocText.remove()
+                            kdocText.prevSibling?.remove(KDOC_LEADING_ASTERISK)
+                            kdocText.remove(KDOC_TEXT)
                         }
                     }
             }

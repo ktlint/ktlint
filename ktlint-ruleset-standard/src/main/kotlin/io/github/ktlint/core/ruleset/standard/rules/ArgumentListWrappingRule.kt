@@ -14,6 +14,7 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.RPAR
 import io.github.ktlint.core.rule.engine.core.api.ElementType.TYPE_ARGUMENT_LIST
 import io.github.ktlint.core.rule.engine.core.api.ElementType.VALUE_ARGUMENT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.VALUE_ARGUMENT_LIST
+import io.github.ktlint.core.rule.engine.core.api.ElementType.WHITE_SPACE
 import io.github.ktlint.core.rule.engine.core.api.IndentConfig
 import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint
@@ -182,7 +183,7 @@ public class ArgumentListWrappingRule :
                     // Removing the newline after an EOL comment would move the opening parenthesis into that comment
                     emit(elementBeforeWhitespace.startOffset, "Unexpected EOL-comment before '('")
                 } else {
-                    emit(startOffset, "Unnecessary newline before '('") { whitespace.remove() }
+                    emit(startOffset, "Unnecessary newline before '('") { whitespace.remove(WHITE_SPACE) }
                 }
             }
     }
