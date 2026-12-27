@@ -535,7 +535,9 @@ class SimpleCLITest {
                 expectExitCodeLoggedWhenKtlintIsFinished = false,
             ) {
                 assertThat(normalOutput).contains("    val BadName = 1")
-                assertThat(errorOutput).isNotEmpty().allMatch { it.contains("standard:property-naming") }
+                assertThat(errorOutput).containsExactly(
+                    "<stdin>:2:9: Property name should start with a lowercase letter and use camel case (cannot be auto-corrected) (standard:property-naming)",
+                )
             }
     }
 

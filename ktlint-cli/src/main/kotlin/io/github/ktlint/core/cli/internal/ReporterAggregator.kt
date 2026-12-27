@@ -155,11 +155,6 @@ internal class ReporterAggregator(
                             }
                         }
                     }
-                } else if (stdin && format && reporterConfiguration.id == "plain") {
-                    // Keep stderr limited to diagnostics when stdout contains the formatted source.
-                    object : ReporterV2 by reporterV2 {
-                        override fun afterAll() = Unit
-                    }
                 } else {
                     reporterV2
                 }
