@@ -84,7 +84,12 @@ public class ChainWrappingRule :
                 } else {
                     if (prevLeaf.isWhiteSpace && nextLeaf.isWhiteSpace) {
                         // Do not remove the whitespace after which the operator is to be inserted
-                        if (nextLeaf == leafBeforeNextCodeLeaf) prevLeaf?.remove() else nextLeaf?.remove()
+                        if (nextLeaf == leafBeforeNextCodeLeaf) {
+                            require(nextLeaf.isWhiteSpace)
+                            prevLeaf?.remove()
+                        } else {
+                            nextLeaf?.remove()
+                        }
                     }
                     remove()
                     (leafBeforeNextCodeLeaf as LeafElement).rawInsertAfterMe(this as LeafElement)

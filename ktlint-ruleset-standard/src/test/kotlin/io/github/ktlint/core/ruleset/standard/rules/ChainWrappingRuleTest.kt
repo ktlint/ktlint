@@ -386,7 +386,7 @@ class ChainWrappingRuleTest {
     }
 
     @Test
-    fun `Given a dot on a separate line then join it with the next line`() {
+    fun `Issue 3616 - Given a dot on a separate line then join it with the next line`() {
         val code =
             """
             val foo =
@@ -406,7 +406,7 @@ class ChainWrappingRuleTest {
     }
 
     @Test
-    fun `Given a safe access operator on a separate line which is followed by a blank line then join it with the next line`() {
+    fun `Issue 3616 - Given a safe access operator on a separate line which is followed by a blank line then join it with the next line`() {
         val code =
             """
             val foo =
@@ -427,7 +427,7 @@ class ChainWrappingRuleTest {
     }
 
     @Test
-    fun `Given a dot at the end of the line which is preceded by a space then move the dot to the next line`() {
+    fun `Issue 3616 - Given a dot at the end of the line which is preceded by a space then move the dot to the next line`() {
         val code =
             """
             val foo =
@@ -442,6 +442,25 @@ class ChainWrappingRuleTest {
             """.trimIndent()
         chainWrappingRuleAssertThat(code)
             .hasLintViolation(2, 21, "Line must not end with '.'")
+            .isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Issue 3616 - Given an ELVIS at the end of the line which is preceded by a space then move the ELVIS to the next line`() {
+        val code =
+            """
+            val foo =
+                bar ?:
+                    baz
+            """.trimIndent()
+        val formattedCode =
+            """
+            val foo =
+                bar
+                    ?: baz
+            """.trimIndent()
+        chainWrappingRuleAssertThat(code)
+            .hasLintViolation(2, 9, "Line must not end with '?:'")
             .isFormattedAs(formattedCode)
     }
 }
