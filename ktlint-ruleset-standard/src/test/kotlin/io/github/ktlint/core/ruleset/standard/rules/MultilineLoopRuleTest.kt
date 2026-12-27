@@ -3,6 +3,8 @@ package io.github.ktlint.core.ruleset.standard.rules
 import io.github.ktlint.core.test.KtLintAssertThat.Companion.assertThatRule
 import io.github.ktlint.core.test.LintViolation
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 
 class MultilineLoopRuleTest {
     private val multilineLoopRuleAssertThat = assertThatRule { MultilineLoopRule() }
@@ -235,40 +237,33 @@ class MultilineLoopRuleTest {
         multilineLoopRuleAssertThat(code).hasNoLintViolations()
     }
 
-    @Test
-    fun `Issue 3619 - Given a while loop with an annotated block then do not wrap it in another block`() {
-        val code =
+    @ParameterizedTest
+    @ValueSource(
+        strings = [
             """
-            fun foo() {
-                while (true) @Suppress("DEPRECATION") {
+            while (true) @Suppress("DEPRECATION") {
+                bar()
+            }
+            """,
+            """
+            for (i in 1..2) @Suppress("DEPRECATION") {
+                bar()
+            }
+            """,
+            """
+             when {
+                a -> @Suppress("DEPRECATION") {
                     bar()
                 }
             }
-            """.trimIndent()
-        multilineLoopRuleAssertThat(code).hasNoLintViolations()
-    }
-
-    @Test
-    fun `Issue 3619 - Given a for loop with an annotated block then do not wrap it in another block`() {
+            """,
+        ],
+    )
+    fun `Issue 3619 - Given a multiline loop with an annotated block then do not wrap it in another block`(block: String) {
         val code =
             """
             fun foo() {
-                for (i in 1..2) @Suppress("DEPRECATION") {
-                    bar()
-                }
-            }
-            """.trimIndent()
-        multilineLoopRuleAssertThat(code).hasNoLintViolations()
-    }
-
-    @Test
-    fun `Issue 3619 - Given a do-while loop with an annotated block then do not wrap it in another block`() {
-        val code =
-            """
-            fun foo() {
-                do @Suppress("DEPRECATION") {
-                    bar()
-                } while (true)
+                $block
             }
             """.trimIndent()
         multilineLoopRuleAssertThat(code).hasNoLintViolations()

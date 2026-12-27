@@ -1202,52 +1202,47 @@ class AnnotationRuleTest {
         annotationRuleAssertThat(code).hasNoLintViolations()
     }
 
-    @Test
-    fun `Issue 3619 - Given an annotated block in an if-branch then do not wrap the annotation to a new line`() {
-        val code =
+    @ParameterizedTest
+    @ValueSource(
+        strings = [
             """
-            fun foo() {
-                if (true) @Suppress("DEPRECATION") {
+            if (true) @Suppress("DEPRECATION") {
+                bar()
+            } else {
+                baz()
+            }
+            """,
+            """
+            if (true) {
+                bar()
+            } else @Suppress("DEPRECATION") @Suppress("UNUSED") {
+                baz()
+            }
+            """,
+            """
+            while (true) @Suppress("DEPRECATION") {
+                bar()
+            }
+            """,
+            """
+            for (i in 1..2) @Suppress("DEPRECATION") {
+                bar()
+            }
+            """,
+            """
+             when {
+                a -> @Suppress("DEPRECATION") {
                     bar()
-                } else {
-                    baz()
                 }
             }
-            """.trimIndent()
-        annotationRuleAssertThat(code).hasNoLintViolations()
-    }
-
-    @Test
-    fun `Issue 3619 - Given multiple annotations on a block in an else-branch then do not wrap the annotations to a new line`() {
+            """,
+        ],
+    )
+    fun `Issue 3619 - Given an annotated then do not wrap the annotation to a new line`(block: String) {
         val code =
             """
             fun foo() {
-                if (true) {
-                    bar()
-                } else @Suppress("DEPRECATION") @Suppress("UNUSED") {
-                    baz()
-                }
-            }
-            """.trimIndent()
-        annotationRuleAssertThat(code).hasNoLintViolations()
-    }
-
-    @Test
-    fun `Issue 3619 - Given an annotated block in a loop or when entry then do not wrap the annotation to a new line`() {
-        val code =
-            """
-            fun foo() {
-                while (true) @Suppress("DEPRECATION") {
-                    bar()
-                }
-                for (i in 1..2) @Suppress("DEPRECATION") {
-                    bar()
-                }
-                when {
-                    a -> @Suppress("DEPRECATION") {
-                        bar()
-                    }
-                }
+                $block
             }
             """.trimIndent()
         annotationRuleAssertThat(code).hasNoLintViolations()

@@ -440,6 +440,7 @@ class WhenEntryBracingTest {
                 }
             }
             """.trimIndent()
+        @Suppress("ktlint:standard:max-line-length")
         whenEntryBracingRuleAssertThat(code)
             .hasLintViolation(3, 14, "Body of when entry should be surrounded by braces if any when entry body is surrounded by braces or has a multiline body")
             .isFormattedAs(formattedCode)
