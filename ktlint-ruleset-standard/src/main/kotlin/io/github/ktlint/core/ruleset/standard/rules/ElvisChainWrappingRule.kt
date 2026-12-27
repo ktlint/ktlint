@@ -5,6 +5,8 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.BINARY_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ELVIS
 import io.github.ktlint.core.rule.engine.core.api.ElementType.LONG_STRING_TEMPLATE_ENTRY
 import io.github.ktlint.core.rule.engine.core.api.ElementType.OPERATION_REFERENCE
+import io.github.ktlint.core.rule.engine.core.api.ElementType.RETURN
+import io.github.ktlint.core.rule.engine.core.api.ElementType.THROW
 import io.github.ktlint.core.rule.engine.core.api.IndentConfig
 import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.RuleV2
@@ -13,6 +15,7 @@ import io.github.ktlint.core.rule.engine.core.api.SinceKtlint.Status.EXPERIMENTA
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.EditorConfig
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.INDENT_SIZE_PROPERTY
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.INDENT_STYLE_PROPERTY
+import io.github.ktlint.core.rule.engine.core.api.isPartOf
 import io.github.ktlint.core.rule.engine.core.api.isPartOfComment
 import io.github.ktlint.core.rule.engine.core.api.isWhiteSpaceWithNewline
 import io.github.ktlint.core.rule.engine.core.api.isWhiteSpaceWithoutNewline
@@ -26,6 +29,8 @@ import io.github.ktlint.core.ruleset.standard.StandardRule
  * Wraps each elvis operator of a chain of elvis operators to a separate line, regardless of the maximum line length, when
  * - two or more elvis operators of that chain are on the same line, or
  * - at least one, but not all, elvis operators of that chain are wrapped already.
+ *
+ * The elvis operators in the value of a `return` or `throw` operand, like `a ?: return b ?: c`, are part of the chain as well.
  *
  * An expression with a single elvis operator is never changed. The setting `ij_kotlin_wrap_elvis_expressions` is ignored.
  */
@@ -44,12 +49,19 @@ public class ElvisChainWrappingRule :
     override fun beforeVisitChildNodes(node: ASTNode) {
         node
             .takeIf { it.isRootOfElvisChain() }
-            // Wrapping an expression inside a string template makes the string harder to read
-            ?.takeIf { root -> root.parent { it.elementType == LONG_STRING_TEMPLATE_ENTRY } == null }
-            ?.visitElvisChain()
+            ?.takeUnless {
+                // Avoid creating a multiline string template which is harder to read
+                it.isPartOfStringTemplate()
+            }?.visitElvisChain()
     }
 
-    private fun ASTNode.isRootOfElvisChain() = isElvisExpression() && parent?.isElvisExpression() != true
+    private fun ASTNode.isRootOfElvisChain() =
+        isElvisExpression() &&
+            parent
+                ?.let { if (it.isReturnOrThrow()) it.parent else it }
+                ?.isElvisExpression() != true
+
+    private fun ASTNode.isReturnOrThrow() = elementType == RETURN || elementType == THROW
 
     private fun ASTNode.isElvisExpression() = elementType == BINARY_EXPRESSION && elvisOperatorOrNull() != null
 
@@ -57,29 +69,38 @@ public class ElvisChainWrappingRule :
         findChildByType(OPERATION_REFERENCE)
             ?.takeIf { it.firstChildNode.elementType == ELVIS }
 
+    private fun ASTNode.isPartOfStringTemplate() = isPartOf(LONG_STRING_TEMPLATE_ENTRY)
+
     private fun ASTNode.visitElvisChain() {
-        val elvisOperators = elvisOperatorsInChain()
-        if (elvisOperators.size > 1 && (elvisOperators.anyOnSameLine() || elvisOperators.any { it.isWrapped() })) {
-            val indent = indentConfig.childIndentOf(this)
-            elvisOperators
-                .filterNot { it.isWrapped() }
-                .forEach { elvisOperator ->
-                    emit(elvisOperator.startOffset, "Newline expected before '?:' in a chain of elvis operators") {
-                        elvisOperator.upsertWhitespaceBeforeMe(indent)
-                    }
+        elvisOperatorsInChain()
+            .takeIf { it.size > 1 }
+            ?.takeIf { it.shouldWrapElvisOperators() }
+            ?.filterNot { it.isWrapped() }
+            ?.forEach { elvisOperator ->
+                emit(elvisOperator.startOffset, "Newline expected before '?:' in a chain of elvis operators") {
+                    // Elvis operators after a `return` or `throw` are indented relative to that `return` or `throw`
+                    elvisOperator.upsertWhitespaceBeforeMe(indentConfig.childIndentOf(elvisOperator.parent!!))
                 }
-        }
+            }
     }
 
     /**
      * The elvis operator is left-associative. So `a ?: b ?: c` is parsed as `(a ?: b) ?: c`, and the root contains the last operator.
+     * A `return` or `throw` takes the remainder of the chain as its value. So `a ?: return b ?: c` is parsed as `a ?: (return (b ?: c))`.
      */
     private fun ASTNode.elvisOperatorsInChain(): List<ASTNode> =
-        generateSequence(this) { it.firstChildNode }
-            .takeWhile { it.isElvisExpression() }
-            .mapNotNull { it.elvisOperatorOrNull() }
-            .toList()
-            .reversed()
+        elvisOperatorOrNull()
+            ?.let { elvisOperator ->
+                firstChildNode.elvisOperatorsInChain() +
+                    elvisOperator +
+                    lastChildNode
+                        .takeIf { it.isReturnOrThrow() }
+                        ?.lastChildNode
+                        ?.elvisOperatorsInChain()
+                        .orEmpty()
+            }.orEmpty()
+
+    private fun List<ASTNode>.shouldWrapElvisOperators() = anyOnSameLine() || any { it.isWrapped() }
 
     private fun List<ASTNode>.anyOnSameLine() = zipWithNext().any { (current, next) -> noNewLineInClosedRange(current, next) }
 

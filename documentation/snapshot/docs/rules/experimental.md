@@ -406,7 +406,7 @@ Suppress or disable rule (1)
 
 ## Elvis chain wrapping
 
-Wraps every elvis operator (`?:`) in a chain of elvis operators to a separate line as soon as two or more elvis operators of that chain are on the same line, or when some but not all elvis operators of that chain are wrapped. The chain is wrapped regardless of whether it fits within `max_line_length`. An expression with a single elvis operator is not changed by this rule.
+Wraps every elvis operator (`?:`) in a chain of elvis operators to a separate line as soon as two or more elvis operators of that chain are on the same line, or when some but not all elvis operators of that chain are wrapped. The chain is wrapped regardless of whether it fits within `max_line_length`. The elvis operators in the value of a `return` or `throw` inside the chain, like `foo ?: return bar ?: baz`, are part of that chain. An expression with a single elvis operator is not changed by this rule.
 
 !!! note
     Elvis operators inside a string template are ignored. The IntelliJ IDEA property `ij_kotlin_wrap_elvis_expressions` is ignored as well.
@@ -414,32 +414,34 @@ Wraps every elvis operator (`?:`) in a chain of elvis operators to a separate li
 === "[:material-heart:]() Ktlint"
 
     ```kotlin
-    val label1 = selected?.displayName ?: fallback?.displayName
+    val foo1 = bar ?: baz
 
-    val label2 =
-        selected?.displayName
-            ?: fallback?.displayName
+    val foo2 =
+        bar
+            ?: baz
 
-    val label3 =
-        selected?.displayName
-            ?: fallback?.displayName
-            ?: "unknown"
+    val foo3 =
+        bar1
+            ?: bar2
+            ?: baz
+
+    val foo4 = bar1 ?: (bar2 ?: baz)
     ```
 
 === "[:material-heart-off-outline:]() Disallowed"
 
     ```kotlin
-    val label1 =
-        selected?.displayName ?: fallback?.displayName ?: "unknown"
+    val foo1 =
+        bar1 ?: bar2 ?: baz
     // Reports violations below:
-    //    line 2, col 27: Newline expected before '?:' in a chain of elvis operators [standard:elvis-chain-wrapping]
-    //    line 2, col 52: Newline expected before '?:' in a chain of elvis operators [standard:elvis-chain-wrapping]
+    //    line 2, col 10: Newline expected before '?:' in a chain of elvis operators [standard:elvis-chain-wrapping]
+    //    line 2, col 18: Newline expected before '?:' in a chain of elvis operators [standard:elvis-chain-wrapping]
 
-    val label2 =
-        selected?.displayName ?: fallback?.displayName
-            ?: "unknown"
+    val foo2 =
+        bar1 ?: bar2
+            ?: baz
     // Reports violations below:
-    //    line 2, col 27: Newline expected before '?:' in a chain of elvis operators [standard:elvis-chain-wrapping]
+    //    line 2, col 10: Newline expected before '?:' in a chain of elvis operators [standard:elvis-chain-wrapping]
     ```
 
 !!! note

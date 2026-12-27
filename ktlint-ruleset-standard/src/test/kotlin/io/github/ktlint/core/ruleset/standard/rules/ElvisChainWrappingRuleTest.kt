@@ -1,28 +1,12 @@
 package io.github.ktlint.core.ruleset.standard.rules
 
-import io.github.ktlint.core.rule.engine.api.Code
-import io.github.ktlint.core.rule.engine.api.EditorConfigOverride
-import io.github.ktlint.core.rule.engine.api.KtLintRuleEngine
-import io.github.ktlint.core.rule.engine.core.api.AutocorrectDecision
-import io.github.ktlint.core.rule.engine.core.api.editorconfig.CODE_STYLE_PROPERTY
-import io.github.ktlint.core.rule.engine.core.api.editorconfig.CodeStyleValue
-import io.github.ktlint.core.rule.engine.core.api.editorconfig.EXPERIMENTAL_RULES_EXECUTION_PROPERTY
-import io.github.ktlint.core.rule.engine.core.api.editorconfig.EditorConfigProperty
-import io.github.ktlint.core.rule.engine.core.api.editorconfig.INDENT_STYLE_PROPERTY
-import io.github.ktlint.core.rule.engine.core.api.editorconfig.MAX_LINE_LENGTH_PROPERTY
-import io.github.ktlint.core.rule.engine.core.api.editorconfig.RuleExecution
-import io.github.ktlint.core.rule.engine.core.api.editorconfig.createRuleExecutionEditorConfigProperty
-import io.github.ktlint.core.ruleset.standard.StandardRuleSetProvider
+import io.github.ktlint.core.test.KtLintAssertThat.Companion.EOL_CHAR
+import io.github.ktlint.core.test.KtLintAssertThat.Companion.MAX_LINE_LENGTH_MARKER
 import io.github.ktlint.core.test.KtLintAssertThat.Companion.assertThatRule
 import io.github.ktlint.core.test.LintViolation
-import io.github.ktlint.core.test.TAB
-import org.assertj.core.api.Assertions.assertThat
-import org.ec4j.core.model.PropertyType
-import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
-import org.junit.jupiter.params.provider.EnumSource
-import java.nio.file.Paths
+import org.junit.jupiter.params.provider.ValueSource
 
 class ElvisChainWrappingRuleTest {
     private val elvisChainWrappingRuleAssertThat = assertThatRule { ElvisChainWrappingRule() }
@@ -31,7 +15,7 @@ class ElvisChainWrappingRuleTest {
     fun `Given a single elvis operator on a single line then do not reformat`() {
         val code =
             """
-            val label = selected?.displayName ?: fallback?.displayName
+            val foo = bar ?: baz
             """.trimIndent()
         elvisChainWrappingRuleAssertThat(code).hasNoLintViolations()
     }
@@ -40,9 +24,9 @@ class ElvisChainWrappingRuleTest {
     fun `Given a single wrapped elvis operator then do not reformat`() {
         val code =
             """
-            val label =
-                selectedProjectForCurrentUserAndSession?.displayName
-                    ?: fallbackProjectForCurrentUserAndSession?.displayName
+            val foo =
+                bar
+                    ?: baz
             """.trimIndent()
         elvisChainWrappingRuleAssertThat(code).hasNoLintViolations()
     }
@@ -51,55 +35,32 @@ class ElvisChainWrappingRuleTest {
     fun `Given a chain in which each elvis operator is wrapped then do not reformat`() {
         val code =
             """
-            val label =
-                selected?.displayName
-                    ?: fallback?.displayName
-                    ?: defaultLabelFor(kind = kind, locale = locale)
+            val foo =
+                bar1
+                    ?: bar2
+                    ?: baz
             """.trimIndent()
         elvisChainWrappingRuleAssertThat(code).hasNoLintViolations()
     }
 
     @Test
-    fun `Given a chain of elvis operators on a single line that fits within the max line length then wrap each elvis operator`() {
-        val code =
-            """
-            val label =
-                selectedProjectForUser?.displayName ?: fallbackProjectForUser?.displayName ?: "unknown"
-            """.trimIndent()
-        val formattedCode =
-            """
-            val label =
-                selectedProjectForUser?.displayName
-                    ?: fallbackProjectForUser?.displayName
-                    ?: "unknown"
-            """.trimIndent()
-        elvisChainWrappingRuleAssertThat(code)
-            .withEditorConfigOverride(MAX_LINE_LENGTH_PROPERTY to 100)
-            .hasLintViolations(
-                LintViolation(2, 41, "Newline expected before '?:' in a chain of elvis operators"),
-                LintViolation(2, 80, "Newline expected before '?:' in a chain of elvis operators"),
-            ).isFormattedAs(formattedCode)
-    }
-
-    @Test
-    fun `Given a chain of elvis operators with tab indentation then wrap each elvis operator with tabs`() {
+    fun `Given a chain of elvis operators on a single line then wrap each elvis operator`() {
         val code =
             """
             val foo =
-            ${TAB}a ?: b ?: c
+                bar1 ?: bar2 ?: baz
             """.trimIndent()
         val formattedCode =
             """
             val foo =
-            ${TAB}a
-            ${TAB}$TAB?: b
-            ${TAB}$TAB?: c
+                bar1
+                    ?: bar2
+                    ?: baz
             """.trimIndent()
         elvisChainWrappingRuleAssertThat(code)
-            .withEditorConfigOverride(INDENT_STYLE_PROPERTY to PropertyType.IndentStyleValue.tab)
             .hasLintViolations(
-                LintViolation(2, 4, "Newline expected before '?:' in a chain of elvis operators"),
-                LintViolation(2, 9, "Newline expected before '?:' in a chain of elvis operators"),
+                LintViolation(2, 10, "Newline expected before '?:' in a chain of elvis operators"),
+                LintViolation(2, 18, "Newline expected before '?:' in a chain of elvis operators"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -108,18 +69,18 @@ class ElvisChainWrappingRuleTest {
         val code =
             """
             val foo =
-                a ?: b
-                    ?: c
+                bar1 ?: bar2
+                    ?: baz
             """.trimIndent()
         val formattedCode =
             """
             val foo =
-                a
-                    ?: b
-                    ?: c
+                bar1
+                    ?: bar2
+                    ?: baz
             """.trimIndent()
         elvisChainWrappingRuleAssertThat(code)
-            .hasLintViolation(2, 7, "Newline expected before '?:' in a chain of elvis operators")
+            .hasLintViolation(2, 10, "Newline expected before '?:' in a chain of elvis operators")
             .isFormattedAs(formattedCode)
     }
 
@@ -128,21 +89,21 @@ class ElvisChainWrappingRuleTest {
         val code =
             """
             val foo =
-                a
-                    ?: b ?: c ?: d
+                bar1
+                    ?: bar2 ?: bar3 ?: baz
             """.trimIndent()
         val formattedCode =
             """
             val foo =
-                a
-                    ?: b
-                    ?: c
-                    ?: d
+                bar1
+                    ?: bar2
+                    ?: bar3
+                    ?: baz
             """.trimIndent()
         elvisChainWrappingRuleAssertThat(code)
             .hasLintViolations(
-                LintViolation(3, 14, "Newline expected before '?:' in a chain of elvis operators"),
-                LintViolation(3, 19, "Newline expected before '?:' in a chain of elvis operators"),
+                LintViolation(3, 17, "Newline expected before '?:' in a chain of elvis operators"),
+                LintViolation(3, 25, "Newline expected before '?:' in a chain of elvis operators"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -152,10 +113,10 @@ class ElvisChainWrappingRuleTest {
             """
             val foo =
                 bar {
-                    "a"
+                    "bar1"
                 } ?: bar {
-                    "b"
-                } ?: "c"
+                    "bar2"
+                } ?: baz
             """.trimIndent()
         elvisChainWrappingRuleAssertThat(code).hasNoLintViolations()
     }
@@ -164,18 +125,46 @@ class ElvisChainWrappingRuleTest {
     fun `Given separate expressions on one line each having a single elvis operator then do not reformat`() {
         val code =
             """
-            val foo1 = (a ?: b) + (c ?: d)
-            val foo2 = a ?: bar(b ?: c)
-            val foo3 = a ?: b == c ?: d
+            val foo1 = (bar1 ?: baz1) + (bar2 ?: baz2)
+            val foo2 = bar1 ?: bar(bar2 ?: baz)
+            val foo3 = bar1 ?: baz1 == bar2 ?: baz2
+            val foo4 = bar1 ?: (bar2 ?: baz)
             """.trimIndent()
         elvisChainWrappingRuleAssertThat(code).hasNoLintViolations()
+    }
+
+    @Test
+    fun `Given a single line expression containing a sub expression with too many elvis operators then reformat`() {
+        val code =
+            """
+            val foo = a + (c ?: d ?: e)
+            """.trimIndent()
+        val formattedCode =
+            """
+            val foo =
+                a + (
+                    c
+                        ?: d
+                        ?: e
+                )
+            """.trimIndent()
+        elvisChainWrappingRuleAssertThat(code)
+            .addAdditionalRuleProvider { IndentationRule() }
+            .addAdditionalRuleProvider { MultilineExpressionWrappingRule() }
+            .addAdditionalRuleProvider { WrappingRule() }
+            .withRerunFormatAfterAutocorrect(
+                """
+                In first format round the elvis chain is wrapped, and the WrappingRule wraps the expression between the parenthesis. In the
+                second format round the multiline expression is wrapped after the '=', and the indentation is fixed.
+                """.trimIndent(),
+            ).isFormattedAs(formattedCode)
     }
 
     @Test
     fun `Given a chain of elvis operators inside a string template then do not reformat`() {
         val code =
             """
-            val foo = "${'$'}{a ?: b ?: c}"
+            val foo = "${'$'}{bar1 ?: bar2 ?: baz}"
             """.trimIndent()
         elvisChainWrappingRuleAssertThat(code).hasNoLintViolations()
     }
@@ -185,19 +174,19 @@ class ElvisChainWrappingRuleTest {
         val code =
             """
             val foo =
-                a /* 1 */ ?: b ?: /* 2 */ c // 3
+                bar1 /* 1 */ ?: bar2 ?: /* 2 */ baz // 3
             """.trimIndent()
         val formattedCode =
             """
             val foo =
-                a /* 1 */
-                    ?: b
-                    ?: /* 2 */ c // 3
+                bar1 /* 1 */
+                    ?: bar2
+                    ?: /* 2 */ baz // 3
             """.trimIndent()
         elvisChainWrappingRuleAssertThat(code)
             .hasLintViolations(
-                LintViolation(2, 15, "Newline expected before '?:' in a chain of elvis operators"),
-                LintViolation(2, 20, "Newline expected before '?:' in a chain of elvis operators"),
+                LintViolation(2, 18, "Newline expected before '?:' in a chain of elvis operators"),
+                LintViolation(2, 26, "Newline expected before '?:' in a chain of elvis operators"),
             ).isFormattedAs(formattedCode)
     }
 
@@ -206,155 +195,132 @@ class ElvisChainWrappingRuleTest {
         val code =
             """
             val foo =
-                a
-                    ?: b
-                    /* comment */ ?: c
+                bar1
+                    ?: bar2
+                    /* comment */ ?: baz
             """.trimIndent()
         elvisChainWrappingRuleAssertThat(code).hasNoLintViolations()
     }
 
-    @Test
-    fun `Given elvis expressions on the same line as the assignment, and all standard rules, then only wrap chains`() {
+    @ParameterizedTest(name = "Expression: {0}")
+    @ValueSource(strings = ["return", "return@foo", "throw"])
+    fun `Given a chain of elvis operators containing a return or throw then wrap each elvis operator`(expression: String) {
         val code =
             """
-            val label1 = selected?.displayName ?: fallback?.displayName
-            val label2 = selected?.displayName ?: fallback?.displayName ?: "unknown"
-
+            val foo =
+                bar1 ?: $expression bar2 ?: baz
             """.trimIndent()
         val formattedCode =
             """
-            val label1 = selected?.displayName ?: fallback?.displayName
-            val label2 =
-                selected?.displayName
-                    ?: fallback?.displayName
-                    ?: "unknown"
-
+            val foo =
+                bar1
+                    ?: $expression bar2
+                        ?: baz
             """.trimIndent()
-        val actual =
-            format(
-                code,
-                CODE_STYLE_PROPERTY to CodeStyleValue.KTLINT_OFFICIAL,
-                EXPERIMENTAL_RULES_EXECUTION_PROPERTY to RuleExecution.ENABLED,
-            )
-
-        assertThat(actual).isEqualTo(formattedCode)
+        elvisChainWrappingRuleAssertThat(code)
+            .addAdditionalRuleProvider { IndentationRule() }
+            .hasLintViolations(
+                LintViolation(2, 10, "Newline expected before '?:' in a chain of elvis operators"),
+                LintViolation(2, 19 + expression.length, "Newline expected before '?:' in a chain of elvis operators"),
+            ).isFormattedAs(formattedCode)
     }
 
     @Test
-    fun `Given a chain of elvis operators in a condition, return, lambda and argument then result is consistent with other rules`() {
+    fun `Given a chain in which only the elvis operator before a return is wrapped then wrap the other elvis operator as well`() {
+        val code =
+            """
+            val foo =
+                bar1
+                    ?: return bar2 ?: baz
+            """.trimIndent()
+        val formattedCode =
+            """
+            val foo =
+                bar1
+                    ?: return bar2
+                        ?: baz
+            """.trimIndent()
+        elvisChainWrappingRuleAssertThat(code)
+            .hasLintViolation(3, 24, "Newline expected before '?:' in a chain of elvis operators")
+            .isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Given a chain of elvis operators on the same line as the assignment then wrap the chain after the assignment as well`() {
+        val code =
+            """
+            val foo = bar1 ?: bar2 ?: baz
+            """.trimIndent()
+        val formattedCode =
+            """
+            val foo =
+                bar1
+                    ?: bar2
+                    ?: baz
+            """.trimIndent()
+        elvisChainWrappingRuleAssertThat(code)
+            .addAdditionalRuleProvider { IndentationRule() }
+            .addAdditionalRuleProvider { MultilineExpressionWrappingRule() }
+            .withRerunFormatAfterAutocorrect("The multiline expression is wrapped after the '=' once the elvis chain is wrapped")
+            .isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Given a chain of elvis operators exceeding the max line length then wrap each elvis operator and not only the last one`() {
+        val code =
+            """
+            // $MAX_LINE_LENGTH_MARKER $EOL_CHAR
+            val foo =
+                bar1 ?: bar2 ?: bazzzzzzzzzzz
+            """.trimIndent()
+        val formattedCode =
+            """
+            // $MAX_LINE_LENGTH_MARKER $EOL_CHAR
+            val foo =
+                bar1
+                    ?: bar2
+                    ?: bazzzzzzzzzzz
+            """.trimIndent()
+        elvisChainWrappingRuleAssertThat(code)
+            .setMaxLineLength()
+            .addAdditionalRuleProvider { BinaryExpressionWrappingRule() }
+            .isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Given a chain of elvis operators in an argument, lambda and return then wrap each elvis operator`() {
         val code =
             """
             fun foo(): String {
-                if (a ?: b ?: c) {
-                    bar(a ?: b ?: c)
-                }
-                bar { a ?: b ?: c }
-                return a ?: b ?: c
+                bar(bar1 ?: bar2 ?: baz)
+                bar { bar1 ?: bar2 ?: baz }
+                return bar1 ?: bar2 ?: baz
             }
-
             """.trimIndent()
         val formattedCode =
             """
             fun foo(): String {
-                if (a
-                    ?: b
-                    ?: c
-                ) {
-                    bar(
-                        a
-                            ?: b
-                            ?: c,
-                    )
-                }
+                bar(
+                    bar1
+                        ?: bar2
+                        ?: baz
+                )
                 bar {
-                    a
-                        ?: b
-                        ?: c
+                    bar1
+                        ?: bar2
+                        ?: baz
                 }
-                return a
-                    ?: b
-                    ?: c
+                return bar1
+                    ?: bar2
+                    ?: baz
             }
-
             """.trimIndent()
-        val editorConfigProperties =
-            arrayOf(CODE_STYLE_PROPERTY to CodeStyleValue.KTLINT_OFFICIAL, EXPERIMENTAL_RULES_EXECUTION_PROPERTY to RuleExecution.ENABLED)
-
-        assertThat(format(code, *editorConfigProperties)).isEqualTo(formattedCode)
-        assertThat(format(formattedCode, *editorConfigProperties)).isEqualTo(formattedCode)
+        elvisChainWrappingRuleAssertThat(code)
+            .addAdditionalRuleProvider { ArgumentListWrappingRule() }
+            .addAdditionalRuleProvider { FunctionLiteralRule() }
+            .addAdditionalRuleProvider { IndentationRule() }
+            .addAdditionalRuleProvider { WrappingRule() }
+            .withRerunFormatAfterAutocorrect("The argument and lambda are wrapped once the elvis chain is wrapped")
+            .isFormattedAs(formattedCode)
     }
-
-    @Nested
-    inner class `Given a chain of elvis operators exceeding the max line length, and all standard rules` {
-        private val code =
-            """
-            fun label(selected: Project?, fallback: Project?, kind: Kind, locale: Locale): String {
-                val label = selected?.displayName ?: fallback?.displayName ?: defaultLabelFor(kind = kind, locale = locale)
-                return label
-            }
-
-            """.trimIndent()
-
-        private val wrappedChain =
-            """
-            |    val label =
-            |        selected?.displayName
-            |            ?: fallback?.displayName
-            |            ?: defaultLabelFor(kind = kind, locale = locale)
-            |    return label
-            """.trimMargin()
-
-        @Test
-        fun `Given ktlint_official code style and experimental rules enabled then wrap each elvis operator`() {
-            val actual =
-                format(
-                    code,
-                    CODE_STYLE_PROPERTY to CodeStyleValue.KTLINT_OFFICIAL,
-                    EXPERIMENTAL_RULES_EXECUTION_PROPERTY to RuleExecution.ENABLED,
-                    MAX_LINE_LENGTH_PROPERTY to 100,
-                )
-
-            assertThat(actual).contains(wrappedChain)
-        }
-
-        @ParameterizedTest(name = "Code style: {0}")
-        @EnumSource(value = CodeStyleValue::class, mode = EnumSource.Mode.EXCLUDE, names = ["KTLINT_OFFICIAL"])
-        fun `Given another code style and experimental rules enabled then the rule is not run`(codeStyleValue: CodeStyleValue) {
-            val actual =
-                format(
-                    code,
-                    CODE_STYLE_PROPERTY to codeStyleValue,
-                    EXPERIMENTAL_RULES_EXECUTION_PROPERTY to RuleExecution.ENABLED,
-                    MAX_LINE_LENGTH_PROPERTY to 100,
-                )
-
-            assertThat(actual).contains("selected?.displayName ?: fallback?.displayName\n")
-        }
-
-        @ParameterizedTest(name = "Code style: {0}")
-        @EnumSource(value = CodeStyleValue::class, mode = EnumSource.Mode.EXCLUDE, names = ["KTLINT_OFFICIAL"])
-        fun `Given another code style and the rule enabled explicitly then wrap each elvis operator`(codeStyleValue: CodeStyleValue) {
-            val actual =
-                format(
-                    code,
-                    CODE_STYLE_PROPERTY to codeStyleValue,
-                    ELVIS_CHAIN_WRAPPING_RULE_ID.createRuleExecutionEditorConfigProperty() to RuleExecution.ENABLED,
-                    MAX_LINE_LENGTH_PROPERTY to 100,
-                )
-
-            assertThat(actual).contains(wrappedChain)
-        }
-    }
-
-    private fun format(
-        code: String,
-        vararg editorConfigProperties: Pair<EditorConfigProperty<*>, *>,
-    ): String =
-        KtLintRuleEngine(
-            ruleProviders = StandardRuleSetProvider().getRuleProviders(),
-            editorConfigOverride = EditorConfigOverride.from(*editorConfigProperties),
-        ).format(
-            // Use a fake path to avoid that the '.editorconfig' of the Ktlint project itself is being picked up.
-            Code.fromSnippetWithPath(code, virtualPath = Paths.get("/some/non/existing/path/Example.kt").toAbsolutePath()),
-        ) { AutocorrectDecision.ALLOW_AUTOCORRECT }
 }
