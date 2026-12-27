@@ -1231,4 +1231,25 @@ class AnnotationRuleTest {
             """.trimIndent()
         annotationRuleAssertThat(code).hasNoLintViolations()
     }
+
+    @Test
+    fun `Issue 3619 - Given an annotated block in a loop or when entry then do not wrap the annotation to a new line`() {
+        val code =
+            """
+            fun foo() {
+                while (true) @Suppress("DEPRECATION") {
+                    bar()
+                }
+                for (i in 1..2) @Suppress("DEPRECATION") {
+                    bar()
+                }
+                when {
+                    a -> @Suppress("DEPRECATION") {
+                        bar()
+                    }
+                }
+            }
+            """.trimIndent()
+        annotationRuleAssertThat(code).hasNoLintViolations()
+    }
 }

@@ -399,4 +399,49 @@ class WhenEntryBracingTest {
             .hasLintViolation(4, 24, "Body of when entry should be surrounded by braces if any when entry body is surrounded by braces or has a multiline body")
             .isFormattedAs(formattedCode)
     }
+
+    @Test
+    fun `Issue 3619 - Given a when entry with a multiline annotated block then do not wrap it in another block`() {
+        val code =
+            """
+            fun foo() {
+                when {
+                    a -> {
+                        bar()
+                    }
+                    b -> @Suppress("DEPRECATION") {
+                        baz()
+                    }
+                }
+            }
+            """.trimIndent()
+        whenEntryBracingRuleAssertThat(code).hasNoLintViolations()
+    }
+
+    @Test
+    fun `Issue 3619 - Given a when entry with an annotated block and another entry without braces then only add braces to the other entry`() {
+        val code =
+            """
+            fun foo() {
+                when {
+                    a -> bar()
+                    b -> @Suppress("DEPRECATION") { baz() }
+                }
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            fun foo() {
+                when {
+                    a -> {
+                        bar()
+                    }
+                    b -> @Suppress("DEPRECATION") { baz() }
+                }
+            }
+            """.trimIndent()
+        whenEntryBracingRuleAssertThat(code)
+            .hasLintViolation(3, 14, "Body of when entry should be surrounded by braces if any when entry body is surrounded by braces or has a multiline body")
+            .isFormattedAs(formattedCode)
+    }
 }

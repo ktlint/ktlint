@@ -65,7 +65,7 @@ public class WhenEntryBracing :
         return findChildByType(ARROW)
             ?.siblings()
             .orEmpty()
-            .any { it.elementType == BLOCK }
+            .any { it.elementType == BLOCK || it.isAnnotatedBlock() }
     }
 
     private fun ASTNode.hasAnyWhenEntryWithMultilineBody() = children.any { it.elementType == WHEN_ENTRY && it.hasMultilineBody() }

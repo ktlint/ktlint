@@ -234,4 +234,43 @@ class MultilineLoopRuleTest {
             """.trimIndent()
         multilineLoopRuleAssertThat(code).hasNoLintViolations()
     }
+
+    @Test
+    fun `Issue 3619 - Given a while loop with an annotated block then do not wrap it in another block`() {
+        val code =
+            """
+            fun foo() {
+                while (true) @Suppress("DEPRECATION") {
+                    bar()
+                }
+            }
+            """.trimIndent()
+        multilineLoopRuleAssertThat(code).hasNoLintViolations()
+    }
+
+    @Test
+    fun `Issue 3619 - Given a for loop with an annotated block then do not wrap it in another block`() {
+        val code =
+            """
+            fun foo() {
+                for (i in 1..2) @Suppress("DEPRECATION") {
+                    bar()
+                }
+            }
+            """.trimIndent()
+        multilineLoopRuleAssertThat(code).hasNoLintViolations()
+    }
+
+    @Test
+    fun `Issue 3619 - Given a do-while loop with an annotated block then do not wrap it in another block`() {
+        val code =
+            """
+            fun foo() {
+                do @Suppress("DEPRECATION") {
+                    bar()
+                } while (true)
+            }
+            """.trimIndent()
+        multilineLoopRuleAssertThat(code).hasNoLintViolations()
+    }
 }

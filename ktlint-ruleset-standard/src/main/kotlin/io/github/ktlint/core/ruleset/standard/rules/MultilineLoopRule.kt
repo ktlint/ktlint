@@ -51,6 +51,10 @@ public class MultilineLoopRule :
                 // Ignore loop with empty body
                 it.firstChildNode == null
             }?.takeUnless { it.firstChildNode.elementType == BLOCK }
+            ?.takeUnless {
+                // Wrapping an annotated block in a block changes it into a lambda expression which is never invoked
+                it.firstChildNode.isAnnotatedBlock()
+            }
             ?.parent
             ?.takeIf {
                 // Allow single line loop statements as long as they are really simple (e.g. do not contain newlines)
