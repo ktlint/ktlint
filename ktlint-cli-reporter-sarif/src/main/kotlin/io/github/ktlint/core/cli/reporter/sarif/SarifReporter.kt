@@ -61,13 +61,19 @@ public class SarifReporter(
     private fun artifactLocation(file: String): ArtifactLocation {
         val base = workingDirectory
         val path = pathOrNull(file)
-        if (path == null || !path.isAbsolute) {
-            return ArtifactLocation(uri = relativeUri(path?.invariantSeparatorsPathString ?: file))
+        return when {
+            path == null || !path.isAbsolute -> {
+                ArtifactLocation(uri = relativeUri(path?.invariantSeparatorsPathString ?: file))
+            }
+
+            base != null && path.normalize().startsWith(base) -> {
+                ArtifactLocation(uri = relativeUri(base.relativize(path).invariantSeparatorsPathString), uriBaseID = SRCROOT)
+            }
+
+            else -> {
+                ArtifactLocation(uri = path.toUri().toASCIIString())
+            }
         }
-        if (base == null || !path.normalize().startsWith(base)) {
-            return ArtifactLocation(uri = path.toUri().toASCIIString())
-        }
-        return ArtifactLocation(uri = relativeUri(base.relativize(path).invariantSeparatorsPathString), uriBaseID = SRCROOT)
     }
 
     private fun pathOrNull(value: String): Path? =
