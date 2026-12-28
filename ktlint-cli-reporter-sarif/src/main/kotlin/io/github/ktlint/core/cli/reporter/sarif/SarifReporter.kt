@@ -16,33 +16,24 @@ import io.github.detekt.sarif4k.Version
 import io.github.ktlint.core.cli.reporter.core.api.KtlintCliError
 import io.github.ktlint.core.cli.reporter.core.api.ReporterV2
 import io.github.ktlint.core.cli.reporter.core.api.ktlintVersion
-import java.io.File
 import java.io.PrintStream
+import java.net.URI
+import java.nio.file.InvalidPathException
+import java.nio.file.Path
 import kotlin.io.path.Path
-import kotlin.io.path.pathString
+import kotlin.io.path.invariantSeparatorsPathString
 import kotlin.io.path.relativeToOrSelf
 
 private const val SRCROOT = "%SRCROOT%"
-
-internal fun String.sanitize(): String =
-    this
-        .replace(File.separatorChar, '/')
-        .let {
-            if (it.endsWith('/')) {
-                it
-            } else {
-                "$it/"
-            }
-        }
 
 public class SarifReporter(
     private val out: PrintStream,
 ) : ReporterV2 {
     private val results: MutableList<Result> = mutableListOf()
-    private var workingDirectory: File? = null
+    private var workingDirectory: Path? = null
 
     override fun beforeAll() {
-        workingDirectory = System.getProperty("user.home")?.let(::File)
+        workingDirectory = System.getProperty("user.home")?.let { Path(it) }
     }
 
     override fun onLintError(
@@ -59,18 +50,31 @@ public class SarifReporter(
                             physicalLocation =
                                 PhysicalLocation(
                                     region = Region(startLine = ktlintCliError.line.toLong(), startColumn = ktlintCliError.col.toLong()),
-                                    artifactLocation =
-                                        workingDirectory?.let { workingDirectory ->
-                                            ArtifactLocation(
-                                                uri = Path(file).relativeToOrSelf(workingDirectory.toPath()).pathString,
-                                                uriBaseID = SRCROOT,
-                                            )
-                                        } ?: ArtifactLocation(uri = file),
+                                    artifactLocation = artifactLocation(file),
                                 ),
                         ),
                     ),
                 message = Message(text = ktlintCliError.detail),
             ),
+        )
+    }
+
+    private fun artifactLocation(file: String): ArtifactLocation {
+        val base = workingDirectory
+        val path =
+            try {
+                Path(file)
+            } catch (_: InvalidPathException) {
+                // Virtual file names such as <stdin> are not valid paths on Windows.
+                null
+            }
+        val relative = if (path != null && path.isAbsolute && base != null) path.relativeToOrSelf(base) else path
+        if (relative != null && relative.isAbsolute) {
+            return ArtifactLocation(uri = relative.toUri().toASCIIString())
+        }
+        return ArtifactLocation(
+            uri = URI(null, null, relative?.invariantSeparatorsPathString ?: file, null).toASCIIString(),
+            uriBaseID = base?.let { SRCROOT },
         )
     }
 
@@ -100,7 +104,8 @@ public class SarifReporter(
                                 ),
                             originalURIBaseIDS =
                                 workingDirectory?.let {
-                                    mapOf(SRCROOT to ArtifactLocation(uri = "file://${it.path.sanitize()}"))
+                                    val uri = it.toUri().toASCIIString().removeSuffix("/") + "/"
+                                    mapOf(SRCROOT to ArtifactLocation(uri = uri))
                                 },
                             results = results,
                         ),

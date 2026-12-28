@@ -5,7 +5,7 @@
     {
       "originalUriBaseIds": {
         "%SRCROOT%": {
-          "uri": "file://{WORKING_DIR}"
+          "uri": "{WORKING_DIR_URI}"
         }
       },
       "results": [
