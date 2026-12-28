@@ -1285,6 +1285,10 @@ class ASTNodeExtensionTest {
                     ?.joinToString(separator = "") { it.text }
 
             assertThat(actual).isEqualTo(code)
+        }
+    }
+
+    @Nested
     inner class IsAnnotatedBlock {
         val code =
             """
