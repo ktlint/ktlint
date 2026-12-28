@@ -22,7 +22,6 @@ import java.nio.file.InvalidPathException
 import java.nio.file.Path
 import kotlin.io.path.Path
 import kotlin.io.path.invariantSeparatorsPathString
-import kotlin.io.path.relativeToOrSelf
 
 private const val SRCROOT = "%SRCROOT%"
 
@@ -33,7 +32,7 @@ public class SarifReporter(
     private var workingDirectory: Path? = null
 
     override fun beforeAll() {
-        workingDirectory = System.getProperty("user.home")?.let { Path(it) }
+        workingDirectory = System.getProperty("user.home")?.let(::pathOrNull)?.normalize()
     }
 
     override fun onLintError(
@@ -61,21 +60,27 @@ public class SarifReporter(
 
     private fun artifactLocation(file: String): ArtifactLocation {
         val base = workingDirectory
-        val path =
-            try {
-                Path(file)
-            } catch (_: InvalidPathException) {
-                // Virtual file names such as <stdin> are not valid paths on Windows.
-                null
-            }
-        val relative = if (path != null && path.isAbsolute && base != null) path.relativeToOrSelf(base) else path
-        if (relative != null && relative.isAbsolute) {
-            return ArtifactLocation(uri = relative.toUri().toASCIIString())
+        val path = pathOrNull(file)
+        if (path == null || !path.isAbsolute) {
+            return ArtifactLocation(uri = relativeUri(path?.invariantSeparatorsPathString ?: file))
         }
-        return ArtifactLocation(
-            uri = URI(null, null, relative?.invariantSeparatorsPathString ?: file, null).toASCIIString(),
-            uriBaseID = base?.let { SRCROOT },
-        )
+        if (base == null || !path.normalize().startsWith(base)) {
+            return ArtifactLocation(uri = path.toUri().toASCIIString())
+        }
+        return ArtifactLocation(uri = relativeUri(base.relativize(path).invariantSeparatorsPathString), uriBaseID = SRCROOT)
+    }
+
+    private fun pathOrNull(value: String): Path? =
+        try {
+            Path(value)
+        } catch (_: InvalidPathException) {
+            null
+        }
+
+    private fun relativeUri(path: String): String {
+        // A colon in the first segment would introduce a URI scheme (RFC 3986, section 4.2).
+        val reference = if (':' in path.substringBefore('/')) "./$path" else path
+        return URI(null, null, reference, null).toASCIIString()
     }
 
     override fun afterAll() {

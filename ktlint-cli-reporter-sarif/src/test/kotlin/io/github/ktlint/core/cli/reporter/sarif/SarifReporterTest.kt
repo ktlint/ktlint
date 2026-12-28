@@ -17,6 +17,7 @@ import kotlin.io.path.Path
 
 class SarifReporterTest {
     private val home = Path(System.getProperty("user.home"))
+    private val homeUri = home.toUri().toASCIIString().removeSuffix("/") + "/"
 
     @Test
     fun `Nested file is resolved against the home directory URI`() {
@@ -25,7 +26,7 @@ class SarifReporterTest {
         val base = requireNotNull(run.originalURIBaseIDS?.get("%SRCROOT%")?.uri)
         val location = run.artifactLocation()
 
-        assertThat(base).isEqualTo(home.toUri().toASCIIString())
+        assertThat(base).isEqualTo(homeUri)
         assertThat(location.uriBaseID).isEqualTo("%SRCROOT%")
         assertThat(location.uri).isEqualTo("proj/src/Main.kt")
         assertThat(URI(base).resolve(location.uri)).isEqualTo(file.toUri())
@@ -46,11 +47,33 @@ class SarifReporterTest {
     fun `Relative path stays relative`() {
         val location = report(Path("src", "my app", "Main.kt").toString()).artifactLocation()
         assertThat(location.uri).isEqualTo("src/my%20app/Main.kt")
+        assertThat(location.uriBaseID).isNull()
     }
 
     @Test
     fun `Standard input is encoded as a URI reference`() {
-        assertThat(report("<stdin>").artifactLocation().uri).isEqualTo("%3Cstdin%3E")
+        val location = report("<stdin>").artifactLocation()
+        assertThat(location.uri).isEqualTo("%3Cstdin%3E")
+        assertThat(location.uriBaseID).isNull()
+    }
+
+    @Test
+    fun `File outside the home directory has an absolute URI without a base`() {
+        val file = home.resolveSibling("ktlint-other/Main.kt")
+        val location = report(file.toString()).artifactLocation()
+
+        assertThat(location.uri).isEqualTo(file.toUri().toASCIIString())
+        assertThat(location.uriBaseID).isNull()
+    }
+
+    @Test
+    fun `First segment resembling a URI scheme stays relative`() {
+        assertThat(report("foo:bar/Main.kt").artifactLocation().uri).isEqualTo("./foo:bar/Main.kt")
+    }
+
+    @Test
+    fun `First segment with a colon after a leading digit stays relative`() {
+        assertThat(report("1a:b/Main.kt").artifactLocation().uri).isEqualTo("./1a:b/Main.kt")
     }
 
     @Test
@@ -115,7 +138,7 @@ class SarifReporterTest {
         val expected =
             File(javaClass.getResource("/relative-path.sarif").path)
                 .readText()
-                .replace("{WORKING_DIR_URI}", home.toUri().toASCIIString())
+                .replace("{WORKING_DIR_URI}", homeUri)
                 .replace("\\s".toRegex(), "")
         assertThat(actual).isEqualTo(expected)
     }
