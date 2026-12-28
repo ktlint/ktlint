@@ -2,6 +2,7 @@ package io.github.ktlint.core.ruleset.standard.rules
 
 import com.intellij.lang.ASTNode
 import io.github.ktlint.core.rule.engine.core.api.ElementType.COLON
+import io.github.ktlint.core.rule.engine.core.api.ElementType.EOL_COMMENT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.FUN
 import io.github.ktlint.core.rule.engine.core.api.ElementType.LBRACE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.TYPE_REFERENCE
@@ -11,6 +12,7 @@ import io.github.ktlint.core.rule.engine.core.api.SinceKtlint.Status.STABLE
 import io.github.ktlint.core.rule.engine.core.api.isWhiteSpace
 import io.github.ktlint.core.rule.engine.core.api.nextCodeSibling
 import io.github.ktlint.core.rule.engine.core.api.nextLeaf
+import io.github.ktlint.core.rule.engine.core.api.nextSibling
 import io.github.ktlint.core.rule.engine.core.api.parent
 import io.github.ktlint.core.rule.engine.core.api.prevLeaf
 import io.github.ktlint.core.rule.engine.core.api.remove
@@ -37,7 +39,14 @@ public class NoUnitReturnRule : StandardRule("no-unit-return") {
                     .prevLeaf
                     .takeIf { it.isWhiteSpace }
                     ?.takeIf { it.prevLeaf?.elementType != COLON }
-                    ?.remove()
+                    ?.let { whitespace ->
+                        if (whitespace.prevLeaf?.elementType == EOL_COMMENT) {
+                            // Removing the newline after an EOL comment would move the function body into that comment
+                            node.nextSibling?.takeIf { it.isWhiteSpace }?.remove()
+                        } else {
+                            whitespace.remove()
+                        }
+                    }
                 node.remove()
             }
         }
