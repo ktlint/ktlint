@@ -2,6 +2,7 @@ package io.github.ktlint.core.ruleset.standard.rules
 
 import com.intellij.lang.ASTNode
 import io.github.ktlint.core.rule.engine.core.api.ElementType.CALL_EXPRESSION
+import io.github.ktlint.core.rule.engine.core.api.ElementType.EOL_COMMENT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.GT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.LAMBDA_ARGUMENT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.LT
@@ -134,7 +135,13 @@ public class TypeArgumentListSpacingRule :
 
     private fun ASTNode.noWhitespaceExpected() {
         if (text != "") {
-            emit(startOffset, "No whitespace expected at this position") { remove() }
+            val beforeWhitespace = prevLeaf
+            if (beforeWhitespace?.elementType == EOL_COMMENT) {
+                // Removing the whitespace would move the next element into the EOL comment
+                emit(beforeWhitespace.startOffset, "Unexpected EOL-comment")
+            } else {
+                emit(startOffset, "No whitespace expected at this position") { remove() }
+            }
         }
     }
 }
