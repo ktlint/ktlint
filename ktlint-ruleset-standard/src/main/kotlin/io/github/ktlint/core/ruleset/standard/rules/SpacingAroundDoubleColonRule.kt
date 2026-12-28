@@ -4,6 +4,7 @@ import com.intellij.lang.ASTNode
 import io.github.ktlint.core.rule.engine.core.api.ElementType.CALLABLE_REFERENCE_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.CLASS_LITERAL_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.COLONCOLON
+import io.github.ktlint.core.rule.engine.core.api.ElementType.EOL_COMMENT
 import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint.Status.STABLE
@@ -27,6 +28,11 @@ public class SpacingAroundDoubleColonRule : StandardRule("double-colon-spacing")
             var removeSingleWhiteSpace = false
             val spacingBefore =
                 when {
+                    // Removing the newline after an EOL comment would move the double colon into that comment
+                    prevLeaf.isWhiteSpace && prevLeaf?.prevLeaf?.elementType == EOL_COMMENT -> {
+                        false
+                    }
+
                     node.isPartOf(CLASS_LITERAL_EXPRESSION) && prevLeaf.isWhiteSpace -> {
                         true
                     }

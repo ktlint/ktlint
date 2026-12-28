@@ -2,6 +2,7 @@ package io.github.ktlint.core.ruleset.standard.rules
 
 import com.intellij.lang.ASTNode
 import io.github.ktlint.core.rule.engine.core.api.ElementType.CALL_EXPRESSION
+import io.github.ktlint.core.rule.engine.core.api.ElementType.EOL_COMMENT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.GT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.LAMBDA_ARGUMENT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.LT
@@ -63,6 +64,8 @@ public class TypeArgumentListSpacingRule :
         //    val list = listOf <String>()
         prevLeaf
             ?.takeIf { it.elementType == WHITE_SPACE }
+            // Removing the newline after an EOL comment would move the type argument list into that comment
+            ?.takeUnless { it.prevLeaf?.elementType == EOL_COMMENT }
             ?.noWhitespaceExpected()
 
         // No whitespace expected after type argument list of function call

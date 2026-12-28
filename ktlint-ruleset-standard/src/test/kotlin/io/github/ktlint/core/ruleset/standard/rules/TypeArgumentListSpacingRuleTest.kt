@@ -135,4 +135,14 @@ class TypeArgumentListSpacingRuleTest {
                 LintViolation(5, 12, "Expected newline"),
             ).isFormattedAs(formattedCode)
     }
+
+    @Test
+    fun `Given a type argument list preceded by an EOL comment then do not move the type argument list into the comment`() {
+        val code =
+            """
+            val foo: Map // some comment
+                <Int, String> = mapOf()
+            """.trimIndent()
+        typeArgumentListSpacingRuleAssertThat(code).hasNoLintViolations()
+    }
 }

@@ -497,6 +497,8 @@ public class ClassSignatureRule :
     private fun ASTNode.fixWhitespaceInSuperTypeCallEntry() {
         findChildByType(SUPER_TYPE_LIST)
             ?.findChildByType(SUPER_TYPE_CALL_ENTRY)
+            // Removing the newline after an EOL comment would move the argument list into that comment
+            ?.takeIf { it.findChildByType(EOL_COMMENT) == null }
             ?.findChildByType(WHITE_SPACE)
             ?.let { whitespace ->
                 // Disallow:
