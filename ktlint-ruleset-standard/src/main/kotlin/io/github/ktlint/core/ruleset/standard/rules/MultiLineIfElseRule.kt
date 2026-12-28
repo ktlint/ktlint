@@ -63,7 +63,8 @@ public class MultiLineIfElseRule :
     }
 
     private fun ASTNode.wrapInBlock() =
-        !isWrappedInBlock() &&
+        firstChildNode != null &&
+            !isWrappedInBlock() &&
             !hasAnnotatedBlockAsBranch() &&
             !elseIfFollowedByBinaryExpression() &&
             !elseIfFollowedByDotQualifiedExpression() &&
@@ -108,11 +109,6 @@ public class MultiLineIfElseRule :
 
     private fun ASTNode.isSimpleSingleLineIfStatement(): Boolean =
         when {
-            !prevSibling!!.textContains('\n') && firstChildNode == null -> {
-                // if block with an empty 'then' block
-                true
-            }
-
             !prevSibling!!.textContains('\n') && firstChildNode.elementType == IF -> {
                 // Allow single line for:
                 // else if (...)
