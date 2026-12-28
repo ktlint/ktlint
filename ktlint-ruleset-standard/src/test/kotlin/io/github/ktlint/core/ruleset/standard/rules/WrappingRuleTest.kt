@@ -2101,4 +2101,31 @@ internal class WrappingRuleTest {
             """.trimIndent()
         wrappingRuleAssertThat(code).hasNoLintViolations()
     }
+
+    @Test
+    fun `Given a type constraint list with consecutive EOL comments before a comma then move the comma before the first comment`() {
+        val code =
+            """
+            fun <T> foo(): String
+                where T : CharSequence // some comment
+                // other comment
+                , T : Comparable<T> {
+                return ""
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            fun <T> foo(): String
+                where T : CharSequence, // some comment
+                // other comment
+                T : Comparable<T> {
+                return ""
+            }
+            """.trimIndent()
+        wrappingRuleAssertThat(code)
+            .hasLintViolations(
+                LintViolation(4, 5, "No whitespace was expected before ','"),
+                LintViolation(4, 7, "A newline was expected before 'T : Comparable<T>'"),
+            ).isFormattedAs(formattedCode)
+    }
 }
