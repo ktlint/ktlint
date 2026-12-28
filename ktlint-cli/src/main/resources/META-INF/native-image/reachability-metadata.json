@@ -22,6 +22,9 @@
       "type": "io.github.ktlint.ktlint.cli.reporter.plainsummary.PlainSummaryReporterProvider"
     },
     {
+      "type": "io.github.ktlint.ktlint.cli.reporter.plain.PlainViolationsOnlyReporterProvider"
+    },
+    {
       "type": "io.github.ktlint.ktlint.cli.reporter.sarif.SarifReporterProvider"
     },
     {

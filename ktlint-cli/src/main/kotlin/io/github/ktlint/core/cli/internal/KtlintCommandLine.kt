@@ -241,8 +241,15 @@ internal class KtlintCommandLine : CliktCommand(name = "ktlint") {
             editorConfigOverride = buildEditorConfigOverride(),
         )
 
-    private fun reporter(baseline: Baseline): ReporterV2 =
-        ReporterAggregator(baseline, reporterConfigurations, color, colorName, stdin, format, relative).aggregatedReporter()
+    private fun reporter(baseline: Baseline): ReporterV2 {
+        val reporters =
+            this
+                .reporterConfigurations
+                .applyIf(minLogLevel == Level.OFF) {
+                    filterNot { it == "plain" }.plus("plain-violations-only")
+                }
+        return ReporterAggregator(baseline, reporters, color, colorName, stdin, format, relative).aggregatedReporter()
+    }
 
     private fun buildEditorConfigOverride(): EditorConfigOverride =
         EditorConfigOverride

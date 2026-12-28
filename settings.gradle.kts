@@ -48,6 +48,7 @@ include(
     ":ktlint-cli-reporter-html",
     ":ktlint-cli-reporter-plain",
     ":ktlint-cli-reporter-plain-summary",
+    ":ktlint-cli-reporter-plain-violations-only",
     ":ktlint-cli-ruleset-core",
     ":ktlint-logger",
     ":ktlint-rule-engine",
