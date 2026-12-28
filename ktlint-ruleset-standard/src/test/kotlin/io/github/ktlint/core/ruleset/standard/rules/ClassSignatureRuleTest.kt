@@ -2031,4 +2031,24 @@ class ClassSignatureRuleTest {
             .withEditorConfigOverride(CODE_STYLE_PROPERTY to INTELLIJ_IDEA)
             .hasNoLintViolations()
     }
+
+    @Test
+    fun `Given a super type call entry with an EOL comment before the argument list then do not move the argument list into the comment`() {
+        val code =
+            """
+            class Foo : Bar// some comment
+            ()
+            """.trimIndent()
+        val formattedCode =
+            """
+            class Foo :
+                Bar// some comment
+            ()
+            """.trimIndent()
+        classSignatureWrappingRuleAssertThat(code)
+            .hasLintViolationsWithoutAutoCorrect(
+                LintViolation(1, 13, "Super type should start on a newline", false),
+                LintViolation(1, 16, "Unexpected EOL-comment", false),
+            ).isFormattedAs(formattedCode)
+    }
 }
