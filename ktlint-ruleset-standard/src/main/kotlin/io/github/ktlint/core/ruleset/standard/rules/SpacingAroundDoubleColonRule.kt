@@ -22,17 +22,13 @@ import io.github.ktlint.core.ruleset.standard.StandardRule
 public class SpacingAroundDoubleColonRule : StandardRule("double-colon-spacing") {
     override fun beforeVisitChildNodes(node: ASTNode) {
         if (node.elementType == COLONCOLON) {
-            val prevLeaf = node.prevLeaf
+            // Removing the newline after an EOL comment would move the double colon into that comment
+            val prevLeaf = node.prevLeaf?.takeUnless { it.prevLeaf?.elementType == EOL_COMMENT }
             val nextLeaf = node.nextLeaf
 
             var removeSingleWhiteSpace = false
             val spacingBefore =
                 when {
-                    // Removing the newline after an EOL comment would move the double colon into that comment
-                    prevLeaf.isWhiteSpace && prevLeaf?.prevLeaf?.elementType == EOL_COMMENT -> {
-                        false
-                    }
-
                     node.isPartOf(CLASS_LITERAL_EXPRESSION) && prevLeaf.isWhiteSpace -> {
                         true
                     }
