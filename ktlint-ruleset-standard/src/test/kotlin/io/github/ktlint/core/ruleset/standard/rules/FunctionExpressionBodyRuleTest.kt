@@ -310,4 +310,24 @@ class FunctionExpressionBodyRuleTest {
                 LintViolation(4, 20, "Function body should be replaced with body expression"),
             ).isFormattedAs(formattedCode)
     }
+
+    @Test
+    fun `Given a function with an EOL comment before the body and body with throws expression as only statement then do not move the expression into the comment`() {
+        val code =
+            """
+            fun foo1(): Foo // some comment
+            {
+                throw IllegalArgumentException("some message")
+            }
+            fun foo2() // some comment
+            {
+                throw IllegalArgumentException("some message")
+            }
+            """.trimIndent()
+        functionExpressionBodyRule(code)
+            .hasLintViolationsWithoutAutoCorrect(
+                LintViolation(1, 17, "Unexpected EOL-comment"),
+                LintViolation(5, 12, "Unexpected EOL-comment"),
+            ).doesNotChangeOriginalCode()
+    }
 }
