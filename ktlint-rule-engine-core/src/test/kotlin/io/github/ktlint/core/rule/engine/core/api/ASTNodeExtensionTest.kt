@@ -11,6 +11,7 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.CLASS
 import io.github.ktlint.core.rule.engine.core.api.ElementType.CLASS_BODY
 import io.github.ktlint.core.rule.engine.core.api.ElementType.CLASS_KEYWORD
 import io.github.ktlint.core.rule.engine.core.api.ElementType.COLON
+import io.github.ktlint.core.rule.engine.core.api.ElementType.ELSE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ENUM_ENTRY
 import io.github.ktlint.core.rule.engine.core.api.ElementType.EOL_COMMENT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.FILE
@@ -23,6 +24,7 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.LPAR
 import io.github.ktlint.core.rule.engine.core.api.ElementType.MODIFIER_LIST
 import io.github.ktlint.core.rule.engine.core.api.ElementType.PRIVATE_KEYWORD
 import io.github.ktlint.core.rule.engine.core.api.ElementType.RPAR
+import io.github.ktlint.core.rule.engine.core.api.ElementType.THEN
 import io.github.ktlint.core.rule.engine.core.api.ElementType.THROW
 import io.github.ktlint.core.rule.engine.core.api.ElementType.TYPE_REFERENCE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.VALUE_PARAMETER
@@ -1266,6 +1268,53 @@ class ASTNodeExtensionTest {
             val actual = transformCodeToAST(code).findChildByTypeRecursively(THROW)!!
 
             assertThat(actual.hasNoMaxLineLengthSuppression()).isFalse()
+        }
+    }
+
+    @Nested
+    inner class InnerLeaves {
+        @Test
+        fun `Given a node with complex nodes having child nodes`() {
+            val code =
+                """
+                fun foo(string: String) = 42
+                """.trimIndent()
+
+            val actual =
+                transformCodeToAST(code)
+                    .findChildByTypeRecursively(FUN)
+                    ?.innerLeaves()
+                    ?.joinToString(separator = "") { it.text }
+
+            assertThat(actual).isEqualTo(code)
+        }
+    }
+
+    @Nested
+    inner class IsAnnotatedBlock {
+        val code =
+            """
+            fun foo() {
+                if (true) {
+                    bar()
+                } else @Suppress("DEPRECATION") @Suppress("UNUSED") {
+                    baz()
+                }
+            }
+            """.trimIndent()
+
+        @Test
+        fun `Given a normal block then return false`() {
+            val actual = transformCodeToAST(code).findChildByTypeRecursively(THEN)!!.firstChildNode
+
+            assertThat(actual.isAnnotatedBlock()).isFalse()
+        }
+
+        @Test
+        fun `Given an annotated block then return true`() {
+            val actual = transformCodeToAST(code).findChildByTypeRecursively(ELSE)!!.firstChildNode
+
+            assertThat(actual.isAnnotatedBlock()).isTrue()
         }
     }
 

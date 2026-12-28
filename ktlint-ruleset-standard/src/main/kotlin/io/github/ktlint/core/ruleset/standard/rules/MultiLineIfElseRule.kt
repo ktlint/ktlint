@@ -21,6 +21,7 @@ import io.github.ktlint.core.rule.engine.core.api.editorconfig.EditorConfig
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.INDENT_SIZE_PROPERTY
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.INDENT_STYLE_PROPERTY
 import io.github.ktlint.core.rule.engine.core.api.indent
+import io.github.ktlint.core.rule.engine.core.api.isAnnotatedBlock
 import io.github.ktlint.core.rule.engine.core.api.isPartOfComment
 import io.github.ktlint.core.rule.engine.core.api.isWhiteSpace
 import io.github.ktlint.core.rule.engine.core.api.isWhiteSpaceWithoutNewline
@@ -62,12 +63,23 @@ public class MultiLineIfElseRule :
     }
 
     private fun ASTNode.wrapInBlock() =
-        !isWrappedInBlock() &&
+        firstChildNode != null &&
+            !isWrappedInBlock() &&
+            !hasAnnotatedBlockAsBranch() &&
             !elseIfFollowedByBinaryExpression() &&
             !elseIfFollowedByDotQualifiedExpression() &&
             !isSimpleSingleLineIfStatement()
 
     private fun ASTNode.isWrappedInBlock(): Boolean = firstChildNode?.elementType == BLOCK
+
+    // Allow
+    // if (bar) {
+    //     doSomething()
+    // } else @Suppress("DEPRECATION") {
+    //     doSomethingElse()
+    // }
+    // as wrapping the annotated block in another block turns it into a lambda which is never invoked
+    private fun ASTNode.hasAnnotatedBlockAsBranch(): Boolean = firstChildNode?.isAnnotatedBlock() == true
 
     // Allow
     // val foo2 = if (bar1) {
@@ -97,11 +109,6 @@ public class MultiLineIfElseRule :
 
     private fun ASTNode.isSimpleSingleLineIfStatement(): Boolean =
         when {
-            !prevSibling!!.textContains('\n') && firstChildNode == null -> {
-                // if block with an empty 'then' block
-                true
-            }
-
             !prevSibling!!.textContains('\n') && firstChildNode.elementType == IF -> {
                 // Allow single line for:
                 // else if (...)

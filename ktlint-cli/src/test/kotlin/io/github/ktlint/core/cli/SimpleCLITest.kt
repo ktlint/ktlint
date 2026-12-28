@@ -523,6 +523,32 @@ class SimpleCLITest {
     }
 
     @Test
+    fun `Issue 3612 - When formatting stdin then report only uncorrected violations on stderr`(
+        @TempDir
+        tempDir: Path,
+    ) {
+        val code =
+            """
+            fun test() {
+                val BadName=1
+            }
+            """.trimIndent()
+
+        CommandLineTestRunner(tempDir)
+            .run(
+                testProjectName = "too-many-empty-lines",
+                arguments = listOf("--stdin", "--format", "--log-level=none"),
+                stdin = ByteArrayInputStream(code.toByteArray()),
+                expectExitCodeLoggedWhenKtlintIsFinished = false,
+            ) {
+                assertThat(normalOutput).contains("    val BadName = 1")
+                assertThat(errorOutput).containsExactly(
+                    "<stdin>:2:9: Property name should start with a lowercase letter and use camel case (cannot be auto-corrected) (standard:property-naming)",
+                )
+            }
+    }
+
+    @Test
     fun `Issue 2246 - Given code provided via stdin and option --log-stderr then write log messages to stderr and only the formatted code to stdout`(
         @TempDir
         tempDir: Path,

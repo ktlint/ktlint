@@ -79,9 +79,18 @@ public class ChainWrappingRule :
                 if (elementType == ELVIS) {
                     upsertWhitespaceBeforeMe(indentConfig.childIndentOf(this))
                     upsertWhitespaceAfterMe(" ")
+                } else if (prevLeaf.isWhiteSpaceWithNewline && nextLeaf == leafBeforeNextCodeLeaf) {
+                    // The operator is on a separate line, and only has to be joined with the next line
+                    nextLeaf?.remove()
                 } else {
                     if (prevLeaf.isWhiteSpace && nextLeaf.isWhiteSpace) {
-                        nextLeaf?.remove(WHITE_SPACE)
+                        // Do not remove the whitespace after which the operator is to be inserted
+                        if (nextLeaf == leafBeforeNextCodeLeaf) {
+                            require(nextLeaf.isWhiteSpace)
+                            prevLeaf?.remove()
+                        } else {
+                            nextLeaf?.remove(WHITE_SPACE)
+                        }
                     }
                     remove(elementType)
                     (leafBeforeNextCodeLeaf as LeafElement).rawInsertAfterMe(this as LeafElement)
