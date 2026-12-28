@@ -39,8 +39,8 @@ import io.github.ktlint.core.rule.engine.core.api.firstChildLeafOrSelf
 import io.github.ktlint.core.rule.engine.core.api.hasNoMaxLineLengthSuppression
 import io.github.ktlint.core.rule.engine.core.api.indent
 import io.github.ktlint.core.rule.engine.core.api.indentWithoutNewlinePrefix
+import io.github.ktlint.core.rule.engine.core.api.innerLeaves
 import io.github.ktlint.core.rule.engine.core.api.isCode
-import io.github.ktlint.core.rule.engine.core.api.isLeaf
 import io.github.ktlint.core.rule.engine.core.api.isWhiteSpace
 import io.github.ktlint.core.rule.engine.core.api.isWhiteSpaceWithNewline
 import io.github.ktlint.core.rule.engine.core.api.isWhiteSpaceWithoutNewlineOrNull
@@ -122,7 +122,7 @@ public class FunctionSignatureRule :
                 .findChildByType(BLOCK)
                 ?.firstChildNode
         val startOfBodyExpression = findChildByType(EQ)
-        return collectLeavesRecursively()
+        return innerLeaves()
             .childrenBetween(
                 startASTNodePredicate = { it == firstCodeChild },
                 endASTNodePredicate = { it == startOfBodyBlock || it == startOfBodyExpression },
@@ -229,6 +229,7 @@ public class FunctionSignatureRule :
         val closingParenthesis = findChildByType(VALUE_PARAMETER_LIST)?.findChildByType(RPAR)
         val tailNodesOfFunctionSignature =
             functionSignatureNodes()
+                .asSequence()
                 .childrenBetween(startASTNodePredicate = { it == closingParenthesis }, endASTNodePredicate = { false })
 
         return indentWithoutNewlinePrefix.length + tailNodesOfFunctionSignature.sumOf { it.text.length }
@@ -607,6 +608,7 @@ public class FunctionSignatureRule :
     private fun ASTNode.isMultilineFunctionSignatureWithoutExplicitReturnType(): Boolean {
         val lastNodeOfFunctionSignatureWithBodyExpression = findChildByType(EQ)?.nextLeaf
         return functionSignatureNodes()
+            .asSequence()
             .childrenBetween(
                 startASTNodePredicate = { true },
                 endASTNodePredicate = { it == lastNodeOfFunctionSignatureWithBodyExpression },
@@ -643,8 +645,7 @@ public class FunctionSignatureRule :
     }
 
     private fun ASTNode.getFunctionBody(splitNode: ASTNode?): List<ASTNode> =
-        this
-            .collectLeavesRecursively()
+        innerLeaves()
             .childrenBetween(
                 startASTNodePredicate = { it == splitNode },
                 endASTNodePredicate = {
@@ -660,18 +661,7 @@ public class FunctionSignatureRule :
 
     private fun isMaxLineLengthSet() = maxLineLength != MAX_LINE_LENGTH_PROPERTY_OFF
 
-    private fun List<ASTNode>.collectLeavesRecursively(): List<ASTNode> = flatMap { it.collectLeavesRecursively() }
-
-    private fun ASTNode.collectLeavesRecursively(): List<ASTNode> =
-        if (isLeaf) {
-            listOf(this)
-        } else {
-            children
-                .flatMap { it.collectLeavesRecursively() }
-                .toList()
-        }
-
-    private fun List<ASTNode>.childrenBetween(
+    private fun Sequence<ASTNode>.childrenBetween(
         startASTNodePredicate: (ASTNode) -> Boolean = { _ -> true },
         endASTNodePredicate: (ASTNode) -> Boolean = { _ -> false },
     ): List<ASTNode> {
@@ -699,7 +689,7 @@ public class FunctionSignatureRule :
     }
 
     private fun List<ASTNode>.joinTextToString(block: (ASTNode) -> String = { it.text }): String =
-        collectLeavesRecursively().joinToString(separator = "") { block(it) }
+        flatMap { it.innerLeaves() }.joinToString(separator = "") { block(it) }
 
     private fun ASTNode.hasMinimumNumberOfParameters(): Boolean = countParameters() >= functionSignatureWrappingMinimumParameters
 
