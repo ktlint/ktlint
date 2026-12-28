@@ -45,7 +45,7 @@ public class NoUnitReturnRule : StandardRule("no-unit-return") {
                             // Removing the newline after an EOL comment would move the function body into that comment
                             node.nextSibling?.takeIf { it.isWhiteSpace }?.remove(WHITE_SPACE)
                         } else {
-                            whitespace.remove()
+                            whitespace.remove(WHITE_SPACE)
                         }
                     }
                 node.remove(TYPE_REFERENCE)

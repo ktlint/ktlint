@@ -81,13 +81,12 @@ public class ChainWrappingRule :
                     upsertWhitespaceAfterMe(" ")
                 } else if (prevLeaf.isWhiteSpaceWithNewline && nextLeaf == leafBeforeNextCodeLeaf) {
                     // The operator is on a separate line, and only has to be joined with the next line
-                    nextLeaf?.remove()
+                    nextLeaf?.remove(WHITE_SPACE)
                 } else {
                     if (prevLeaf.isWhiteSpace && nextLeaf.isWhiteSpace) {
                         // Do not remove the whitespace after which the operator is to be inserted
                         if (nextLeaf == leafBeforeNextCodeLeaf) {
-                            require(nextLeaf.isWhiteSpace)
-                            prevLeaf?.remove()
+                            prevLeaf?.remove(WHITE_SPACE)
                         } else {
                             nextLeaf?.remove(WHITE_SPACE)
                         }
