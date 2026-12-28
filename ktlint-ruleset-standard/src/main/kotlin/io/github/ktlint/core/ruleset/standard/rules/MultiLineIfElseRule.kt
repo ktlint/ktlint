@@ -31,6 +31,7 @@ import io.github.ktlint.core.rule.engine.core.api.prevSibling
 import io.github.ktlint.core.rule.engine.core.api.replaceTextWith
 import io.github.ktlint.core.rule.engine.core.api.upsertWhitespaceBeforeMe
 import io.github.ktlint.core.ruleset.standard.StandardRule
+import io.github.ktlint.core.ruleset.standard.rules.internal.isNextToKDoc
 import org.jetbrains.kotlin.psi.KtBlockExpression
 import org.jetbrains.kotlin.psi.KtImplementationDetail
 import org.jetbrains.kotlin.psi.psiUtil.leaves
@@ -56,8 +57,12 @@ public class MultiLineIfElseRule :
 
     private fun ASTNode.visitElseOrThen() {
         if (wrapInBlock()) {
-            emit(firstChildNode.startOffset, "Missing { ... }") {
-                autocorrect()
+            if (isNextToKDoc()) {
+                emit(firstChildNode.startOffset, "Missing { ... } -- no autocorrection due to the KDoc")
+            } else {
+                emit(firstChildNode.startOffset, "Missing { ... }") {
+                    autocorrect()
+                }
             }
         }
     }

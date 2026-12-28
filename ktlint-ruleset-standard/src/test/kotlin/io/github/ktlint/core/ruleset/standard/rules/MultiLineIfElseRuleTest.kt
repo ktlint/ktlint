@@ -781,4 +781,18 @@ class MultiLineIfElseRuleTest {
             """.trimIndent()
         multiLineIfElseRuleAssertThat(code).hasNoLintViolations()
     }
+
+    @Test
+    fun `Given an if-statement with a KDoc before the then-branch then emit a violation which can not be autocorrected`() {
+        val code =
+            """
+            fun foo() {
+                if (true) /** some comment */
+                    bar()
+            }
+            """.trimIndent()
+        multiLineIfElseRuleAssertThat(code)
+            .hasLintViolationWithoutAutoCorrect(3, 9, "Missing { ... } -- no autocorrection due to the KDoc")
+            .doesNotChangeOriginalCode()
+    }
 }

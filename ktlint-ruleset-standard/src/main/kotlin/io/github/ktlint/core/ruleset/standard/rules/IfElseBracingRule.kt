@@ -30,6 +30,7 @@ import io.github.ktlint.core.rule.engine.core.api.parent
 import io.github.ktlint.core.rule.engine.core.api.replaceTextWith
 import io.github.ktlint.core.rule.engine.core.api.upsertWhitespaceBeforeMe
 import io.github.ktlint.core.ruleset.standard.StandardRule
+import io.github.ktlint.core.ruleset.standard.rules.internal.isNextToKDoc
 import org.jetbrains.kotlin.psi.KtBlockExpression
 import org.jetbrains.kotlin.psi.KtImplementationDetail
 import org.jetbrains.kotlin.psi.psiUtil.leaves
@@ -105,11 +106,15 @@ public class IfElseBracingRule :
         }
 
     private fun ASTNode.visitBranchWithoutBraces(): Boolean {
-        emit(
-            firstChildNode?.startOffset ?: startOffset,
-            "All branches of the if statement should be wrapped between braces if at least one branch is wrapped between braces",
-        ) {
-            autocorrect()
+        val offset = firstChildNode?.startOffset ?: startOffset
+        val errorMessage =
+            "All branches of the if statement should be wrapped between braces if at least one branch is wrapped between braces"
+        if (isNextToKDoc()) {
+            emit(offset, "$errorMessage -- no autocorrection due to the KDoc")
+        } else {
+            emit(offset, errorMessage) {
+                autocorrect()
+            }
         }
         return true
     }
