@@ -131,26 +131,37 @@ class LambdaReturnRuleTest {
     fun `Given a return to an outer lambda in a lambda which is not a trailing lambda then do not remove the return`() {
         val code =
             """
-            val foo1 = bar {
-                baz(onSuccess = { return@bar it }, onFailure = { null })
-                "value"
-            }
-            val foo2 = bar {
-                baz({ return@bar it })
-                "value"
-            }
-            val foo3 = bar {
-                baz(@Suppress("UNUSED") { return@bar it })
-                "value"
-            }
-            val foo4 = bar {
-                baz(({ return@bar it }))
-                "value"
-            }
-            val foo5 = bar {
-                1 baz { return@bar it }
-                "value"
-            }
+            fun foo1(result: Result<String>) =
+                run {
+                    result.fold(onSuccess = { return@run it }, onFailure = { println(it) })
+                    "default"
+                }
+
+            fun foo2(value: String?) =
+                run {
+                    value?.let({ return@run it })
+                    "default"
+                }
+
+            fun foo3(value: String?) =
+                run {
+                    value?.let(@Suppress("UNUSED") { return@run it })
+                    "default"
+                }
+
+            fun foo4(value: String?) =
+                run {
+                    value?.let(({ return@run it }))
+                    "default"
+                }
+
+            inline infix fun String?.ifNotNull(block: (String) -> Unit) = this?.let(block)
+
+            fun foo5(value: String?) =
+                run {
+                    value ifNotNull { return@run it }
+                    "default"
+                }
             """.trimIndent()
         lambdaReturnRuleAssertThat(code).hasNoLintViolations()
     }
