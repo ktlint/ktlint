@@ -305,81 +305,128 @@ public class AnnotationOrderRule :
         sortedAnnotationLines: List<List<ASTNode>>,
     ): ViolationDetails =
         firstUnmatchedAnnotations(annotationLines, sortedAnnotationLines)
-            ?.let { (currentFirstAnnotation, sortedFirstAnnotation) ->
-                val currentAnnotationGroup = currentFirstAnnotation.annotationGroup()
-                val sortedAnnotationGroup = sortedFirstAnnotation.annotationGroup()
+            ?.let { unmatchedAnnotations ->
+                val (firstAnnotation, secondAnnotation) = unmatchedAnnotations
+                val firstAnnotationGroup = firstAnnotation.annotationGroup()
+                val secondAnnotationGroup = secondAnnotation.annotationGroup()
                 when {
-                    currentAnnotationGroup == GROUPED_ANNOTATION_NO_USE_SITE_TARGET &&
-                        sortedAnnotationGroup == ANNOTATION_ENTRY_NO_USE_SITE_TARGET -> {
-                        ViolationDetails(
-                            currentFirstAnnotation.startOffset,
-                            "Grouped annotation '${currentFirstAnnotation.shortenedText()}' should be sorted after all annotations without use-site target",
-                        )
+                    firstAnnotationGroup == GROUPED_ANNOTATION_NO_USE_SITE_TARGET &&
+                        secondAnnotationGroup == ANNOTATION_ENTRY_NO_USE_SITE_TARGET -> {
+                        groupedAnnotationShouldBeSortedAfterAllAnnotationWithoutUseSiteTarget(unmatchedAnnotations)
                     }
 
-                    currentAnnotationGroup == ANNOTATION_WITH_USE_SITE_TARGET &&
-                        sortedAnnotationGroup == ANNOTATION_ENTRY_NO_USE_SITE_TARGET -> {
-                        ViolationDetails(
-                            currentFirstAnnotation.startOffset,
-                            "Annotation with use-site target '${currentFirstAnnotation.shortenedText()}' should be sorted after all annotations without use-site target",
-                        )
+                    firstAnnotationGroup == ANNOTATION_WITH_USE_SITE_TARGET &&
+                        secondAnnotationGroup == ANNOTATION_ENTRY_NO_USE_SITE_TARGET -> {
+                        annotationWithUseSiteTargetShouldBeSortedAfterAllAnnotationWithoutUseSiteTarget(unmatchedAnnotations)
                     }
 
-                    currentAnnotationGroup == ANNOTATION_WITH_USE_SITE_TARGET &&
-                        sortedAnnotationGroup == GROUPED_ANNOTATION_NO_USE_SITE_TARGET -> {
-                        ViolationDetails(
-                            currentFirstAnnotation.startOffset,
-                            "Annotation with use-site target '${currentFirstAnnotation.shortenedText()}' should be sorted after all grouped annotations without use-site target",
-                        )
+                    firstAnnotationGroup == ANNOTATION_WITH_USE_SITE_TARGET &&
+                        secondAnnotationGroup == GROUPED_ANNOTATION_NO_USE_SITE_TARGET -> {
+                        annotationWithUseSiteTargetShouldBeSortedAfterAllGroupedAnnotationsWithoutUseSiteTarget(unmatchedAnnotations)
                     }
 
-                    currentAnnotationGroup == NO_ANNOTATION && sortedAnnotationGroup != NO_ANNOTATION -> {
-                        ViolationDetails(
-                            currentFirstAnnotation.startOffset,
-                            "Unexpected ${currentFirstAnnotation.elementType} '${currentFirstAnnotation.shortenedText()}' found before annotation '${sortedFirstAnnotation.shortenedText()}'",
-                            canBeAutocorrected = false,
-                        )
+                    firstAnnotationGroup == NO_ANNOTATION && secondAnnotationGroup != NO_ANNOTATION -> {
+                        unexpectedElementTypeFoundBeforeAnnotation(unmatchedAnnotations)
                     }
 
-                    currentFirstAnnotation.elementType == ANNOTATION && sortedFirstAnnotation.elementType == ANNOTATION -> {
-                        if (!currentFirstAnnotation.isGroupedAnnotationWithUnsortedAnnotationEntries() &&
-                            !sortedFirstAnnotation.isGroupedAnnotationWithUnsortedAnnotationEntries()
+                    firstAnnotationGroup == ANNOTATION_WITH_USE_SITE_TARGET &&
+                        secondAnnotationGroup == ANNOTATION_WITH_USE_SITE_TARGET &&
+                        firstAnnotation.elementType != secondAnnotation.elementType -> {
+                        // Both annotations have a use-site target, but only one of them is a grouped annotation
+                        groupedAnnotationWithUseSiteTargetShouldBeSortedAfterSingleAnnotationWithUseSiteTarget(unmatchedAnnotations)
+                    }
+
+                    firstAnnotation.elementType == ANNOTATION && secondAnnotation.elementType == ANNOTATION -> {
+                        if (!firstAnnotation.isGroupedAnnotationWithUnsortedAnnotationEntries() &&
+                            !secondAnnotation.isGroupedAnnotationWithUnsortedAnnotationEntries()
                         ) {
-                            ViolationDetails(
-                                currentFirstAnnotation.startOffset,
-                                "Grouped annotation '${currentFirstAnnotation.shortenedText()}' should be sorted after ${sortedFirstAnnotation.shortenedText()}",
-                            )
+                            groupedAnnotationShouldBeSortedAfter(unmatchedAnnotations)
                         } else {
                             annotationLines.violationOffsetAndMessageForGroupedAnnotationWithIncorrectSortOrder()
                         }
                     }
 
-                    currentFirstAnnotation.elementType == ANNOTATION_ENTRY && sortedFirstAnnotation.elementType == ANNOTATION_ENTRY -> {
-                        ViolationDetails(
-                            currentFirstAnnotation.startOffset,
-                            "Annotation '${currentFirstAnnotation.text}' should be sorted after '${sortedFirstAnnotation.text}'" +
-                                customAnnotationOrderAppendix(currentFirstAnnotation, sortedFirstAnnotation),
-                        )
+                    firstAnnotation.elementType == ANNOTATION_ENTRY &&
+                        secondAnnotation.elementType == ANNOTATION_ENTRY -> {
+                        annotationShouldBeSortedAfter(unmatchedAnnotations)
                     }
 
                     else -> {
                         error(
-                            "Unexpected combination of current annotation group $currentAnnotationGroup and sorted annotation group $sortedAnnotationGroup",
+                            "Unexpected combination of current annotation group $firstAnnotationGroup and sorted annotation group $secondAnnotationGroup",
                         )
                     }
                 }
             }
             ?: annotationLines.violationOffsetAndMessageForGroupedAnnotationWithIncorrectSortOrder()
 
+    private fun annotationShouldBeSortedAfter(unmatchedAnnotations: UnmatchedAnnotations) =
+        with(unmatchedAnnotations) {
+            ViolationDetails(
+                first.startOffset,
+                "Annotation '${first.text}' should be sorted after '${second.text}'" + customAnnotationOrderAppendix(first, second),
+            )
+        }
+
+    private fun groupedAnnotationShouldBeSortedAfterAllAnnotationWithoutUseSiteTarget(unmatchedAnnotations: UnmatchedAnnotations) =
+        with(unmatchedAnnotations) {
+            ViolationDetails(
+                first.startOffset,
+                "Grouped annotation '${first.shortenedText()}' should be sorted after all annotations without use-site target",
+            )
+        }
+
+    private fun annotationWithUseSiteTargetShouldBeSortedAfterAllAnnotationWithoutUseSiteTarget(
+        unmatchedAnnotations: UnmatchedAnnotations,
+    ) = with(unmatchedAnnotations) {
+        ViolationDetails(
+            first.startOffset,
+            "Annotation with use-site target '${first.shortenedText()}' should be sorted after all annotations without use-site target",
+        )
+    }
+
+    private fun annotationWithUseSiteTargetShouldBeSortedAfterAllGroupedAnnotationsWithoutUseSiteTarget(
+        unmatchedAnnotations: UnmatchedAnnotations,
+    ) = with(unmatchedAnnotations) {
+        ViolationDetails(
+            first.startOffset,
+            "Annotation with use-site target '${first.shortenedText()}' should be sorted after all grouped annotations without use-site target",
+        )
+    }
+
+    private fun unexpectedElementTypeFoundBeforeAnnotation(unmatchedAnnotations: UnmatchedAnnotations) =
+        with(unmatchedAnnotations) {
+            ViolationDetails(
+                first.startOffset,
+                "Unexpected ${first.elementType} '${first.shortenedText()}' found before annotation '${second.shortenedText()}'",
+                canBeAutocorrected = false,
+            )
+        }
+
+    private fun groupedAnnotationWithUseSiteTargetShouldBeSortedAfterSingleAnnotationWithUseSiteTarget(
+        unmatchedAnnotations: UnmatchedAnnotations,
+    ) = with(unmatchedAnnotations) {
+        ViolationDetails(first.startOffset, "Annotation '${first.shortenedText()}' should be sorted after '${second.shortenedText()}'")
+    }
+
+    private fun groupedAnnotationShouldBeSortedAfter(unmatchedAnnotations: UnmatchedAnnotations) =
+        with(unmatchedAnnotations) {
+            ViolationDetails(
+                first.startOffset,
+                "Grouped annotation '${first.shortenedText()}' should be sorted after ${second.shortenedText()}",
+            )
+        }
+
     private fun firstUnmatchedAnnotations(
         annotationLines: List<List<ASTNode>>,
         sortedAnnotationLines: List<List<ASTNode>>,
-    ): Pair<ASTNode, ASTNode>? {
+    ): UnmatchedAnnotations? {
         val currentAnnotationOrder = annotationLines.flatten()
         val sortedAnnotationOrder = sortedAnnotationLines.flatten()
         return currentAnnotationOrder
             .zip(sortedAnnotationOrder)
             .firstOrNull { (first, second) -> first.text != second.text }
+            ?.let { (first, second) -> UnmatchedAnnotations(first, second) }
     }
 
     private fun ASTNode.shortenedText() =
@@ -453,6 +500,11 @@ public class AnnotationOrderRule :
         ANNOTATION_WITH_USE_SITE_TARGET(3),
         NO_ANNOTATION(4),
     }
+
+    private data class UnmatchedAnnotations(
+        val first: ASTNode,
+        val second: ASTNode,
+    )
 
     private data class ViolationDetails(
         val startOffset: Int,

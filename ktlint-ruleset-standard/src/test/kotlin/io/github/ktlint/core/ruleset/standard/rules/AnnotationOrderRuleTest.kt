@@ -986,4 +986,23 @@ class AnnotationOrderRuleTest {
             .withEditorConfigOverride(KTLINT_ANNOTATION_ORDERING_PROPERTY to "Suppress,Deprecated")
             .isFormattedAs(formattedCode)
     }
+
+    @Test
+    fun `Given an annotation with use-site target before a grouped annotation with use-site target then sort them without throwing an exception`() {
+        val code =
+            """
+            @set:Foo
+            @get:[Alpha Beta]
+            var foo = "foo"
+            """.trimIndent()
+        val formattedCode =
+            """
+            @get:[Alpha Beta]
+            @set:Foo
+            var foo = "foo"
+            """.trimIndent()
+        annotationOrderRuleAssertThat(code)
+            .hasLintViolation(1, 1, "Annotation '@set:Foo' should be sorted after '@get:[Alpha...]'")
+            .isFormattedAs(formattedCode)
+    }
 }
