@@ -6,6 +6,7 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.EOL_COMMENT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.FUN
 import io.github.ktlint.core.rule.engine.core.api.ElementType.LBRACE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.TYPE_REFERENCE
+import io.github.ktlint.core.rule.engine.core.api.ElementType.WHITE_SPACE
 import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint.Status.STABLE
@@ -32,8 +33,8 @@ public class NoUnitReturnRule : StandardRule("no-unit-return") {
                             .nextLeaf
                             .takeIf { it.isWhiteSpace }
                             ?.takeIf { it.nextLeaf != node }
-                            ?.remove()
-                        colonNode.remove()
+                            ?.remove(WHITE_SPACE)
+                        colonNode.remove(COLON)
                     }
                 node
                     .prevLeaf
@@ -42,12 +43,12 @@ public class NoUnitReturnRule : StandardRule("no-unit-return") {
                     ?.let { whitespace ->
                         if (whitespace.prevLeaf?.elementType == EOL_COMMENT) {
                             // Removing the newline after an EOL comment would move the function body into that comment
-                            node.nextSibling?.takeIf { it.isWhiteSpace }?.remove()
+                            node.nextSibling?.takeIf { it.isWhiteSpace }?.remove(WHITE_SPACE)
                         } else {
-                            whitespace.remove()
+                            whitespace.remove(WHITE_SPACE)
                         }
                     }
-                node.remove()
+                node.remove(TYPE_REFERENCE)
             }
         }
     }

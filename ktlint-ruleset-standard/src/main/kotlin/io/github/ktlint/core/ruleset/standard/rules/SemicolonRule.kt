@@ -22,6 +22,7 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.RBRACE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.SEMICOLON
 import io.github.ktlint.core.rule.engine.core.api.ElementType.THEN
 import io.github.ktlint.core.rule.engine.core.api.ElementType.WHILE
+import io.github.ktlint.core.rule.engine.core.api.ElementType.WHITE_SPACE
 import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint.Status.STABLE
@@ -63,19 +64,19 @@ public class SemicolonRule : StandardRule(id = "semicolon") {
                     val nextLeaf = nextLeaf
                     prevLeaf
                         ?.takeIf { it.isWhiteSpaceWithoutNewline }
-                        ?.remove()
+                        ?.remove(WHITE_SPACE)
                     if (prevLeaf.isNonNullWhitespace() && nextLeaf.isNonNullWhitespace()) {
                         if (prevLeaf.isWhiteSpaceWithNewline && nextLeaf.isWhiteSpaceWithoutNewline) {
                             // Keep the newline before the semicolon
-                            nextLeaf!!.remove()
+                            nextLeaf!!.remove(WHITE_SPACE)
                         } else {
-                            prevLeaf!!.remove()
+                            prevLeaf!!.remove(WHITE_SPACE)
                         }
                     }
                     nextLeaf
                         ?.takeIf { it.isWhiteSpaceWithNewline && it.text.startsWith(" ") }
                         ?.let { it.replaceTextWith("\n" + it.text.substringAfterLast("\n")) }
-                    remove()
+                    remove(SEMICOLON)
                 }
             } else if (nextLeaf.isWhiteSpaceWithoutNewline || !nextLeaf.isWhiteSpace) {
                 // Remove semicolon and add a newline
@@ -83,9 +84,9 @@ public class SemicolonRule : StandardRule(id = "semicolon") {
                     // Remove the whitespace before the semicolon as it would otherwise become a trailing whitespace
                     prevLeaf
                         ?.takeIf { it.isWhiteSpaceWithoutNewline }
-                        ?.remove()
+                        ?.remove(WHITE_SPACE)
                     upsertWhitespaceAfterMe(prevCodeLeaf!!.indent)
-                    remove()
+                    remove(SEMICOLON)
                 }
             }
         } else if (nextLeaf.isWhiteSpaceWithoutNewline || !nextLeaf.isWhiteSpace) {

@@ -7,10 +7,12 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.ANNOTATION_ENTRY
 import io.github.ktlint.core.rule.engine.core.api.ElementType.BLOCK_COMMENT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.KDOC
 import io.github.ktlint.core.rule.engine.core.api.ElementType.MODIFIER_LIST
+import io.github.ktlint.core.rule.engine.core.api.ElementType.WHITE_SPACE
 import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint.Status.EXPERIMENTAL
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint.Status.STABLE
+import io.github.ktlint.core.rule.engine.core.api.TokenSets.COMMENTS
 import io.github.ktlint.core.rule.engine.core.api.isCode
 import io.github.ktlint.core.rule.engine.core.api.isPartOfComment
 import io.github.ktlint.core.rule.engine.core.api.isWhiteSpace
@@ -91,8 +93,8 @@ public class AnnotationSpacingRule : StandardRule("annotation-spacing") {
             .forEach { comment ->
                 emit(comment.startOffset, "No comment(s) expected between annotation and the annotated construct") {
                     // Remove the comment and whitespace preceding it from the modifier list
-                    comment.prevSibling { it.isWhiteSpace }?.remove()
-                    comment.remove()
+                    comment.prevSibling { it.isWhiteSpace }?.remove(WHITE_SPACE)
+                    comment.remove(COMMENTS)
 
                     // Re-insert the comment and newline prior to the modifier list, or prior to the first moved comment of a type which has
                     // to be placed after the comment

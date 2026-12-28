@@ -2,6 +2,7 @@ package io.github.ktlint.core.ruleset.standard.rules
 
 import com.intellij.lang.ASTNode
 import com.intellij.psi.impl.source.tree.PsiWhiteSpaceImpl
+import io.github.ktlint.core.rule.engine.core.api.ElementType.WHITE_SPACE
 import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint.Status.STABLE
@@ -37,7 +38,7 @@ public class FinalNewlineRule : StandardRule(id = "final-newline", usesEditorCon
                 }
 
                 !insertFinalNewline && lastNode != null && lastNode.isWhiteSpaceWithNewline -> {
-                    emit(lastNode.startOffset, "Redundant newline (\\n) at the end of file") { lastNode.remove() }
+                    emit(lastNode.startOffset, "Redundant newline (\\n) at the end of file") { lastNode.remove(WHITE_SPACE) }
                 }
             }
         }

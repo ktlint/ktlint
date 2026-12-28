@@ -87,7 +87,7 @@ public class LambdaReturnRule :
                         // first into a list, the RETURN sibling itself would also be tried to be moved which results in a failure.
                         .toList()
                         .forEach { sibling -> parent.addChild(sibling, this) }
-                    remove()
+                    remove(RETURN)
                 }
             }
     }

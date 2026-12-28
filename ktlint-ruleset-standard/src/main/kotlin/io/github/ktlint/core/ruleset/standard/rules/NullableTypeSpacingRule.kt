@@ -1,15 +1,16 @@
 package io.github.ktlint.core.ruleset.standard.rules
 
 import com.intellij.lang.ASTNode
-import com.intellij.psi.impl.source.tree.LeafPsiElement
 import io.github.ktlint.core.rule.engine.core.api.ElementType.EOL_COMMENT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.QUEST
+import io.github.ktlint.core.rule.engine.core.api.ElementType.WHITE_SPACE
 import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint.Status.EXPERIMENTAL
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint.Status.STABLE
 import io.github.ktlint.core.rule.engine.core.api.isWhiteSpace
 import io.github.ktlint.core.rule.engine.core.api.prevLeaf
+import io.github.ktlint.core.rule.engine.core.api.remove
 import io.github.ktlint.core.ruleset.standard.StandardRule
 
 @SinceKtlint("0.46", EXPERIMENTAL)
@@ -27,7 +28,7 @@ public class NullableTypeSpacingRule : StandardRule("nullable-type-spacing") {
                     emit(eolCommentBeforeWhiteSpace.startOffset, "Unexpected EOL-comment before '?'")
                 } else {
                     emit(whiteSpaceBeforeQuest.startOffset, "Unexpected whitespace") {
-                        (whiteSpaceBeforeQuest as LeafPsiElement).rawRemove()
+                        whiteSpaceBeforeQuest.remove(WHITE_SPACE)
                     }
                 }
             }

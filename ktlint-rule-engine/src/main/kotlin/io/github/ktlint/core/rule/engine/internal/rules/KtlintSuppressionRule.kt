@@ -20,6 +20,7 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.VALUE_ARGUMENT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.VALUE_ARGUMENT_LIST
 import io.github.ktlint.core.rule.engine.core.api.ElementType.VALUE_PARAMETER
 import io.github.ktlint.core.rule.engine.core.api.ElementType.VALUE_PARAMETER_LIST
+import io.github.ktlint.core.rule.engine.core.api.ElementType.WHITE_SPACE
 import io.github.ktlint.core.rule.engine.core.api.IgnoreKtlintSuppressions
 import io.github.ktlint.core.rule.engine.core.api.KtlintKotlinCompiler
 import io.github.ktlint.core.rule.engine.core.api.RuleId
@@ -122,7 +123,7 @@ public class KtlintSuppressionRule(
     private fun ASTNode.removePrecedingWhitespace() {
         prevLeaf
             .takeIf { it.isWhiteSpace }
-            ?.remove()
+            ?.remove(WHITE_SPACE)
     }
 
     private fun createLiteralStringTemplateEntry(prefixedSuppression: String) =
@@ -153,7 +154,7 @@ public class KtlintSuppressionRule(
     private fun KtLintDirective.removeDanglingEolCommentWithKtlintDisableDirective() {
         emit(offset, "Directive 'ktlint-disable' in EOL comment is ignored as it is not preceded by a code element") {
             node.removePrecedingWhitespace()
-            node.remove()
+            node.remove(EOL_COMMENT)
         }
     }
 
@@ -196,19 +197,19 @@ public class KtlintSuppressionRule(
                 if (node.nextLeaf.isWhiteSpaceWithNewline) {
                     node
                         .nextLeaf
-                        ?.remove()
+                        ?.remove(WHITE_SPACE)
                 } else {
                     node.removePrecedingWhitespace()
                 }
             }
-            node.remove()
+            node.remove(node.elementType)
         }
     }
 
     private fun KtLintDirective.removeKtlintEnableDirective() {
         emit(offset, "Directive 'ktlint-enable' is obsolete after migrating to suppress annotations") {
             node.removePrecedingWhitespace()
-            node.remove()
+            node.remove(node.elementType)
         }
     }
 

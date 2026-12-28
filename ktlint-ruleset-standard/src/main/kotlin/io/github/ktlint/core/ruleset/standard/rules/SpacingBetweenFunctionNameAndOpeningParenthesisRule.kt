@@ -3,6 +3,7 @@ package io.github.ktlint.core.ruleset.standard.rules
 import com.intellij.lang.ASTNode
 import io.github.ktlint.core.rule.engine.core.api.ElementType.FUN
 import io.github.ktlint.core.rule.engine.core.api.ElementType.IDENTIFIER
+import io.github.ktlint.core.rule.engine.core.api.ElementType.WHITE_SPACE
 import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint.Status.EXPERIMENTAL
@@ -22,7 +23,7 @@ public class SpacingBetweenFunctionNameAndOpeningParenthesisRule : StandardRule(
             ?.nextSibling
             ?.takeIf { it.isWhiteSpace }
             ?.let { whiteSpace ->
-                emit(whiteSpace.startOffset, "Unexpected whitespace") { whiteSpace.remove() }
+                emit(whiteSpace.startOffset, "Unexpected whitespace") { whiteSpace.remove(WHITE_SPACE) }
             }
     }
 }

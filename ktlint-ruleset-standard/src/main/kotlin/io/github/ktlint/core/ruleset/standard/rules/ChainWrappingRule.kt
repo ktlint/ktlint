@@ -20,6 +20,7 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.PERC
 import io.github.ktlint.core.rule.engine.core.api.ElementType.PLUS
 import io.github.ktlint.core.rule.engine.core.api.ElementType.PREFIX_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.SAFE_ACCESS
+import io.github.ktlint.core.rule.engine.core.api.ElementType.WHITE_SPACE
 import io.github.ktlint.core.rule.engine.core.api.IndentConfig
 import io.github.ktlint.core.rule.engine.core.api.IndentConfig.Companion.DEFAULT_INDENT_CONFIG
 import io.github.ktlint.core.rule.engine.core.api.RuleId
@@ -80,18 +81,17 @@ public class ChainWrappingRule :
                     upsertWhitespaceAfterMe(" ")
                 } else if (prevLeaf.isWhiteSpaceWithNewline && nextLeaf == leafBeforeNextCodeLeaf) {
                     // The operator is on a separate line, and only has to be joined with the next line
-                    nextLeaf?.remove()
+                    nextLeaf?.remove(WHITE_SPACE)
                 } else {
                     if (prevLeaf.isWhiteSpace && nextLeaf.isWhiteSpace) {
                         // Do not remove the whitespace after which the operator is to be inserted
                         if (nextLeaf == leafBeforeNextCodeLeaf) {
-                            require(nextLeaf.isWhiteSpace)
-                            prevLeaf?.remove()
+                            prevLeaf?.remove(WHITE_SPACE)
                         } else {
-                            nextLeaf?.remove()
+                            nextLeaf?.remove(WHITE_SPACE)
                         }
                     }
-                    remove()
+                    remove(elementType)
                     (leafBeforeNextCodeLeaf as LeafElement).rawInsertAfterMe(this as LeafElement)
                 }
             }
@@ -135,16 +135,16 @@ public class ChainWrappingRule :
                             parent
                                 .prevCodeSibling
                                 ?.nextSibling
-                        parent.remove()
+                        parent.remove(OPERATION_REFERENCE)
                         insertBeforeSibling?.parent?.addChild(parent, insertBeforeSibling)
                         parent.upsertWhitespaceBeforeMe(" ")
                     } else {
                         val insertionPoint = prevLeaf.prevCodeLeaf as LeafPsiElement
-                        (this as LeafPsiElement).remove()
+                        (this as LeafPsiElement).remove(elementType)
                         insertionPoint.rawInsertAfterMe(this)
                         (insertionPoint as ASTNode).upsertWhitespaceAfterMe(" ")
                     }
-                    whiteSpaceToBeDeleted?.remove()
+                    whiteSpaceToBeDeleted?.remove(WHITE_SPACE)
                 }
             }
             false

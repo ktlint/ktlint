@@ -6,6 +6,7 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.DESTRUCTURING_DECL
 import io.github.ktlint.core.rule.engine.core.api.ElementType.KDOC_MARKDOWN_LINK
 import io.github.ktlint.core.rule.engine.core.api.ElementType.LBRACKET
 import io.github.ktlint.core.rule.engine.core.api.ElementType.RBRACKET
+import io.github.ktlint.core.rule.engine.core.api.ElementType.WHITE_SPACE
 import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint.Status.EXPERIMENTAL
@@ -74,17 +75,17 @@ public class SpacingAroundSquareBracketsRule : StandardRule("square-brackets-spa
             when {
                 spacingBefore && spacingAfter -> {
                     emit(node.startOffset, "Unexpected spacing around '${node.text}'") {
-                        prevLeaf?.remove()
-                        nextLeaf?.remove()
+                        prevLeaf?.remove(WHITE_SPACE)
+                        nextLeaf?.remove(WHITE_SPACE)
                     }
                 }
 
                 spacingBefore -> {
-                    emit(prevLeaf!!.startOffset, "Unexpected spacing before '${node.text}'") { prevLeaf.remove() }
+                    emit(prevLeaf!!.startOffset, "Unexpected spacing before '${node.text}'") { prevLeaf.remove(WHITE_SPACE) }
                 }
 
                 spacingAfter -> {
-                    emit(node.startOffset + 1, "Unexpected spacing after '${node.text}'") { nextLeaf!!.remove() }
+                    emit(node.startOffset + 1, "Unexpected spacing after '${node.text}'") { nextLeaf!!.remove(WHITE_SPACE) }
                 }
             }
         }
