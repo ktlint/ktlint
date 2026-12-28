@@ -1,11 +1,13 @@
 package io.github.ktlint.core.ruleset.standard.rules
 
 import com.intellij.lang.ASTNode
+import com.intellij.psi.impl.source.tree.PsiWhiteSpaceImpl
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ANNOTATION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ANNOTATION_ENTRY
 import io.github.ktlint.core.rule.engine.core.api.ElementType.BLOCK
 import io.github.ktlint.core.rule.engine.core.api.ElementType.CLASS
 import io.github.ktlint.core.rule.engine.core.api.ElementType.COLON
+import io.github.ktlint.core.rule.engine.core.api.ElementType.EOL_COMMENT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.EQ
 import io.github.ktlint.core.rule.engine.core.api.ElementType.FUN
 import io.github.ktlint.core.rule.engine.core.api.ElementType.OBJECT_DECLARATION
@@ -16,6 +18,7 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.TYPE_PARAMETER_LIS
 import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint.Status.STABLE
+import io.github.ktlint.core.rule.engine.core.api.children
 import io.github.ktlint.core.rule.engine.core.api.isCode
 import io.github.ktlint.core.rule.engine.core.api.isPartOfComment
 import io.github.ktlint.core.rule.engine.core.api.isWhiteSpace
@@ -103,6 +106,20 @@ public class SpacingAroundColonRule : StandardRule("colon-spacing") {
                     }
                 }.forEach {
                     blockElement.addChild(it, before)
+                }
+            // An EOL comment which is moved into the block should not be merged with the element that follows it
+            blockElement
+                .children
+                .takeWhile { it != before }
+                .filter { it.elementType == EOL_COMMENT }
+                .forEach { eolComment ->
+                    val next = eolComment.treeNext
+                    if (next?.isWhiteSpaceWithNewline != true) {
+                        blockElement.addChild(PsiWhiteSpaceImpl("\n"), next)
+                        if (next?.isWhiteSpace == true) {
+                            next.remove()
+                        }
+                    }
                 }
         }
     }
