@@ -27,6 +27,7 @@ import io.github.ktlint.core.rule.engine.core.api.isWhiteSpaceWithNewline
 import io.github.ktlint.core.rule.engine.core.api.lastChildLeafOrSelf
 import io.github.ktlint.core.rule.engine.core.api.leavesBackwardsIncludingSelf
 import io.github.ktlint.core.rule.engine.core.api.leavesForwardsIncludingSelf
+import io.github.ktlint.core.rule.engine.core.api.nextLeaf
 import io.github.ktlint.core.rule.engine.core.api.parent
 import io.github.ktlint.core.rule.engine.core.api.prevLeaf
 import io.github.ktlint.core.rule.engine.core.api.upsertWhitespaceAfterMe
@@ -130,6 +131,10 @@ public class PropertyWrappingRule :
     }
 
     private fun ASTNode.requireNewlineAfterLeaf() {
+        if (nextLeaf.isWhiteSpaceWithNewline) {
+            // Wrapping again would not make the line any shorter. Leave it to the max-line-length rule.
+            return
+        }
         emit(startOffset + 1, "Missing newline after '$text'") {
             LOGGER.trace { "$line: inserted newline after $text" }
             upsertWhitespaceAfterMe(indentConfig.childIndentOf(this))
