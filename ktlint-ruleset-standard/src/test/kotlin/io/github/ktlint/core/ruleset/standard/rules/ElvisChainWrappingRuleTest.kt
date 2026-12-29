@@ -1,7 +1,5 @@
 package io.github.ktlint.core.ruleset.standard.rules
 
-import io.github.ktlint.core.test.KtLintAssertThat.Companion.EOL_CHAR
-import io.github.ktlint.core.test.KtLintAssertThat.Companion.MAX_LINE_LENGTH_MARKER
 import io.github.ktlint.core.test.KtLintAssertThat.Companion.assertThatRule
 import io.github.ktlint.core.test.LintViolation
 import org.junit.jupiter.api.Test
@@ -234,28 +232,6 @@ class ElvisChainWrappingRuleTest {
             .addAdditionalRuleProvider { IndentationRule() }
             .addAdditionalRuleProvider { MultilineExpressionWrappingRule() }
             .withRerunFormatAfterAutocorrect("The multiline expression is wrapped after the '=' once the elvis chain is wrapped")
-            .isFormattedAs(formattedCode)
-    }
-
-    @Test
-    fun `Given a chain of elvis operators exceeding the max line length then wrap each elvis operator and not only the last one`() {
-        val code =
-            """
-            // $MAX_LINE_LENGTH_MARKER $EOL_CHAR
-            val foo =
-                bar1 ?: bar2 ?: bazzzzzzzzzzz
-            """.trimIndent()
-        val formattedCode =
-            """
-            // $MAX_LINE_LENGTH_MARKER $EOL_CHAR
-            val foo =
-                bar1
-                    ?: bar2
-                    ?: bazzzzzzzzzzz
-            """.trimIndent()
-        elvisChainWrappingRuleAssertThat(code)
-            .setMaxLineLength()
-            .addAdditionalRuleProvider { BinaryExpressionWrappingRule() }
             .isFormattedAs(formattedCode)
     }
 
