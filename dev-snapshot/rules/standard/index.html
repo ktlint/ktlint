@@ -6365,10 +6365,10 @@ class</code>Consecutive block comments` {
     /*
     * Block comments can not be consecutive ...
     */</p>
-<div class="highlight"><pre><span></span><code>/*
-* ... even not when separated by a new line.
-*/
-val bar = "bar"
+<div class="highlight"><pre><span></span><code><a id="__codelineno-524-1" name="__codelineno-524-1" href="#__codelineno-524-1"></a>/*
+<a id="__codelineno-524-2" name="__codelineno-524-2" href="#__codelineno-524-2"></a>* ... even not when separated by a new line.
+<a id="__codelineno-524-3" name="__codelineno-524-3" href="#__codelineno-524-3"></a>*/
+<a id="__codelineno-524-4" name="__codelineno-524-4" href="#__codelineno-524-4"></a>val bar = "bar"
 </code></pre></div>
 </div>
 </div>
@@ -6380,11 +6380,11 @@ val bar = "bar"
         /**
          * A KDoc can not be followed by a block comment or an EOL comment or another KDOC
          */</p>
-<div class="highlight"><pre><span></span><code>    // ... even not when separated by a new line.
-}
-// Reports violations below:
-//    line 6, col 5: an EOL comment may not be preceded by a KDoc. Reversed order is allowed though when separated by a newline. [standard:no-consecutive-comments]
-```
+<div class="highlight"><pre><span></span><code><a id="__codelineno-525-1" name="__codelineno-525-1" href="#__codelineno-525-1"></a>    // ... even not when separated by a new line.
+<a id="__codelineno-525-2" name="__codelineno-525-2" href="#__codelineno-525-2"></a>}
+<a id="__codelineno-525-3" name="__codelineno-525-3" href="#__codelineno-525-3"></a>// Reports violations below:
+<a id="__codelineno-525-4" name="__codelineno-525-4" href="#__codelineno-525-4"></a>//    line 6, col 5: an EOL comment may not be preceded by a KDoc. Reversed order is allowed though when separated by a newline. [standard:no-consecutive-comments]
+<a id="__codelineno-525-5" name="__codelineno-525-5" href="#__codelineno-525-5"></a>```
 </code></pre></div>
 <p>Rule id: <code>standard:no-consecutive-comments</code></p>
 <p class="annotate">Suppress or disable rule (1)</p>
