@@ -5,8 +5,6 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.BINARY_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ELVIS
 import io.github.ktlint.core.rule.engine.core.api.ElementType.LONG_STRING_TEMPLATE_ENTRY
 import io.github.ktlint.core.rule.engine.core.api.ElementType.OPERATION_REFERENCE
-import io.github.ktlint.core.rule.engine.core.api.ElementType.RETURN
-import io.github.ktlint.core.rule.engine.core.api.ElementType.THROW
 import io.github.ktlint.core.rule.engine.core.api.IndentConfig
 import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.RuleV2
@@ -54,8 +52,6 @@ public class ElvisChainWrappingRule :
     }
 
     private fun ASTNode.isRootOfElvisChain() = isElvisExpression() && parent?.isElvisExpression() != true
-
-    private fun ASTNode.isReturnOrThrow() = elementType == RETURN || elementType == THROW
 
     private fun ASTNode.isElvisExpression() = elementType == BINARY_EXPRESSION && elvisOperatorOrNull() != null
 
