@@ -288,13 +288,11 @@ class ElvisChainWrappingRuleTest {
     }
 
     @Test
-    fun `Given a chain of elvis operators in an argument, lambda and return then wrap each elvis operator`() {
+    fun `Given a chain of elvis operators in an value argument list then wrap each elvis operator`() {
         val code =
             """
             fun foo(): String {
                 bar(bar1 ?: bar2 ?: baz)
-                bar { bar1 ?: bar2 ?: baz }
-                return bar1 ?: bar2 ?: baz
             }
             """.trimIndent()
         val formattedCode =
@@ -305,22 +303,76 @@ class ElvisChainWrappingRuleTest {
                         ?: bar2
                         ?: baz
                 )
+            }
+            """.trimIndent()
+        elvisChainWrappingRuleAssertThat(code)
+            .addAdditionalRuleProvider { IndentationRule() }
+            .addAdditionalRuleProvider { WrappingRule() }
+            .withRerunFormatAfterAutocorrect(
+                """
+                The elvis-chain-wrapping is triggered on the elvis-operator. This happens after the value argument list of the call to bar
+                has been processed by the 'wrapping' rule. So in the second format round the 'wrapping' rule finds a multiline value
+                argument list which needs to be wrapped.
+                """.trimIndent(),
+            ).hasLintViolations(
+                LintViolation(2, 14, "Newline expected before '?:' in a chain of elvis operators"),
+                LintViolation(2, 22, "Newline expected before '?:' in a chain of elvis operators"),
+            ).isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Given a chain of elvis operators in a lambda then wrap each elvis operator`() {
+        val code =
+            """
+            fun foo(): String {
+                bar { bar1 ?: bar2 ?: baz }
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            fun foo(): String {
                 bar {
                     bar1
                         ?: bar2
                         ?: baz
                 }
+            }
+            """.trimIndent()
+        elvisChainWrappingRuleAssertThat(code)
+            .addAdditionalRuleProvider { FunctionLiteralRule() }
+            .addAdditionalRuleProvider { IndentationRule() }
+            .withRerunFormatAfterAutocorrect(
+                """
+                The elvis-chain-wrapping is triggered on the elvis-operator. This happens after the function literal of the bar lambda
+                has been processed by the 'function-literal' rule. So in the second format round the 'function-literal' rule finds a
+                multiline lambda which needs to be wrapped.
+                """.trimIndent(),
+            ).hasLintViolations(
+                LintViolation(2, 16, "Newline expected before '?:' in a chain of elvis operators"),
+                LintViolation(2, 24, "Newline expected before '?:' in a chain of elvis operators"),
+            ).isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Given a chain of elvis operators in a return then wrap each elvis operator`() {
+        val code =
+            """
+            fun foo(): String {
+                return bar1 ?: bar2 ?: baz
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            fun foo(): String {
                 return bar1
                     ?: bar2
                     ?: baz
             }
             """.trimIndent()
         elvisChainWrappingRuleAssertThat(code)
-            .addAdditionalRuleProvider { ArgumentListWrappingRule() }
-            .addAdditionalRuleProvider { FunctionLiteralRule() }
-            .addAdditionalRuleProvider { IndentationRule() }
-            .addAdditionalRuleProvider { WrappingRule() }
-            .withRerunFormatAfterAutocorrect("The argument and lambda are wrapped once the elvis chain is wrapped")
-            .isFormattedAs(formattedCode)
+            .hasLintViolations(
+                LintViolation(2, 17, "Newline expected before '?:' in a chain of elvis operators"),
+                LintViolation(2, 25, "Newline expected before '?:' in a chain of elvis operators"),
+            ).isFormattedAs(formattedCode)
     }
 }
