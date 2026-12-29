@@ -126,6 +126,25 @@ class StringTemplateRuleTest {
     }
 
     @Test
+    fun `Given a supplementary character after a string template then only remove braces before a non-identifier character`() {
+        val code =
+            $$"""
+            val foo1 = "${foo}𠮷田"
+            val foo2 = "${foo}𝟙"
+            val foo3 = "${foo}🚀"
+            """.trimIndent()
+        val formattedCode =
+            $$"""
+            val foo1 = "${foo}𠮷田"
+            val foo2 = "${foo}𝟙"
+            val foo3 = "$foo🚀"
+            """.trimIndent()
+        stringTemplateRuleAssertThat(code)
+            .hasLintViolation(3, 14, "Redundant curly braces")
+            .isFormattedAs(formattedCode)
+    }
+
+    @Test
     fun `Given some redundant curly braces around an identifier containing an underscore`() {
         val code =
             $$"""

@@ -82,7 +82,7 @@ public class StringTemplateRule : StandardRule("string-template") {
                         nextSibling.elementType == CLOSING_QUOTE ||
                             (
                                 nextSibling.elementType == LITERAL_STRING_TEMPLATE_ENTRY &&
-                                    !nextSibling.text.substring(0, 1).isPartOfIdentifier()
+                                    !nextSibling.text.codePointAt(0).isIdentifierCharacter()
                             )
                     }?.let {
                         emit(prevSibling!!.startOffset + 2, "Redundant curly braces") { removeCurlyBracesIfRedundant() }
@@ -100,7 +100,9 @@ public class StringTemplateRule : StandardRule("string-template") {
         text.startsWith($$"${") &&
             text.substring(2, text.length - 1).isPartOfIdentifier()
 
-    private fun String.isPartOfIdentifier() = all { it == '_' || it.isLetterOrDigit() }
+    private fun String.isPartOfIdentifier() = all { it.code.isIdentifierCharacter() }
+
+    private fun Int.isIdentifierCharacter() = this == '_'.code || Character.isLetterOrDigit(this)
 
     private fun toShortStringTemplateNode(text: String): ASTNode =
         KtlintKotlinCompiler
