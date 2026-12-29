@@ -621,6 +621,32 @@ class NoUnusedImportsRuleTest {
     }
 
     @Test
+    fun `Given a qualified call and a call through an import alias then keep the used alias`() {
+        val code =
+            """
+            import java.time.LocalDate
+            import java.time.LocalDate.of as date
+            import java.time.LocalDate.ofEpochDay as epochDay
+
+            val start = LocalDate.of(2024, 1, 1)
+            val end = date(2024, 1, 2)
+            val epoch = LocalDate.ofEpochDay(0)
+            """.trimIndent()
+        val formattedCode =
+            """
+            import java.time.LocalDate
+            import java.time.LocalDate.of as date
+
+            val start = LocalDate.of(2024, 1, 1)
+            val end = date(2024, 1, 2)
+            val epoch = LocalDate.ofEpochDay(0)
+            """.trimIndent()
+        noUnusedImportsRuleAssertThat(code)
+            .hasLintViolation(3, 1, "Unused import")
+            .isFormattedAs(formattedCode)
+    }
+
+    @Test
     fun `only redundant static imports should be removed`() {
         val code =
             """
