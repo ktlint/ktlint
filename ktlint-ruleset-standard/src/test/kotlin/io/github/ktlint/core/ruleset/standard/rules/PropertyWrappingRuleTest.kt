@@ -84,6 +84,19 @@ internal class PropertyWrappingRuleTest {
     }
 
     @Test
+    fun `Given that the equals sign does not fit and the value is already wrapped after it then do not report a violation`() {
+        val code =
+            """
+            // $MAX_LINE_LENGTH_MARKER                     $EOL_CHAR
+            val aVariableWithALongName: TypeWithALongerName =
+                TypeWithALongName(123)
+            """.trimIndent()
+        propertyWrappingRuleAssertThat(code)
+            .setMaxLineLength()
+            .hasNoLintViolationsExceptInAdditionalRules()
+    }
+
+    @Test
     fun `Given that the value does not fit on the same line as the type and variable name then wrap after the equals sign`() {
         val code =
             """
