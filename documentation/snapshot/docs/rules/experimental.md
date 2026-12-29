@@ -406,7 +406,7 @@ Suppress or disable rule (1)
 
 ## Elvis chain wrapping
 
-Wraps every elvis operator (`?:`) in a chain of elvis operators to a separate line as soon as two or more elvis operators of that chain are on the same line, or when some but not all elvis operators of that chain are wrapped. The chain is wrapped regardless of whether it fits within `max_line_length`. The elvis operators in the value of a `return` or `throw` inside the chain, like `foo ?: return bar ?: baz`, are part of that chain. An expression with a single elvis operator is not changed by this rule.
+Wraps every elvis operator (`?:`) in a chain of elvis operators to a separate line as soon as two or more elvis operators of that chain are on the same line, or when some but not all elvis operators of that chain are wrapped. The chain is wrapped regardless of whether it fits within `max_line_length`. 
 
 !!! note
     Elvis operators inside a string template are ignored. The IntelliJ IDEA property `ij_kotlin_wrap_elvis_expressions` is ignored as well.
@@ -426,6 +426,8 @@ Wraps every elvis operator (`?:`) in a chain of elvis operators to a separate li
             ?: baz
 
     val foo4 = bar1 ?: (bar2 ?: baz)
+
+    val foo5 = bar1 ?: return bar2 ?: baz
     ```
 
 === "[:material-heart-off-outline:]() Disallowed"

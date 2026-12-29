@@ -30,8 +30,6 @@ import io.github.ktlint.core.ruleset.standard.StandardRule
  * - two or more elvis operators of that chain are on the same line, or
  * - at least one, but not all, elvis operators of that chain are wrapped already.
  *
- * The elvis operators in the value of a `return` or `throw` operand, like `a ?: return b ?: c`, are part of the chain as well.
- *
  * An expression with a single elvis operator is never changed. The setting `ij_kotlin_wrap_elvis_expressions` is ignored.
  */
 @SinceKtlint("2.1", EXPERIMENTAL)
@@ -55,11 +53,7 @@ public class ElvisChainWrappingRule :
             }?.visitElvisChain()
     }
 
-    private fun ASTNode.isRootOfElvisChain() =
-        isElvisExpression() &&
-            parent
-                ?.let { if (it.isReturnOrThrow()) it.parent else it }
-                ?.isElvisExpression() != true
+    private fun ASTNode.isRootOfElvisChain() = isElvisExpression() && parent?.isElvisExpression() != true
 
     private fun ASTNode.isReturnOrThrow() = elementType == RETURN || elementType == THROW
 
@@ -86,19 +80,15 @@ public class ElvisChainWrappingRule :
 
     /**
      * The elvis operator is left-associative. So `a ?: b ?: c` is parsed as `(a ?: b) ?: c`, and the root contains the last operator.
-     * A `return` or `throw` takes the remainder of the chain as its value. So `a ?: return b ?: c` is parsed as `a ?: (return (b ?: c))`.
+     * However, a `return` or `throw` takes the remainder of the chain as its value. So `a ?: return b ?: c` is parsed as
+     * `a ?: (return (b ?: c))`.
      */
     private fun ASTNode.elvisOperatorsInChain(): List<ASTNode> =
-        elvisOperatorOrNull()
-            ?.let { elvisOperator ->
-                firstChildNode.elvisOperatorsInChain() +
-                    elvisOperator +
-                    lastChildNode
-                        .takeIf { it.isReturnOrThrow() }
-                        ?.lastChildNode
-                        ?.elvisOperatorsInChain()
-                        .orEmpty()
-            }.orEmpty()
+        generateSequence(this) { it.firstChildNode }
+            .takeWhile { it.isElvisExpression() }
+            .mapNotNull { it.elvisOperatorOrNull() }
+            .toList()
+            .reversed()
 
     private fun List<ASTNode>.shouldWrapElvisOperators() = anyOnSameLine() || any { it.isWrapped() }
 

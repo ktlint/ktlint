@@ -5,8 +5,6 @@ import io.github.ktlint.core.test.KtLintAssertThat.Companion.MAX_LINE_LENGTH_MAR
 import io.github.ktlint.core.test.KtLintAssertThat.Companion.assertThatRule
 import io.github.ktlint.core.test.LintViolation
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.params.ParameterizedTest
-import org.junit.jupiter.params.provider.ValueSource
 
 class ElvisChainWrappingRuleTest {
     private val elvisChainWrappingRuleAssertThat = assertThatRule { ElvisChainWrappingRule() }
@@ -126,9 +124,10 @@ class ElvisChainWrappingRuleTest {
         val code =
             """
             val foo1 = (bar1 ?: baz1) + (bar2 ?: baz2)
-            val foo2 = bar1 ?: bar(bar2 ?: baz)
-            val foo3 = bar1 ?: baz1 == bar2 ?: baz2
-            val foo4 = bar1 ?: (bar2 ?: baz)
+            val foo2 = (bar1 ?: baz1) ?: (bar2 ?: baz2)
+            val foo3 = bar1 ?: bar(bar2 ?: baz)
+            val foo4 = bar1 ?: baz1 == bar2 ?: baz2
+            val foo5 = bar1 ?: (bar2 ?: baz)
             """.trimIndent()
         elvisChainWrappingRuleAssertThat(code).hasNoLintViolations()
     }
@@ -163,8 +162,8 @@ class ElvisChainWrappingRuleTest {
     @Test
     fun `Given a chain of elvis operators inside a string template then do not reformat`() {
         val code =
-            """
-            val foo = "${'$'}{bar1 ?: bar2 ?: baz}"
+            $$"""
+            val foo = "${bar1 ?: bar2 ?: baz}"
             """.trimIndent()
         elvisChainWrappingRuleAssertThat(code).hasNoLintViolations()
     }
@@ -202,47 +201,20 @@ class ElvisChainWrappingRuleTest {
         elvisChainWrappingRuleAssertThat(code).hasNoLintViolations()
     }
 
-    @ParameterizedTest(name = "Expression: {0}")
-    @ValueSource(strings = ["return", "return@foo", "throw"])
-    fun `Given a chain of elvis operators containing a return or throw then wrap each elvis operator`(expression: String) {
-        val code =
-            """
-            val foo =
-                bar1 ?: $expression bar2 ?: baz
-            """.trimIndent()
-        val formattedCode =
-            """
-            val foo =
-                bar1
-                    ?: $expression bar2
-                        ?: baz
-            """.trimIndent()
-        elvisChainWrappingRuleAssertThat(code)
-            .addAdditionalRuleProvider { IndentationRule() }
-            .hasLintViolations(
-                LintViolation(2, 10, "Newline expected before '?:' in a chain of elvis operators"),
-                LintViolation(2, 19 + expression.length, "Newline expected before '?:' in a chain of elvis operators"),
-            ).isFormattedAs(formattedCode)
-    }
-
     @Test
-    fun `Given a chain in which only the elvis operator before a return is wrapped then wrap the other elvis operator as well`() {
+    fun `Given a single line expression containing an elvis operator with a sub-expression containing another elvis operator then do not wrap the elvis operator`() {
         val code =
+            /*
+             * The elvis operator is left-associative. So `a ?: b ?: c` is parsed as `(a ?: b) ?: c`, and the root contains the last
+             * operator. Note that the remainder of a chain after a `return` or `throw` is a sub-expression. So `a ?: return b ?: c` is
+             * parsed as `a ?: (return (b ?: c))`.
+             */
             """
-            val foo =
-                bar1
-                    ?: return bar2 ?: baz
+            val foo1 = bar1 ?: (bar2 ?: bar3)
+            val foo2 = (bar1 ?: bar2) ?: bar3
+            val foo3 = bar1 ?: return bar2 ?: baz
             """.trimIndent()
-        val formattedCode =
-            """
-            val foo =
-                bar1
-                    ?: return bar2
-                        ?: baz
-            """.trimIndent()
-        elvisChainWrappingRuleAssertThat(code)
-            .hasLintViolation(3, 24, "Newline expected before '?:' in a chain of elvis operators")
-            .isFormattedAs(formattedCode)
+        elvisChainWrappingRuleAssertThat(code).hasNoLintViolations()
     }
 
     @Test
