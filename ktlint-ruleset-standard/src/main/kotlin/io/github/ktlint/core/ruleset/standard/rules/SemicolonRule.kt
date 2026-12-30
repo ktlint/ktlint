@@ -3,6 +3,7 @@ package io.github.ktlint.core.ruleset.standard.rules
 import com.intellij.lang.ASTNode
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ANNOTATED_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.BLOCK
+import io.github.ktlint.core.rule.engine.core.api.ElementType.BLOCK_COMMENT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.BODY
 import io.github.ktlint.core.rule.engine.core.api.ElementType.CLASS
 import io.github.ktlint.core.rule.engine.core.api.ElementType.CLASS_BODY
@@ -90,11 +91,15 @@ public class SemicolonRule : StandardRule(id = "semicolon") {
                 }
             }
         } else if (nextLeaf.isWhiteSpaceWithoutNewline || !nextLeaf.isWhiteSpace) {
-            if (!prevLeaf.isWhiteSpaceWithNewline) {
-                // Preserve the semicolon and add a newline
-                emit(this.startOffset + 1, "Missing newline after ';'") {
-                    upsertWhitespaceAfterMe(indent)
-                }
+            visitRequiredSemicolon()
+        }
+    }
+
+    private fun ASTNode.visitRequiredSemicolon() {
+        if (!prevLeaf.isWhiteSpaceWithNewline && !isFollowedByTrailingComment()) {
+            // Preserve the semicolon and add a newline
+            emit(this.startOffset + 1, "Missing newline after ';'") {
+                upsertWhitespaceAfterMe(indent)
             }
         }
     }
@@ -190,6 +195,20 @@ public class SemicolonRule : StandardRule(id = "semicolon") {
                 ?.let { it.elementType == LBRACE && it.parent?.elementType == FUNCTION_LITERAL }
                 ?: false
         }
+    }
+
+    /**
+     * A comment on the same line as the semicolon is a trailing comment, unless it is followed by code on that same line. A KDoc is not a
+     * trailing comment as it belongs to the next declaration.
+     */
+    private fun ASTNode.isFollowedByTrailingComment(): Boolean {
+        require(elementType == SEMICOLON)
+        val lastComment =
+            generateSequence(nextLeaf) { it.nextLeaf }
+                .takeWhile { it.isWhiteSpaceWithoutNewline || it.elementType == EOL_COMMENT || it.elementType == BLOCK_COMMENT }
+                .lastOrNull { !it.isWhiteSpace }
+                ?: return false
+        return lastComment.nextLeaf { !it.isWhiteSpaceWithoutNewline }?.isWhiteSpaceWithNewline ?: true
     }
 
     private fun ASTNode.isLastLeafOrFollowedByRbrace(): Boolean {
