@@ -241,8 +241,17 @@ public class StringTemplateIndentRule :
 
     private fun ASTNode.getNonBlankLines(): List<String> {
         require(elementType == STRING_TEMPLATE)
-        return text
-            .substringAfter(RAW_STRING_LITERAL_QUOTES)
+        // The expression of a string template entry like `${...}` can span multiple lines. Those lines are code which is indented by the
+        // indent rule, and are not part of the content of the raw string literal. Keep them on the line at which the entry starts, so that
+        // their indent does not affect the common indent of the content lines.
+        return children
+            .joinToString(separator = "") {
+                if (it.elementType == LONG_STRING_TEMPLATE_ENTRY) {
+                    it.text.replace('\n', ' ')
+                } else {
+                    it.text
+                }
+            }.substringAfter(RAW_STRING_LITERAL_QUOTES)
             .removeSuffix(RAW_STRING_LITERAL_QUOTES)
             .split("\n")
             .filterNot { it.isBlank() }
