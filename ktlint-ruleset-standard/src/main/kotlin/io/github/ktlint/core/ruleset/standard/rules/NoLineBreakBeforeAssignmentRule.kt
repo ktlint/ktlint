@@ -4,6 +4,7 @@ import com.intellij.lang.ASTNode
 import com.intellij.psi.impl.source.tree.LeafPsiElement
 import com.intellij.psi.impl.source.tree.PsiWhiteSpaceImpl
 import io.github.ktlint.core.rule.engine.core.api.ElementType.EQ
+import io.github.ktlint.core.rule.engine.core.api.ElementType.WHITE_SPACE
 import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint.Status.STABLE
@@ -47,8 +48,8 @@ public class NoLineBreakBeforeAssignmentRule : StandardRule("no-line-break-befor
                     // Cleanup old assignment and whitespace after it. The indent before the old assignment is kept unchanged
                     nextSibling
                         .takeIf { it.isWhiteSpace }
-                        ?.remove()
-                    remove()
+                        ?.remove(WHITE_SPACE)
+                    remove(EQ)
                 }
             }
     }

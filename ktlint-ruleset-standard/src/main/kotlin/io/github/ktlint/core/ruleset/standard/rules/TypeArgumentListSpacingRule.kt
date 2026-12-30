@@ -134,7 +134,7 @@ public class TypeArgumentListSpacingRule :
 
     private fun ASTNode.noWhitespaceExpected() {
         if (text != "") {
-            emit(startOffset, "No whitespace expected at this position") { remove() }
+            emit(startOffset, "No whitespace expected at this position") { remove(WHITE_SPACE) }
         }
     }
 }

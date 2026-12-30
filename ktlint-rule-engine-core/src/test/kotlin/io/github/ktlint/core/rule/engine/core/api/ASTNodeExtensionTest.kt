@@ -2,6 +2,7 @@ package io.github.ktlint.core.rule.engine.core.api
 
 import com.intellij.lang.ASTNode
 import com.intellij.lang.FileASTNode
+import com.intellij.psi.tree.TokenSet
 import io.github.ktlint.core.rule.engine.api.Code
 import io.github.ktlint.core.rule.engine.api.KtLintRuleEngine
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ANNOTATION_ENTRY
@@ -9,6 +10,7 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.BLOCK
 import io.github.ktlint.core.rule.engine.core.api.ElementType.CLASS
 import io.github.ktlint.core.rule.engine.core.api.ElementType.CLASS_BODY
 import io.github.ktlint.core.rule.engine.core.api.ElementType.CLASS_KEYWORD
+import io.github.ktlint.core.rule.engine.core.api.ElementType.COLON
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ELSE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ENUM_ENTRY
 import io.github.ktlint.core.rule.engine.core.api.ElementType.EOL_COMMENT
@@ -1313,6 +1315,82 @@ class ASTNodeExtensionTest {
             val actual = transformCodeToAST(code).findChildByTypeRecursively(ELSE)!!.firstChildNode
 
             assertThat(actual.isAnnotatedBlock()).isTrue()
+        }
+    }
+
+    @Nested
+    inner class Remove {
+        @Test
+        fun `Given some function call with a parameter which is to be removed then the removal succeeds`() {
+            val code =
+                """
+                fun foo(bar: String) = "foo"
+                """.trimIndent()
+
+            val actual =
+                transformCodeToAST(code)
+                    .also {
+                        it
+                            .findChildByTypeRecursively(VALUE_PARAMETER)!!
+                            .remove(VALUE_PARAMETER)
+                    }
+
+            assertThat(actual.text)
+                .isEqualTo(
+                    """
+                    fun foo() = "foo"
+                    """.trimIndent(),
+                )
+        }
+
+        @Test
+        fun `Given some function call with a parameter which is to be removed using a token set then the removal succeeds`() {
+            val code =
+                """
+                fun foo(bar: String) = "foo"
+                """.trimIndent()
+
+            val actual =
+                transformCodeToAST(code)
+                    .also {
+                        val tokenSet = TokenSet.create(IDENTIFIER, COLON, TYPE_REFERENCE, WHITE_SPACE)
+                        it
+                            .findChildByTypeRecursively(VALUE_PARAMETER)!!
+                            .children
+                            .toList()
+                            .forEach { child ->
+                                // After removing all children from the AST, the empty VALUE_PARAMETER stays behind. Although the AST is not
+                                // in a correct state, it serves the purpose for this test as the value of the parameter resolved to an
+                                // empty string ("").
+                                child.remove(tokenSet)
+                            }
+                    }
+
+            assertThat(actual.text)
+                .isEqualTo(
+                    """
+                    fun foo() = "foo"
+                    """.trimIndent(),
+                )
+        }
+
+        @Test
+        fun `Given some function call with a parameter which is to be removed but incorrect element type is specified then the parameter is not removed`() {
+            val code =
+                """
+                fun foo(bar: String) = "foo"
+                """.trimIndent()
+
+            val actual =
+                transformCodeToAST(code)
+                    .also {
+                        it
+                            .findChildByTypeRecursively(VALUE_PARAMETER)!!
+                            // The element type of the current element does not match with the actual type on purpose for this test
+                            .remove(WHITE_SPACE)
+                    }
+
+            assertThat(actual.text).isEqualTo(code)
         }
     }
 

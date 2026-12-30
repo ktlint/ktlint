@@ -575,7 +575,7 @@ public fun ASTNode.replaceTextWith(text: String) {
     if (this.text != text) {
         // Since Kotlin 2.4.20 the "rawReplaceWithText" sometimes result in messing up the reference to the previous and next leaf/siblings.
         rawInsertBeforeMe(PsiWhiteSpaceImpl(text))
-        remove()
+        remove(elementType)
     }
 }
 
@@ -945,7 +945,7 @@ public fun ASTNode.hasModifier(iElementType: IElementType): Boolean =
 @Deprecated(message = "Provides backwards compatibility of custom ruleset JARs created for Ktlint 1.x. Don't use for RuleV2")
 public fun ASTNode.replaceWith(node: ASTNode) {
     parent?.addChild(node, this)
-    this.remove()
+    remove(elementType)
 }
 
 /**

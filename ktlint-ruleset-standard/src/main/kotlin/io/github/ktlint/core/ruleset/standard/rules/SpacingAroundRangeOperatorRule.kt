@@ -4,6 +4,7 @@ import com.intellij.lang.ASTNode
 import io.github.ktlint.core.rule.engine.core.api.ElementType.EOL_COMMENT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.RANGE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.RANGE_UNTIL
+import io.github.ktlint.core.rule.engine.core.api.ElementType.WHITE_SPACE
 import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint.Status.STABLE
@@ -27,8 +28,8 @@ public class SpacingAroundRangeOperatorRule : StandardRule("range-spacing") {
         when {
             prevLeaf.isWhiteSpace && nextLeaf.isWhiteSpace && !isPrecededByEolComment -> {
                 emit(this.startOffset, "Unexpected spacing around '$text'") {
-                    prevLeaf?.remove()
-                    nextLeaf?.remove()
+                    prevLeaf?.remove(WHITE_SPACE)
+                    nextLeaf?.remove(WHITE_SPACE)
                 }
             }
 
@@ -39,13 +40,13 @@ public class SpacingAroundRangeOperatorRule : StandardRule("range-spacing") {
                         if (isPrecededByEolComment) {
                             emit(it.startOffset, "Unexpected EOL-comment before '$text'")
                         } else {
-                            emit(it.startOffset, "Unexpected spacing before '$text'") { it.remove() }
+                            emit(it.startOffset, "Unexpected spacing before '$text'") { it.remove(WHITE_SPACE) }
                         }
                     }
                 nextLeaf
                     ?.takeIf { it.isWhiteSpace }
                     ?.let {
-                        emit(it.startOffset, "Unexpected spacing after '$text'") { it.remove() }
+                        emit(it.startOffset, "Unexpected spacing after '$text'") { it.remove(WHITE_SPACE) }
                     }
             }
         }

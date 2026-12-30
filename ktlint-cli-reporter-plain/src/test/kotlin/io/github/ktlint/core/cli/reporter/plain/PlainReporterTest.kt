@@ -60,7 +60,7 @@ class PlainReporterTest {
             |file-2.kt:1:10: description-error-at-position-1:10 (rule-1)
             |file-2.kt:2:20: description-error-at-position-2:20 (rule-2)
             |
-            |Summary of violations (descending on total) by by rule:
+            |Summary of violations (descending on total) by rule:
             |  |----------------|---------------|----------------------|-------------------------|--------|
             |  | Category       | Autocorrected | Can be autocorrected | Cannot be autocorrected |  Total |
             |  |----------------|---------------|----------------------|-------------------------|--------|
@@ -99,7 +99,7 @@ class PlainReporterTest {
             |file-2.kt:18:51: Not a valid Kotlin file (18:51 unexpected tokens (use ';' to separate expressions on the same line)) (cannot be auto-corrected) () ()
             |file-3.kt:18:51: Something else ()
             |
-            |Summary of violations (descending on total) by by rule:
+            |Summary of violations (descending on total) by rule:
             |  |-------------------------|---------------|----------------------|-------------------------|-------|
             |  | Category                | Autocorrected | Can be autocorrected | Cannot be autocorrected | Total |
             |  |-------------------------|---------------|----------------------|-------------------------|-------|

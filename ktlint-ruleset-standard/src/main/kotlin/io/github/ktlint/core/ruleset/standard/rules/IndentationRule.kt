@@ -175,7 +175,7 @@ public class IndentationRule :
                 .nextLeaf
                 ?.takeIf { it.isWhiteSpaceWithoutNewline }
                 ?.let { whitespaceWithoutNewline ->
-                    emit(node.startOffset, "Unexpected indentation") { whitespaceWithoutNewline.remove() }
+                    emit(node.startOffset, "Unexpected indentation") { whitespaceWithoutNewline.remove(WHITE_SPACE) }
                 }
             indentContextStack.addLast(
                 IndentContext(
