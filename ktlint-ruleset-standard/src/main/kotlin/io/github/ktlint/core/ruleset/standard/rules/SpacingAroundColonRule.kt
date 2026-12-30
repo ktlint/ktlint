@@ -118,7 +118,7 @@ public class SpacingAroundColonRule : StandardRule("colon-spacing") {
                     if (next?.isWhiteSpaceWithNewline != true) {
                         blockElement.addChild(PsiWhiteSpaceImpl("\n"), next)
                         if (next?.isWhiteSpace == true) {
-                            next.remove()
+                            next.remove(WHITE_SPACE)
                         }
                     }
                 }

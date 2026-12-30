@@ -15,6 +15,7 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.THEN
 import io.github.ktlint.core.rule.engine.core.api.ElementType.VALUE_PARAMETER
 import io.github.ktlint.core.rule.engine.core.api.ElementType.VALUE_PARAMETER_LIST
 import io.github.ktlint.core.rule.engine.core.api.ElementType.WHEN_ENTRY
+import io.github.ktlint.core.rule.engine.core.api.ElementType.WHITE_SPACE
 import io.github.ktlint.core.rule.engine.core.api.IndentConfig
 import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint
@@ -134,13 +135,13 @@ public class FunctionLiteralRule :
                     .takeIf { it.isNotEmpty() }
                     ?.let { children ->
                         emit(arrow.startOffset, "Arrow is redundant when parameter list is empty") {
-                            children.forEach { child -> child.remove() }
+                            children.forEach { child -> child.remove(child.elementType) }
                             arrow
                                 .takeIf { it.prevLeaf.isWhiteSpace }
                                 ?.nextLeaf
                                 .takeIf { it.isWhiteSpace }
-                                ?.remove()
-                            arrow.remove()
+                                ?.remove(WHITE_SPACE)
+                            arrow.remove(ARROW)
                         }
                     }
             }
