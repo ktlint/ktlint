@@ -196,4 +196,17 @@ class HtmlReporterTest {
 
         assertThat(actual).isEqualTo(String(out.toByteArray()))
     }
+
+    @Test
+    fun `Should escape special HTML symbols in file names`() {
+        val out = ByteArrayOutputStream()
+        val reporter = HtmlReporter(PrintStream(out, true))
+
+        reporter.onLintError("/a<b>&c\"d'e.kt", KtlintCliError(1, 1, "rule-1", "rule-1 broken", LINT_CAN_BE_AUTOCORRECTED))
+
+        reporter.afterAll()
+
+        assertThat(String(out.toByteArray()))
+            .contains("<h3>/a&lt;b&gt;&amp;c&quot;d&apos;e.kt</h3>")
+    }
 }
