@@ -4,6 +4,7 @@ import com.intellij.lang.ASTNode
 import io.github.ktlint.core.rule.engine.core.api.ElementType.CALLABLE_REFERENCE_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.CLASS_LITERAL_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.COLONCOLON
+import io.github.ktlint.core.rule.engine.core.api.ElementType.EOL_COMMENT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.WHITE_SPACE
 import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint
@@ -22,11 +23,23 @@ import io.github.ktlint.core.ruleset.standard.StandardRule
 public class SpacingAroundDoubleColonRule : StandardRule("double-colon-spacing") {
     override fun beforeVisitChildNodes(node: ASTNode) {
         if (node.elementType == COLONCOLON) {
-            val prevLeaf = node.prevLeaf
-            val nextLeaf = node.nextLeaf
+            visitDoubleColon(node)
+        }
+    }
 
-            var removeSingleWhiteSpace = false
-            val spacingBefore =
+    private fun visitDoubleColon(node: ASTNode) {
+        // Removing the newline after an EOL comment would move the double colon into that comment
+        val prevLeaf = node.prevLeaf
+        val nextLeaf = node.nextLeaf
+
+        var removeSingleWhiteSpace = false
+        val beforeWhitespace = node.prevLeaf?.prevLeaf
+        val spacingBefore =
+            if (beforeWhitespace?.elementType == EOL_COMMENT) {
+                // Removing the newline after an EOL comment would move the double colon into that comment
+                emit(beforeWhitespace.startOffset, "Unexpected EOL-comment before '${node.text}'")
+                false
+            } else {
                 when {
                     node.isPartOf(CLASS_LITERAL_EXPRESSION) && prevLeaf.isWhiteSpace -> {
                         true
@@ -50,24 +63,24 @@ public class SpacingAroundDoubleColonRule : StandardRule("double-colon-spacing")
                         false
                     }
                 }
-            val spacingAfter = nextLeaf.isWhiteSpace
-            when {
-                spacingBefore && spacingAfter -> {
-                    emit(node.startOffset, "Unexpected spacing around '${node.text}'") {
-                        prevLeaf!!.removeSelf(removeSingleWhiteSpace)
-                        nextLeaf!!.remove(WHITE_SPACE)
-                    }
+            }
+        val spacingAfter = nextLeaf.isWhiteSpace
+        when {
+            spacingBefore && spacingAfter -> {
+                emit(node.startOffset, "Unexpected spacing around '${node.text}'") {
+                    prevLeaf!!.removeSelf(removeSingleWhiteSpace)
+                    nextLeaf!!.remove(WHITE_SPACE)
                 }
+            }
 
-                spacingBefore -> {
-                    emit(prevLeaf!!.startOffset, "Unexpected spacing before '${node.text}'") {
-                        prevLeaf.removeSelf(removeSingleWhiteSpace)
-                    }
+            spacingBefore -> {
+                emit(prevLeaf!!.startOffset, "Unexpected spacing before '${node.text}'") {
+                    prevLeaf.removeSelf(removeSingleWhiteSpace)
                 }
+            }
 
-                spacingAfter -> {
-                    emit(nextLeaf!!.startOffset, "Unexpected spacing after '${node.text}'") { nextLeaf.remove(WHITE_SPACE) }
-                }
+            spacingAfter -> {
+                emit(nextLeaf!!.startOffset, "Unexpected spacing after '${node.text}'") { nextLeaf.remove(WHITE_SPACE) }
             }
         }
     }

@@ -499,9 +499,15 @@ public class ClassSignatureRule :
             ?.findChildByType(SUPER_TYPE_CALL_ENTRY)
             ?.findChildByType(WHITE_SPACE)
             ?.let { whitespace ->
-                // Disallow:
-                //    class Foo : Bar<String> ("foobar")
-                emit(whitespace.startOffset, "No whitespace expected") { whitespace.remove(WHITE_SPACE) }
+                val beforeWhitespace = whitespace.prevLeaf
+                if (beforeWhitespace?.elementType == EOL_COMMENT) {
+                    // Removing the newline after an EOL comment would move the argument list into that comment
+                    emit(beforeWhitespace.startOffset, "Unexpected EOL-comment")
+                } else {
+                    // Disallow:
+                    //    class Foo : Bar<String> ("foobar")
+                    emit(whitespace.startOffset, "No whitespace expected") { whitespace.remove(WHITE_SPACE) }
+                }
             }
     }
 
