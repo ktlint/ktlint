@@ -129,7 +129,8 @@ public class NoUnusedImportsRule :
             imports
                 .filterKeys { import ->
                     val importPath = import.pathStr.removeBackticksAndTrim()
-                    importPath.endsWith(".$parent") && directCalls.none { importPath.endsWith(".$it") }
+                    val alias = import.alias?.asString()
+                    importPath.endsWith(".$parent") && directCalls.none { it == alias || importPath.endsWith(".$it") }
                 }.forEach { (importPath, importNode) ->
                     emit(importNode.startOffset, "Unused import") {
                         imports.remove(importPath, importNode)
