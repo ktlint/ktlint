@@ -11,7 +11,11 @@ import io.github.ktlint.core.rule.engine.core.api.SinceKtlint.Status.STABLE
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.EditorConfig
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.INDENT_SIZE_PROPERTY
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.INDENT_STYLE_PROPERTY
+import io.github.ktlint.core.rule.engine.core.api.indent
+import io.github.ktlint.core.rule.engine.core.api.indentWithoutNewlinePrefix
+import io.github.ktlint.core.rule.engine.core.api.isPartOfComment
 import io.github.ktlint.core.rule.engine.core.api.isWhiteSpaceWithNewline
+import io.github.ktlint.core.rule.engine.core.api.leavesForwardsIncludingSelf
 import io.github.ktlint.core.rule.engine.core.api.nextLeaf
 import io.github.ktlint.core.rule.engine.core.api.parent
 import io.github.ktlint.core.rule.engine.core.api.replaceTextWith
@@ -42,11 +46,23 @@ public class NoEmptyFirstLineInClassBodyRule :
                             .count { it == '\n' }
                     if (countNewlines > 1) {
                         emit(whitespace.startOffset + 1, "Class body should not start with blank line") {
-                            whitespace.replaceTextWith(indentConfig.childIndentOf(node.parent!!))
+                            val newIndent = indentConfig.childIndentOf(node.parent!!)
+                            whitespace.nextLeaf?.reindentComment(newIndent)
+                            whitespace.replaceTextWith(newIndent)
                         }
                     }
                 }
         }
+    }
+
+    private fun ASTNode.reindentComment(newIndent: String) {
+        val currentIndentOfNonBlankLine = "$indent(?![ \\t]*\\n)".toRegex()
+        val nonBlankLineWithLessIndent = "\\n(?!$indentWithoutNewlinePrefix|[ \\t]*\\n)".toRegex()
+        leavesForwardsIncludingSelf
+            .takeWhile { it.isPartOfComment }
+            .filterNot { nonBlankLineWithLessIndent.containsMatchIn(it.text) }
+            .toList()
+            .forEach { it.replaceTextWith(it.text.replace(currentIndentOfNonBlankLine, newIndent)) }
     }
 }
 

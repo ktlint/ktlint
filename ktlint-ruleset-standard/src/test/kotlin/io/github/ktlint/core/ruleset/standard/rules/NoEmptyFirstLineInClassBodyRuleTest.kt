@@ -8,6 +8,7 @@ import io.github.ktlint.core.test.KtLintAssertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.EnumSource
+import org.junit.jupiter.params.provider.ValueSource
 
 class NoEmptyFirstLineInClassBodyRuleTest {
     private val noEmptyFirstLineInClassBodyRuleAssertThat = KtLintAssertThat.assertThatRule { NoEmptyFirstLineInClassBodyRule() }
@@ -114,6 +115,97 @@ class NoEmptyFirstLineInClassBodyRuleTest {
         noEmptyFirstLineInClassBodyRuleAssertThat(code)
             .addAdditionalRuleProvider { KdocDelimiterRule() }
             .hasNoLintViolationsForRuleId(KDOC_DELIMITER_RULE_ID)
+            .isFormattedAs(formattedCode)
+    }
+
+    @ParameterizedTest(name = "Indent: {0}")
+    @ValueSource(ints = [0, 2, 8])
+    fun `Given a KDoc at another indent than the class body after the blank line then move all lines of the KDoc`(indentSize: Int) {
+        val indent = " ".repeat(indentSize)
+        val code =
+            """
+            class Foo {
+
+            $indent/**
+            $indent * Some KDoc
+            $indent */
+                val foo = "foo"
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            class Foo {
+                /**
+                 * Some KDoc
+                 */
+                val foo = "foo"
+            }
+            """.trimIndent()
+        noEmptyFirstLineInClassBodyRuleAssertThat(code)
+            .addAdditionalRuleProvider { KdocDelimiterRule() }
+            .hasNoLintViolationsForRuleId(KDOC_DELIMITER_RULE_ID)
+            .isFormattedAs(formattedCode)
+    }
+
+    @ParameterizedTest(name = "Indent: {0}")
+    @ValueSource(ints = [0, 2, 8])
+    fun `Given a block comment at another indent than the class body after the blank line then move all lines of the block comment`(
+        indentSize: Int,
+    ) {
+        val indent = " ".repeat(indentSize)
+        val code =
+            """
+            class Foo {
+
+            $indent/*
+            ${indent}Some comment
+
+            $indent    Some indented comment
+            $indent*/
+                val foo = "foo"
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            class Foo {
+                /*
+                Some comment
+
+                    Some indented comment
+                */
+                val foo = "foo"
+            }
+            """.trimIndent()
+        noEmptyFirstLineInClassBodyRuleAssertThat(code)
+            .hasLintViolation(2, 1, "Class body should not start with blank line")
+            .isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Given a block comment with a line that is indented less than the start of the comment then do not change the layout of its text`() {
+        val code =
+            """
+            class Foo {
+
+                    /*
+                  Some comment
+                      Some indented comment
+                    */
+                val foo = "foo"
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            class Foo {
+                /*
+                  Some comment
+                      Some indented comment
+                    */
+                val foo = "foo"
+            }
+            """.trimIndent()
+        noEmptyFirstLineInClassBodyRuleAssertThat(code)
+            .hasLintViolation(2, 1, "Class body should not start with blank line")
             .isFormattedAs(formattedCode)
     }
 
