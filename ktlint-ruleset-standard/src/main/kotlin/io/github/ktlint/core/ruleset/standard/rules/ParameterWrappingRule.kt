@@ -77,7 +77,10 @@ public class ParameterWrappingRule :
         // Only fix the first child that does not fit
         fixChildIfDoesNotFit(COLON, fromNode) { it.requireNewlineAfterLeaf() } ||
             fixChildIfDoesNotFit(TYPE_REFERENCE, fromNode) { it.requireNewlineBeforeLeaf() } ||
-            fixChildIfDoesNotFit(EQ, fromNode) { it.requireNewlineAfterLeaf() } ||
+            fixChildIfDoesNotFit(EQ, fromNode) {
+                // Wrap the line after the colon of the type reference instead of wrapping the equals
+                findChildByType(COLON)!!.requireNewlineAfterLeaf()
+            } ||
             fixChildIfDoesNotFit(CALL_EXPRESSION, fromNode) { it.requireNewlineBeforeLeaf() }
     }
 
@@ -131,11 +134,11 @@ public class ParameterWrappingRule :
     private fun ASTNode.requireNewlineAfterLeaf() {
         if (nextLeaf.isWhiteSpaceWithNewline) {
             // Wrapping again would not make the line any shorter. Leave it to the max-line-length rule.
-            return
-        }
-        emit(startOffset + 1, "Missing newline after '$text'") {
-            LOGGER.trace { "$line: inserted newline after $text" }
-            upsertWhitespaceAfterMe(indentConfig.childIndentOf(this))
+        } else {
+            emit(startOffset + 1, "Missing newline after '$text'") {
+                LOGGER.trace { "$line: inserted newline after $text" }
+                upsertWhitespaceAfterMe(indentConfig.childIndentOf(this))
+            }
         }
     }
 }

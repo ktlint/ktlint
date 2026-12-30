@@ -101,7 +101,7 @@ internal class ParameterWrappingRuleTest {
     }
 
     @Test
-    fun `Given that equals sign before the value does not fit on the same line as the type and variable name then wrap after the equals sign`() {
+    fun `Given that equals sign before the value does not fit on the same line as the type and variable name then wrap after the colon`() {
         val code =
             """
             // $MAX_LINE_LENGTH_MARKER            $EOL_CHAR
@@ -131,8 +131,8 @@ internal class ParameterWrappingRuleTest {
             """
             // $MAX_LINE_LENGTH_MARKER            $EOL_CHAR
             class Bar1(
-                val foooooooooooooooooTooLong: Foo =
-                    Foo(),
+                val foooooooooooooooooTooLong:
+                    Foo = Foo(),
                 val foooooooooooooNotTooLong: Foo =
                     Foo(),
             )
@@ -144,8 +144,8 @@ internal class ParameterWrappingRuleTest {
             )
 
             fun bar1(
-                foooooooooooooooooooooTooLong: Foo =
-                    Foo(),
+                foooooooooooooooooooooTooLong:
+                    Foo = Foo(),
                 foooooooooooooooooNotTooLong: Foo =
                     Foo(),
             )
@@ -160,31 +160,33 @@ internal class ParameterWrappingRuleTest {
             .setMaxLineLength()
             .addAdditionalRuleProvider { IndentationRule() }
             .hasLintViolations(
-                LintViolation(3, 41, "Missing newline after '='"),
+                LintViolation(3, 35, "Missing newline after ':'"),
                 LintViolation(4, 40, "Missing newline before 'Foo()'"),
-                LintViolation(14, 41, "Missing newline after '='"),
+                LintViolation(14, 35, "Missing newline after ':'"),
                 LintViolation(15, 40, "Missing newline before 'Foo()'"),
             ).isFormattedAs(formattedCode)
     }
 
     @Test
-    fun `Given that the equals sign does not fit and the value is already wrapped after it then do not report a violation`() {
+    fun `Given a parameter which is already wrapped after the colon but still does not fit the line then do not report a violation`() {
         val code =
             """
             // $MAX_LINE_LENGTH_MARKER            $EOL_CHAR
             class Bar(
-                val foooooooooooooooooTooLong: Foo =
-                    Foo(),
+                val foooooooooooooooooooooooTooLong:
+                    Foo = Foo(),
             )
             fun bar(
-                foooooooooooooooooooooTooLong: Foo =
-                    Foo(),
+                foooooooooooooooooooooooooooTooLong:
+                    Foo = Foo(),
             )
             """.trimIndent()
         parameterWrappingRuleAssertThat(code)
             .setMaxLineLength()
-            .addAdditionalRuleProvider { IndentationRule() }
-            .hasNoLintViolationsExceptInAdditionalRules()
+            .hasLintViolationsForAdditionalRule(
+                LintViolation(3, 40, "Exceeded max line length (39)", false),
+                LintViolation(7, 40, "Exceeded max line length (39)", false),
+            ).doesNotChangeOriginalCode()
     }
 
     @Test
