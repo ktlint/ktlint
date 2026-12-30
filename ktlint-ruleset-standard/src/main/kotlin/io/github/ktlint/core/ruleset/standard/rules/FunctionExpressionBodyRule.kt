@@ -9,6 +9,9 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.COLON
 import io.github.ktlint.core.rule.engine.core.api.ElementType.EOL_COMMENT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.EQ
 import io.github.ktlint.core.rule.engine.core.api.ElementType.FUN
+import io.github.ktlint.core.rule.engine.core.api.ElementType.IDENTIFIER
+import io.github.ktlint.core.rule.engine.core.api.ElementType.LABEL
+import io.github.ktlint.core.rule.engine.core.api.ElementType.LABEL_QUALIFIER
 import io.github.ktlint.core.rule.engine.core.api.ElementType.LBRACE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.RBRACE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.RETURN
@@ -95,8 +98,9 @@ public class FunctionExpressionBodyRule :
         takeIf { it.containingOnly(RETURN) }
             ?.takeUnless { it.countReturnKeywords() > 1 }
             ?.findChildByType(RETURN)
+            ?.takeIf { it.returnsFromFunction(parent!!) }
             ?.findChildByType(RETURN_KEYWORD)
-            ?.nextSibling { !it.isWhiteSpace }
+            ?.nextSibling { !it.isWhiteSpace && it.elementType != LABEL_QUALIFIER }
             ?.takeUnless { it.isPartOfComment }
             ?.let { codeSibling ->
                 emit(startOffset, "Function body should be replaced with body expression") {
@@ -163,6 +167,22 @@ public class FunctionExpressionBodyRule :
                 .filterNot { it.elementType == LBRACE || it.elementType == RBRACE || it.isWhiteSpace }
                 .singleOrNull()
                 ?.elementType
+
+    /**
+     * In an anonymous function that is passed to an inline function, the label can refer to an outer function:
+     * ```
+     * fun foo(bars: List<Int>): Int {
+     *     bars.map(fun(bar: Int): Int { return@foo bar })
+     *     return 0
+     * }
+     * ```
+     * So, a labeled return is only known to return from [function] when the label is equal to the name of that function.
+     */
+    private fun ASTNode.returnsFromFunction(function: ASTNode): Boolean {
+        val labelQualifier = findChildByType(LABEL_QUALIFIER) ?: return true
+        val label = labelQualifier.findChildByType(LABEL)?.findChildByType(IDENTIFIER)?.text
+        return label != null && label == function.findChildByType(IDENTIFIER)?.text
+    }
 
     private fun ASTNode.countReturnKeywords() =
         leavesInClosedRange(firstChildLeafOrSelf, lastChildLeafOrSelf)
