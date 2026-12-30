@@ -859,4 +859,21 @@ class StringTemplateIndentRuleTest {
             .hasLintViolation(2, 8, "Unexpected spacing ' ' after opening quotes")
             .isFormattedAs(formattedCode)
     }
+
+    @Test
+    fun `Given a raw string literal after return with a multiline string template entry then ignore the lines of the entry`() {
+        val code =
+            $$"""
+            fun foo(bar: String): String {
+                return $$MULTILINE_STRING_QUOTE
+                    a(
+                        ${bar.let {
+                    "b"
+                }}
+                    )
+                    $$MULTILINE_STRING_QUOTE.trimIndent()
+            }
+            """.trimIndent()
+        stringTemplateIndentRuleAssertThat(code).hasNoLintViolations()
+    }
 }
