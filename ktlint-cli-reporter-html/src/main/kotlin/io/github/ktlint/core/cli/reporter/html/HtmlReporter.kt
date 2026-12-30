@@ -81,7 +81,7 @@ public class HtmlReporter(
                     }
 
                     acc.forEach { (file: String, ktlintCliErrors: MutableList<KtlintCliError>) ->
-                        h3 { text(file) }
+                        h3 { text(file.escapeHTMLAttrValue()) }
                         ul {
                             ktlintCliErrors.forEach { err ->
                                 with(err) {
