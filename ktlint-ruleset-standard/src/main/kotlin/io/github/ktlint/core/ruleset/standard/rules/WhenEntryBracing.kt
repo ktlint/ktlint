@@ -24,6 +24,7 @@ import io.github.ktlint.core.rule.engine.core.api.leavesForwardsIncludingSelf
 import io.github.ktlint.core.rule.engine.core.api.nextSibling
 import io.github.ktlint.core.rule.engine.core.api.parent
 import io.github.ktlint.core.rule.engine.core.api.prevSibling
+import io.github.ktlint.core.rule.engine.core.api.upsertWhitespaceBeforeMe
 import io.github.ktlint.core.ruleset.standard.StandardRule
 import org.jetbrains.kotlin.psi.psiUtil.leaves
 import org.jetbrains.kotlin.psi.psiUtil.siblings
@@ -112,6 +113,10 @@ public class WhenEntryBracing :
                 .takeWhile { it.elementType != ARROW }
                 .joinToString(separator = "") { it.text }
                 .trimEnd(' ')
+        // Move the next when-entry on the same line to a new line, so that it is not enclosed within the braces
+        whenEntry
+            .nextWhenEntryOnSameLine()
+            ?.upsertWhitespaceBeforeMe("\n$whenEntryIndent")
         // Find the anchor node, e.g. the last node before the current when-entry which is not altered
         val siblingBeforeWhenEntry = whenEntry.prevSibling!!
         // Find the first leaf after the when-entry (including the EOL comment after it) that not has to be enclosed within the braces
@@ -140,6 +145,11 @@ public class WhenEntryBracing :
             .parent
             ?.run { addChild(whenEntryNode!!, stopLeaf) }
     }
+
+    private fun ASTNode.nextWhenEntryOnSameLine() =
+        siblings()
+            .takeWhile { !it.isWhiteSpaceWithNewline }
+            .firstOrNull { it.elementType == WHEN_ENTRY }
 
     private fun createWhenEntryNode(whenEntry: String) =
         KtlintKotlinCompiler

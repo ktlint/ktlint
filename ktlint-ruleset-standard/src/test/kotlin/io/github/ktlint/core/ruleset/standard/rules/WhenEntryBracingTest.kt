@@ -445,4 +445,125 @@ class WhenEntryBracingTest {
             .hasLintViolation(3, 14, "Body of when entry should be surrounded by braces if any when entry body is surrounded by braces or has a multiline body")
             .isFormattedAs(formattedCode)
     }
+
+    @Test
+    fun `Given a when-statement with multiple when entries on the same line then do not move the next when entry into the braces`() {
+        val code =
+            """
+            fun foobar(value: Int) {
+                when (value) {
+                    1 -> foo(); 2 -> { bar() }
+                }
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            fun foobar(value: Int) {
+                when (value) {
+                    1 -> {
+                        foo();
+                    }
+                    2 -> { bar() }
+                }
+            }
+            """.trimIndent()
+        @Suppress("ktlint:standard:max-line-length")
+        whenEntryBracingRuleAssertThat(code)
+            .hasLintViolation(3, 14, "Body of when entry should be surrounded by braces if any when entry body is surrounded by braces or has a multiline body")
+            .isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Given a when-statement with multiple when entries on the same line then format it as a well formatted when-statement`() {
+        val code =
+            """
+            fun foobar(value: Int) {
+                when (value) {
+                    1 -> foo(); 2 -> { bar() }
+                }
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            fun foobar(value: Int) {
+                when (value) {
+                    1 -> {
+                        foo();
+                    }
+
+                    2 -> {
+                        bar()
+                    }
+                }
+            }
+            """.trimIndent()
+        @Suppress("ktlint:standard:max-line-length")
+        whenEntryBracingRuleAssertThat(code)
+            .addAdditionalRuleProvider { StatementWrappingRule() }
+            .addAdditionalRuleProvider { BlankLineBetweenWhenConditions() }
+            .addAdditionalRuleProvider { IndentationRule() }
+            .withRerunFormatAfterAutocorrect("The rule for blank lines between when-conditions runs before the braces are added")
+            .hasLintViolation(3, 14, "Body of when entry should be surrounded by braces if any when entry body is surrounded by braces or has a multiline body")
+            .isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Given a when-statement with a comment between when entries on the same line then keep the comment inside the braces`() {
+        val code =
+            """
+            fun foobar(value: Int) {
+                when (value) {
+                    1 -> foo(); /* comment */ 2 -> bar();3 -> { baz() }
+                }
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            fun foobar(value: Int) {
+                when (value) {
+                    1 -> {
+                        foo(); /* comment */
+                    }
+                    2 -> {
+                        bar();
+                    }
+                    3 -> { baz() }
+                }
+            }
+            """.trimIndent()
+        @Suppress("ktlint:standard:max-line-length")
+        whenEntryBracingRuleAssertThat(code)
+            .hasLintViolations(
+                LintViolation(3, 14, "Body of when entry should be surrounded by braces if any when entry body is surrounded by braces or has a multiline body"),
+                LintViolation(3, 40, "Body of when entry should be surrounded by braces if any when entry body is surrounded by braces or has a multiline body"),
+            ).isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Given a when-entry with a semicolon at the end of the line then keep the semicolon inside the braces`() {
+        val code =
+            """
+            fun foobar(value: Int) {
+                when (value) {
+                    1 -> foo();
+                    2 -> { bar() }
+                }
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            fun foobar(value: Int) {
+                when (value) {
+                    1 -> {
+                        foo();
+                    }
+                    2 -> { bar() }
+                }
+            }
+            """.trimIndent()
+        @Suppress("ktlint:standard:max-line-length")
+        whenEntryBracingRuleAssertThat(code)
+            .hasLintViolation(3, 14, "Body of when entry should be surrounded by braces if any when entry body is surrounded by braces or has a multiline body")
+            .isFormattedAs(formattedCode)
+    }
 }
