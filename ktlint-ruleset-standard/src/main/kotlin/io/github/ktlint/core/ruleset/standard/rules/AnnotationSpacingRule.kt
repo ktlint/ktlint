@@ -92,8 +92,13 @@ public class AnnotationSpacingRule : StandardRule("annotation-spacing") {
             .toList()
             .forEach { comment ->
                 emit(comment.startOffset, "No comment(s) expected between annotation and the annotated construct") {
-                    // Remove the comment and whitespace preceding it from the modifier list
-                    comment.prevSibling { it.isWhiteSpace }?.remove(WHITE_SPACE)
+                    // Remove the comment and whitespace preceding it from the modifier list. When code follows the comment on the same line,
+                    // the whitespace preceding the comment is needed to separate that code from the annotation.
+                    if (comment.nextLeaf.isWhiteSpaceWithNewline) {
+                        comment.prevSibling { it.isWhiteSpace }?.remove(WHITE_SPACE)
+                    } else {
+                        comment.nextSibling?.takeIf { it.isWhiteSpace }?.remove()
+                    }
                     comment.remove(COMMENTS)
 
                     // Re-insert the comment and newline prior to the modifier list, or prior to the first moved comment of a type which has
