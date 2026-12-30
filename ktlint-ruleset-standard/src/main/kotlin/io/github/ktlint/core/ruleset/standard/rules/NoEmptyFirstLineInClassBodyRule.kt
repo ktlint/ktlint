@@ -2,7 +2,6 @@ package io.github.ktlint.core.ruleset.standard.rules
 
 import com.intellij.lang.ASTNode
 import io.github.ktlint.core.rule.engine.core.api.ElementType.CLASS_BODY
-import io.github.ktlint.core.rule.engine.core.api.ElementType.KDOC_START
 import io.github.ktlint.core.rule.engine.core.api.IndentConfig
 import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.RuleV2
@@ -14,6 +13,7 @@ import io.github.ktlint.core.rule.engine.core.api.editorconfig.INDENT_SIZE_PROPE
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.INDENT_STYLE_PROPERTY
 import io.github.ktlint.core.rule.engine.core.api.isWhiteSpaceWithNewline
 import io.github.ktlint.core.rule.engine.core.api.nextLeaf
+import io.github.ktlint.core.rule.engine.core.api.parent
 import io.github.ktlint.core.rule.engine.core.api.replaceTextWith
 import io.github.ktlint.core.ruleset.standard.StandardRule
 
@@ -42,14 +42,7 @@ public class NoEmptyFirstLineInClassBodyRule :
                             .count { it == '\n' }
                     if (countNewlines > 1) {
                         emit(whitespace.startOffset + 1, "Class body should not start with blank line") {
-                            val currentIndent = whitespace.text.substringAfterLast('\n')
-                            whitespace.replaceTextWith(
-                                if (currentIndent.isNotEmpty() && whitespace.nextLeaf?.elementType == KDOC_START) {
-                                    "\n$currentIndent"
-                                } else {
-                                    indentConfig.childIndentOf(node)
-                                },
-                            )
+                            whitespace.replaceTextWith(indentConfig.childIndentOf(node.parent!!))
                         }
                     }
                 }
