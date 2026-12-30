@@ -248,6 +248,16 @@ public final class io/github/ktlint/core/ruleset/standard/rules/ContextReceiverW
 	public static final fun getCONTEXT_RECEIVER_WRAPPING_RULE_ID ()Lio/github/ktlint/core/rule/engine/core/api/RuleId;
 }
 
+public final class io/github/ktlint/core/ruleset/standard/rules/ElvisChainWrappingRule : io/github/ktlint/core/ruleset/standard/StandardRule, io/github/ktlint/core/rule/engine/core/api/RuleV2$Experimental, io/github/ktlint/core/rule/engine/core/api/RuleV2$OfficialCodeStyle {
+	public fun <init> ()V
+	public fun beforeFirstNode (Lio/github/ktlint/core/rule/engine/core/api/editorconfig/EditorConfig;)V
+	public fun beforeVisitChildNodes (Lcom/intellij/lang/ASTNode;)V
+}
+
+public final class io/github/ktlint/core/ruleset/standard/rules/ElvisChainWrappingRuleKt {
+	public static final fun getELVIS_CHAIN_WRAPPING_RULE_ID ()Lio/github/ktlint/core/rule/engine/core/api/RuleId;
+}
+
 public final class io/github/ktlint/core/ruleset/standard/rules/EnumEntryNameCaseRule : io/github/ktlint/core/ruleset/standard/StandardRule {
 	public static final field Companion Lio/github/ktlint/core/ruleset/standard/rules/EnumEntryNameCaseRule$Companion;
 	public fun <init> ()V

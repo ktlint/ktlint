@@ -4,6 +4,7 @@ import com.intellij.lang.ASTNode
 import io.github.ktlint.core.rule.engine.core.api.ElementType.COLON
 import io.github.ktlint.core.rule.engine.core.api.ElementType.EOL_COMMENT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.FUN
+import io.github.ktlint.core.rule.engine.core.api.ElementType.WHITE_SPACE
 import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint.Status.EXPERIMENTAL
@@ -49,7 +50,7 @@ public class FunctionReturnTypeSpacingRule :
                     // Removing the newline after an EOL comment would move the colon and return type into that comment
                     emit(whitespaceBeforeColonNode.startOffset, "Unexpected whitespace")
                 } else {
-                    emit(whitespaceBeforeColonNode.startOffset, "Unexpected whitespace") { whitespaceBeforeColonNode.remove() }
+                    emit(whitespaceBeforeColonNode.startOffset, "Unexpected whitespace") { whitespaceBeforeColonNode.remove(WHITE_SPACE) }
                 }
             }
     }

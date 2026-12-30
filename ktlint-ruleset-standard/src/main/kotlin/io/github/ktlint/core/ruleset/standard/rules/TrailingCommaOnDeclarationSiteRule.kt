@@ -241,7 +241,7 @@ public class TrailingCommaOnDeclarationSiteRule :
                     emit(
                         trailingCommaNode!!.startOffset,
                         "Unnecessary trailing comma before '${inspectNode.text}'",
-                    ) { trailingCommaNode.remove() }
+                    ) { trailingCommaNode.remove(COMMA) }
                 }
             }
 
@@ -309,7 +309,7 @@ public class TrailingCommaOnDeclarationSiteRule :
                     parent.addChild(PsiWhiteSpaceImpl(indentConfig.siblingIndentOf(parent)), null)
                     parent.addChild(LeafPsiElement(SEMICOLON, ";"), null)
                 }
-            remove()
+            remove(elementType)
         } else {
             prevCodeLeaf
                 ?.nextLeaf
@@ -320,7 +320,7 @@ public class TrailingCommaOnDeclarationSiteRule :
     }
 
     private fun ASTNode.removeRedundantTrailingComma(inspectNode: ASTNode) {
-        emit(startOffset, "Unnecessary trailing comma before '${inspectNode.text}'") { remove() }
+        emit(startOffset, "Unnecessary trailing comma before '${inspectNode.text}'") { remove(COMMA) }
     }
 
     private fun ASTNode.isMultiline(): Boolean =

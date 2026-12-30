@@ -16,6 +16,7 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.RETURN_KEYWORD
 import io.github.ktlint.core.rule.engine.core.api.ElementType.THROW
 import io.github.ktlint.core.rule.engine.core.api.ElementType.TYPE_REFERENCE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.VALUE_PARAMETER_LIST
+import io.github.ktlint.core.rule.engine.core.api.ElementType.WHITE_SPACE
 import io.github.ktlint.core.rule.engine.core.api.IndentConfig
 import io.github.ktlint.core.rule.engine.core.api.KtlintKotlinCompiler
 import io.github.ktlint.core.rule.engine.core.api.RuleId
@@ -119,7 +120,7 @@ public class FunctionExpressionBodyRule :
                         parent.addChild(whitespace, this)
                         parent.addChild(codeSibling, this)
                     }
-                    remove()
+                    remove(BLOCK)
                 }
             }
         takeIf { it.containingOnly(THROW) }
@@ -134,7 +135,7 @@ public class FunctionExpressionBodyRule :
                         parent!!.let { parent ->
                             prevSibling
                                 .takeIf { it.isWhiteSpace }
-                                ?.remove()
+                                ?.remove(WHITE_SPACE)
                             if (parent.findChildByType(COLON) == null) {
                                 // Insert Unit as return type as otherwise a compilation error results
                                 val returnTypeAnchor = requireNotNull(parent.findChildByType(VALUE_PARAMETER_LIST)).nextSibling
@@ -150,7 +151,7 @@ public class FunctionExpressionBodyRule :
                             parent.addChild(PsiWhiteSpaceImpl(" "), this)
                             parent.addChild(throwNode, this)
                         }
-                        remove()
+                        remove(BLOCK)
                     }
                 }
             }

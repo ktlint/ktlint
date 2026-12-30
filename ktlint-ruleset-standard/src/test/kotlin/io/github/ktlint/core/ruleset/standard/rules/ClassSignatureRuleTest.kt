@@ -2033,6 +2033,19 @@ class ClassSignatureRuleTest {
     }
 
     @Test
+    fun `Given a super type call with an EOL comment before the argument list then do not move the argument list into the comment`() {
+        val code =
+            """
+            class Foo :
+                Bar// some comment
+                ("bar")
+            """.trimIndent()
+        classSignatureWrappingRuleAssertThat(code)
+            .hasLintViolationWithoutAutoCorrect(2, 8, "Unexpected EOL-comment")
+            .doesNotChangeOriginalCode()
+    }
+
+    @Test
     fun `Given a super type call entry with an EOL comment before the argument list then do not move the argument list into the comment`() {
         val code =
             """

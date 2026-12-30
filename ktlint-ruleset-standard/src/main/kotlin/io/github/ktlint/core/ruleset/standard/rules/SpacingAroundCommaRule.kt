@@ -3,9 +3,11 @@ package io.github.ktlint.core.ruleset.standard.rules
 import com.intellij.lang.ASTNode
 import com.intellij.psi.impl.source.tree.LeafPsiElement
 import com.intellij.psi.tree.TokenSet
+import io.github.ktlint.core.rule.engine.core.api.ElementType.COMMA
 import io.github.ktlint.core.rule.engine.core.api.ElementType.GT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.RBRACKET
 import io.github.ktlint.core.rule.engine.core.api.ElementType.RPAR
+import io.github.ktlint.core.rule.engine.core.api.ElementType.WHITE_SPACE
 import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint.Status.STABLE
@@ -48,10 +50,10 @@ public class SpacingAroundCommaRule : StandardRule("comma-spacing") {
                         // https://github.com/ktlint/ktlint/issues/367
                         val previousStatement = prevCodeLeaf!!
                         previousStatement.parent?.addChild(clone(), previousStatement.nextSibling)
-                        nextLeaf.takeIf { it.isWhiteSpace }?.remove()
-                        remove()
+                        nextLeaf.takeIf { it.isWhiteSpace }?.remove(WHITE_SPACE)
+                        remove(COMMA)
                     } else {
-                        prevLeaf.remove()
+                        prevLeaf.remove(WHITE_SPACE)
                     }
                 }
             }

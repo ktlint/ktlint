@@ -6,6 +6,7 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.FUN
 import io.github.ktlint.core.rule.engine.core.api.ElementType.NULLABLE_TYPE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.TYPE_REFERENCE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.VALUE_PARAMETER_LIST
+import io.github.ktlint.core.rule.engine.core.api.ElementType.WHITE_SPACE
 import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint.Status.EXPERIMENTAL
@@ -64,7 +65,7 @@ public class FunctionTypeReferenceSpacingRule : StandardRule("function-type-refe
                 // Removing the newline after an EOL comment would move the next element into that comment
                 emit(prevLeaf!!.startOffset, "Unexpected EOL-comment")
             } else {
-                emit(startOffset, "Unexpected whitespace") { remove() }
+                emit(startOffset, "Unexpected whitespace") { remove(WHITE_SPACE) }
             }
         }
     }

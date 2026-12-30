@@ -165,4 +165,19 @@ class SpacingAroundDoubleColonRuleTest {
                 LintViolation(7, 21, "Unexpected spacing around '::'"),
             ).isFormattedAs(formattedCode)
     }
+
+    @Test
+    fun `Given a class literal expression with an EOL comment before the double colon then do not move the double colon into the comment`() {
+        val code =
+            """
+            @Foo(
+                Bar // some comment
+                ::class,
+            )
+            val foo = "foo"
+            """.trimIndent()
+        spacingAroundDoubleColonRuleAssertThat(code)
+            .hasLintViolationWithoutAutoCorrect(2, 9, "Unexpected EOL-comment before '::'")
+            .doesNotChangeOriginalCode()
+    }
 }

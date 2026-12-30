@@ -354,7 +354,7 @@ public class FunctionLiteralRule :
             .takeIf { it.elementType == COMMA }
             ?.let { comma ->
                 emit(comma.startOffset, "No comma expected after parameter") {
-                    comma.remove()
+                    comma.remove(COMMA)
                 }
             }
         nextSibling { it.isWhiteSpace }

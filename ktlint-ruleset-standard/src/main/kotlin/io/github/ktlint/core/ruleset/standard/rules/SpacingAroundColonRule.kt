@@ -15,6 +15,7 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.PROPERTY
 import io.github.ktlint.core.rule.engine.core.api.ElementType.SECONDARY_CONSTRUCTOR
 import io.github.ktlint.core.rule.engine.core.api.ElementType.TYPE_CONSTRAINT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.TYPE_PARAMETER_LIST
+import io.github.ktlint.core.rule.engine.core.api.ElementType.WHITE_SPACE
 import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint.Status.STABLE
@@ -65,7 +66,7 @@ public class SpacingAroundColonRule : StandardRule("colon-spacing") {
                             if (spacingBefore) {
                                 prevLeaf.replaceTextWith(" ")
                             } else {
-                                prevLeaf.remove()
+                                prevLeaf.remove(WHITE_SPACE)
                             }
                             upsertWhitespaceAfterMe(text)
                         }
@@ -83,7 +84,7 @@ public class SpacingAroundColonRule : StandardRule("colon-spacing") {
                     parent?.addChild(it, nextSibling)
                 }
                 if (nextSibling.isWhiteSpace) {
-                    nextSibling.remove()
+                    nextSibling.remove(WHITE_SPACE)
                 }
             }
         val blockElement = siblings(forward = true).firstOrNull { it.elementType == BLOCK }
@@ -95,11 +96,11 @@ public class SpacingAroundColonRule : StandardRule("colon-spacing") {
             previousNonCodeSiblings()
                 .let {
                     if (it.first().isWhiteSpace) {
-                        it.first().remove()
+                        it.first().remove(WHITE_SPACE)
                         it.drop(1)
                     }
                     if (it.last().isWhiteSpaceWithNewline) {
-                        it.last().remove()
+                        it.last().remove(WHITE_SPACE)
                         it.dropLast(1)
                     } else {
                         it
@@ -135,20 +136,20 @@ public class SpacingAroundColonRule : StandardRule("colon-spacing") {
         val beforeAnchor = nextSibling
         previousNonCodeSiblings()
             .forEach { parent?.addChild(it, beforeAnchor) }
-        beforeAnchor.takeIf { it.isWhiteSpace }?.remove()
+        beforeAnchor.takeIf { it.isWhiteSpace }?.remove(WHITE_SPACE)
     }
 
     private fun ASTNode.removeUnexpectedSpacingAround() {
         if (prevSibling.isWhiteSpaceWithoutNewline && noSpacingBefore) {
             emit(startOffset, "Unexpected spacing before ':'") {
                 prevSibling
-                    ?.remove()
+                    ?.remove(WHITE_SPACE)
             }
         }
         if (nextSibling.isWhiteSpaceWithoutNewline && spacingAfter) {
             emit(startOffset, "Unexpected spacing after ':'") {
                 nextSibling
-                    ?.remove()
+                    ?.remove(WHITE_SPACE)
             }
         }
     }

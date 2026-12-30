@@ -11,6 +11,7 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.IMPORT_DIRECTIVE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.OPERATION_REFERENCE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.PACKAGE_DIRECTIVE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.REFERENCE_EXPRESSION
+import io.github.ktlint.core.rule.engine.core.api.ElementType.WHITE_SPACE
 import io.github.ktlint.core.rule.engine.core.api.IgnoreKtlintSuppressions
 import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.RuleV2.OnlyWhenEnabledInEditorconfig
@@ -164,7 +165,7 @@ public class NoUnusedImportsRule :
                             if (prevLeaf == null) {
                                 // Also it was the first import, and it is not preceded by any other node containing some text. So
                                 // all whitespace until the next is redundant
-                                whitespace.remove()
+                                whitespace.remove(WHITE_SPACE)
                             } else {
                                 val textAfterFirstNewline =
                                     whitespace
@@ -178,7 +179,7 @@ public class NoUnusedImportsRule :
                 } else {
                     nextSibling
                         .takeIf { it.isWhiteSpaceWithNewline }
-                        ?.remove()
+                        ?.remove(WHITE_SPACE)
                 }
                 this.psi.safeAs<KtImportDirective>()?.delete()
             }
@@ -216,22 +217,22 @@ public class NoUnusedImportsRule :
             parent?.firstChildNode == this -> {
                 nextSibling
                     ?.takeIf { it.isWhiteSpaceWithNewline }
-                    ?.remove()
+                    ?.remove(WHITE_SPACE)
             }
 
             parent?.lastChildNode == this -> {
                 prevSibling
                     ?.takeIf { it.isWhiteSpaceWithNewline }
-                    ?.remove()
+                    ?.remove(WHITE_SPACE)
             }
 
             else -> {
                 nextSibling
                     ?.takeIf { it.isWhiteSpaceWithNewline }
-                    ?.remove()
+                    ?.remove(WHITE_SPACE)
             }
         }
-        remove()
+        remove(IMPORT_DIRECTIVE)
     }
 
     private fun ASTNode.isExpressionForStaticImportWithExistingParentImport(): Boolean =

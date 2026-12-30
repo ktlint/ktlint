@@ -18,6 +18,7 @@ import io.github.ktlint.core.rule.engine.core.api.isWhiteSpaceWithoutNewline
 import io.github.ktlint.core.rule.engine.core.api.lastChildLeafOrSelf
 import io.github.ktlint.core.rule.engine.core.api.nextLeaf
 import io.github.ktlint.core.rule.engine.core.api.prevLeaf
+import io.github.ktlint.core.rule.engine.core.api.remove
 import io.github.ktlint.core.rule.engine.core.api.upsertWhitespaceBeforeMe
 import io.github.ktlint.core.ruleset.standard.StandardRule
 import org.jetbrains.kotlin.psi.psiUtil.leaves
@@ -65,7 +66,7 @@ public class NoSingleLineBlockCommentRule :
         val content = text.removeSurrounding("/*", "*/").trim()
         val eolComment = PsiCommentImpl(EOL_COMMENT, "// $content")
         (this as LeafPsiElement).rawInsertBeforeMe(eolComment)
-        rawRemove()
+        remove(BLOCK_COMMENT)
     }
 
     private fun ASTNode?.isWhitespaceWithNewlineOrNull() = this == null || this.isWhiteSpaceWithNewline

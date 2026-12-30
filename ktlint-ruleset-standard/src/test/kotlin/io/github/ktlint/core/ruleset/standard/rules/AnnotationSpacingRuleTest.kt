@@ -3,6 +3,8 @@ package io.github.ktlint.core.ruleset.standard.rules
 import io.github.ktlint.core.test.KtLintAssertThat.Companion.assertThatRule
 import io.github.ktlint.core.test.LintViolation
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 
 class AnnotationSpacingRuleTest {
     private val annotationSpacingRuleAssertThat = assertThatRule { AnnotationSpacingRule() }
@@ -361,6 +363,37 @@ class AnnotationSpacingRuleTest {
                 LintViolation(4, 1, "No comment(s) expected between annotation and the annotated construct"),
                 LintViolation(5, 1, "No comment(s) expected between annotation and the annotated construct"),
                 LintViolation(6, 1, "No comment(s) expected between annotation and the annotated construct"),
+            ).isFormattedAs(formattedCode)
+    }
+
+    @ParameterizedTest(name = "Separator: '{0}'")
+    @ValueSource(strings = ["", " "])
+    fun `Given a block comment on the same line as the annotated construct then keep the annotated construct on a separate line`(
+        separator: String,
+    ) {
+        val code =
+            """
+            @Foo
+            /* some comment */${separator}class Bar {
+                @Foo
+                /* some comment */${separator}internal fun bar() {}
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            /* some comment */
+            @Foo
+            class Bar {
+                /* some comment */
+                @Foo
+                internal fun bar() {}
+            }
+            """.trimIndent()
+        annotationSpacingRuleAssertThat(code)
+            .addAdditionalRuleProvider { IndentationRule() }
+            .hasLintViolations(
+                LintViolation(2, 1, "No comment(s) expected between annotation and the annotated construct"),
+                LintViolation(4, 5, "No comment(s) expected between annotation and the annotated construct"),
             ).isFormattedAs(formattedCode)
     }
 }

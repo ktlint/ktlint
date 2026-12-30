@@ -15,6 +15,7 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.SUPER_KEYWORD
 import io.github.ktlint.core.rule.engine.core.api.ElementType.SUPER_TYPE_CALL_ENTRY
 import io.github.ktlint.core.rule.engine.core.api.ElementType.VALUE_ARGUMENT_LIST
 import io.github.ktlint.core.rule.engine.core.api.ElementType.VALUE_PARAMETER_LIST
+import io.github.ktlint.core.rule.engine.core.api.ElementType.WHITE_SPACE
 import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint.Status.STABLE
@@ -208,8 +209,8 @@ public class SpacingAroundParensRule :
 
     private fun ASTNode.fixUnexpectedSpacingAround() {
         emit(startOffset, "Unexpected spacing around '$text'") {
-            prevLeaf!!.remove()
-            nextLeaf!!.remove()
+            prevLeaf!!.remove(WHITE_SPACE)
+            nextLeaf!!.remove(WHITE_SPACE)
         }
     }
 
@@ -220,7 +221,7 @@ public class SpacingAroundParensRule :
             if (beforeSpacingOfCurrentElement?.elementType == EOL_COMMENT) {
                 emit(beforeSpacingOfCurrentElement.startOffset, "Unexpected EOL-comment before '$text'")
             } else {
-                emit(prevLeaf!!.startOffset, "Unexpected spacing before '$text'") { prevLeaf?.remove() }
+                emit(prevLeaf!!.startOffset, "Unexpected spacing before '$text'") { prevLeaf?.remove(WHITE_SPACE) }
             }
         } else {
             // Joining the lines would violate the max line length
@@ -253,7 +254,7 @@ public class SpacingAroundParensRule :
             }
 
     private fun ASTNode.fixUnexpectSpacingAfter() {
-        emit(startOffset + 1, "Unexpected spacing after '$text'") { nextLeaf!!.remove() }
+        emit(startOffset + 1, "Unexpected spacing after '$text'") { nextLeaf!!.remove(WHITE_SPACE) }
     }
 
     private companion object {

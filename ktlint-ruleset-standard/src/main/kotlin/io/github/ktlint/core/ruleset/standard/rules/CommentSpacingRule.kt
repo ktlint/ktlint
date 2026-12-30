@@ -29,7 +29,7 @@ public class CommentSpacingRule : StandardRule("comment-spacing") {
                     // reference to the prev leaf, and the parent node are lost
                     val newEolComment = PsiCommentImpl(EOL_COMMENT, "// ${text.removePrefix("//")}")
                     (node as LeafPsiElement).rawInsertBeforeMe(newEolComment)
-                    node.remove()
+                    node.remove(EOL_COMMENT)
                 }
             }
         }

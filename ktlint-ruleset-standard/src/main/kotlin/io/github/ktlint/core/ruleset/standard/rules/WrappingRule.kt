@@ -426,10 +426,10 @@ public class WrappingRule :
                         insertCommaBefore.treeParent.addChild(LeafPsiElement(COMMA, ","), insertCommaBefore)
                         nextSibling
                             ?.takeIf { it.isWhiteSpace }
-                            ?.remove()
-                        remove()
+                            ?.remove(WHITE_SPACE)
+                        remove(COMMA)
                     } else {
-                        whitespaceWithNewline.remove()
+                        whitespaceWithNewline.remove(WHITE_SPACE)
                     }
                 }
             }

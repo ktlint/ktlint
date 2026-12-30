@@ -5,6 +5,7 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.CLASS_BODY
 import io.github.ktlint.core.rule.engine.core.api.ElementType.LBRACE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.OBJECT_LITERAL
 import io.github.ktlint.core.rule.engine.core.api.ElementType.RBRACE
+import io.github.ktlint.core.rule.engine.core.api.ElementType.WHITE_SPACE
 import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint.Status.STABLE
@@ -23,9 +24,9 @@ public class NoEmptyClassBodyRule : StandardRule("no-empty-class-body") {
         if (node.isRemovableEmptyClassBody()) {
             emit(node.startOffset, "Unnecessary block ('{}')") {
                 // remove space between declaration and block
-                node.prevSibling.takeIf { it.isWhiteSpace }?.remove()
+                node.prevSibling.takeIf { it.isWhiteSpace }?.remove(WHITE_SPACE)
                 // remove block
-                node.remove()
+                node.remove(CLASS_BODY)
             }
         }
     }

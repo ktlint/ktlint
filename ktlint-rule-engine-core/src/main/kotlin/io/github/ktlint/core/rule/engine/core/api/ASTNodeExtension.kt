@@ -637,14 +637,36 @@ public fun ASTNode.hasModifier(iElementType: IElementType): Boolean =
  */
 public fun ASTNode.replaceWith(node: ASTNode) {
     parent?.addChild(node, this)
-    this.remove()
+    this.remove(elementType)
 }
 
 /**
  * Removes [ASTNode] from its current parent
  */
+@Deprecated(
+    message = "Only remove element when it matches given elementType, or when it matches any elementType of given tokenSet",
+    replaceWith = ReplaceWith("ASTNode.remove(elementTypeOrTokenSet)"),
+)
 public fun ASTNode.remove() {
     parent?.removeChild(this)
+}
+
+/**
+ * Removes [ASTNode] from its current parent when its elementType matches [elementType].
+ */
+public fun ASTNode.remove(elementType: IElementType) {
+    if (this.elementType == elementType) {
+        parent?.removeChild(this)
+    }
+}
+
+/**
+ * Removes [ASTNode] from its current parent when its elementType matches any elementType of [tokenSet].
+ */
+public fun ASTNode.remove(tokenSet: TokenSet) {
+    if (this.elementType in tokenSet) {
+        parent?.removeChild(this)
+    }
 }
 
 /**

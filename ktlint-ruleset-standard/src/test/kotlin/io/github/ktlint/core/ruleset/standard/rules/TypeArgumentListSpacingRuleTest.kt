@@ -137,14 +137,14 @@ class TypeArgumentListSpacingRuleTest {
     }
 
     @Test
-    fun `Given a type reference with an EOL comment before the type argument list then do not move the type argument list into the comment`() {
+    fun `Given a type argument list preceded by an EOL comment then do not move the type argument list into the comment`() {
         val code =
             """
-            var bar: List // some comment
-            <Bar> = emptyList()
+            val foo: Map // some comment
+                <Int, String> = mapOf()
             """.trimIndent()
         typeArgumentListSpacingRuleAssertThat(code)
-            .hasLintViolationWithoutAutoCorrect(1, 15, "Unexpected EOL-comment")
+            .hasLintViolationWithoutAutoCorrect(1, 14, "Unexpected EOL-comment at this position")
             .doesNotChangeOriginalCode()
     }
 }

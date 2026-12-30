@@ -122,7 +122,7 @@ public class PlainReporter(
                 "|-${"-".repeat(maxOf(sumOfTotal.formatToString().length, TOTAL_HEADER.length))}-" +
                 "|"
         out.println("")
-        out.println("Summary of violations (descending on total) by by rule:")
+        out.println("Summary of violations (descending on total) by rule:")
         out.println(separatorLine)
         out.println(
             "  | ${CATEGORY_HEADER.padEnd(maxCategoryLength)} " +
