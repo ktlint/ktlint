@@ -2040,6 +2040,8 @@ class ClassSignatureRuleTest {
                 Bar// some comment
                 ("bar")
             """.trimIndent()
-        classSignatureWrappingRuleAssertThat(code).hasNoLintViolations()
+        classSignatureWrappingRuleAssertThat(code)
+            .hasLintViolationWithoutAutoCorrect(2, 8, "Unexpected EOL-comment")
+            .doesNotChangeOriginalCode()
     }
 }

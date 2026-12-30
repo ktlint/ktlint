@@ -497,13 +497,17 @@ public class ClassSignatureRule :
     private fun ASTNode.fixWhitespaceInSuperTypeCallEntry() {
         findChildByType(SUPER_TYPE_LIST)
             ?.findChildByType(SUPER_TYPE_CALL_ENTRY)
-            // Removing the newline after an EOL comment would move the argument list into that comment
-            ?.takeIf { it.findChildByType(EOL_COMMENT) == null }
             ?.findChildByType(WHITE_SPACE)
             ?.let { whitespace ->
-                // Disallow:
-                //    class Foo : Bar<String> ("foobar")
-                emit(whitespace.startOffset, "No whitespace expected") { whitespace.remove() }
+                val beforeWhitespace = whitespace.prevLeaf
+                if (beforeWhitespace?.elementType == EOL_COMMENT) {
+                    // Removing the newline after an EOL comment would move the argument list into that comment
+                    emit(beforeWhitespace.startOffset, "Unexpected EOL-comment")
+                } else {
+                    // Disallow:
+                    //    class Foo : Bar<String> ("foobar")
+                    emit(whitespace.startOffset, "No whitespace expected") { whitespace.remove() }
+                }
             }
     }
 

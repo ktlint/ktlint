@@ -63,13 +63,13 @@ public class TypeArgumentListSpacingRule :
         // No whitespace expected before type argument list of function call
         //    val list = listOf <String>()
         prevLeaf
-            ?.takeIf { it.elementType == WHITE_SPACE }
-            // Removing the newline after an EOL comment would move the type argument list into that comment
-            ?.takeUnless { it.prevLeaf?.elementType == EOL_COMMENT }
-            ?.noWhitespaceExpected()
+            ?.takeIf { it.elementType == WHITE_SPACE || it.elementType == EOL_COMMENT }
+            ?.unexpectedElement()
 
-        // No whitespace expected after type argument list of function call
-        //    val list = listOf<String> ()
+        // No whitespace or EOL-comment expected after type argument list of function call
+        //    val list1 = listOf<String> ()
+        //    val list2 = listOf<String>// some comment
+        //        ()
         takeUnless {
             // unless it is part of a type reference:
             //    fun foo(): List<Foo> { ... }
@@ -81,8 +81,8 @@ public class TypeArgumentListSpacingRule :
             it.isPartOfCallExpressionFollowedByLambda()
         }?.lastChildNode
             ?.nextLeaf
-            ?.takeIf { it.elementType == WHITE_SPACE }
-            ?.noWhitespaceExpected()
+            ?.takeIf { it.elementType == WHITE_SPACE || it.elementType == EOL_COMMENT }
+            ?.unexpectedElement()
     }
 
     private fun ASTNode.visitInsideTypeArgumentList() {
@@ -106,7 +106,7 @@ public class TypeArgumentListSpacingRule :
                     if (nextSibling.isWhiteSpace) {
                         // Disallow
                         //    val list = listOf< String>()
-                        nextSibling.noWhitespaceExpected()
+                        nextSibling.unexpectedElement()
                     }
                 }
             }
@@ -129,15 +129,21 @@ public class TypeArgumentListSpacingRule :
                     if (prevSibling.isWhiteSpace) {
                         // Disallow
                         //    val list = listOf<String >()
-                        prevSibling.noWhitespaceExpected()
+                        prevSibling.unexpectedElement()
                     }
                 }
             }
     }
 
-    private fun ASTNode.noWhitespaceExpected() {
+    private fun ASTNode.unexpectedElement() {
         if (text != "") {
-            emit(startOffset, "No whitespace expected at this position") { remove() }
+            val before = prevLeaf
+            if (before?.elementType == EOL_COMMENT) {
+                // Removing the newline after an EOL comment would move the the next code element into that comment
+                emit(before.startOffset, "Unexpected EOL-comment at this position")
+            } else {
+                emit(startOffset, "No whitespace expected at this position") { remove() }
+            }
         }
     }
 }

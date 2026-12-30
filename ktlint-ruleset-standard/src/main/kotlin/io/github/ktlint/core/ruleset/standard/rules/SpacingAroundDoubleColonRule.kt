@@ -23,32 +23,39 @@ public class SpacingAroundDoubleColonRule : StandardRule("double-colon-spacing")
     override fun beforeVisitChildNodes(node: ASTNode) {
         if (node.elementType == COLONCOLON) {
             // Removing the newline after an EOL comment would move the double colon into that comment
-            val prevLeaf = node.prevLeaf?.takeUnless { it.prevLeaf?.elementType == EOL_COMMENT }
+            val prevLeaf = node.prevLeaf
             val nextLeaf = node.nextLeaf
 
             var removeSingleWhiteSpace = false
+            val beforeWhitespace = node.prevLeaf?.prevLeaf
             val spacingBefore =
-                when {
-                    node.isPartOf(CLASS_LITERAL_EXPRESSION) && prevLeaf.isWhiteSpace -> {
-                        true
-                    }
-
-                    // Clazz::class
-                    node.isPartOf(CALLABLE_REFERENCE_EXPRESSION) && prevLeaf.isWhiteSpace -> {
-                        // String::length, ::isOdd
-                        if (node.prevSibling == null) { // compose(length, ::isOdd), val predicate = ::isOdd
-                            removeSingleWhiteSpace = true
-                            prevLeaf
-                                .takeIf { it.isWhiteSpaceWithoutNewline }
-                                ?.let { it.textLength > 1 }
-                                ?: false
-                        } else { // String::length, List<String>::isEmpty
-                            prevLeaf.isWhiteSpaceWithoutNewline
+                if (beforeWhitespace?.elementType == EOL_COMMENT) {
+                    // Removing the newline after an EOL comment would move the double colon into that comment
+                    emit(beforeWhitespace.startOffset, "Unexpected EOL-comment before '${node.text}'")
+                    false
+                } else {
+                    when {
+                        node.isPartOf(CLASS_LITERAL_EXPRESSION) && prevLeaf.isWhiteSpace -> {
+                            true
                         }
-                    }
 
-                    else -> {
-                        false
+                        // Clazz::class
+                        node.isPartOf(CALLABLE_REFERENCE_EXPRESSION) && prevLeaf.isWhiteSpace -> {
+                            // String::length, ::isOdd
+                            if (node.prevSibling == null) { // compose(length, ::isOdd), val predicate = ::isOdd
+                                removeSingleWhiteSpace = true
+                                prevLeaf
+                                    .takeIf { it.isWhiteSpaceWithoutNewline }
+                                    ?.let { it.textLength > 1 }
+                                    ?: false
+                            } else { // String::length, List<String>::isEmpty
+                                prevLeaf.isWhiteSpaceWithoutNewline
+                            }
+                        }
+
+                        else -> {
+                            false
+                        }
                     }
                 }
             val spacingAfter = nextLeaf.isWhiteSpace

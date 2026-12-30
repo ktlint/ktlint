@@ -176,6 +176,8 @@ class SpacingAroundDoubleColonRuleTest {
             )
             val foo = "foo"
             """.trimIndent()
-        spacingAroundDoubleColonRuleAssertThat(code).hasNoLintViolations()
+        spacingAroundDoubleColonRuleAssertThat(code)
+            .hasLintViolationWithoutAutoCorrect(2, 9, "Unexpected EOL-comment before '::'")
+            .doesNotChangeOriginalCode()
     }
 }

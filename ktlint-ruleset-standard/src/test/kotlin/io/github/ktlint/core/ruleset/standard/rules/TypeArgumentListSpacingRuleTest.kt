@@ -143,6 +143,8 @@ class TypeArgumentListSpacingRuleTest {
             val foo: Map // some comment
                 <Int, String> = mapOf()
             """.trimIndent()
-        typeArgumentListSpacingRuleAssertThat(code).hasNoLintViolations()
+        typeArgumentListSpacingRuleAssertThat(code)
+            .hasLintViolationWithoutAutoCorrect(1, 14, "Unexpected EOL-comment at this position")
+            .doesNotChangeOriginalCode()
     }
 }
