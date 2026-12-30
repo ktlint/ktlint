@@ -162,6 +162,30 @@ class StringTemplateRuleTest {
     }
 
     @Test
+    fun `Given some redundant curly braces around an identifier containing allowed unicode characters then do not report a violation`() {
+        val code =
+            $$"""
+            val foo1 = "${foo𝟙𝟙𝟙𝟙}bar"
+            val foo2 = "${foo𝟙𝟙𝟙𝟙}"
+            val foo3 = "${_𝟙𝟙𝟙𝟙𝟙}bar"
+            val foo4 = "${_𝟙𝟙𝟙𝟙𝟙}"
+            """.trimIndent()
+        val formattedCode =
+            $$"""
+            val foo1 = "${foo𝟙𝟙𝟙𝟙}bar"
+            val foo2 = "$foo𝟙𝟙𝟙𝟙"
+            val foo3 = "${_𝟙𝟙𝟙𝟙𝟙}bar"
+            val foo4 = "$_𝟙𝟙𝟙𝟙𝟙"
+            """.trimIndent()
+        @Suppress("ktlint")
+        stringTemplateRuleAssertThat(code)
+            .hasLintViolations(
+                LintViolation(2, 14, "Redundant curly braces"),
+                LintViolation(4, 14, "Redundant curly braces"),
+            ).isFormattedAs(formattedCode)
+    }
+
+    @Test
     fun `Given some string template not wrapped in curly braces`() {
         val code =
             $$"""

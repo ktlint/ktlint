@@ -82,7 +82,7 @@ public class StringTemplateRule : StandardRule("string-template") {
                         nextSibling.elementType == CLOSING_QUOTE ||
                             (
                                 nextSibling.elementType == LITERAL_STRING_TEMPLATE_ENTRY &&
-                                    !nextSibling.text.codePointAt(0).isIdentifierCharacter()
+                                    !nextSibling.text.codePointAt(0).isKotlinIdentifierCharacter()
                             )
                     }?.let {
                         emit(prevSibling!!.startOffset + 2, "Redundant curly braces") { removeCurlyBracesIfRedundant() }
@@ -98,11 +98,13 @@ public class StringTemplateRule : StandardRule("string-template") {
 
     private fun ASTNode.isStringTemplate() =
         text.startsWith($$"${") &&
-            text.substring(2, text.length - 1).isPartOfIdentifier()
+            text
+                // Strip "${foo}" to "foo"
+                .substring(2, text.length - 1)
+                .codePoints()
+                .allMatch { it.isKotlinIdentifierCharacter() }
 
-    private fun String.isPartOfIdentifier() = all { it.code.isIdentifierCharacter() }
-
-    private fun Int.isIdentifierCharacter() = this == '_'.code || Character.isLetterOrDigit(this)
+    private fun Int.isKotlinIdentifierCharacter() = this == '_'.code || Character.isUnicodeIdentifierPart(this)
 
     private fun toShortStringTemplateNode(text: String): ASTNode =
         KtlintKotlinCompiler
