@@ -20,9 +20,7 @@ class NoEmptyFirstLineInClassBodyRuleTest {
                 val foo = "foo"
             }
             """.trimIndent()
-        noEmptyFirstLineInClassBodyRuleAssertThat(code)
-            .withEditorConfigOverride(CODE_STYLE_PROPERTY to CodeStyleValue.KTLINT_OFFICIAL)
-            .hasNoLintViolations()
+        noEmptyFirstLineInClassBodyRuleAssertThat(code).hasNoLintViolations()
     }
 
     @Test
@@ -33,9 +31,7 @@ class NoEmptyFirstLineInClassBodyRuleTest {
 
             val foo = "foo"
             """.trimIndent()
-        noEmptyFirstLineInClassBodyRuleAssertThat(code)
-            .withEditorConfigOverride(CODE_STYLE_PROPERTY to CodeStyleValue.KTLINT_OFFICIAL)
-            .hasNoLintViolations()
+        noEmptyFirstLineInClassBodyRuleAssertThat(code).hasNoLintViolations()
     }
 
     @Test
@@ -54,7 +50,6 @@ class NoEmptyFirstLineInClassBodyRuleTest {
             }
             """.trimIndent()
         noEmptyFirstLineInClassBodyRuleAssertThat(code)
-            .withEditorConfigOverride(CODE_STYLE_PROPERTY to CodeStyleValue.KTLINT_OFFICIAL)
             .hasLintViolation(2, 1, "Class body should not start with blank line")
             .isFormattedAs(formattedCode)
     }
@@ -79,7 +74,6 @@ class NoEmptyFirstLineInClassBodyRuleTest {
             }
             """.trimIndent()
         noEmptyFirstLineInClassBodyRuleAssertThat(code)
-            .withEditorConfigOverride(CODE_STYLE_PROPERTY to CodeStyleValue.KTLINT_OFFICIAL)
             .hasLintViolation(3, 1, "Class body should not start with blank line")
             .isFormattedAs(formattedCode)
     }
@@ -118,7 +112,6 @@ class NoEmptyFirstLineInClassBodyRuleTest {
             interface Baz
             """.trimIndent()
         noEmptyFirstLineInClassBodyRuleAssertThat(code)
-            .withEditorConfigOverride(CODE_STYLE_PROPERTY to CodeStyleValue.KTLINT_OFFICIAL)
             .addAdditionalRuleProvider { KdocDelimiterRule() }
             .hasNoLintViolationsForRuleId(KDOC_DELIMITER_RULE_ID)
             .isFormattedAs(formattedCode)
