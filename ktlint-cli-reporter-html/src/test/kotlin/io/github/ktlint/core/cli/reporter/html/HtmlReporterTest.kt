@@ -202,10 +202,7 @@ class HtmlReporterTest {
         val out = ByteArrayOutputStream()
         val reporter = HtmlReporter(PrintStream(out, true))
 
-        reporter.onLintError(
-            "/a<b>&c\"d'e.kt",
-            KtlintCliError(1, 1, "rule-1", "rule-1 broken", LINT_CAN_BE_AUTOCORRECTED),
-        )
+        reporter.onLintError("/a<b>&c\"d'e.kt", KtlintCliError(1, 1, "rule-1", "rule-1 broken", LINT_CAN_BE_AUTOCORRECTED))
 
         reporter.afterAll()
 
