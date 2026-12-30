@@ -60,7 +60,7 @@ internal class PropertyWrappingRuleTest {
     }
 
     @Test
-    fun `Given that equals sign before the value does not fit on the same line as the type and variable name then wrap after the equals sign`() {
+    fun `Given that equals sign before the value does not fit on the same line as the type and variable name then wrap after the type`() {
         val code =
             """
             // $MAX_LINE_LENGTH_MARKER                     $EOL_CHAR
@@ -70,17 +70,58 @@ internal class PropertyWrappingRuleTest {
         val formattedCode =
             """
             // $MAX_LINE_LENGTH_MARKER                     $EOL_CHAR
-            val aVariableWithALongName: TypeWithALongerName =
-                TypeWithALongName(123)
+            val aVariableWithALongName:
+                TypeWithALongerName = TypeWithALongName(123)
             val aVariableWithALongName: TypeWithALongName2 =
                 TypeWithALongName(123)
             """.trimIndent()
         propertyWrappingRuleAssertThat(code)
             .setMaxLineLength()
             .hasLintViolations(
-                LintViolation(2, 50, "Missing newline after '='"),
+                LintViolation(2, 28, "Missing newline after ':'"),
                 LintViolation(3, 49, "Missing newline before 'TypeWithALongName(123)'"),
             ).isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Given that a property which is wrapped after the colon but still does not fit the line then do not report a violation`() {
+        val code =
+            """
+            // $MAX_LINE_LENGTH_MARKER       $EOL_CHAR
+            val aVariableWithALooooooooongName:
+                TypeWithALongerName =
+                    TypeWithALongName(123)
+            """.trimIndent()
+        propertyWrappingRuleAssertThat(code)
+            .setMaxLineLength()
+            .hasLintViolationForAdditionalRule(2, 35, "Exceeded max line length (34)", false)
+            .doesNotChangeOriginalCode()
+    }
+
+    @Test
+    fun `Given a property without type and the equals sign does not fit the line then do not report a violation when the value is already wrapped`() {
+        val code =
+            """
+            // $MAX_LINE_LENGTH_MARKER        $EOL_CHAR
+            val aVariableWithALoooooooongName1 =
+                "value"
+            val aVariableWithALoooooooongName2 = "value"
+            """.trimIndent()
+        val formattedCode =
+            """
+            // $MAX_LINE_LENGTH_MARKER        $EOL_CHAR
+            val aVariableWithALoooooooongName1 =
+                "value"
+            val aVariableWithALoooooooongName2 =
+                "value"
+            """.trimIndent()
+        propertyWrappingRuleAssertThat(code)
+            .setMaxLineLength()
+            .hasLintViolationsForAdditionalRule(
+                LintViolation(2, 36, "Exceeded max line length (35)", false),
+                LintViolation(4, 36, "Exceeded max line length (35)", false),
+            ).hasLintViolation(4, 37, "Missing newline after '='")
+            .isFormattedAs(formattedCode)
     }
 
     @Test

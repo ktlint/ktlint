@@ -28,6 +28,7 @@ import io.github.ktlint.core.rule.engine.core.api.lastChildLeafOrSelf
 import io.github.ktlint.core.rule.engine.core.api.leavesBackwardsIncludingSelf
 import io.github.ktlint.core.rule.engine.core.api.leavesForwardsIncludingSelf
 import io.github.ktlint.core.rule.engine.core.api.nextCodeLeaf
+import io.github.ktlint.core.rule.engine.core.api.nextLeaf
 import io.github.ktlint.core.rule.engine.core.api.parent
 import io.github.ktlint.core.rule.engine.core.api.prevLeaf
 import io.github.ktlint.core.rule.engine.core.api.upsertWhitespaceAfterMe
@@ -76,7 +77,10 @@ public class ParameterWrappingRule :
         // Only fix the first child that does not fit
         fixChildIfDoesNotFit(COLON, fromNode) { it.requireNewlineAfterLeaf() } ||
             fixChildIfDoesNotFit(TYPE_REFERENCE, fromNode) { it.requireNewlineBeforeLeaf() } ||
-            fixChildIfDoesNotFit(EQ, fromNode) { it.requireNewlineAfterLeaf() } ||
+            fixChildIfDoesNotFit(EQ, fromNode) {
+                // Wrap the line after the colon of the type reference instead of wrapping the equals
+                findChildByType(COLON)!!.requireNewlineAfterLeaf()
+            } ||
             fixChildIfDoesNotFit(CALL_EXPRESSION, fromNode) { it.requireNewlineBeforeLeaf() }
     }
 
@@ -128,9 +132,13 @@ public class ParameterWrappingRule :
     }
 
     private fun ASTNode.requireNewlineAfterLeaf() {
-        emit(startOffset + 1, "Missing newline after '$text'") {
-            LOGGER.trace { "$line: inserted newline after $text" }
-            upsertWhitespaceAfterMe(indentConfig.childIndentOf(this))
+        if (nextLeaf.isWhiteSpaceWithNewline) {
+            // Wrapping again would not make the line any shorter. Leave it to the max-line-length rule.
+        } else {
+            emit(startOffset + 1, "Missing newline after '$text'") {
+                LOGGER.trace { "$line: inserted newline after $text" }
+                upsertWhitespaceAfterMe(indentConfig.childIndentOf(this))
+            }
         }
     }
 }
