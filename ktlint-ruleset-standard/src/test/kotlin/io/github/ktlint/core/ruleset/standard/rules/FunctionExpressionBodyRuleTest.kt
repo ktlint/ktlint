@@ -134,6 +134,11 @@ class FunctionExpressionBodyRuleTest {
             """,
             """
             fun foo() {
+                return@foo /* some comment */ "foo"
+            }
+            """,
+            """
+            fun foo() {
                 return "foo"
                 // some comment
             }
@@ -148,6 +153,97 @@ class FunctionExpressionBodyRuleTest {
     )
     fun `Given a function body with a return statement and a comment or other code leaf`(code: String) {
         functionExpressionBodyRule(code.trimIndent()).hasNoLintViolations()
+    }
+
+    @Test
+    fun `Given a recursive function without return type then add Unit as return type`() {
+        val code =
+            """
+            fun foo() { return foo() }
+            """.trimIndent()
+        val formattedCode =
+            """
+            fun foo(): Unit = foo()
+            """.trimIndent()
+        functionExpressionBodyRule(code)
+            .hasLintViolation(1, 11, "Function body should be replaced with body expression")
+            .isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Given functions with a labeled return statement then keep the return value and remove the label`() {
+        val code =
+            """
+            fun foo1(): String {
+                return@foo1 "foo"
+            }
+            fun foo2(bar: Boolean): String {
+                return@foo2 if (bar) {
+                    "bar"
+                } else {
+                    "foo"
+                }
+            }
+            fun foo3(): () -> String {
+                return@foo3 { "foo" }
+            }
+            fun `foo 4`(): String {
+                return@`foo 4` "foo"
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            fun foo1(): String =
+                "foo"
+            fun foo2(bar: Boolean): String =
+                if (bar) {
+                    "bar"
+                } else {
+                    "foo"
+                }
+            fun foo3(): () -> String =
+                { "foo" }
+            fun `foo 4`(): String =
+                "foo"
+            """.trimIndent()
+        functionExpressionBodyRule(code)
+            .hasLintViolations(
+                LintViolation(1, 20, "Function body should be replaced with body expression"),
+                LintViolation(4, 32, "Function body should be replaced with body expression"),
+                LintViolation(11, 26, "Function body should be replaced with body expression"),
+                LintViolation(14, 23, "Function body should be replaced with body expression"),
+            ).isFormattedAs(formattedCode)
+    }
+
+    @ParameterizedTest(name = "Function: {0}")
+    @ValueSource(
+        strings = [
+            "fun(bar: Int): Int { return@foo bar }",
+            "fun(bar: Int): Int { return@map bar }",
+            "label@ fun(bar: Int): Int { return@label bar }",
+        ],
+    )
+    fun `Given an anonymous function with a labeled return statement then do not convert as the label can refer to an outer function`(
+        function: String,
+    ) {
+        val code =
+            """
+            fun foo(bars: List<Int>): Int {
+                bars.map($function)
+                return 0
+            }
+            """.trimIndent()
+        functionExpressionBodyRule(code).hasNoLintViolations()
+    }
+
+    @Test
+    fun `Given a function body with a return statement without a value then do not convert`() {
+        val code =
+            """
+            fun foo1() { return }
+            fun foo2() { return@foo }
+            """.trimIndent()
+        functionExpressionBodyRule(code).hasNoLintViolations()
     }
 
     @Test

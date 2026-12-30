@@ -9,8 +9,12 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.COLON
 import io.github.ktlint.core.rule.engine.core.api.ElementType.EOL_COMMENT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.EQ
 import io.github.ktlint.core.rule.engine.core.api.ElementType.FUN
+import io.github.ktlint.core.rule.engine.core.api.ElementType.IDENTIFIER
+import io.github.ktlint.core.rule.engine.core.api.ElementType.LABEL
+import io.github.ktlint.core.rule.engine.core.api.ElementType.LABEL_QUALIFIER
 import io.github.ktlint.core.rule.engine.core.api.ElementType.LBRACE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.RBRACE
+import io.github.ktlint.core.rule.engine.core.api.ElementType.REFERENCE_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.RETURN
 import io.github.ktlint.core.rule.engine.core.api.ElementType.RETURN_KEYWORD
 import io.github.ktlint.core.rule.engine.core.api.ElementType.THROW
@@ -95,12 +99,20 @@ public class FunctionExpressionBodyRule :
         takeIf { it.containingOnly(RETURN) }
             ?.takeUnless { it.countReturnKeywords() > 1 }
             ?.findChildByType(RETURN)
+            ?.takeIf { it.returnsFromFunction(parent!!) }
             ?.findChildByType(RETURN_KEYWORD)
-            ?.nextSibling { !it.isWhiteSpace }
+            ?.nextSibling { !it.isWhiteSpace && it.elementType != LABEL_QUALIFIER }
             ?.takeUnless { it.isPartOfComment }
             ?.let { codeSibling ->
                 emit(startOffset, "Function body should be replaced with body expression") {
                     parent!!.let { parent ->
+                        if (parent.findChildByType(COLON) == null && codeSibling.referencesFunction(parent)) {
+                            // A recursive function without explicit return type can not be inferred, so Unit has to be added explicitly
+                            parent.insertUnitReturnType(this)
+                            if (!prevSibling.isWhiteSpace) {
+                                parent.addChild(PsiWhiteSpaceImpl(" "), this)
+                            }
+                        }
                         // Insert the code sibling before the block
                         parent.addChild(LeafPsiElement(EQ, "="), this)
                         // Retain the whitespace from the block
@@ -137,14 +149,7 @@ public class FunctionExpressionBodyRule :
                                 .takeIf { it.isWhiteSpace }
                                 ?.remove(WHITE_SPACE)
                             if (parent.findChildByType(COLON) == null) {
-                                // Insert Unit as return type as otherwise a compilation error results
-                                val returnTypeAnchor = requireNotNull(parent.findChildByType(VALUE_PARAMETER_LIST)).nextSibling
-                                parent.addChild(LeafPsiElement(COLON, ":"), returnTypeAnchor)
-                                parent.addChild(PsiWhiteSpaceImpl(" "), returnTypeAnchor)
-                                parent.addChild(createUnitTypeReference(), returnTypeAnchor)
-                                if (returnTypeAnchor != this && !returnTypeAnchor.isWhiteSpace) {
-                                    parent.addChild(PsiWhiteSpaceImpl(" "), returnTypeAnchor)
-                                }
+                                parent.insertUnitReturnType(this)
                             }
                             parent.addChild(PsiWhiteSpaceImpl(" "), this)
                             parent.addChild(LeafPsiElement(EQ, "="), this)
@@ -157,12 +162,61 @@ public class FunctionExpressionBodyRule :
             }
     }
 
+    private fun ASTNode.insertUnitReturnType(block: ASTNode) {
+        val returnTypeAnchor = requireNotNull(findChildByType(VALUE_PARAMETER_LIST)).nextSibling
+        addChild(LeafPsiElement(COLON, ":"), returnTypeAnchor)
+        addChild(PsiWhiteSpaceImpl(" "), returnTypeAnchor)
+        addChild(createUnitTypeReference(), returnTypeAnchor)
+        if (returnTypeAnchor != block && !returnTypeAnchor.isWhiteSpace) {
+            addChild(PsiWhiteSpaceImpl(" "), returnTypeAnchor)
+        }
+    }
+
+    private fun ASTNode.referencesFunction(function: ASTNode): Boolean =
+        function
+            .identifier()
+            ?.let { functionIdentifier ->
+                leavesInClosedRange(firstChildLeafOrSelf, lastChildLeafOrSelf)
+                    .any {
+                        it.parent?.elementType == REFERENCE_EXPRESSION &&
+                            it.elementType == IDENTIFIER &&
+                            it.text == functionIdentifier
+                    }
+            }
+            ?: false
+
     private fun ASTNode.containingOnly(iElementType: IElementType) =
         iElementType ==
             children
                 .filterNot { it.elementType == LBRACE || it.elementType == RBRACE || it.isWhiteSpace }
                 .singleOrNull()
                 ?.elementType
+
+    /**
+     * In an anonymous function that is passed to an inline function, the label can refer to an outer function:
+     * ```
+     * fun foo(bars: List<Int>): Int {
+     *     bars.map(fun(bar: Int): Int { return@foo bar })
+     *     return 0
+     * }
+     * ```
+     * So, a labeled return is only known to return from [function] when the label is equal to the name of that function.
+     */
+    private fun ASTNode.returnsFromFunction(function: ASTNode): Boolean {
+        require(this.elementType == RETURN)
+        return returnLabelIdentifier()
+            ?.let { it == function.identifier() }
+            ?: true
+    }
+
+    private fun ASTNode.returnLabelIdentifier(): String? {
+        require(this.elementType == RETURN)
+        return findChildByType(LABEL_QUALIFIER)
+            ?.findChildByType(LABEL)
+            ?.identifier()
+    }
+
+    private fun ASTNode.identifier(): String? = findChildByType(IDENTIFIER)?.text
 
     private fun ASTNode.countReturnKeywords() =
         leavesInClosedRange(firstChildLeafOrSelf, lastChildLeafOrSelf)
