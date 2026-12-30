@@ -20,9 +20,7 @@ class NoEmptyFirstLineInClassBodyRuleTest {
                 val foo = "foo"
             }
             """.trimIndent()
-        noEmptyFirstLineInClassBodyRuleAssertThat(code)
-            .withEditorConfigOverride(CODE_STYLE_PROPERTY to CodeStyleValue.KTLINT_OFFICIAL)
-            .hasNoLintViolations()
+        noEmptyFirstLineInClassBodyRuleAssertThat(code).hasNoLintViolations()
     }
 
     @Test
@@ -33,9 +31,7 @@ class NoEmptyFirstLineInClassBodyRuleTest {
 
             val foo = "foo"
             """.trimIndent()
-        noEmptyFirstLineInClassBodyRuleAssertThat(code)
-            .withEditorConfigOverride(CODE_STYLE_PROPERTY to CodeStyleValue.KTLINT_OFFICIAL)
-            .hasNoLintViolations()
+        noEmptyFirstLineInClassBodyRuleAssertThat(code).hasNoLintViolations()
     }
 
     @Test
@@ -54,7 +50,6 @@ class NoEmptyFirstLineInClassBodyRuleTest {
             }
             """.trimIndent()
         noEmptyFirstLineInClassBodyRuleAssertThat(code)
-            .withEditorConfigOverride(CODE_STYLE_PROPERTY to CodeStyleValue.KTLINT_OFFICIAL)
             .hasLintViolation(2, 1, "Class body should not start with blank line")
             .isFormattedAs(formattedCode)
     }
@@ -79,8 +74,46 @@ class NoEmptyFirstLineInClassBodyRuleTest {
             }
             """.trimIndent()
         noEmptyFirstLineInClassBodyRuleAssertThat(code)
-            .withEditorConfigOverride(CODE_STYLE_PROPERTY to CodeStyleValue.KTLINT_OFFICIAL)
             .hasLintViolation(3, 1, "Class body should not start with blank line")
+            .isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Given a class with wrapped super types and a KDoc after the blank line then do not change the indent of the KDoc`() {
+        val code =
+            """
+            class Foo :
+                Bar,
+                Baz {
+
+                /**
+                 * Some KDoc
+                 */
+                val foo = "foo"
+            }
+
+            interface Bar
+
+            interface Baz
+            """.trimIndent()
+        val formattedCode =
+            """
+            class Foo :
+                Bar,
+                Baz {
+                /**
+                 * Some KDoc
+                 */
+                val foo = "foo"
+            }
+
+            interface Bar
+
+            interface Baz
+            """.trimIndent()
+        noEmptyFirstLineInClassBodyRuleAssertThat(code)
+            .addAdditionalRuleProvider { KdocDelimiterRule() }
+            .hasNoLintViolationsForRuleId(KDOC_DELIMITER_RULE_ID)
             .isFormattedAs(formattedCode)
     }
 
