@@ -179,10 +179,20 @@ public class FunctionExpressionBodyRule :
      * So, a labeled return is only known to return from [function] when the label is equal to the name of that function.
      */
     private fun ASTNode.returnsFromFunction(function: ASTNode): Boolean {
-        val labelQualifier = findChildByType(LABEL_QUALIFIER) ?: return true
-        val label = labelQualifier.findChildByType(LABEL)?.findChildByType(IDENTIFIER)?.text
-        return label != null && label == function.findChildByType(IDENTIFIER)?.text
+        require(this.elementType == RETURN)
+        return returnLabelIdentifier()
+            ?.let { it == function.identifier() }
+            ?: true
     }
+
+    private fun ASTNode.returnLabelIdentifier(): String? {
+        require(this.elementType == RETURN)
+        return findChildByType(LABEL_QUALIFIER)
+            ?.findChildByType(LABEL)
+            ?.identifier()
+    }
+
+    private fun ASTNode.identifier(): String? = findChildByType(IDENTIFIER)?.text
 
     private fun ASTNode.countReturnKeywords() =
         leavesInClosedRange(firstChildLeafOrSelf, lastChildLeafOrSelf)
