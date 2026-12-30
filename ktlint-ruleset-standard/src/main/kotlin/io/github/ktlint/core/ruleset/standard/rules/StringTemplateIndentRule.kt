@@ -241,8 +241,17 @@ public class StringTemplateIndentRule :
 
     private fun ASTNode.getNonBlankLines(): List<String> {
         require(elementType == STRING_TEMPLATE)
-        return text
-            .substringAfter(RAW_STRING_LITERAL_QUOTES)
+        return children
+            .joinToString(separator = "") {
+                if (it.elementType == LONG_STRING_TEMPLATE_ENTRY) {
+                    // A LONG_STRING_TEMPLATE_ENTRY contains an arbitrary expression like `${...}`, and can span multiple lines. As it is a
+                    // Kotlin expression, it is indented by the indent rule. To avoid that the indentation of this expression affects the
+                    // indentation of the remainder of the string template, its indentation is replaced by a single space.
+                    it.text.replace(INDENT_REGEX, " ")
+                } else {
+                    it.text
+                }
+            }.substringAfter(RAW_STRING_LITERAL_QUOTES)
             .removeSuffix(RAW_STRING_LITERAL_QUOTES)
             .split("\n")
             .filterNot { it.isBlank() }
@@ -480,6 +489,7 @@ public class StringTemplateIndentRule :
 
     private companion object {
         const val RAW_STRING_LITERAL_QUOTES = "\"\"\""
+        val INDENT_REGEX = Regex("\\s+")
     }
 }
 
