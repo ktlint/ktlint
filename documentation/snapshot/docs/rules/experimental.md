@@ -404,6 +404,69 @@ Suppress or disable rule (1)
     ktlint_standard_call-expression-wrapping = disabled
     ```
 
+## Elvis chain wrapping
+
+Wraps every elvis operator (`?:`) in a chain of elvis operators to a separate line as soon as two or more elvis operators of that chain are on the same line, or when some but not all elvis operators of that chain are wrapped. The chain is wrapped regardless of whether it fits within `max_line_length`. 
+
+!!! note
+    Elvis operators inside a string template are ignored. The IntelliJ IDEA property `ij_kotlin_wrap_elvis_expressions` is ignored as well.
+
+=== "[:material-heart:]() Ktlint"
+
+    ```kotlin
+    val foo1 = bar ?: baz
+
+    val foo2 =
+        bar
+            ?: baz
+
+    val foo3 =
+        bar1
+            ?: bar2
+            ?: baz
+
+    val foo4 = bar1 ?: (bar2 ?: baz)
+
+    val foo5 = bar1 ?: return bar2 ?: baz
+    ```
+
+=== "[:material-heart-off-outline:]() Disallowed"
+
+    ```kotlin
+    val foo1 =
+        bar1 ?: bar2 ?: baz
+    // Reports violations below:
+    //    line 2, col 10: Newline expected before '?:' in a chain of elvis operators [standard:elvis-chain-wrapping]
+    //    line 2, col 18: Newline expected before '?:' in a chain of elvis operators [standard:elvis-chain-wrapping]
+
+    val foo2 =
+        bar1 ?: bar2
+            ?: baz
+    // Reports violations below:
+    //    line 2, col 10: Newline expected before '?:' in a chain of elvis operators [standard:elvis-chain-wrapping]
+    ```
+
+!!! note
+    This rule is only run when `ktlint_experimental` is enabled and `ktlint_code_style` is set to `ktlint_official`, or when the rule is enabled explicitly.
+
+Rule id: `standard:elvis-chain-wrapping`
+
+Suppress or disable rule (1)
+{ .annotate }
+
+1. Suppress rule in code with annotation below:
+    ```kotlin
+    @Suppress("ktlint:standard:elvis-chain-wrapping")
+    ```
+   Enable rule via `.editorconfig`
+    ```editorconfig
+    ktlint_standard_elvis-chain-wrapping = enabled
+    ```
+   Disable rule via `.editorconfig`
+    ```editorconfig
+    ktlint_standard_elvis-chain-wrapping = disabled
+    ```
+
 ## Expression operand wrapping
 
 Wraps each operand in a multiline expression to a separate line.

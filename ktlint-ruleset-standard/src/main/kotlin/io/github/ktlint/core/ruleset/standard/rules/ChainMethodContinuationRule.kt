@@ -25,6 +25,7 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.RPAR
 import io.github.ktlint.core.rule.engine.core.api.ElementType.SAFE_ACCESS
 import io.github.ktlint.core.rule.engine.core.api.ElementType.SAFE_ACCESS_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.STRING_TEMPLATE
+import io.github.ktlint.core.rule.engine.core.api.ElementType.WHITE_SPACE
 import io.github.ktlint.core.rule.engine.core.api.IndentConfig
 import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.RuleV2
@@ -320,7 +321,7 @@ public class ChainMethodContinuationRule :
                 //     """
                 //         .trimIndent()
                 if (whiteSpaceOrComment.isWhiteSpaceWithNewline) {
-                    emit(startOffset, "Unexpected newline before '$text'") { whiteSpaceOrComment?.remove() }
+                    emit(startOffset, "Unexpected newline before '$text'") { whiteSpaceOrComment?.remove(WHITE_SPACE) }
                 }
             }
     }
@@ -344,7 +345,9 @@ public class ChainMethodContinuationRule :
                     .nextLeaf
                     .takeIf { it.isWhiteSpaceWithNewline }
                     ?.let { whiteSpace ->
-                        emit(whiteSpace.startOffset - 1, "Unexpected newline after '${chainOperator.text}'") { whiteSpace.remove() }
+                        emit(whiteSpace.startOffset - 1, "Unexpected newline after '${chainOperator.text}'") {
+                            whiteSpace.remove(WHITE_SPACE)
+                        }
                     }
             }
     }

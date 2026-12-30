@@ -301,7 +301,7 @@ public class StringTemplateIndentRule :
                 .let { content ->
                     if (content.isBlank()) {
                         emit(nextLeaf!!.startOffset, "Unexpected spacing '$content' after opening quotes") {
-                            nextLeaf!!.remove()
+                            nextLeaf!!.remove(REGULAR_STRING_PART)
                         }
                     } else {
                         // Wrap content after opening quotes to new line. When this content is preceded by whitespace, then take this into

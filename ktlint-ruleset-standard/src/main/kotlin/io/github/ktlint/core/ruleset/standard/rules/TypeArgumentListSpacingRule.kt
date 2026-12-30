@@ -142,7 +142,7 @@ public class TypeArgumentListSpacingRule :
                 // Removing the newline after an EOL comment would move the the next code element into that comment
                 emit(before.startOffset, "Unexpected EOL-comment at this position")
             } else {
-                emit(startOffset, "No whitespace expected at this position") { remove() }
+                emit(startOffset, "No whitespace expected at this position") { remove(WHITE_SPACE) }
             }
         }
     }

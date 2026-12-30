@@ -5,6 +5,7 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.CALLABLE_REFERENCE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.CLASS_LITERAL_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.COLONCOLON
 import io.github.ktlint.core.rule.engine.core.api.ElementType.EOL_COMMENT
+import io.github.ktlint.core.rule.engine.core.api.ElementType.WHITE_SPACE
 import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint.Status.STABLE
@@ -68,7 +69,7 @@ public class SpacingAroundDoubleColonRule : StandardRule("double-colon-spacing")
             spacingBefore && spacingAfter -> {
                 emit(node.startOffset, "Unexpected spacing around '${node.text}'") {
                     prevLeaf!!.removeSelf(removeSingleWhiteSpace)
-                    nextLeaf!!.remove()
+                    nextLeaf!!.remove(WHITE_SPACE)
                 }
             }
 
@@ -79,7 +80,7 @@ public class SpacingAroundDoubleColonRule : StandardRule("double-colon-spacing")
             }
 
             spacingAfter -> {
-                emit(nextLeaf!!.startOffset, "Unexpected spacing after '${node.text}'") { nextLeaf.remove() }
+                emit(nextLeaf!!.startOffset, "Unexpected spacing after '${node.text}'") { nextLeaf.remove(WHITE_SPACE) }
             }
         }
     }
@@ -88,7 +89,7 @@ public class SpacingAroundDoubleColonRule : StandardRule("double-colon-spacing")
         if (removeSingleWhiteSpace) {
             replaceTextWith(text.substring(0, textLength - 1))
         } else {
-            this.remove()
+            this.remove(WHITE_SPACE)
         }
     }
 }

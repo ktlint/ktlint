@@ -1,6 +1,7 @@
 package io.github.ktlint.core.ruleset.standard.rules
 
 import com.intellij.lang.ASTNode
+import io.github.ktlint.core.rule.engine.core.api.ElementType.WHITE_SPACE
 import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.RuleV2
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint
@@ -24,7 +25,7 @@ public class NoBlankLineAtStartOfFileRule :
                 .takeWhile { it.isWhiteSpace || it.textLength == 0 }
                 .filter { it.isWhiteSpace }
                 .forEach {
-                    emit(it.startOffset, "Unexpected whitespace at start of file") { it.remove() }
+                    emit(it.startOffset, "Unexpected whitespace at start of file") { it.remove(WHITE_SPACE) }
                 }
             stopTraversalOfAST()
         }

@@ -20,6 +20,7 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.RBRACKET
 import io.github.ktlint.core.rule.engine.core.api.ElementType.RPAR
 import io.github.ktlint.core.rule.engine.core.api.ElementType.SAFE_ACCESS
 import io.github.ktlint.core.rule.engine.core.api.ElementType.SEMICOLON
+import io.github.ktlint.core.rule.engine.core.api.ElementType.WHITE_SPACE
 import io.github.ktlint.core.rule.engine.core.api.IndentConfig
 import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint
@@ -114,7 +115,7 @@ public class SpacingAroundCurlyRule :
             .takeIf { it.isWhiteSpaceWithoutNewline }
             ?.takeIf { it.prevLeaf?.elementType == LPAR || it.prevLeaf?.elementType == AT }
             ?.let { whitespace ->
-                emit(startOffset, "Unexpected space before '$text'") { whitespace.remove() }
+                emit(startOffset, "Unexpected space before '$text'") { whitespace.remove(WHITE_SPACE) }
             }
         prevLeaf
             ?.takeIf { prevLeaf.isWhiteSpaceWithNewline }
@@ -139,7 +140,7 @@ public class SpacingAroundCurlyRule :
             .takeIf { it.isWhiteSpaceWithoutNewline }
             ?.takeIf { it.nextLeaf.shouldNotToBeSeparatedBySpace() }
             ?.let { leaf ->
-                emit(startOffset, "Unexpected space after '$text'") { leaf.remove() }
+                emit(startOffset, "Unexpected space after '$text'") { leaf.remove(WHITE_SPACE) }
             }
         return Pair(spacingBefore, spacingAfter)
     }
