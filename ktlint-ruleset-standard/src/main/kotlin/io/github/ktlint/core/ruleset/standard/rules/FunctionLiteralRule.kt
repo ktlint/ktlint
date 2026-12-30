@@ -15,6 +15,7 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.THEN
 import io.github.ktlint.core.rule.engine.core.api.ElementType.VALUE_PARAMETER
 import io.github.ktlint.core.rule.engine.core.api.ElementType.VALUE_PARAMETER_LIST
 import io.github.ktlint.core.rule.engine.core.api.ElementType.WHEN_ENTRY
+import io.github.ktlint.core.rule.engine.core.api.ElementType.WHITE_SPACE
 import io.github.ktlint.core.rule.engine.core.api.IndentConfig
 import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint
@@ -109,7 +110,7 @@ public class FunctionLiteralRule :
         require(elementType == FUNCTION_LITERAL)
         if (findChildByType(VALUE_PARAMETER_LIST)?.hasEmptyParameterList() == true) {
             if (hasRedundantArrow()) {
-                removeAllBetweenLBraceAndArrow()
+                removeAllButCommentsBetweenLBraceAndArrow()
             }
         } else {
             findChildByType(VALUE_PARAMETER_LIST)
@@ -119,12 +120,30 @@ public class FunctionLiteralRule :
             ?.visitBlock()
     }
 
-    private fun ASTNode.removeAllBetweenLBraceAndArrow() {
+    private fun ASTNode.removeAllButCommentsBetweenLBraceAndArrow() {
         findChildByType(ARROW)
             ?.let { arrow ->
-                emit(arrow.startOffset, "Arrow is redundant when parameter list is empty") {
-                    removeRange(findChildByType(LBRACE)!!.nextSibling!!, arrow.nextSibling)
-                }
+                val lbrace = findChildByType(LBRACE)!!
+                lbrace
+                    .siblings(forward = true)
+                    .takeWhile { it != arrow }
+                    .filterNot {
+                        (it.isWhiteSpace && it.nextSibling?.isPartOfComment == true) ||
+                            it.isPartOfComment ||
+                            (it.isWhiteSpaceWithNewline && it.prevSibling?.isPartOfComment == true)
+                    }.toList()
+                    .takeIf { it.isNotEmpty() }
+                    ?.let { children ->
+                        emit(arrow.startOffset, "Arrow is redundant when parameter list is empty") {
+                            children.forEach { child -> child.remove(child.elementType) }
+                            arrow
+                                .takeIf { it.prevLeaf.isWhiteSpace }
+                                ?.nextLeaf
+                                .takeIf { it.isWhiteSpace }
+                                ?.remove(WHITE_SPACE)
+                            arrow.remove(ARROW)
+                        }
+                    }
             }
     }
 
@@ -352,8 +371,7 @@ public class FunctionLiteralRule :
 
     private fun ASTNode.hasRedundantArrow(): Boolean {
         require(elementType == FUNCTION_LITERAL)
-        return isNotLambdaArgument() &&
-            isLambdaExpressionWrappedInBlock()
+        return isNotLambdaArgument() && isLambdaExpressionWrappedInBlock()
     }
 
     private fun ASTNode.hasEmptyParameterList(): Boolean {

@@ -501,7 +501,10 @@ public class ClassSignatureRule :
             ?.let { whitespace ->
                 val beforeWhitespace = whitespace.prevLeaf
                 if (beforeWhitespace?.elementType == EOL_COMMENT) {
-                    // Removing the newline after an EOL comment would move the argument list into that comment
+                    // Disallow:
+                    //    class Foo : Bar<String> // some comment
+                    //        ("foobar")
+                    // Removing the whitespace would move the argument list into the EOL comment
                     emit(beforeWhitespace.startOffset, "Unexpected EOL-comment")
                 } else {
                     // Disallow:

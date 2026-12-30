@@ -762,4 +762,31 @@ class FunctionLiteralRuleTest {
             """.trimIndent()
         functionLiteralRuleAssertThat(code).hasNoLintViolations()
     }
+
+    @Test
+    fun `Given a lambda with a redundant arrow and a comment before the arrow then do not remove the comment`() {
+        val code =
+            """
+            fun foo() {
+                if (cond) {
+                    {   // some comment
+                        -> "bar"
+                    }
+                }
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            fun foo() {
+                if (cond) {
+                    {   // some comment
+                        "bar"
+                    }
+                }
+            }
+            """.trimIndent()
+        functionLiteralRuleAssertThat(code)
+            .hasLintViolationWithoutAutoCorrect(4, 13, "Arrow is redundant when parameter list is empty")
+            .isFormattedAs(formattedCode)
+    }
 }

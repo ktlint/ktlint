@@ -97,7 +97,7 @@ public class AnnotationSpacingRule : StandardRule("annotation-spacing") {
                     if (comment.nextLeaf.isWhiteSpaceWithNewline) {
                         comment.prevSibling { it.isWhiteSpace }?.remove(WHITE_SPACE)
                     } else {
-                        comment.nextSibling?.takeIf { it.isWhiteSpace }?.remove()
+                        comment.nextSibling?.takeIf { it.isWhiteSpace }?.remove(WHITE_SPACE)
                     }
                     comment.remove(COMMENTS)
 

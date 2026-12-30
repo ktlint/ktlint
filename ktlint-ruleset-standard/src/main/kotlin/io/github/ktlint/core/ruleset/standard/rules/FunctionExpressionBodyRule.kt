@@ -6,6 +6,7 @@ import com.intellij.psi.impl.source.tree.PsiWhiteSpaceImpl
 import com.intellij.psi.tree.IElementType
 import io.github.ktlint.core.rule.engine.core.api.ElementType.BLOCK
 import io.github.ktlint.core.rule.engine.core.api.ElementType.COLON
+import io.github.ktlint.core.rule.engine.core.api.ElementType.EOL_COMMENT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.EQ
 import io.github.ktlint.core.rule.engine.core.api.ElementType.FUN
 import io.github.ktlint.core.rule.engine.core.api.ElementType.LBRACE
@@ -35,6 +36,7 @@ import io.github.ktlint.core.rule.engine.core.api.leavesInClosedRange
 import io.github.ktlint.core.rule.engine.core.api.nextLeaf
 import io.github.ktlint.core.rule.engine.core.api.nextSibling
 import io.github.ktlint.core.rule.engine.core.api.parent
+import io.github.ktlint.core.rule.engine.core.api.prevLeaf
 import io.github.ktlint.core.rule.engine.core.api.prevSibling
 import io.github.ktlint.core.rule.engine.core.api.remove
 import io.github.ktlint.core.ruleset.standard.StandardRule
@@ -124,28 +126,33 @@ public class FunctionExpressionBodyRule :
         takeIf { it.containingOnly(THROW) }
             ?.findChildByType(THROW)
             ?.let { throwNode ->
-                emit(startOffset, "Function body should be replaced with body expression") {
-                    parent!!.let { parent ->
-                        // Remove whitespace before block
-                        prevSibling
-                            .takeIf { it.isWhiteSpace }
-                            ?.remove(WHITE_SPACE)
-                        if (parent.findChildByType(COLON) == null) {
-                            // Insert Unit as return type as otherwise a compilation error results
-                            val returnTypeAnchor = requireNotNull(parent.findChildByType(VALUE_PARAMETER_LIST)).nextSibling
-                            parent.addChild(LeafPsiElement(COLON, ":"), returnTypeAnchor)
-                            parent.addChild(PsiWhiteSpaceImpl(" "), returnTypeAnchor)
-                            parent.addChild(createUnitTypeReference(), returnTypeAnchor)
-                            if (returnTypeAnchor != this && !returnTypeAnchor.isWhiteSpace) {
+                // Remove whitespace before block, unless it follows an EOL comment as the "=" would be moved into that comment
+                val beforePreviousWhitespace = prevLeaf { !it.isWhiteSpace }
+                if (beforePreviousWhitespace?.elementType == EOL_COMMENT) {
+                    emit(beforePreviousWhitespace.startOffset, "Unexpected EOL-comment")
+                } else {
+                    emit(startOffset, "Function body should be replaced with body expression") {
+                        parent!!.let { parent ->
+                            prevSibling
+                                .takeIf { it.isWhiteSpace }
+                                ?.remove(WHITE_SPACE)
+                            if (parent.findChildByType(COLON) == null) {
+                                // Insert Unit as return type as otherwise a compilation error results
+                                val returnTypeAnchor = requireNotNull(parent.findChildByType(VALUE_PARAMETER_LIST)).nextSibling
+                                parent.addChild(LeafPsiElement(COLON, ":"), returnTypeAnchor)
                                 parent.addChild(PsiWhiteSpaceImpl(" "), returnTypeAnchor)
+                                parent.addChild(createUnitTypeReference(), returnTypeAnchor)
+                                if (returnTypeAnchor != this && !returnTypeAnchor.isWhiteSpace) {
+                                    parent.addChild(PsiWhiteSpaceImpl(" "), returnTypeAnchor)
+                                }
                             }
+                            parent.addChild(PsiWhiteSpaceImpl(" "), this)
+                            parent.addChild(LeafPsiElement(EQ, "="), this)
+                            parent.addChild(PsiWhiteSpaceImpl(" "), this)
+                            parent.addChild(throwNode, this)
                         }
-                        parent.addChild(PsiWhiteSpaceImpl(" "), this)
-                        parent.addChild(LeafPsiElement(EQ, "="), this)
-                        parent.addChild(PsiWhiteSpaceImpl(" "), this)
-                        parent.addChild(throwNode, this)
+                        remove(BLOCK)
                     }
-                    remove(BLOCK)
                 }
             }
     }

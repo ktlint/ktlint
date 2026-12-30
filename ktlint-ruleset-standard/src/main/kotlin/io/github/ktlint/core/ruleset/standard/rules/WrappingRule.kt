@@ -413,16 +413,17 @@ public class WrappingRule :
             ?.let { whitespaceWithNewline ->
                 emit(startOffset, "No whitespace was expected before '$text'") {
                     if (whitespaceWithNewline.prevLeaf?.elementType == EOL_COMMENT) {
-                        // In case the comma was preceded by an EOL_COMMENT then move the comma before that comment
+                        // In case the comma was preceded by an EOL_COMMENT then move the comma after the previous code element, and before
+                        // the first of the (consecutive) comments.
                         //        where T : CharSequence // Some comment
+                        //            // Some other comment
                         //            , T : Comparable<T>
-                        val eolCommentBeforeComma = whitespaceWithNewline.prevLeaf!!
                         val insertCommaBefore =
-                            eolCommentBeforeComma
-                                .prevLeaf
-                                .takeIf { it.isWhiteSpace }
-                                ?: eolCommentBeforeComma
-                        eolCommentBeforeComma.treeParent.addChild(LeafPsiElement(COMMA, ","), insertCommaBefore)
+                            whitespaceWithNewline
+                                .prevCodeLeaf
+                                ?.nextLeaf
+                                ?: whitespaceWithNewline.prevLeaf!!
+                        insertCommaBefore.treeParent.addChild(LeafPsiElement(COMMA, ","), insertCommaBefore)
                         nextSibling
                             ?.takeIf { it.isWhiteSpace }
                             ?.remove(WHITE_SPACE)

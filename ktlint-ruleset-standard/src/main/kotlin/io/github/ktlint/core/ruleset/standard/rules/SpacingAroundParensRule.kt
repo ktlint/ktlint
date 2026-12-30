@@ -69,18 +69,19 @@ public class SpacingAroundParensRule :
                 true
             }
 
-            !prevLeaf.isWhiteSpaceWithoutNewline -> {
-                false
-            }
-
             elementType == LPAR -> {
                 parent?.elementType in elementListTokenSet &&
                     (
                         isUnexpectedSpacingBetweenIdentifierAndElementList() ||
                             isUnexpectedSpacingInCallToSuper() ||
+                            isUnexpectedSpacingInPrimaryConstructor() ||
                             isUnexpectedSpacingInExplicitConstructor() ||
                             isUnexpectedSpacingInSuperTypeCallEntry()
                     )
+            }
+
+            !prevLeaf.isWhiteSpaceWithoutNewline -> {
+                false
             }
 
             elementType == RPAR -> {
@@ -131,6 +132,16 @@ public class SpacingAroundParensRule :
                 // Disallow:
                 //     class Foo constructor ()
                 it.prevLeaf?.parent?.elementType == PRIMARY_CONSTRUCTOR
+            }
+            ?: false
+
+    private fun ASTNode.isUnexpectedSpacingInPrimaryConstructor() =
+        prevLeaf
+            ?.takeIf { it.isWhiteSpace }
+            ?.let {
+                // Disallow:
+                //     class Foo ()
+                it.nextSibling?.elementType == PRIMARY_CONSTRUCTOR
             }
             ?: false
 
@@ -206,7 +217,12 @@ public class SpacingAroundParensRule :
     private fun ASTNode.fixUnexpectedSpacingBefore() {
         val offsetExceedingMaxLineLength = offsetExceedingMaxLineLengthWhenJoined()
         if (offsetExceedingMaxLineLength == null) {
-            emit(prevLeaf!!.startOffset, "Unexpected spacing before '$text'") { prevLeaf?.remove(WHITE_SPACE) }
+            val beforeSpacingOfCurrentElement = prevLeaf?.prevLeaf
+            if (beforeSpacingOfCurrentElement?.elementType == EOL_COMMENT) {
+                emit(beforeSpacingOfCurrentElement.startOffset, "Unexpected EOL-comment before '$text'")
+            } else {
+                emit(prevLeaf!!.startOffset, "Unexpected spacing before '$text'") { prevLeaf?.remove(WHITE_SPACE) }
+            }
         } else {
             // Joining the lines would violate the max line length
             emit(offsetExceedingMaxLineLength, "Unexpected spacing before '$text'")

@@ -526,4 +526,25 @@ class SpacingAroundColonRuleTest {
                 .isFormattedAs(formattedCode)
         }
     }
+
+    @Test
+    fun `Given a function with an EOL comment before the colon and an EOL comment after the opening brace of the body then do not merge the comments`() {
+        val code =
+            """
+            fun foo() // some comment
+            : Int { // other comment
+                return 1
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            fun foo(): Int { // some comment
+            // other comment
+                return 1
+            }
+            """.trimIndent()
+        spacingAroundColonRuleAssertThat(code)
+            .hasLintViolation(1, 26, "Unexpected newline before ':'")
+            .isFormattedAs(formattedCode)
+    }
 }
