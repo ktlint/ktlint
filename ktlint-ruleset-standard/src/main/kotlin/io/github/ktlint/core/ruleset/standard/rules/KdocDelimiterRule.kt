@@ -190,22 +190,9 @@ public class KdocDelimiterRule :
                 .substringAfterLast('\n')
         val expectedContinuationIndent = parent { it.elementType == KDOC }?.indentWithoutNewlinePrefix.orEmpty() + " "
         if (actualIndent != expectedContinuationIndent) {
-            // Given code sample below, the lines for "option 1" and "option 2" below do start with an actual leading asterisk but
-            // are not properly indented. However, the intent of the developer can not be determined here with certainty.
-            //    /**
-            //     * However, in case below:
-            //        * option 1
-            //        * option 2
-            //     * following applies: some more text.
-            //     */
-            // A possible intent could be that it should have been formatted as:
-            //    /**
-            //     * However, in case below:
-            //     *   * option 1
-            //     *   * option 2
-            //     * following applies: some more text.
-            //     */
-            emit(startOffset, "Leading asterisk is not properly aligned with the first asterisk of the KDoc opening '/**'")
+            emit(startOffset, "Leading asterisk is not properly aligned with the first asterisk of the KDoc opening '/**'") {
+                prevLeaf!!.replaceTextWith("\n$expectedContinuationIndent")
+            }
         }
     }
 

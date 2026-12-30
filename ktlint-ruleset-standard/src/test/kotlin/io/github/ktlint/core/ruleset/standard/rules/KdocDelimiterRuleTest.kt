@@ -488,49 +488,30 @@ class KdocDelimiterRuleTest {
         }
 
         @Test
-        fun `Given two consecutive lines with a deeply misaligned leading asterisk then reformat each individually`() {
-            // Note that lines for "option 1" and "option 2" below do start with an actual leading asterisk but are not properly indented.
-            // The intent of the developer can not be determined here.
+        fun `Given a KDoc of which all leading asterisks are consistently misaligned then align them`() {
             val code =
                 """
-                class Bar {
+                class Foo {
                     /**
-                     * However, in case below:
-                            * option 1
-                            * option 2
-                     * following applies: some more text.
-                     */
-                    fun bar() {}
+                 * Some KDoc
+                 */
+                    val foo = "foo"
                 }
                 """.trimIndent()
-            kdocDelimiterRuleAssertThat(code)
-                .hasLintViolationsWithoutAutoCorrect(
-                    LintViolation(4, 13, "Leading asterisk is not properly aligned with the first asterisk of the KDoc opening '/**'"),
-                    LintViolation(5, 13, "Leading asterisk is not properly aligned with the first asterisk of the KDoc opening '/**'"),
-                ).doesNotChangeOriginalCode()
-        }
-
-        @Test
-        fun `Given two consecutive lines with a deeply misaligned leading asterisk using tab indents then reformat each individually`() {
-            // Note that lines for "option 1" and "option 2" below do start with an actual leading asterisk but are not properly indented.
-            // The intent of the developer can not be determined here.
-            val code =
+            val formattedCode =
                 """
-                class Bar {
-                $TAB/**
-                $TAB * However, in case below:
-                $TAB$TAB$TAB* option 1
-                $TAB$TAB$TAB* option 2
-                $TAB * following applies: some more text.
-                $TAB */
-                ${TAB}fun bar() {}
+                class Foo {
+                    /**
+                     * Some KDoc
+                     */
+                    val foo = "foo"
                 }
                 """.trimIndent()
             kdocDelimiterRuleAssertThat(code)
-                .hasLintViolationsWithoutAutoCorrect(
-                    LintViolation(4, 4, "Leading asterisk is not properly aligned with the first asterisk of the KDoc opening '/**'"),
-                    LintViolation(5, 4, "Leading asterisk is not properly aligned with the first asterisk of the KDoc opening '/**'"),
-                ).doesNotChangeOriginalCode()
+                .hasLintViolations(
+                    LintViolation(3, 2, "Leading asterisk is not properly aligned with the first asterisk of the KDoc opening '/**'"),
+                    LintViolation(4, 1, "Closing '*/' should align with the leading asterisks of the KDoc comment"),
+                ).isFormattedAs(formattedCode)
         }
     }
 
