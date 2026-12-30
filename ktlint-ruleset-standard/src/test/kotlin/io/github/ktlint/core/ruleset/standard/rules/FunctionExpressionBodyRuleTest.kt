@@ -221,14 +221,12 @@ class FunctionExpressionBodyRuleTest {
         functionExpressionBodyRule(code).hasNoLintViolations()
     }
 
-    @ParameterizedTest(name = "Return: {0}")
-    @ValueSource(strings = ["return", "return@foo"])
-    fun `Given a function body with a return statement without a value then do not convert`(returnStatement: String) {
+    @Test
+    fun `Given a function body with a return statement without a value then do not convert`() {
         val code =
             """
-            fun foo() {
-                $returnStatement
-            }
+            fun foo1() { return }
+            fun foo2() { return@foo }
             """.trimIndent()
         functionExpressionBodyRule(code).hasNoLintViolations()
     }
