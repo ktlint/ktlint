@@ -156,6 +156,21 @@ class FunctionExpressionBodyRuleTest {
     }
 
     @Test
+    fun `Given a recursive function without return type then add Unit as return type`() {
+        val code =
+            """
+            fun foo() { return foo() }
+            """.trimIndent()
+        val formattedCode =
+            """
+            fun foo(): Unit = foo()
+            """.trimIndent()
+        functionExpressionBodyRule(code)
+            .hasLintViolation(1, 11, "Function body should be replaced with body expression")
+            .isFormattedAs(formattedCode)
+    }
+
+    @Test
     fun `Given functions with a labeled return statement then keep the return value and remove the label`() {
         val code =
             """

@@ -14,6 +14,7 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.LABEL
 import io.github.ktlint.core.rule.engine.core.api.ElementType.LABEL_QUALIFIER
 import io.github.ktlint.core.rule.engine.core.api.ElementType.LBRACE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.RBRACE
+import io.github.ktlint.core.rule.engine.core.api.ElementType.REFERENCE_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.RETURN
 import io.github.ktlint.core.rule.engine.core.api.ElementType.RETURN_KEYWORD
 import io.github.ktlint.core.rule.engine.core.api.ElementType.THROW
@@ -105,6 +106,13 @@ public class FunctionExpressionBodyRule :
             ?.let { codeSibling ->
                 emit(startOffset, "Function body should be replaced with body expression") {
                     parent!!.let { parent ->
+                        if (parent.findChildByType(COLON) == null && codeSibling.referencesFunction(parent)) {
+                            // A recursive function without explicit return type can not be inferred, so Unit has to be added explicitly
+                            parent.insertUnitReturnType(this)
+                            if (!prevSibling.isWhiteSpace) {
+                                parent.addChild(PsiWhiteSpaceImpl(" "), this)
+                            }
+                        }
                         // Insert the code sibling before the block
                         parent.addChild(LeafPsiElement(EQ, "="), this)
                         // Retain the whitespace from the block
@@ -141,14 +149,7 @@ public class FunctionExpressionBodyRule :
                                 .takeIf { it.isWhiteSpace }
                                 ?.remove(WHITE_SPACE)
                             if (parent.findChildByType(COLON) == null) {
-                                // Insert Unit as return type as otherwise a compilation error results
-                                val returnTypeAnchor = requireNotNull(parent.findChildByType(VALUE_PARAMETER_LIST)).nextSibling
-                                parent.addChild(LeafPsiElement(COLON, ":"), returnTypeAnchor)
-                                parent.addChild(PsiWhiteSpaceImpl(" "), returnTypeAnchor)
-                                parent.addChild(createUnitTypeReference(), returnTypeAnchor)
-                                if (returnTypeAnchor != this && !returnTypeAnchor.isWhiteSpace) {
-                                    parent.addChild(PsiWhiteSpaceImpl(" "), returnTypeAnchor)
-                                }
+                                parent.insertUnitReturnType(this)
                             }
                             parent.addChild(PsiWhiteSpaceImpl(" "), this)
                             parent.addChild(LeafPsiElement(EQ, "="), this)
@@ -160,6 +161,29 @@ public class FunctionExpressionBodyRule :
                 }
             }
     }
+
+    private fun ASTNode.insertUnitReturnType(block: ASTNode) {
+        val returnTypeAnchor = requireNotNull(findChildByType(VALUE_PARAMETER_LIST)).nextSibling
+        addChild(LeafPsiElement(COLON, ":"), returnTypeAnchor)
+        addChild(PsiWhiteSpaceImpl(" "), returnTypeAnchor)
+        addChild(createUnitTypeReference(), returnTypeAnchor)
+        if (returnTypeAnchor != block && !returnTypeAnchor.isWhiteSpace) {
+            addChild(PsiWhiteSpaceImpl(" "), returnTypeAnchor)
+        }
+    }
+
+    private fun ASTNode.referencesFunction(function: ASTNode): Boolean =
+        function
+            .identifier()
+            ?.let { functionIdentifier ->
+                leavesInClosedRange(firstChildLeafOrSelf, lastChildLeafOrSelf)
+                    .any {
+                        it.parent?.elementType == REFERENCE_EXPRESSION &&
+                            it.elementType == IDENTIFIER &&
+                            it.text == functionIdentifier
+                    }
+            }
+            ?: false
 
     private fun ASTNode.containingOnly(iElementType: IElementType) =
         iElementType ==
