@@ -1025,6 +1025,19 @@ class SemicolonRuleTest {
                         LintViolation(2, 86, "Missing newline after ';'"),
                     ).isFormattedAs(formattedCode)
             }
+
+            @Test
+            fun `Issue 3649 - Given loops without body followed by a comment then do not wrap the comment`() {
+                val code =
+                    """
+                    fun test() {
+                        for (i in 0..10); // some comment
+                        while (System.currentTimeMillis() % 2 == 0L); /* some comment */
+                        foo()
+                    }
+                    """.trimIndent()
+                semicolonRuleAssertThat(code).hasNoLintViolations()
+            }
         }
 
         @Test
@@ -1161,6 +1174,81 @@ class SemicolonRuleTest {
                     """.trimIndent()
                 semicolonRuleAssertThat(code)
                     .hasLintViolation(2, 13, "Missing newline after ';'")
+                    .isFormattedAs(formattedCode)
+            }
+
+            @Test
+            fun `Issue 3649 - Given enum class with a comment after the required semicolon then do not wrap the comment`() {
+                val code =
+                    """
+                    enum class Color {
+                        RED,    // warm color
+                        GREEN,  // neutral color
+                        BLUE;   // cold color
+
+                        fun isWarm(): Boolean = this == RED
+                    }
+
+                    enum class Shape {
+                        CIRCLE,
+                        SQUARE; /* four sides */
+
+                        fun isRound(): Boolean = this == CIRCLE
+                    }
+
+                    enum class Size {
+                        SMALL,
+                        LARGE; /* first */ // second
+
+                        fun isSmall(): Boolean = this == SMALL
+                    }
+                    """.trimIndent()
+                semicolonRuleAssertThat(code).hasNoLintViolations()
+            }
+
+            @Test
+            fun `Issue 3649 - Given enum class with a comment and a method after the required semicolon then wrap after the semicolon`() {
+                val code =
+                    """
+                    enum class Shape {
+                        CIRCLE,
+                        SQUARE; /* four sides */ fun isRound(): Boolean = this == CIRCLE
+                    }
+                    """.trimIndent()
+                val formattedCode =
+                    """
+                    enum class Shape {
+                        CIRCLE,
+                        SQUARE;
+                        /* four sides */ fun isRound(): Boolean = this == CIRCLE
+                    }
+                    """.trimIndent()
+                semicolonRuleAssertThat(code)
+                    .hasLintViolation(3, 12, "Missing newline after ';'")
+                    .isFormattedAs(formattedCode)
+            }
+
+            @Test
+            fun `Issue 3649 - Given enum class with a KDoc of the next declaration after the required semicolon then wrap the KDoc`() {
+                val code =
+                    """
+                    enum class Shape {
+                        CIRCLE,
+                        SQUARE; /** Checks the shape */
+                        fun isRound(): Boolean = this == CIRCLE
+                    }
+                    """.trimIndent()
+                val formattedCode =
+                    """
+                    enum class Shape {
+                        CIRCLE,
+                        SQUARE;
+                        /** Checks the shape */
+                        fun isRound(): Boolean = this == CIRCLE
+                    }
+                    """.trimIndent()
+                semicolonRuleAssertThat(code)
+                    .hasLintViolation(3, 12, "Missing newline after ';'")
                     .isFormattedAs(formattedCode)
             }
         }

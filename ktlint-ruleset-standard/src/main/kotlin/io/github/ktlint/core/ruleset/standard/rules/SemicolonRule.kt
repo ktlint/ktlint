@@ -1,8 +1,10 @@
 package io.github.ktlint.core.ruleset.standard.rules
 
 import com.intellij.lang.ASTNode
+import com.intellij.psi.tree.TokenSet
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ANNOTATED_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.BLOCK
+import io.github.ktlint.core.rule.engine.core.api.ElementType.BLOCK_COMMENT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.BODY
 import io.github.ktlint.core.rule.engine.core.api.ElementType.CLASS
 import io.github.ktlint.core.rule.engine.core.api.ElementType.CLASS_BODY
@@ -45,6 +47,7 @@ import io.github.ktlint.core.rule.engine.core.api.remove
 import io.github.ktlint.core.rule.engine.core.api.replaceTextWith
 import io.github.ktlint.core.rule.engine.core.api.upsertWhitespaceAfterMe
 import io.github.ktlint.core.ruleset.standard.StandardRule
+import org.jetbrains.kotlin.psi.psiUtil.leaves
 
 @SinceKtlint("0.1", STABLE)
 public class SemicolonRule : StandardRule(id = "semicolon") {
@@ -90,11 +93,15 @@ public class SemicolonRule : StandardRule(id = "semicolon") {
                 }
             }
         } else if (nextLeaf.isWhiteSpaceWithoutNewline || !nextLeaf.isWhiteSpace) {
-            if (!prevLeaf.isWhiteSpaceWithNewline) {
-                // Preserve the semicolon and add a newline
-                emit(this.startOffset + 1, "Missing newline after ';'") {
-                    upsertWhitespaceAfterMe(indent)
-                }
+            visitRequiredSemicolon()
+        }
+    }
+
+    private fun ASTNode.visitRequiredSemicolon() {
+        if (!prevLeaf.isWhiteSpaceWithNewline && !isFollowedByTrailingComment()) {
+            // Preserve the semicolon and add a newline
+            emit(this.startOffset + 1, "Missing newline after ';'") {
+                upsertWhitespaceAfterMe(indent)
             }
         }
     }
@@ -192,6 +199,23 @@ public class SemicolonRule : StandardRule(id = "semicolon") {
         }
     }
 
+    /**
+     * A comment on the same line as the semicolon is a trailing comment, unless it is followed by code on that same line. A KDoc is not a
+     * trailing comment as it belongs to the next declaration.
+     */
+    private fun ASTNode.isFollowedByTrailingComment(): Boolean {
+        require(elementType == SEMICOLON)
+        return lastNonKdocCommentOnSameLineOrNull()
+            ?.nextLeaf { !it.isWhiteSpaceWithoutNewline }
+            ?.isWhiteSpaceWithNewline
+            ?: false
+    }
+
+    private fun ASTNode.lastNonKdocCommentOnSameLineOrNull(): ASTNode? =
+        leaves()
+            .takeWhile { it.isWhiteSpaceWithoutNewline || it.elementType in NON_KDOC_COMMENT }
+            .lastOrNull { it.elementType in NON_KDOC_COMMENT }
+
     private fun ASTNode.isLastLeafOrFollowedByRbrace(): Boolean {
         require(elementType == SEMICOLON)
         return nextLeaf == null || nextCodeLeaf?.elementType == RBRACE
@@ -208,6 +232,10 @@ public class SemicolonRule : StandardRule(id = "semicolon") {
     }
 
     private fun ASTNode?.isNonNullWhitespace(): Boolean = this != null && isWhiteSpace
+
+    private companion object {
+        val NON_KDOC_COMMENT = TokenSet.create(EOL_COMMENT, BLOCK_COMMENT)
+    }
 }
 
 public val NO_SEMICOLONS_RULE_ID: RuleId = SemicolonRule().ruleId
