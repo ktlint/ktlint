@@ -1,6 +1,7 @@
 package io.github.ktlint.core.ruleset.standard.rules
 
 import com.intellij.lang.ASTNode
+import com.intellij.psi.tree.TokenSet
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ANNOTATED_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.BLOCK
 import io.github.ktlint.core.rule.engine.core.api.ElementType.BLOCK_COMMENT
@@ -46,6 +47,7 @@ import io.github.ktlint.core.rule.engine.core.api.remove
 import io.github.ktlint.core.rule.engine.core.api.replaceTextWith
 import io.github.ktlint.core.rule.engine.core.api.upsertWhitespaceAfterMe
 import io.github.ktlint.core.ruleset.standard.StandardRule
+import org.jetbrains.kotlin.psi.psiUtil.leaves
 
 @SinceKtlint("0.1", STABLE)
 public class SemicolonRule : StandardRule(id = "semicolon") {
@@ -203,13 +205,16 @@ public class SemicolonRule : StandardRule(id = "semicolon") {
      */
     private fun ASTNode.isFollowedByTrailingComment(): Boolean {
         require(elementType == SEMICOLON)
-        val lastComment =
-            generateSequence(nextLeaf) { it.nextLeaf }
-                .takeWhile { it.isWhiteSpaceWithoutNewline || it.elementType == EOL_COMMENT || it.elementType == BLOCK_COMMENT }
-                .lastOrNull { !it.isWhiteSpace }
-                ?: return false
-        return lastComment.nextLeaf { !it.isWhiteSpaceWithoutNewline }?.isWhiteSpaceWithNewline ?: true
+        return lastNonKdocCommentOnSameLineOrNull()
+            ?.nextLeaf { !it.isWhiteSpaceWithoutNewline }
+            ?.isWhiteSpaceWithNewline
+            ?: false
     }
+
+    private fun ASTNode.lastNonKdocCommentOnSameLineOrNull(): ASTNode? =
+        leaves()
+            .takeWhile { it.isWhiteSpaceWithoutNewline || it.elementType in NON_KDOC_COMMENT }
+            .lastOrNull { it.elementType in NON_KDOC_COMMENT }
 
     private fun ASTNode.isLastLeafOrFollowedByRbrace(): Boolean {
         require(elementType == SEMICOLON)
@@ -227,6 +232,10 @@ public class SemicolonRule : StandardRule(id = "semicolon") {
     }
 
     private fun ASTNode?.isNonNullWhitespace(): Boolean = this != null && isWhiteSpace
+
+    private companion object {
+        val NON_KDOC_COMMENT = TokenSet.create(EOL_COMMENT, BLOCK_COMMENT)
+    }
 }
 
 public val NO_SEMICOLONS_RULE_ID: RuleId = SemicolonRule().ruleId
