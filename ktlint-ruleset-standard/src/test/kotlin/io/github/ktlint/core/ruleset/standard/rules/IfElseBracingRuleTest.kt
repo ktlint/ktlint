@@ -451,4 +451,26 @@ class IfElseBracingRuleTest {
                 "All branches of the if statement should be wrapped between braces if at least one branch is wrapped between braces",
             ).isFormattedAs(formattedCode)
     }
+
+    @Test
+    fun `Given an if-else with a KDoc after the then-branch then emit a violation which can not be autocorrected`() {
+        val code =
+            """
+            fun foo() {
+                if (true)
+                    bar() /** some comment */
+                else {
+                    baz()
+                }
+            }
+            """.trimIndent()
+        multiLineIfElseRuleAssertThat(code)
+            .withEditorConfigOverride(CODE_STYLE_PROPERTY to KTLINT_OFFICIAL)
+            .hasLintViolationWithoutAutoCorrect(
+                3,
+                9,
+                "All branches of the if statement should be wrapped between braces if at least one branch is wrapped between braces " +
+                    "-- no autocorrection due to the KDoc",
+            ).doesNotChangeOriginalCode()
+    }
 }

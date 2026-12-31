@@ -268,4 +268,18 @@ class MultilineLoopRuleTest {
             """.trimIndent()
         multilineLoopRuleAssertThat(code).hasNoLintViolations()
     }
+
+    @Test
+    fun `Given a loop with a KDoc before the body then emit a violation which can not be autocorrected`() {
+        val code =
+            """
+            fun foo() {
+                for (i in 1..2) /** some comment */
+                    bar()
+            }
+            """.trimIndent()
+        multilineLoopRuleAssertThat(code)
+            .hasLintViolationWithoutAutoCorrect(3, 9, "Missing { ... } -- no autocorrection due to the KDoc")
+            .doesNotChangeOriginalCode()
+    }
 }
