@@ -45,6 +45,7 @@ import io.github.ktlint.core.rule.engine.core.api.noNewLineInClosedRange
 import io.github.ktlint.core.rule.engine.core.api.parent
 import io.github.ktlint.core.rule.engine.core.api.prevLeaf
 import io.github.ktlint.core.rule.engine.core.api.prevSibling
+import io.github.ktlint.core.rule.engine.core.api.rootOf
 import io.github.ktlint.core.rule.engine.core.api.upsertWhitespaceAfterMe
 import io.github.ktlint.core.rule.engine.core.api.upsertWhitespaceBeforeMe
 import io.github.ktlint.core.ruleset.standard.StandardRule
@@ -204,12 +205,20 @@ public class BinaryExpressionWrappingRule :
                                 nextSibling.startOffset,
                                 "Line is exceeding max line length. Break line after '${operationReference.text}' in binary expression",
                             ) {
-                                nextSibling.upsertWhitespaceBeforeMe(indentConfig.childIndentOf(operationReference))
+                                nextSibling.upsertWhitespaceBeforeMe(
+                                    operationReference.indentOfWrappedLineInSameBinaryExpression()
+                                        ?: indentConfig.childIndentOf(operationReference),
+                                )
                             }
                         }
                 }
             }
     }
+
+    private fun ASTNode.indentOfWrappedLineInSameBinaryExpression(): String? =
+        prevLeaf { it.isWhiteSpaceWithNewline }
+            ?.takeIf { it.startOffset >= rootOf { it == BINARY_EXPRESSION }.startOffset }
+            ?.let { "\n" + it.text.substringAfterLast('\n') }
 
     private fun ASTNode.isOnLineExceedingMaxLineLength() =
         hasNoMaxLineLengthSuppression() && maxLineLength < leavesOnLine.dropTrailingEolComment().lineLength

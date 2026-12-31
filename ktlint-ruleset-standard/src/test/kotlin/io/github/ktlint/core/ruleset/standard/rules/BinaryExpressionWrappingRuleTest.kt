@@ -214,6 +214,36 @@ class BinaryExpressionWrappingRuleTest {
     }
 
     @Test
+    fun `Given an multiline if-else expression with some lines that do not fit then wrap those only`() {
+        val code =
+            """
+            // $MAX_LINE_LENGTH_MARKER      $EOL_CHAR
+            fun foo(a: Int) {
+                if (barrrrrrrrrrrrrrrr > 0 ||
+                        barrrrrrrrrrrr > 1 || barrrrrrrrrrrr > 2 ||
+                        barrrrrrrrrrrr > 3
+                   ) "bar" else "baz"
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            // $MAX_LINE_LENGTH_MARKER      $EOL_CHAR
+            fun foo(a: Int) {
+                if (barrrrrrrrrrrrrrrr > 0 ||
+                        barrrrrrrrrrrr > 1 ||
+                        barrrrrrrrrrrr > 2 ||
+                        barrrrrrrrrrrr > 3
+                   ) "bar" else "baz"
+            }
+            """.trimIndent()
+        binaryExpressionWrappingRuleAssertThat(code)
+            .setMaxLineLength()
+            // .hasLintViolation(4, 34, "Line is exceeding max line length. Break line after '||' in binary expression")
+            .hasLintViolationForAdditionalRule(4, 34, "Exceeded max line length (33)", false)
+            .isFormattedAs(formattedCode)
+    }
+
+    @Test
     fun `Given a binary expression for which the left hand side including the operation reference is exceeding the max line length`() {
         val code =
             """
