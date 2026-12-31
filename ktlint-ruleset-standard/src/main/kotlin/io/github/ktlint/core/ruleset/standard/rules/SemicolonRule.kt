@@ -20,6 +20,7 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.LAMBDA_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.LBRACE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.OBJECT_KEYWORD
 import io.github.ktlint.core.rule.engine.core.api.ElementType.PROPERTY
+import io.github.ktlint.core.rule.engine.core.api.ElementType.PROPERTY_ACCESSOR
 import io.github.ktlint.core.rule.engine.core.api.ElementType.RBRACE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.SEMICOLON
 import io.github.ktlint.core.rule.engine.core.api.ElementType.THEN
@@ -142,6 +143,14 @@ public class SemicolonRule : StandardRule(id = "semicolon") {
                 true
             }
 
+            isFollowedByPropertyAccessor() -> {
+                // Disallow a property accessor to be on the same line as the property
+                //     var foo = "foo"; private set
+                //     var bar = 0
+                //         get() = field; private set
+                true
+            }
+
             parent?.elementType == PROPERTY && nextCodeSibling == null -> {
                 // Disallow multiple top level property declarations on the same line
                 // val foo = "foo"; val bar = "bar"
@@ -165,6 +174,28 @@ public class SemicolonRule : StandardRule(id = "semicolon") {
                         nextCodeLeaf?.elementType != LBRACE ||
                             nextLeaf?.isWhiteSpaceWithNewline == true
                     )
+            }
+        }
+    }
+
+    private fun ASTNode.isFollowedByPropertyAccessor(): Boolean {
+        require(elementType == SEMICOLON)
+        return when (parent?.elementType) {
+            PROPERTY if nextCodeSibling?.elementType == PROPERTY_ACCESSOR -> {
+                // Semicolon following the property declaration
+                //     var foo = "foo"; private set
+                true
+            }
+
+            PROPERTY_ACCESSOR if parent?.nextCodeSibling?.elementType == PROPERTY_ACCESSOR -> {
+                // A semicolon following the expression body of a getter or setter is part of that accessor, and not of the property itself
+                //    var bar = 0
+                //        get() = field; private set
+                true
+            }
+
+            else -> {
+                false
             }
         }
     }
