@@ -16,6 +16,7 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.LONG_STRING_TEMPLA
 import io.github.ktlint.core.rule.engine.core.api.ElementType.OPERATION_REFERENCE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.PROPERTY
 import io.github.ktlint.core.rule.engine.core.api.ElementType.RBRACE
+import io.github.ktlint.core.rule.engine.core.api.ElementType.RPAR
 import io.github.ktlint.core.rule.engine.core.api.ElementType.VALUE_ARGUMENT
 import io.github.ktlint.core.rule.engine.core.api.IndentConfig
 import io.github.ktlint.core.rule.engine.core.api.RuleId
@@ -37,7 +38,8 @@ import io.github.ktlint.core.rule.engine.core.api.isWhiteSpaceWithNewline
 import io.github.ktlint.core.rule.engine.core.api.lastChildLeafOrSelf
 import io.github.ktlint.core.rule.engine.core.api.leavesOnLine
 import io.github.ktlint.core.rule.engine.core.api.lineLength
-import io.github.ktlint.core.rule.engine.core.api.nextLeaf
+import io.github.ktlint.core.rule.engine.core.api.nextCodeLeaf
+import io.github.ktlint.core.rule.engine.core.api.nextCodeSibling
 import io.github.ktlint.core.rule.engine.core.api.nextSibling
 import io.github.ktlint.core.rule.engine.core.api.noNewLineInClosedRange
 import io.github.ktlint.core.rule.engine.core.api.parent
@@ -133,10 +135,14 @@ public class BinaryExpressionWrappingRule :
         //   if (leftHandSideExpression && rightHandSideExpression) {
         parent
             ?.takeIf { it.elementType == CONDITION }
-            ?.lastChildLeafOrSelf
-            ?.nextLeaf { it.isWhiteSpaceWithNewline }
-            ?.prevLeaf
-            ?.causesMaxLineLengthToBeExceeded()
+            ?.nextCodeSibling
+            ?.also { require(it.elementType == RPAR) }
+            ?.let { rpar ->
+                rpar
+                    .nextCodeLeaf
+                    ?.takeIf { it.elementType == LBRACE && noNewLineInClosedRange(rpar, it) }
+                    ?: rpar
+            }?.causesMaxLineLengthToBeExceeded()
             ?: false
 
     private fun ASTNode.visitCallExpression() {
