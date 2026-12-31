@@ -13,10 +13,11 @@ import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint.Status.STABLE
 import io.github.ktlint.core.rule.engine.core.api.children
+import io.github.ktlint.core.rule.engine.core.api.isCode
 import io.github.ktlint.core.rule.engine.core.api.isPartOf
 import io.github.ktlint.core.rule.engine.core.api.isWhiteSpace
-import io.github.ktlint.core.rule.engine.core.api.nextCodeSibling
 import io.github.ktlint.core.rule.engine.core.api.nextLeaf
+import io.github.ktlint.core.rule.engine.core.api.nextSibling
 import io.github.ktlint.core.rule.engine.core.api.parent
 import io.github.ktlint.core.rule.engine.core.api.prevSibling
 import io.github.ktlint.core.rule.engine.core.api.remove
@@ -55,15 +56,19 @@ public class NoEmptyClassBodyRule : StandardRule("no-empty-class-body") {
             .none { it.text == "companion" }
 
     /**
-     * Without its body, a class or interface takes a `constructor` which follows it as its own primary constructor. Semicolons in between
-     * are skipped, as the `semicolon` rule removes them.
+     * An empty class body on an inner class may not be removed when it is followed by a secondary constructor of the outer class.
+     *     class Foo {
+     *         class Bar {}
+     *         constructor(foo: String)
+     *     }
+     * Semicolons in between are skipped, as the `semicolon` rule removes them.
      */
     private fun ASTNode.isClassBodyFollowedBySecondaryConstructor(): Boolean =
-        parent
-            ?.takeIf { it.elementType == CLASS }
-            ?.let { clazz -> generateSequence(clazz.nextCodeSibling) { it.nextCodeSibling } }
-            ?.firstOrNull { it.elementType != SEMICOLON }
-            ?.elementType == SECONDARY_CONSTRUCTOR
+        SECONDARY_CONSTRUCTOR ==
+            parent
+                ?.takeIf { it.elementType == CLASS }
+                ?.nextSibling { it.isCode && it.elementType != SEMICOLON }
+                ?.elementType
 }
 
 public val NO_EMPTY_CLASS_BODY_RULE_ID: RuleId = NoEmptyClassBodyRule().ruleId
