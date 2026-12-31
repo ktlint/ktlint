@@ -1,6 +1,7 @@
 package io.github.ktlint.core.ruleset.standard.rules
 
 import com.intellij.lang.ASTNode
+import com.intellij.psi.tree.TokenSet
 import io.github.ktlint.core.rule.engine.core.api.ElementType.KDOC
 import io.github.ktlint.core.rule.engine.core.api.ElementType.KDOC_END
 import io.github.ktlint.core.rule.engine.core.api.ElementType.KDOC_LEADING_ASTERISK
@@ -78,7 +79,7 @@ public class KdocDelimiterRule :
                 }
             }
 
-            WHITE_SPACE -> {
+            WHITE_SPACE if node.parent?.elementType in NO_BLANK_LINE_IN_KDOC_TOKENS -> {
                 if (node.text.count { it == '\n' } > 1) {
                     // No auto-correct as it is not clear whether the intent was to add a blank line with leading asterisk.
                     emit(node.startOffset + 1, "No blank line(s) without leading asterisk expected in KDoc")
@@ -400,6 +401,7 @@ public class KdocDelimiterRule :
 
     private companion object {
         const val VALID_KDOC_END = "*/"
+        val NO_BLANK_LINE_IN_KDOC_TOKENS = TokenSet.create(KDOC, KDOC_SECTION)
     }
 }
 

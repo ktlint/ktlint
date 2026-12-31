@@ -539,6 +539,20 @@ class KdocDelimiterRuleTest {
         }
     }
 
+    @Test
+    fun `Given a blank line outside a KDoc then do not report a violation`() {
+        val code =
+            """
+            |package foo
+            |
+            |/**
+            | * Some KDoc
+            | */
+            |val foo = "foo"
+            """.trimMargin()
+        kdocDelimiterRuleAssertThat(code).hasNoLintViolations()
+    }
+
     @Nested
     inner class `Given an empty line inside a multi-line KDoc comment` {
         @Test
