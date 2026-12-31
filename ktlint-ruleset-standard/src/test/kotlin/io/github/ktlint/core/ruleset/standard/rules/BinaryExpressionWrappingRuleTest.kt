@@ -186,6 +186,20 @@ class BinaryExpressionWrappingRuleTest {
     }
 
     @Test
+    fun `Given an if-else expression on a single line with a binary expression condition, and only the branches cause the max line length to be exceeded then do not wrap the condition`() {
+        val code =
+            """
+            // $MAX_LINE_LENGTH_MARKER                                $EOL_CHAR
+            fun foo(a: Int): Int {
+                return if (a > 0) foooooooooooooooooo(a) else barrrrrrrrrrrrrrrrr(a)
+            }
+            """.trimIndent()
+        binaryExpressionWrappingRuleAssertThat(code)
+            .setMaxLineLength()
+            .hasNoLintViolationsExceptInAdditionalRules()
+    }
+
+    @Test
     fun `Given a binary expression for which the left hand side including the operation reference is exceeding the max line length`() {
         val code =
             """
