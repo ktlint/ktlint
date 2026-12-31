@@ -8,6 +8,7 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.BLOCK_COMMENT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.BODY
 import io.github.ktlint.core.rule.engine.core.api.ElementType.CLASS
 import io.github.ktlint.core.rule.engine.core.api.ElementType.CLASS_BODY
+import io.github.ktlint.core.rule.engine.core.api.ElementType.ELSE_KEYWORD
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ENUM_KEYWORD
 import io.github.ktlint.core.rule.engine.core.api.ElementType.EOL_COMMENT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.FILE
@@ -122,6 +123,12 @@ public class SemicolonRule : StandardRule(id = "semicolon") {
             }
 
             prevCodeLeaf?.parent?.isIfExpressionWithoutThen() ?: false -> {
+                false
+            }
+
+            prevCodeLeaf?.elementType == ELSE_KEYWORD -> {
+                // Without the semicolon, the next statement would become the else-branch
+                //     if (foo) bar() else ;
                 false
             }
 

@@ -550,6 +550,42 @@ class SemicolonRuleTest {
     }
 
     @Test
+    fun `Issue 3658 - Given an if-statement with an empty else-branch then do not report a lint error`() {
+        val code =
+            """
+            fun testIf() {
+                if (true) foo() else ;
+                bar()
+                if (true) {
+                    foo()
+                } else;
+                bar()
+            }
+            """.trimIndent()
+        semicolonRuleAssertThat(code).hasNoLintViolations()
+    }
+
+    @Test
+    fun `Issue 3658 - Given an if-statement with an empty else-branch and another statement on the same line then keep the semicolon`() {
+        val code =
+            """
+            fun testIf() {
+                if (true) foo() else ; bar()
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            fun testIf() {
+                if (true) foo() else ;
+                bar()
+            }
+            """.trimIndent()
+        semicolonRuleAssertThat(code)
+            .hasLintViolation(2, 27, "Missing newline after ';'")
+            .isFormattedAs(formattedCode)
+    }
+
+    @Test
     fun `Issue 2771 - Given an enum class without enum entry, and containing some code after the semi then do not report a lint error`() {
         val code =
             """
