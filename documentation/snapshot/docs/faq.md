@@ -222,7 +222,7 @@ Less configuration options also means less discussions in teams about settings t
 ## Can I use KtLint to directly format the code I'm generating with KotlinPoet?
 
 Yes, it is possible to use KtLint to directly format the code generated with KotlinPoet. 
-To do so, you must include the dependencies `io.github.ktlint.core:ktlint-core` and `io.github.ktlint.core:ktlint-ruleset-standard` in your Gradle/Maven project.
+To do so, you must include the dependencies `io.github.ktlint.core:ktlint-rule-engine` and `io.github.ktlint.core:ktlint-ruleset-standard` in your Gradle/Maven project. An SLF4J logging provider, for example `org.slf4j:slf4j-simple`, is also required at runtime (see [logging](api/custom-integration.md#logging)).
 
 !!! warning
     Do not include the dependency `io.github.ktlint.core:ktlint-cli` as that would import the entire ktlint project including unwanted dependencies. Besides a much bigger artifact, it might also result in problems regarding logging.
@@ -232,26 +232,33 @@ To format the output of KotlinPoet with KtLint, you can use the following snippe
 ```kotlin
 val ruleProviders = buildSet {
   ServiceLoader
-      .load(RuleSetProviderV2::class.java)
+      .load(RuleSetV2Provider::class.java)
       .flatMapTo(this) { it.getRuleProviders() }
 }
 val ktLintRuleEngine = KtLintRuleEngine(
   ruleProviders = ruleProviders,
-  editorConfigDefaults = EditorConfigDefaults.load(EDITORCONFIG_PATH),
+  editorConfigDefaults = EditorConfigDefaults.load(EDITORCONFIG_PATH, ruleProviders.propertyTypes()),
 )
-ktLintRuleEngine.format(outputDir.toPath())
+outputDir
+  .walk()
+  .filter { it.extension == "kt" }
+  .forEach { file ->
+    file.writeText(
+      ktLintRuleEngine.format(Code.fromFile(file)) { AutocorrectDecision.ALLOW_AUTOCORRECT }
+    )
+  }
 ```
 Here, outputDir refers to the directory of the generated files by KotlinPoet, ktLintRuleEngine is an instance of KtLint rule engine.
 
 It is also possible to format file-by-file the output of KotlinPoet if you write your `FileSpec` to a `StringBuilder()`, instead of a `File`, 
-and send the generated code as `String` to KtLint inside a `CodeSnippet`:
+and send the generated code as `String` to KtLint with `Code.fromSnippet`:
 ```kotlin
 kotlinFile.writeText(
   ktLintRuleEngine.format(
-    Code.CodeSnippet(
+    Code.fromSnippet(
       stringBuilder.toString()
     )
-  )
+  ) { AutocorrectDecision.ALLOW_AUTOCORRECT }
 )
 ```
 
