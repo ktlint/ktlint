@@ -11,6 +11,7 @@ import io.github.ktlint.core.rule.engine.core.api.SinceKtlint
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint.Status.EXPERIMENTAL
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint.Status.STABLE
 import io.github.ktlint.core.rule.engine.core.api.parent
+import io.github.ktlint.core.rule.engine.core.api.rootOf
 import io.github.ktlint.core.ruleset.standard.StandardRule
 
 /**
@@ -34,13 +35,10 @@ public class MixedConditionOperatorsRule : StandardRule("mixed-condition-operato
             ?: false
 
     private fun ASTNode.visitLogicalExpression() {
-        parent { it.elementType == BINARY_EXPRESSION && it.parent?.elementType != BINARY_EXPRESSION }
-            ?.let { rootBinaryExpression ->
-                emit(
-                    rootBinaryExpression.startOffset,
-                    "A condition with mixed usage of '&&' and '||' is hard to read. Use parenthesis to clarify the (sub)condition.",
-                )
-            }
+        emit(
+            rootOf { it == BINARY_EXPRESSION }.startOffset,
+            "A condition with mixed usage of '&&' and '||' is hard to read. Use parenthesis to clarify the (sub)condition.",
+        )
     }
 
     private fun ASTNode.anyParentBinaryExpression(predicate: (ASTNode) -> Boolean): Boolean {

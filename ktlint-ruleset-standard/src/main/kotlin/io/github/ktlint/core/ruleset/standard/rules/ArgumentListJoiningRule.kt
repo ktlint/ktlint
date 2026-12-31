@@ -41,10 +41,10 @@ import io.github.ktlint.core.rule.engine.core.api.prevLeaf
 import io.github.ktlint.core.rule.engine.core.api.prevSibling
 import io.github.ktlint.core.rule.engine.core.api.remove
 import io.github.ktlint.core.rule.engine.core.api.replaceTextWith
+import io.github.ktlint.core.rule.engine.core.api.rootOf
 import io.github.ktlint.core.rule.engine.core.api.upsertWhitespaceBeforeMe
 import io.github.ktlint.core.ruleset.standard.StandardRule
 import io.github.ktlint.core.ruleset.standard.rules.ArgumentListWrappingRule.Companion.IGNORE_WHEN_PARAMETER_COUNT_GREATER_OR_EQUAL_THAN_PROPERTY
-import org.jetbrains.kotlin.psi.psiUtil.parents
 
 /**
  * Joins the argument list of a call expression to a single line when
@@ -178,7 +178,8 @@ public class ArgumentListJoiningRule :
                     require(parent?.elementType in allowedElementTypes)
                     emit(startOffset, "Argument list can be written on a single line") {
                         rewriteValueArgumentListToSingleLine()
-                        chainOperatorOnSameLineOrNull.upsertWhitespaceBeforeMe(indentConfig.childIndentOf(findRootOfMethodChain()!!))
+                        chainOperatorOnSameLineOrNull
+                            .upsertWhitespaceBeforeMe(indentConfig.childIndentOf(rootOf { it in CHAIN_EXPRESSIONS }))
                     }
                 }
         }
@@ -255,12 +256,6 @@ public class ArgumentListJoiningRule :
     }
 
     private fun ASTNode.skipWhiteSpace(): ASTNode? = if (isWhiteSpaceWithNewline) treeNext else this
-
-    private fun ASTNode.findRootOfMethodChain(): ASTNode? =
-        parents()
-            .dropWhile { it.elementType !in CHAIN_EXPRESSIONS }
-            .takeWhile { it.elementType in CHAIN_EXPRESSIONS }
-            .lastOrNull()
 
     /**
      * Finds the chain operator (`.` or `?.`) that follows the call expression directly, ignoring a postfix `!!` which has to stay with the

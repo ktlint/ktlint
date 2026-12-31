@@ -760,8 +760,27 @@ public fun ASTNode.innerLeaves(): Sequence<ASTNode> {
         .takeWhileInclusive { it != stopAtLeaf }
 }
 
-/*
+/**
  * Checks whether the node is an annotated block, e.g. the body of `if (foo) @Suppress("DEPRECATION") { bar() }`. Such a block may never be
  * wrapped in another block, as that turns the inner annotated block into a lambda expression which is never invoked.
  */
 public fun ASTNode.isAnnotatedBlock(): Boolean = elementType == ANNOTATED_EXPRESSION && lastChildNode?.elementType == BLOCK
+
+/**
+ * Finds the root parent for the given [predicate]. The root parent is the top most parent of the [ASTNode] for which the [predicate] is
+ * still true, but that same [predicate] is not true for the next parent. If the first parent of [ASTNode] does not match the [predicate],
+ * the [ASTNode] itself is returned.
+ */
+public fun ASTNode.rootOf(predicate: (IElementType) -> Boolean): ASTNode =
+    parent {
+        predicate(it.elementType) &&
+            it.parent != null &&
+            !predicate(it.parent!!.elementType)
+    } ?: this
+
+/**
+ * Finds the root parent with given [elementType]. The root parent is the top most parent of the [ASTNode] having [elementType], but the
+ * parent of that node it not [elementType]. If the first parent of [ASTNode] does not match the [elementType], the [ASTNode] itself is
+ * returned.
+ */
+public fun ASTNode.rootOf(elementType: IElementType): ASTNode = rootOf { it == elementType }
