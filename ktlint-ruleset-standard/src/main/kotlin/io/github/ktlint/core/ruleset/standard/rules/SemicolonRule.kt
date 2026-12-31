@@ -18,6 +18,7 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.LAMBDA_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.LBRACE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.OBJECT_KEYWORD
 import io.github.ktlint.core.rule.engine.core.api.ElementType.PROPERTY
+import io.github.ktlint.core.rule.engine.core.api.ElementType.PROPERTY_ACCESSOR
 import io.github.ktlint.core.rule.engine.core.api.ElementType.RBRACE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.SEMICOLON
 import io.github.ktlint.core.rule.engine.core.api.ElementType.THEN
@@ -135,6 +136,13 @@ public class SemicolonRule : StandardRule(id = "semicolon") {
                 true
             }
 
+            isFollowedByPropertyAccessor() -> {
+                // A semicolon before an accessor has to be on the same line as that accessor, so the semicolon has to be replaced by the
+                // newline
+                //     var foo = "foo"; private set
+                true
+            }
+
             parent?.elementType == PROPERTY && nextCodeSibling == null -> {
                 // Disallow multiple top level property declarations on the same line
                 // val foo = "foo"; val bar = "bar"
@@ -160,6 +168,13 @@ public class SemicolonRule : StandardRule(id = "semicolon") {
                     )
             }
         }
+    }
+
+    private fun ASTNode.isFollowedByPropertyAccessor(): Boolean {
+        require(elementType == SEMICOLON)
+        // A semicolon following the expression body of a getter or setter is part of that accessor, and not of the property itself
+        val propertyChild = parent?.takeIf { it.elementType == PROPERTY_ACCESSOR && nextCodeSibling == null } ?: this
+        return propertyChild.parent?.elementType == PROPERTY && propertyChild.nextCodeSibling?.elementType == PROPERTY_ACCESSOR
     }
 
     private fun ASTNode.isLoopWithoutBody() =

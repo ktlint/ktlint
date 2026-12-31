@@ -1368,4 +1368,53 @@ class SemicolonRuleTest {
                 LintViolation(5, 18, "Unnecessary semicolon"),
             ).isFormattedAs(formattedCode)
     }
+
+    @Test
+    fun `Given a property followed by a semicolon and an accessor on the same line then replace the semicolon with a newline`() {
+        val code =
+            """
+            class Foo {
+                var bar = 0; private set
+                val baz: Int; get() = 1
+            }
+
+            var qux = 0 ;private set
+            """.trimIndent()
+        val formattedCode =
+            """
+            class Foo {
+                var bar = 0
+                private set
+                val baz: Int
+                get() = 1
+            }
+
+            var qux = 0
+            private set
+            """.trimIndent()
+        semicolonRuleAssertThat(code)
+            .hasLintViolations(
+                LintViolation(2, 16, "Replace ';' with newline"),
+                LintViolation(3, 17, "Replace ';' with newline"),
+                LintViolation(6, 13, "Replace ';' with newline"),
+            ).isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Given a semicolon between a getter and a setter on the same line then replace the semicolon with a newline`() {
+        val code =
+            """
+            var bar = 0
+                get() = field; private set
+            """.trimIndent()
+        val formattedCode =
+            """
+            var bar = 0
+                get() = field
+                private set
+            """.trimIndent()
+        semicolonRuleAssertThat(code)
+            .hasLintViolation(2, 18, "Replace ';' with newline")
+            .isFormattedAs(formattedCode)
+    }
 }
