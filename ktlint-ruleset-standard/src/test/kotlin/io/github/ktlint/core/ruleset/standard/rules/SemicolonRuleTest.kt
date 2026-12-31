@@ -1541,4 +1541,143 @@ class SemicolonRuleTest {
             .hasLintViolation(2, 18, "Replace ';' with newline")
             .isFormattedAs(formattedCode)
     }
+
+    @Nested
+    inner class `Issue 3662 - Given a class or interface without body followed by a secondary constructor` {
+        @Test
+        fun `Given a class without body followed by a semicolon and a secondary constructor then keep the semicolon`() {
+            val code =
+                """
+                class Foo {
+                    class Bar;
+
+                    constructor(foo: String)
+
+                    class Baz<T>;
+
+                    constructor(foo: Int)
+                }
+                """.trimIndent()
+            semicolonRuleAssertThat(code).hasNoLintViolations()
+        }
+
+        @Test
+        fun `Given an interface without body followed by a semicolon and an annotated secondary constructor then keep the semicolon`() {
+            val code =
+                """
+                class Foo {
+                    interface Bar;
+
+                    // Some comment
+                    @Deprecated("Some message")
+                    private constructor(foo: String)
+                }
+                """.trimIndent()
+            semicolonRuleAssertThat(code).hasNoLintViolations()
+        }
+
+        @Test
+        fun `Given a class without body followed by a semicolon and a secondary constructor on the same line then keep the semicolon and wrap`() {
+            val code =
+                """
+                class Foo {
+                    class Bar; constructor(foo: String)
+                }
+                """.trimIndent()
+            val formattedCode =
+                """
+                class Foo {
+                    class Bar;
+                    constructor(foo: String)
+                }
+                """.trimIndent()
+            semicolonRuleAssertThat(code)
+                .hasLintViolation(2, 15, "Missing newline after ';'")
+                .isFormattedAs(formattedCode)
+        }
+
+        @Test
+        fun `Given a class without body followed by multiple semicolons and a secondary constructor then keep only the first semicolon`() {
+            val code =
+                """
+                class Foo {
+                    class Bar;
+                    ;
+                    constructor(foo: String)
+                }
+                """.trimIndent()
+            val formattedCode =
+                """
+                class Foo {
+                    class Bar;
+                    constructor(foo: String)
+                }
+                """.trimIndent()
+            semicolonRuleAssertThat(code)
+                .hasLintViolation(3, 5, "Unnecessary semicolon")
+                .isFormattedAs(formattedCode)
+        }
+
+        @Test
+        fun `Given a class that cannot absorb a following constructor or is not followed by a secondary constructor then remove the semicolon`() {
+            val code =
+                """
+                class Foo {
+                    class WithEmptyBody {};
+
+                    constructor(foo: String)
+
+                    class WithPrimaryConstructor(val bar: Int);
+
+                    constructor(foo: Int)
+
+                    class WithSuperType : Runnable;
+
+                    constructor(foo: Long)
+
+                    object NestedObject;
+
+                    constructor(foo: Double)
+
+                    class FollowedByFunction;
+
+                    @Deprecated("Some message")
+                    fun bar() = 1
+                }
+                """.trimIndent()
+            val formattedCode =
+                """
+                class Foo {
+                    class WithEmptyBody {}
+
+                    constructor(foo: String)
+
+                    class WithPrimaryConstructor(val bar: Int)
+
+                    constructor(foo: Int)
+
+                    class WithSuperType : Runnable
+
+                    constructor(foo: Long)
+
+                    object NestedObject
+
+                    constructor(foo: Double)
+
+                    class FollowedByFunction
+
+                    @Deprecated("Some message")
+                    fun bar() = 1
+                }
+                """.trimIndent()
+            semicolonRuleAssertThat(code)
+                .hasLintViolations(
+                    LintViolation(2, 27, "Unnecessary semicolon"),
+                    LintViolation(6, 47, "Unnecessary semicolon"),
+                    LintViolation(10, 35, "Unnecessary semicolon"),
+                    LintViolation(14, 24, "Unnecessary semicolon"),
+                    LintViolation(18, 29, "Unnecessary semicolon"),
+                ).isFormattedAs(formattedCode)
+        }
+    }
 }
