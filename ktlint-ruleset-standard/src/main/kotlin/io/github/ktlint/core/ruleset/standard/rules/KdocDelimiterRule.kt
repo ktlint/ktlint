@@ -78,6 +78,13 @@ public class KdocDelimiterRule :
                 }
             }
 
+            WHITE_SPACE -> {
+                if (node.text.count { it == '\n' } > 1) {
+                    // No auto-correct as it is not clear whether the intent was to add a blank line with leading asterisk.
+                    emit(node.startOffset + 1, "No blank line(s) without leading asterisk expected in KDoc")
+                }
+            }
+
             KDOC_TEXT -> {
                 if (node.isPartOfMultiLineKdoc()) {
                     node.visitKdocTextInMultiLineKdoc()

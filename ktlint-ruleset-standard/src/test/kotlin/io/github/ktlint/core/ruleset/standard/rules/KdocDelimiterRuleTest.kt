@@ -513,6 +513,30 @@ class KdocDelimiterRuleTest {
                     LintViolation(4, 1, "Closing '*/' should align with the leading asterisks of the KDoc comment"),
                 ).isFormattedAs(formattedCode)
         }
+
+        @Test
+        fun `Given a KDoc with blank lines without leading asterisk then report without autocorrect`() {
+            val code =
+                """
+                /**
+
+
+                 * Some KDoc
+
+
+                 * Some more KDoc
+
+
+                 */
+                val foo = "foo"
+                """.trimIndent()
+            kdocDelimiterRuleAssertThat(code)
+                .hasLintViolationsWithoutAutoCorrect(
+                    LintViolation(2, 1, "No blank line(s) without leading asterisk expected in KDoc"),
+                    LintViolation(5, 1, "No blank line(s) without leading asterisk expected in KDoc"),
+                    LintViolation(8, 1, "No blank line(s) without leading asterisk expected in KDoc"),
+                ).doesNotChangeOriginalCode()
+        }
     }
 
     @Nested
