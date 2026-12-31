@@ -3,6 +3,8 @@ package io.github.ktlint.core.ruleset.standard.rules
 import io.github.ktlint.core.test.KtLintAssertThat.Companion.assertThatRule
 import io.github.ktlint.core.test.LintViolation
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 
 class NoEmptyClassBodyRuleTest {
     private val noEmptyClassBodyRuleAssertThat = assertThatRule { NoEmptyClassBodyRule() }
@@ -195,6 +197,62 @@ class NoEmptyClassBodyRuleTest {
             """.trimIndent()
         noEmptyClassBodyRuleAssertThat(code)
             .hasLintViolation(2, 15, "Unnecessary block ('{}')")
+            .isFormattedAs(formattedCode)
+    }
+
+    @ParameterizedTest(name = "Comment: {0}")
+    @ValueSource(
+        strings = [
+            "/** Some KDoc */",
+            "/* Some comment */",
+            "// Some comment",
+        ],
+    )
+    fun `Given a companion object with empty body, preceded by a comment, then do not return lint errors`(comment: String) {
+        // Without the empty body, the modifier 'private' is parsed as the name of the companion object
+        val code =
+            """
+            class Foo {
+                $comment
+                companion object {}
+
+                private val bar = "bar"
+            }
+            """.trimIndent()
+        noEmptyClassBodyRuleAssertThat(code).hasNoLintViolations()
+    }
+
+    @Test
+    fun `Given a companion object with empty body, preceded by a KDoc, annotation and modifier, then do not return lint errors`() {
+        val code =
+            """
+            class Foo {
+                /**
+                 * Some KDoc
+                 */
+                @Bar
+                internal companion object {}
+
+                private val bar = "bar"
+            }
+            """.trimIndent()
+        noEmptyClassBodyRuleAssertThat(code).hasNoLintViolations()
+    }
+
+    @Test
+    fun `Given an object with empty body, not being a companion object, preceded by a KDoc then do return lint errors`() {
+        val code =
+            """
+            /** Some KDoc */
+            object Foo {}
+            """.trimIndent()
+        val formattedCode =
+            """
+            /** Some KDoc */
+            object Foo
+            """.trimIndent()
+        noEmptyClassBodyRuleAssertThat(code)
+            .hasLintViolation(2, 12, "Unnecessary block ('{}')")
             .isFormattedAs(formattedCode)
     }
 }
