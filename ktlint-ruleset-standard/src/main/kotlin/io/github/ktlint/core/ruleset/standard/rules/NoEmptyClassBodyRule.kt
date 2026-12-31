@@ -1,10 +1,13 @@
 package io.github.ktlint.core.ruleset.standard.rules
 
 import com.intellij.lang.ASTNode
+import io.github.ktlint.core.rule.engine.core.api.ElementType.CLASS
 import io.github.ktlint.core.rule.engine.core.api.ElementType.CLASS_BODY
 import io.github.ktlint.core.rule.engine.core.api.ElementType.LBRACE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.OBJECT_LITERAL
 import io.github.ktlint.core.rule.engine.core.api.ElementType.RBRACE
+import io.github.ktlint.core.rule.engine.core.api.ElementType.SECONDARY_CONSTRUCTOR
+import io.github.ktlint.core.rule.engine.core.api.ElementType.SEMICOLON
 import io.github.ktlint.core.rule.engine.core.api.ElementType.WHITE_SPACE
 import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint
@@ -12,6 +15,7 @@ import io.github.ktlint.core.rule.engine.core.api.SinceKtlint.Status.STABLE
 import io.github.ktlint.core.rule.engine.core.api.children
 import io.github.ktlint.core.rule.engine.core.api.isPartOf
 import io.github.ktlint.core.rule.engine.core.api.isWhiteSpace
+import io.github.ktlint.core.rule.engine.core.api.nextCodeSibling
 import io.github.ktlint.core.rule.engine.core.api.nextLeaf
 import io.github.ktlint.core.rule.engine.core.api.parent
 import io.github.ktlint.core.rule.engine.core.api.prevSibling
@@ -35,7 +39,8 @@ public class NoEmptyClassBodyRule : StandardRule("no-empty-class-body") {
         elementType == CLASS_BODY &&
             isEmptyBlockBody() &&
             !isPartOf(OBJECT_LITERAL) &&
-            isNotCompanion()
+            isNotCompanion() &&
+            !isClassBodyFollowedBySecondaryConstructor()
 
     private fun ASTNode.isEmptyBlockBody(): Boolean =
         firstChildNode != null &&
@@ -48,6 +53,17 @@ public class NoEmptyClassBodyRule : StandardRule("no-empty-class-body") {
             ?.children
             .orEmpty()
             .none { it.text == "companion" }
+
+    /**
+     * Without its body, a class or interface takes a `constructor` which follows it as its own primary constructor. Semicolons in between
+     * are skipped, as the `semicolon` rule removes them.
+     */
+    private fun ASTNode.isClassBodyFollowedBySecondaryConstructor(): Boolean =
+        parent
+            ?.takeIf { it.elementType == CLASS }
+            ?.let { clazz -> generateSequence(clazz.nextCodeSibling) { it.nextCodeSibling } }
+            ?.firstOrNull { it.elementType != SEMICOLON }
+            ?.elementType == SECONDARY_CONSTRUCTOR
 }
 
 public val NO_EMPTY_CLASS_BODY_RULE_ID: RuleId = NoEmptyClassBodyRule().ruleId

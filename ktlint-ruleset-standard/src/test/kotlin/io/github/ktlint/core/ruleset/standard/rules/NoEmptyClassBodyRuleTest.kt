@@ -109,4 +109,92 @@ class NoEmptyClassBodyRuleTest {
             """.trimIndent()
         noEmptyClassBodyRuleAssertThat(code).hasNoLintViolations()
     }
+
+    @Test
+    fun `Given a class with empty body followed by a secondary constructor then do not return lint errors`() {
+        val code =
+            """
+            class Foo {
+                class Bar {}
+
+                constructor(foo: String)
+            }
+            """.trimIndent()
+        noEmptyClassBodyRuleAssertThat(code).hasNoLintViolations()
+    }
+
+    @Test
+    fun `Given an interface with empty body followed by an annotated secondary constructor then do not return lint errors`() {
+        val code =
+            """
+            class Foo {
+                interface Bar {}
+
+                // Some comment
+                @Deprecated("Some message")
+                private constructor(foo: String)
+            }
+            """.trimIndent()
+        noEmptyClassBodyRuleAssertThat(code).hasNoLintViolations()
+    }
+
+    @Test
+    fun `Given a class with empty body and a semicolon followed by a secondary constructor then do not return lint errors`() {
+        val code =
+            """
+            class Foo {
+                class Bar {};
+                constructor(foo: String)
+            }
+            """.trimIndent()
+        noEmptyClassBodyRuleAssertThat(code).hasNoLintViolations()
+    }
+
+    @Test
+    fun `Given an object with empty body followed by a secondary constructor then remove the empty body`() {
+        val code =
+            """
+            class Foo {
+                object Bar {}
+
+                constructor(foo: String)
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            class Foo {
+                object Bar
+
+                constructor(foo: String)
+            }
+            """.trimIndent()
+        noEmptyClassBodyRuleAssertThat(code)
+            .hasLintViolation(2, 16, "Unnecessary block ('{}')")
+            .isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Given a class with empty body followed by an annotated function then remove the empty body`() {
+        val code =
+            """
+            class Foo {
+                class Bar {}
+
+                @Deprecated("Some message")
+                fun foo() = 1
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            class Foo {
+                class Bar
+
+                @Deprecated("Some message")
+                fun foo() = 1
+            }
+            """.trimIndent()
+        noEmptyClassBodyRuleAssertThat(code)
+            .hasLintViolation(2, 15, "Unnecessary block ('{}')")
+            .isFormattedAs(formattedCode)
+    }
 }
