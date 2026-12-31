@@ -136,7 +136,7 @@ public class BinaryExpressionWrappingRule :
         parent
             ?.takeIf { it.elementType == CONDITION }
             ?.nextCodeSibling
-            ?.takeIf { it.elementType == RPAR }
+            ?.also { require(it.elementType == RPAR) }
             ?.let { rpar ->
                 rpar
                     .nextCodeLeaf
