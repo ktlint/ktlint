@@ -137,9 +137,10 @@ public class SemicolonRule : StandardRule(id = "semicolon") {
             }
 
             isFollowedByPropertyAccessor() -> {
-                // A semicolon before an accessor has to be on the same line as that accessor, so the semicolon has to be replaced by the
-                // newline
+                // Disallow a property accessor to be on the same line as the property
                 //     var foo = "foo"; private set
+                //     var bar = 0
+                //         get() = field; private set
                 true
             }
 
@@ -172,9 +173,24 @@ public class SemicolonRule : StandardRule(id = "semicolon") {
 
     private fun ASTNode.isFollowedByPropertyAccessor(): Boolean {
         require(elementType == SEMICOLON)
-        // A semicolon following the expression body of a getter or setter is part of that accessor, and not of the property itself
-        val propertyChild = parent?.takeIf { it.elementType == PROPERTY_ACCESSOR && nextCodeSibling == null } ?: this
-        return propertyChild.parent?.elementType == PROPERTY && propertyChild.nextCodeSibling?.elementType == PROPERTY_ACCESSOR
+        return when (parent?.elementType) {
+            PROPERTY if nextCodeSibling?.elementType == PROPERTY_ACCESSOR -> {
+                // Semicolon following the property declaration
+                //     var foo = "foo"; private set
+                true
+            }
+
+            PROPERTY_ACCESSOR if parent?.nextCodeSibling?.elementType == PROPERTY_ACCESSOR -> {
+                // A semicolon following the expression body of a getter or setter is part of that accessor, and not of the property itself
+                //    var bar = 0
+                //        get() = field; private set
+                true
+            }
+
+            else -> {
+                false
+            }
+        }
     }
 
     private fun ASTNode.isLoopWithoutBody() =
