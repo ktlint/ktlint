@@ -208,9 +208,15 @@ public class SpacingAroundParensRule :
             ?: false
 
     private fun ASTNode.fixUnexpectedSpacingAround() {
-        emit(startOffset, "Unexpected spacing around '$text'") {
-            prevLeaf!!.remove(WHITE_SPACE)
-            nextLeaf!!.remove(WHITE_SPACE)
+        if (prevLeaf?.prevLeaf?.elementType == EOL_COMMENT) {
+            // Only the spacing after the parenthesis can be removed. Otherwise, the parenthesis is moved into the comment.
+            fixUnexpectedSpacingBefore()
+            fixUnexpectSpacingAfter()
+        } else {
+            emit(startOffset, "Unexpected spacing around '$text'") {
+                prevLeaf!!.remove(WHITE_SPACE)
+                nextLeaf!!.remove(WHITE_SPACE)
+            }
         }
     }
 
