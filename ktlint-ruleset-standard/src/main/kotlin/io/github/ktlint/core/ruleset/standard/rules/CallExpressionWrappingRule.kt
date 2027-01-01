@@ -12,6 +12,7 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.RBRACE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.REFERENCE_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.RPAR
 import io.github.ktlint.core.rule.engine.core.api.ElementType.STRING_TEMPLATE
+import io.github.ktlint.core.rule.engine.core.api.ElementType.VALUE_ARGUMENT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.VALUE_ARGUMENT_LIST
 import io.github.ktlint.core.rule.engine.core.api.IndentConfig
 import io.github.ktlint.core.rule.engine.core.api.IndentConfig.Companion.DEFAULT_INDENT_CONFIG
@@ -72,7 +73,8 @@ public class CallExpressionWrappingRule :
 
     private fun ASTNode.visitReferenceExpressionValueArgumentList() {
         require(elementType == VALUE_ARGUMENT_LIST)
-        if (exceedsMaxLineLength(lastChildLeafOrSelf)) {
+        // Do not wrap an empty argument list, as the 'paren-spacing' rule removes the newline between the parentheses again
+        if (findChildByType(VALUE_ARGUMENT) != null && exceedsMaxLineLength(lastChildLeafOrSelf)) {
             findChildByType(LPAR)
                 ?.takeUnless { it.nextSibling.isWhiteSpaceWithNewline }
                 ?.let { lpar ->
