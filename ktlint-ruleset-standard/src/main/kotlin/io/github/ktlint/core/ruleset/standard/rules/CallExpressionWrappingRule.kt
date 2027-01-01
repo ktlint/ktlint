@@ -18,6 +18,7 @@ import io.github.ktlint.core.rule.engine.core.api.IndentConfig.Companion.DEFAULT
 import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.RuleV2
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint
+import io.github.ktlint.core.rule.engine.core.api.children
 import io.github.ktlint.core.rule.engine.core.api.dropTrailingEolComment
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.EditorConfig
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.INDENT_SIZE_PROPERTY
@@ -25,6 +26,7 @@ import io.github.ktlint.core.rule.engine.core.api.editorconfig.INDENT_STYLE_PROP
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.MAX_LINE_LENGTH_PROPERTY
 import io.github.ktlint.core.rule.engine.core.api.findParentByType
 import io.github.ktlint.core.rule.engine.core.api.hasNoMaxLineLengthSuppression
+import io.github.ktlint.core.rule.engine.core.api.isWhiteSpace
 import io.github.ktlint.core.rule.engine.core.api.isWhiteSpaceWithNewline
 import io.github.ktlint.core.rule.engine.core.api.lastChildLeafOrSelf
 import io.github.ktlint.core.rule.engine.core.api.leavesOnLine
@@ -70,9 +72,15 @@ public class CallExpressionWrappingRule :
         }
     }
 
+    private fun ASTNode.isNonEmptyValueArgumentList(): Boolean {
+        require(elementType == VALUE_ARGUMENT_LIST)
+        return children.any { it.elementType != LPAR && it.elementType != RPAR && !it.isWhiteSpace }
+    }
+
     private fun ASTNode.visitReferenceExpressionValueArgumentList() {
         require(elementType == VALUE_ARGUMENT_LIST)
-        if (exceedsMaxLineLength(lastChildLeafOrSelf)) {
+        // Do not wrap an empty argument list, as the 'paren-spacing' rule removes the newline between the parentheses again
+        if (isNonEmptyValueArgumentList() && exceedsMaxLineLength(lastChildLeafOrSelf)) {
             findChildByType(LPAR)
                 ?.takeUnless { it.nextSibling.isWhiteSpaceWithNewline }
                 ?.let { lpar ->
