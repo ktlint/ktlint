@@ -42,7 +42,8 @@ class IfElseWrappingRuleTest {
                     LintViolation(3, 33, "Expected a newline"),
                     LintViolation(3, 49, "Expected a newline"),
                     LintViolation(3, 54, "Expected a newline"),
-                ).isFormattedAs(formattedCode)
+                ).hasLintViolationForAdditionalRule(3, 32, "Exceeded max line length (31)", canBeAutoCorrected = false)
+                .isFormattedAs(formattedCode)
         }
 
         @Test
@@ -79,19 +80,19 @@ class IfElseWrappingRuleTest {
         fun `Keep the braces when wrapping blocks`() {
             val code =
                 """
-                // $MAX_LINE_LENGTH_MARKER             $EOL_CHAR
-                fun example(a: Int) {
-                    if (a > 0) { printPositive(a) } else { printOther(a) }
+                // $MAX_LINE_LENGTH_MARKER                                             $EOL_CHAR
+                fun foo(barrr: Int) {
+                    if (barrr > 0 && barrr < 2) { positive(barrr) } else { other(barrr) }
                 }
                 """.trimIndent()
             val formattedCode =
                 """
-                // $MAX_LINE_LENGTH_MARKER             $EOL_CHAR
-                fun example(a: Int) {
-                    if (a > 0) {
-                        printPositive(a)
+                // $MAX_LINE_LENGTH_MARKER                                             $EOL_CHAR
+                fun foo(barrr: Int) {
+                    if (barrr > 0 && barrr < 2) {
+                        positive(barrr)
                     } else {
-                        printOther(a)
+                        other(barrr)
                     }
                 }
                 """.trimIndent()
@@ -100,8 +101,14 @@ class IfElseWrappingRuleTest {
                 .setMaxLineLength()
                 .addAdditionalRuleProvider { StatementWrappingRule() }
                 .hasLintViolations(
-                    LintViolation(3, 17, "Expected a newline"),
-                    LintViolation(3, 43, "Expected a newline"),
+                    LintViolation(3, 34, "Expected a newline"),
+                    LintViolation(3, 59, "Expected a newline"),
+                ).hasLintViolationsForAdditionalRules(
+                    LintViolation(3,35, "Missing newline after '{'"),
+                    LintViolation(3, 51, "Missing newline before '}'", canBeAutoCorrected=true),
+                    LintViolation(3, 60, "Missing newline after '{'", canBeAutoCorrected=true),
+                    LintViolation(3, 73, "Missing newline before '}'", canBeAutoCorrected=true),
+                    LintViolation(3, 73, "Exceeded max line length (72)", canBeAutoCorrected=false),
                 ).isFormattedAs(formattedCode)
         }
 
