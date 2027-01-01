@@ -257,10 +257,15 @@ public class SemicolonRule : StandardRule(id = "semicolon") {
      */
     private fun ASTNode.isClassWithoutBodyFollowedBySecondaryConstructor(): Boolean {
         require(elementType == SEMICOLON)
-        val prevClass = prevCodeSibling?.takeIf { it.elementType == CLASS }
-        return prevClass != null &&
-            prevClass.findChildByType(CLASS_ELEMENTS_PREVENTING_PRIMARY_CONSTRUCTOR) == null &&
-            nextSibling { it.isCode && it.elementType != SEMICOLON }?.elementType == SECONDARY_CONSTRUCTOR
+        return prevCodeSibling
+            ?.takeIf { it.elementType == CLASS }
+            ?.takeIf { it.findChildByType(CLASS_ELEMENTS_PREVENTING_PRIMARY_CONSTRUCTOR) == null }
+            ?.let {
+                // Removal of semicolon before a secondary constructor would attach tne secondary constructor of the outer class to current
+                // element.
+                nextSibling { it.isCode && it.elementType != SEMICOLON }?.elementType == SECONDARY_CONSTRUCTOR
+            }
+            ?: false
     }
 
     /**
