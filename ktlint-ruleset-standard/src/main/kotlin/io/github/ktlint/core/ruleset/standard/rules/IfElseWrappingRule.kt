@@ -36,7 +36,6 @@ import io.github.ktlint.core.rule.engine.core.api.nextSibling
 import io.github.ktlint.core.rule.engine.core.api.parent
 import io.github.ktlint.core.rule.engine.core.api.prevCodeLeaf
 import io.github.ktlint.core.rule.engine.core.api.prevLeaf
-import io.github.ktlint.core.rule.engine.core.api.rootOf
 import io.github.ktlint.core.rule.engine.core.api.upsertWhitespaceBeforeMe
 import io.github.ktlint.core.ruleset.standard.StandardRule
 import org.jetbrains.kotlin.utils.addToStdlib.applyIf
@@ -71,7 +70,11 @@ public class IfElseWrappingRule :
 
     private fun ASTNode.visitIf() {
         require(elementType == IF)
-        val outerIf = rootOf { it in IF_THEN_ELSE_ELEMENT_TYPES }
+        // A block or an intervening expression starts a separate if chain.
+        val outerIf =
+            generateSequence(this) { it.parent }
+                .takeWhile { it.elementType in IF_THEN_ELSE_ELEMENT_TYPES }
+                .last()
         val multilineIf = outerIf.textContains('\n') || outerIf.shouldWrapBranchesWhenConditionFitsOnLine()
         val nestedIf = outerIf.isNestedIf()
         with(this) {

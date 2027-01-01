@@ -77,10 +77,8 @@ class IfElseWrappingRuleTest {
                     In the first format round the condition and branches are wrapped. But the RPAR of the condition will only be wrapped
                     in the second format round.
                     """.trimIndent(),
-                ).hasLintViolations(
-                    LintViolation(3, 34, "Expected a newline"),
-                    LintViolation(3, 59, "Expected a newline"),
-                ).isFormattedAs(formattedCode)
+                ).hasLintViolations(LintViolation(3, 34, "Expected a newline"), LintViolation(3, 59, "Expected a newline"))
+                .isFormattedAs(formattedCode)
         }
 
         @Test
@@ -171,6 +169,19 @@ class IfElseWrappingRuleTest {
             """
             fun foobar() {
                 if (true) foo() else bar()
+            }
+            """.trimIndent()
+        ifElseWrappingRuleAssertThat(code).hasNoLintViolations()
+    }
+
+    @Test
+    fun `Given a single line if inside a multiline if block then do not wrap the inner branches`() {
+        val code =
+            """
+            fun foobar() {
+                if (ready) {
+                    if (enabled) foo() else bar()
+                }
             }
             """.trimIndent()
         ifElseWrappingRuleAssertThat(code).hasNoLintViolations()
