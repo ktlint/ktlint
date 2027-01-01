@@ -72,7 +72,7 @@ public class IfElseWrappingRule :
     private fun ASTNode.visitIf() {
         require(elementType == IF)
         val outerIf = rootOf { it in IF_THEN_ELSE_ELEMENT_TYPES }
-        val multilineIf = outerIf.textContains('\n') || outerIf.shouldWrapBranches()
+        val multilineIf = outerIf.textContains('\n') || outerIf.shouldWrapBranchesWhenConditionFitsOnLine()
         val nestedIf = outerIf.isNestedIf()
         with(this) {
             findChildByType(THEN)?.takeIf { it.firstChildNode != null }?.visitElement(multilineIf, nestedIf)
@@ -81,14 +81,15 @@ public class IfElseWrappingRule :
         }
     }
 
-    private fun ASTNode.shouldWrapBranches(): Boolean {
-        // Count only through the end of the if expression. A trailing comment or enclosing call can exceed the limit on its own.
-        if (column - 1 + textLength <= maxLineLength || !hasNoMaxLineLengthSuppression()) {
-            return false
-        }
-        val rpar = findChildByType(RPAR) ?: return false
-        val endOfCondition = rpar.nextCodeLeaf?.takeIf { it.elementType == LBRACE } ?: rpar
-        return endOfCondition.column <= maxLineLength
+    private fun ASTNode.shouldWrapBranchesWhenConditionFitsOnLine(): Boolean {
+        require(elementType == IF && !text.contains("\n"))
+        // Count only through the end of the if-expression. A trailing comment or enclosing call can exceed the limit on its own.
+        return takeIf { column - 1 + textLength > maxLineLength && hasNoMaxLineLengthSuppression() }
+            ?.findChildByType(RPAR)
+            ?.let { rpar ->
+                val endOfCondition = rpar.nextCodeLeaf?.takeIf { it.elementType == LBRACE } ?: rpar
+                endOfCondition.column <= maxLineLength
+            } ?: false
     }
 
     private fun ASTNode.visitElement(
