@@ -186,6 +186,7 @@ class SimpleCLITest {
         strings = [
             "--patterns-from-stdin",
             "--patterns-from-stdin=",
+            "--patterns-from-stdin=,",
         ],
     )
     fun `Given some code with an error and a pattern which is read in from stdin which does not select the file then return the no files matched warning`(
@@ -206,6 +207,25 @@ class SimpleCLITest {
                     .apply {
                         assertNormalExitCode()
                         assertThat(normalOutput).containsLineMatching("No files matched [$pathToFile1, $pathToFile2]")
+                    }.assertAll()
+            }
+    }
+
+    @Test
+    fun `Given some code with an error and newline separated patterns which are read in from stdin without delimiter then return from lint with the error exit code and error output`(
+        @TempDir
+        tempDir: Path,
+    ) {
+        CommandLineTestRunner(tempDir)
+            .run(
+                "too-many-empty-lines",
+                listOf("--patterns-from-stdin"),
+                stdin = ByteArrayInputStream("path/to/file/1.kt\nMain.kt.test\n".toByteArray()),
+            ) {
+                SoftAssertions()
+                    .apply {
+                        assertErrorExitCode()
+                        assertThat(normalOutput).containsLineMatching("Needless blank line(s)")
                     }.assertAll()
             }
     }

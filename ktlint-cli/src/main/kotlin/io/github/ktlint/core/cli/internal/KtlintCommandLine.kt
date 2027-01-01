@@ -153,7 +153,7 @@ internal class KtlintCommandLine : CliktCommand(name = "ktlint") {
             help =
                 "Read additional patterns to check/format from stdin. Patterns are delimited by the given argument. (default is " +
                     "newline). If the argument is an empty string, the NUL byte is used.",
-        ).optionalValue(default = "", acceptsUnattachedValue = false)
+        ).optionalValue(default = "\n", acceptsUnattachedValue = false)
 
     private val editorConfigPath: String? by
         option(
@@ -363,7 +363,8 @@ internal class KtlintCommandLine : CliktCommand(name = "ktlint") {
             // The NUL byte (\u0000) is used as separator of file names, for example produced by the command "git diff --name-only  -z".
             // The output looks like:
             //     src/main/kotlin/Foo.kt\u0000src/main/kotlin/FooComposable.kt\u0000
-            .split(delimiter.ifEmpty { "\u0000" })
+            // As a path never contains a NUL byte, it is accepted as separator regardless of the given delimiter.
+            .split(delimiter.ifEmpty { "\u0000" }, "\u0000")
             .let { patterns: List<String> ->
                 patterns.filterTo(LinkedHashSet(patterns.size), String::isNotEmpty)
             }
