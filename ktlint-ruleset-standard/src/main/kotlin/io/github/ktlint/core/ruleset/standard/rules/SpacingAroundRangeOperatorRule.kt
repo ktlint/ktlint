@@ -26,7 +26,7 @@ public class SpacingAroundRangeOperatorRule : StandardRule("range-spacing") {
         // Removing the newline after an EOL comment would move the range operator and its right operand into that comment
         val isPrecededByEolComment = prevLeaf?.prevLeaf?.elementType == EOL_COMMENT
         when {
-            prevLeaf.isWhiteSpace && nextLeaf.isWhiteSpace && !isPrecededByEolComment -> {
+            prevLeaf.isWhiteSpace && isFollowedByRemovableWhiteSpace() && !isPrecededByEolComment -> {
                 emit(this.startOffset, "Unexpected spacing around '$text'") {
                     prevLeaf?.remove(WHITE_SPACE)
                     nextLeaf?.remove(WHITE_SPACE)
@@ -44,13 +44,26 @@ public class SpacingAroundRangeOperatorRule : StandardRule("range-spacing") {
                         }
                     }
                 nextLeaf
-                    ?.takeIf { it.isWhiteSpace }
+                    ?.takeIf { isFollowedByRemovableWhiteSpace() }
                     ?.let {
                         emit(it.startOffset, "Unexpected spacing after '$text'") { it.remove(WHITE_SPACE) }
                     }
             }
         }
     }
+
+    private fun ASTNode.isFollowedByRemovableWhiteSpace(): Boolean = nextLeaf.isWhiteSpace && !isRangeToDecimalStartingWithDot()
+
+    /**
+     * The whitespace in `0.0.. .5` may not be removed as `0.0...5` is not valid Kotlin.
+     */
+    private fun ASTNode.isRangeToDecimalStartingWithDot(): Boolean =
+        elementType == RANGE &&
+            nextLeaf
+                ?.nextLeaf
+                ?.text
+                .orEmpty()
+                .startsWith(".")
 }
 
 public val SPACING_AROUND_RANGE_OPERATOR_RULE_ID: RuleId = SpacingAroundRangeOperatorRule().ruleId

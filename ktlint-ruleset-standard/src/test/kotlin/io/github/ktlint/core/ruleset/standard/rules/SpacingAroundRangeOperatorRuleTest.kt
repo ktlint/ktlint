@@ -129,4 +129,31 @@ class SpacingAroundRangeOperatorRuleTest {
                 LintViolation(2, 7, "Unexpected spacing after '..'"),
             ).isFormattedAs(formattedCode)
     }
+
+    @Test
+    fun `Given a range operator followed by a decimal without integer part then keep the space after the range operator`() {
+        val code =
+            """
+            val foo1 = 0.0.. .5
+            val foo2 = 0.0 .. .5
+            val foo3 = 0f .. .5f
+            val foo4 = 0.0 ..< .5
+            val foo5 = .1 .. 0.5
+            """.trimIndent()
+        val formattedCode =
+            """
+            val foo1 = 0.0.. .5
+            val foo2 = 0.0.. .5
+            val foo3 = 0f.. .5f
+            val foo4 = 0.0..<.5
+            val foo5 = .1..0.5
+            """.trimIndent()
+        spacingAroundRangeOperatorRuleAssertThat(code)
+            .hasLintViolations(
+                LintViolation(2, 15, "Unexpected spacing before '..'"),
+                LintViolation(3, 14, "Unexpected spacing before '..'"),
+                LintViolation(4, 16, "Unexpected spacing around '..<'"),
+                LintViolation(5, 15, "Unexpected spacing around '..'"),
+            ).isFormattedAs(formattedCode)
+    }
 }
