@@ -19,9 +19,12 @@ import io.github.ktlint.core.rule.engine.core.api.SinceKtlint.Status.EXPERIMENTA
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint.Status.STABLE
 import io.github.ktlint.core.rule.engine.core.api.betweenCodeSiblings
 import io.github.ktlint.core.rule.engine.core.api.children
+import io.github.ktlint.core.rule.engine.core.api.column
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.EditorConfig
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.INDENT_SIZE_PROPERTY
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.INDENT_STYLE_PROPERTY
+import io.github.ktlint.core.rule.engine.core.api.editorconfig.MAX_LINE_LENGTH_PROPERTY
+import io.github.ktlint.core.rule.engine.core.api.hasNoMaxLineLengthSuppression
 import io.github.ktlint.core.rule.engine.core.api.indent
 import io.github.ktlint.core.rule.engine.core.api.isPartOfComment
 import io.github.ktlint.core.rule.engine.core.api.isWhiteSpaceWithNewline
@@ -45,11 +48,16 @@ import org.jetbrains.kotlin.utils.addToStdlib.applyIf
 @SinceKtlint("0.49", EXPERIMENTAL)
 @SinceKtlint("1.0", STABLE)
 public class IfElseWrappingRule :
-    StandardRule(id = "if-else-wrapping", usesEditorConfigProperties = setOf(INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY)),
+    StandardRule(
+        id = "if-else-wrapping",
+        usesEditorConfigProperties = setOf(INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY, MAX_LINE_LENGTH_PROPERTY),
+    ),
     RuleV2.OfficialCodeStyle {
     private var indentConfig = IndentConfig.DEFAULT_INDENT_CONFIG
+    private var maxLineLength = MAX_LINE_LENGTH_PROPERTY.defaultValue
 
     override fun beforeFirstNode(editorConfig: EditorConfig) {
+        maxLineLength = editorConfig.maxLineLength()
         indentConfig =
             IndentConfig(indentStyle = editorConfig[INDENT_STYLE_PROPERTY], tabWidth = editorConfig[INDENT_SIZE_PROPERTY])
     }
@@ -63,13 +71,23 @@ public class IfElseWrappingRule :
 
     private fun ASTNode.visitIf() {
         val outerIf = outerIf()
-        val multilineIf = outerIf.textContains('\n')
+        val multilineIf = outerIf.textContains('\n') || outerIf.shouldWrapBranches()
         val nestedIf = outerIf.isNestedIf()
         with(this) {
             findChildByType(THEN)?.takeIf { it.firstChildNode != null }?.visitElement(multilineIf, nestedIf)
             findChildByType(ELSE_KEYWORD)?.visitElement(multilineIf, nestedIf)
             findChildByType(ELSE)?.visitElement(multilineIf, nestedIf)
         }
+    }
+
+    private fun ASTNode.shouldWrapBranches(): Boolean {
+        // Count only through the end of the if expression. A trailing comment or enclosing call can exceed the limit on its own.
+        if (column - 1 + textLength <= maxLineLength || !hasNoMaxLineLengthSuppression()) {
+            return false
+        }
+        val rpar = findChildByType(RPAR) ?: return false
+        val endOfCondition = rpar.nextCodeLeaf?.takeIf { it.elementType == LBRACE } ?: rpar
+        return endOfCondition.column <= maxLineLength
     }
 
     private fun ASTNode.visitElement(

@@ -1,5 +1,6 @@
 package io.github.ktlint.core.ruleset.standard.rules
 
+import io.github.ktlint.core.rule.engine.core.api.editorconfig.MAX_LINE_LENGTH_PROPERTY
 import io.github.ktlint.core.test.KtLintAssertThat.Companion.assertThatRuleBuilder
 import io.github.ktlint.core.test.LintViolation
 import org.junit.jupiter.api.Nested
@@ -10,7 +11,94 @@ class IfElseWrappingRuleTest {
         assertThatRuleBuilder { IfElseWrappingRule() }
             // Keep formatted code readable
             .addAdditionalRuleProvider { IndentationRule() }
+            .addAdditionalRuleProvider { MaxLineLengthRule() }
             .assertThat()
+
+    @Nested
+    inner class `Given a single line if statement with a maximum line length` {
+        @Test
+        fun `Wrap both branches when the condition fits`() {
+            val code =
+                """
+                fun example(a: Int) {
+                    if (a > 0 && a < 2) positive(a) else other(a)
+                }
+                """.trimIndent()
+            val formattedCode =
+                """
+                fun example(a: Int) {
+                    if (a > 0 && a < 2)
+                        positive(a)
+                    else
+                        other(a)
+                }
+                """.trimIndent()
+            ifElseWrappingRuleAssertThat(code)
+                .withEditorConfigOverride(MAX_LINE_LENGTH_PROPERTY to 23)
+                .hasLintViolations(
+                    LintViolation(2, 25, "Expected a newline"),
+                    LintViolation(2, 37, "Expected a newline"),
+                    LintViolation(2, 42, "Expected a newline"),
+                ).isFormattedAs(formattedCode)
+        }
+
+        @Test
+        fun `Keep the braces when wrapping blocks`() {
+            val code =
+                """
+                fun example(a: Int) {
+                    if (a > 0) { printPositive(a) } else { printOther(a) }
+                }
+                """.trimIndent()
+            val formattedCode =
+                """
+                fun example(a: Int) {
+                    if (a > 0) {
+                        printPositive(a)
+                    } else {
+                        printOther(a)
+                    }
+                }
+                """.trimIndent()
+            ifElseWrappingRuleAssertThat(code)
+                .addAdditionalRuleProvider { StatementWrappingRule() }
+                .withEditorConfigOverride(MAX_LINE_LENGTH_PROPERTY to 40)
+                .hasLintViolations(LintViolation(2, 17, "Expected a newline"), LintViolation(2, 43, "Expected a newline"))
+                .isFormattedAs(formattedCode)
+        }
+
+        @Test
+        fun `Ignore trailing code when the if expression fits exactly`() {
+            val code =
+                """
+                fun example(a: Int) {
+                    print(if (a > 0) first() else other()) // comment
+                }
+                """.trimIndent()
+            ifElseWrappingRuleAssertThat(code)
+                .withEditorConfigOverride(MAX_LINE_LENGTH_PROPERTY to 41)
+                .hasLintViolationForAdditionalRule(2, 42, "Exceeded max line length (41)", false)
+                .hasNoLintViolationsExceptInAdditionalRules()
+        }
+
+        @Test
+        fun `Do not wrap a suppressed statement or one with a condition that is too long`() {
+            val code =
+                """
+                @Suppress("ktlint:standard:max-line-length")
+                fun example(a: Int) {
+                    if (a > 0) printPositive(a) else printOther(a)
+                }
+                fun other(a: Int) {
+                    if (someReallyLongConditionThatDoesNotFit(a)) first() else other()
+                }
+                """.trimIndent()
+            ifElseWrappingRuleAssertThat(code)
+                .withEditorConfigOverride(MAX_LINE_LENGTH_PROPERTY to 40)
+                .hasLintViolationForAdditionalRule(6, 41, "Exceeded max line length (40)", false)
+                .hasNoLintViolationsExceptInAdditionalRules()
+        }
+    }
 
     @Test
     fun `Given a single line if statement without else then do not report a violation`() {

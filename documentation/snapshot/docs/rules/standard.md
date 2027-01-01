@@ -6175,6 +6175,8 @@ Suppress or disable rule (1)
 
 A single line if-statement should be kept simple. It may contain no more than one else-branch. The branches may not be wrapped in a block.
 
+If the condition fits on one line but the entire `if` expression exceeds `max_line_length`, this rule wraps the branches and preserves any existing braces.
+
 === "[:material-heart:]() Ktlint"
 
     ```kotlin
