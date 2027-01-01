@@ -3,6 +3,7 @@ package io.github.ktlint.core.ruleset.standard.rules
 import com.intellij.lang.ASTNode
 import io.github.ktlint.core.rule.engine.core.api.ElementType.CLASS
 import io.github.ktlint.core.rule.engine.core.api.ElementType.CLASS_BODY
+import io.github.ktlint.core.rule.engine.core.api.ElementType.COMPANION_KEYWORD
 import io.github.ktlint.core.rule.engine.core.api.ElementType.LBRACE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.OBJECT_LITERAL
 import io.github.ktlint.core.rule.engine.core.api.ElementType.RBRACE
@@ -12,7 +13,7 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.WHITE_SPACE
 import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint
 import io.github.ktlint.core.rule.engine.core.api.SinceKtlint.Status.STABLE
-import io.github.ktlint.core.rule.engine.core.api.children
+import io.github.ktlint.core.rule.engine.core.api.hasModifier
 import io.github.ktlint.core.rule.engine.core.api.isCode
 import io.github.ktlint.core.rule.engine.core.api.isPartOf
 import io.github.ktlint.core.rule.engine.core.api.isWhiteSpace
@@ -48,12 +49,8 @@ public class NoEmptyClassBodyRule : StandardRule("no-empty-class-body") {
             firstChildNode.elementType == LBRACE &&
             firstChildNode.nextLeaf { !it.isWhiteSpace }?.elementType == RBRACE
 
-    private fun ASTNode.isNotCompanion(): Boolean =
-        parent
-            ?.firstChildNode
-            ?.children
-            .orEmpty()
-            .none { it.text == "companion" }
+    // The modifier list is not the first child of the object when the object is preceded by a KDoc or comment
+    private fun ASTNode.isNotCompanion(): Boolean = parent?.hasModifier(COMPANION_KEYWORD) != true
 
     /**
      * An empty class body on an inner class may not be removed when it is followed by a secondary constructor of the outer class.
