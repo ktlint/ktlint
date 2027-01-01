@@ -20,11 +20,15 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.IMPORT_DIRECTIVE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.LAMBDA_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.LBRACE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.OBJECT_KEYWORD
+import io.github.ktlint.core.rule.engine.core.api.ElementType.PRIMARY_CONSTRUCTOR
 import io.github.ktlint.core.rule.engine.core.api.ElementType.PROPERTY
 import io.github.ktlint.core.rule.engine.core.api.ElementType.PROPERTY_ACCESSOR
 import io.github.ktlint.core.rule.engine.core.api.ElementType.RBRACE
+import io.github.ktlint.core.rule.engine.core.api.ElementType.SECONDARY_CONSTRUCTOR
 import io.github.ktlint.core.rule.engine.core.api.ElementType.SEMICOLON
+import io.github.ktlint.core.rule.engine.core.api.ElementType.SUPER_TYPE_LIST
 import io.github.ktlint.core.rule.engine.core.api.ElementType.THEN
+import io.github.ktlint.core.rule.engine.core.api.ElementType.TYPE_CONSTRAINT_LIST
 import io.github.ktlint.core.rule.engine.core.api.ElementType.WHILE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.WHITE_SPACE
 import io.github.ktlint.core.rule.engine.core.api.RuleId
@@ -33,6 +37,7 @@ import io.github.ktlint.core.rule.engine.core.api.SinceKtlint.Status.STABLE
 import io.github.ktlint.core.rule.engine.core.api.findParentByType
 import io.github.ktlint.core.rule.engine.core.api.hasModifier
 import io.github.ktlint.core.rule.engine.core.api.indent
+import io.github.ktlint.core.rule.engine.core.api.isCode
 import io.github.ktlint.core.rule.engine.core.api.isWhiteSpace
 import io.github.ktlint.core.rule.engine.core.api.isWhiteSpaceWithNewline
 import io.github.ktlint.core.rule.engine.core.api.isWhiteSpaceWithoutNewline
@@ -140,6 +145,10 @@ public class SemicolonRule : StandardRule(id = "semicolon") {
                 false
             }
 
+            isClassWithoutBodyFollowedBySecondaryConstructor() -> {
+                false
+            }
+
             isLastLeafOrFollowedByRbrace() -> {
                 true
             }
@@ -238,6 +247,28 @@ public class SemicolonRule : StandardRule(id = "semicolon") {
     }
 
     /**
+     * A semicolon after a class or interface that can still take a primary constructor may not be removed when it is followed by a
+     * secondary constructor of the outer class, as that constructor would otherwise be parsed as the primary constructor of the inner
+     * class:
+     *     class Foo {
+     *         class Bar;
+     *         constructor(foo: String)
+     *     }
+     */
+    private fun ASTNode.isClassWithoutBodyFollowedBySecondaryConstructor(): Boolean {
+        require(elementType == SEMICOLON)
+        return prevCodeSibling
+            ?.takeIf { it.elementType == CLASS }
+            ?.takeIf { it.findChildByType(CLASS_ELEMENTS_PREVENTING_PRIMARY_CONSTRUCTOR) == null }
+            ?.let {
+                // Removal of semicolon before a secondary constructor would attach tne secondary constructor of the outer class to current
+                // element.
+                nextSibling { it.isCode && it.elementType != SEMICOLON }?.elementType == SECONDARY_CONSTRUCTOR
+            }
+            ?: false
+    }
+
+    /**
      * A comment on the same line as the semicolon is a trailing comment, unless it is followed by code on that same line. A KDoc is not a
      * trailing comment as it belongs to the next declaration.
      */
@@ -273,6 +304,8 @@ public class SemicolonRule : StandardRule(id = "semicolon") {
 
     private companion object {
         val NON_KDOC_COMMENT = TokenSet.create(EOL_COMMENT, BLOCK_COMMENT)
+        val CLASS_ELEMENTS_PREVENTING_PRIMARY_CONSTRUCTOR =
+            TokenSet.create(PRIMARY_CONSTRUCTOR, SUPER_TYPE_LIST, TYPE_CONSTRAINT_LIST, CLASS_BODY)
     }
 }
 
