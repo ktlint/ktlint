@@ -6,11 +6,13 @@ import com.intellij.psi.tree.TokenSet
 import io.github.ktlint.core.rule.engine.api.Code
 import io.github.ktlint.core.rule.engine.api.KtLintRuleEngine
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ANNOTATION_ENTRY
+import io.github.ktlint.core.rule.engine.core.api.ElementType.BINARY_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.BLOCK
 import io.github.ktlint.core.rule.engine.core.api.ElementType.CLASS
 import io.github.ktlint.core.rule.engine.core.api.ElementType.CLASS_BODY
 import io.github.ktlint.core.rule.engine.core.api.ElementType.CLASS_KEYWORD
 import io.github.ktlint.core.rule.engine.core.api.ElementType.COLON
+import io.github.ktlint.core.rule.engine.core.api.ElementType.DOT_QUALIFIED_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ELSE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.ENUM_ENTRY
 import io.github.ktlint.core.rule.engine.core.api.ElementType.EOL_COMMENT
@@ -23,7 +25,9 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.LBRACE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.LPAR
 import io.github.ktlint.core.rule.engine.core.api.ElementType.MODIFIER_LIST
 import io.github.ktlint.core.rule.engine.core.api.ElementType.PRIVATE_KEYWORD
+import io.github.ktlint.core.rule.engine.core.api.ElementType.PROPERTY
 import io.github.ktlint.core.rule.engine.core.api.ElementType.RPAR
+import io.github.ktlint.core.rule.engine.core.api.ElementType.SAFE_ACCESS_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.THEN
 import io.github.ktlint.core.rule.engine.core.api.ElementType.THROW
 import io.github.ktlint.core.rule.engine.core.api.ElementType.TYPE_REFERENCE
@@ -1391,6 +1395,49 @@ class ASTNodeExtensionTest {
                     }
 
             assertThat(actual.text).isEqualTo(code)
+        }
+    }
+
+    @Nested
+    inner class RootOf {
+        @Test
+        fun `Given a binary expression`() {
+            val code =
+                """
+                val foo = 1 + 2 + 3 + 4
+                """.trimIndent()
+
+            val actual =
+                transformCodeToAST(code)
+                    .findChildByTypeRecursively(PROPERTY)!!
+                    .firstChildLeafOrSelf
+                    .leaves()
+                    .first { it.text == "3" }
+                    .rootOf(BINARY_EXPRESSION)
+
+            assertThat(actual.text).isEqualTo("1 + 2 + 3 + 4")
+            assertThat(actual.elementType).isEqualTo(BINARY_EXPRESSION)
+            assertThat(actual.parent?.elementType).isNotEqualTo(BINARY_EXPRESSION)
+        }
+
+        @Test
+        fun `Given a method chain`() {
+            val code =
+                """
+                val foo = "text".foo()?.bar()?.baz()
+                """.trimIndent()
+
+            val actual =
+                transformCodeToAST(code)
+                    .findChildByTypeRecursively(PROPERTY)!!
+                    .firstChildLeafOrSelf
+                    .leaves()
+                    .first { it.text == "baz" }
+                    .rootOf { it == DOT_QUALIFIED_EXPRESSION || it == SAFE_ACCESS_EXPRESSION }
+
+            assertThat(actual.text).isEqualTo(""""text".foo()?.bar()?.baz()""")
+            assertThat(actual.elementType).isEqualTo(SAFE_ACCESS_EXPRESSION)
+            assertThat(actual.parent?.elementType).isNotEqualTo(SAFE_ACCESS_EXPRESSION)
         }
     }
 
