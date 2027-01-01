@@ -442,4 +442,43 @@ class SpacingAroundParensRuleTest {
             .hasLintViolationWithoutAutoCorrect(1, 30, "Unexpected EOL-comment before ')'")
             .doesNotChangeOriginalCode()
     }
+
+    @Test
+    fun `Given a primary constructor with an EOL comment before and a newline after the opening parenthesis then do not move the constructor into the comment`() {
+        val code =
+            """
+            open class Bar // some comment
+                (
+                param: String)
+            """.trimIndent()
+        val formattedCode =
+            """
+            open class Bar // some comment
+                (param: String)
+            """.trimIndent()
+        spacingAroundParensRuleAssertThat(code)
+            .hasLintViolations(
+                LintViolation(1, 16, "Unexpected EOL-comment before '('", canBeAutoCorrected = false),
+                LintViolation(2, 6, "Unexpected spacing after '('"),
+            ).isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Given a primary constructor with an EOL comment before and a space after the opening parenthesis then do not move the constructor into the comment`() {
+        val code =
+            """
+            open class Bar // some comment
+                ( param: String)
+            """.trimIndent()
+        val formattedCode =
+            """
+            open class Bar // some comment
+                (param: String)
+            """.trimIndent()
+        spacingAroundParensRuleAssertThat(code)
+            .hasLintViolations(
+                LintViolation(1, 16, "Unexpected EOL-comment before '('", canBeAutoCorrected = false),
+                LintViolation(2, 6, "Unexpected spacing after '('"),
+            ).isFormattedAs(formattedCode)
+    }
 }
