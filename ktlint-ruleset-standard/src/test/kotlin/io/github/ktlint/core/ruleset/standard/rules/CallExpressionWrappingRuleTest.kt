@@ -236,4 +236,55 @@ class CallExpressionWrappingRuleTest {
             .hasLintViolationForAdditionalRule(2, 36, "Exceeded max line length (35)", false)
             .doesNotChangeOriginalCode()
     }
+
+    @Test
+    fun `Given a call expression with a non-empty argument list not containing any VALUE_ARGUMENT, and the call expression does not fit on the line then wrap the empty argument list`() {
+        val code =
+            """
+            // $MAX_LINE_LENGTH_MARKER                         $EOL_CHAR
+            val foo = barrrrrrrrrrrrrrrrrrrrrr(/* some comment*/)
+            """.trimIndent()
+        val formattedCode =
+            """
+            // $MAX_LINE_LENGTH_MARKER                         $EOL_CHAR
+            val foo = barrrrrrrrrrrrrrrrrrrrrr(
+                /* some comment*/
+            )
+            """.trimIndent()
+        @Suppress("ktlint")
+        callExpressionWrappingRuleAssertThat(code)
+            .setMaxLineLength()
+            .hasLintViolations(
+                LintViolation(2, 35, "Expected new line after '('"),
+                LintViolation(2, 53, "Expected new line before ')'"),
+            ).isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Given a call expression with a whitespace element as value argument list, and the call expression does not fit on the line then do not report a violation as it will be fixed by the 'paren-spacing' rule`() {
+        val code =
+            """
+            // $MAX_LINE_LENGTH_MARKER         $EOL_CHAR
+            val foo1 = barrrrrrrrrrrrrrrrrrrrr( )
+            val foo2 =
+                barrrrrrrrrrrrrrrrrrrrrrrrrrrrrr(
+                )
+            """.trimIndent()
+        val formattedCode =
+            """
+            // $MAX_LINE_LENGTH_MARKER         $EOL_CHAR
+            val foo1 = barrrrrrrrrrrrrrrrrrrrr()
+            val foo2 =
+                barrrrrrrrrrrrrrrrrrrrrrrrrrrrrr()
+            """.trimIndent()
+        callExpressionWrappingRuleAssertThat(code)
+            .setMaxLineLength()
+            .addAdditionalRuleProvider { SpacingAroundParensRule() }
+            .hasLintViolationsForAdditionalRule(
+                LintViolation(2, 36, "Unexpected spacing after '('", canBeAutoCorrected = true),
+                LintViolation(2, 37, "Exceeded max line length (36)", canBeAutoCorrected = false),
+                LintViolation(4, 37, "Exceeded max line length (36)", canBeAutoCorrected = false),
+                LintViolation(4, 38, "Unexpected spacing after '('", canBeAutoCorrected = true),
+            ).isFormattedAs(formattedCode)
+    }
 }
