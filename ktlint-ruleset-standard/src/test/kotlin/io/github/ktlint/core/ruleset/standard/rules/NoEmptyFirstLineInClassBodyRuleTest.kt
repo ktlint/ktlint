@@ -117,6 +117,70 @@ class NoEmptyFirstLineInClassBodyRuleTest {
             .isFormattedAs(formattedCode)
     }
 
+    @Test
+    fun `Given a class with wrapped super types and a block comment after the blank line then move the continuation lines of the block comment as well`() {
+        val code =
+            """
+            class Foo :
+                Bar,
+                Baz {
+
+                    /*
+                     * Some comment
+                     */
+                    val foo = "foo"
+            }
+
+            interface Bar
+
+            interface Baz
+            """.trimIndent()
+        val formattedCode =
+            """
+            class Foo :
+                Bar,
+                Baz {
+                /*
+                 * Some comment
+                 */
+                    val foo = "foo"
+            }
+
+            interface Bar
+
+            interface Baz
+            """.trimIndent()
+        noEmptyFirstLineInClassBodyRuleAssertThat(code)
+            .hasLintViolation(4, 1, "Class body should not start with blank line")
+            .isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Given a block comment without leading asterisks after the blank line then move the continuation lines of the block comment as well`() {
+        val code =
+            """
+            class Foo {
+
+                    /*
+                    Some comment
+                    */
+                    val foo = "foo"
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            class Foo {
+                /*
+                Some comment
+                */
+                    val foo = "foo"
+            }
+            """.trimIndent()
+        noEmptyFirstLineInClassBodyRuleAssertThat(code)
+            .hasLintViolation(2, 1, "Class body should not start with blank line")
+            .isFormattedAs(formattedCode)
+    }
+
     @ParameterizedTest(name = "Code style: {0}")
     @EnumSource(value = CodeStyleValue::class, mode = EnumSource.Mode.EXCLUDE, names = ["KTLINT_OFFICIAL"])
     fun `Given a non-ktlint-official code style and a class body starting with a blank line then do not return a lint violation`(

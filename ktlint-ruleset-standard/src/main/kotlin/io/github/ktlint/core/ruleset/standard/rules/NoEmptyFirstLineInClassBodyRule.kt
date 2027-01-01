@@ -1,6 +1,7 @@
 package io.github.ktlint.core.ruleset.standard.rules
 
 import com.intellij.lang.ASTNode
+import io.github.ktlint.core.rule.engine.core.api.ElementType.BLOCK_COMMENT
 import io.github.ktlint.core.rule.engine.core.api.ElementType.CLASS_BODY
 import io.github.ktlint.core.rule.engine.core.api.IndentConfig
 import io.github.ktlint.core.rule.engine.core.api.RuleId
@@ -42,7 +43,31 @@ public class NoEmptyFirstLineInClassBodyRule :
                             .count { it == '\n' }
                     if (countNewlines > 1) {
                         emit(whitespace.startOffset + 1, "Class body should not start with blank line") {
-                            whitespace.replaceTextWith(indentConfig.childIndentOf(node.parent!!))
+                            val childIndent = indentConfig.childIndentOf(node.parent!!)
+                            whitespace
+                                .nextLeaf
+                                ?.takeIf { it.elementType == BLOCK_COMMENT }
+                                ?.let { blockComment ->
+                                    // The opening of the block comment moves to the child indent, so its
+                                    // continuation lines have to move by the same amount to stay aligned.
+                                    val oldIndent = whitespace.text.substringAfterLast('\n')
+                                    val newIndent = childIndent.substringAfterLast('\n')
+                                    if (oldIndent != newIndent) {
+                                        blockComment.replaceTextWith(
+                                            blockComment
+                                                .text
+                                                .split('\n')
+                                                .mapIndexed { index, line ->
+                                                    if (index > 0 && line.startsWith(oldIndent)) {
+                                                        newIndent + line.removePrefix(oldIndent)
+                                                    } else {
+                                                        line
+                                                    }
+                                                }.joinToString("\n"),
+                                        )
+                                    }
+                                }
+                            whitespace.replaceTextWith(childIndent)
                         }
                     }
                 }
