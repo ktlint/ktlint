@@ -228,11 +228,12 @@ class CallExpressionWrappingRuleTest {
     fun `Given a call expression with an empty argument list which does not fit on the line then do not wrap the empty argument list`() {
         val code =
             """
-            // $MAX_LINE_LENGTH_MARKER       $EOL_CHAR
+            // $MAX_LINE_LENGTH_MARKER        $EOL_CHAR
             val foo = barrrrrrrrrrrrrrrrrrrrrr()
             """.trimIndent()
         callExpressionWrappingRuleAssertThat(code)
             .setMaxLineLength()
-            .hasNoLintViolationsExceptInAdditionalRules()
+            .hasLintViolationForAdditionalRule(2, 36, "Exceeded max line length (35)", false)
+            .doesNotChangeOriginalCode()
     }
 }
