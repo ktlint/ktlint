@@ -2,6 +2,7 @@ package io.github.ktlint.core.ruleset.standard.rules
 
 import io.github.ktlint.core.test.KtLintAssertThat.Companion.assertThatRule
 import io.github.ktlint.core.test.LintViolation
+import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 
 class SpacingAroundRangeOperatorRuleTest {
@@ -130,30 +131,91 @@ class SpacingAroundRangeOperatorRuleTest {
             ).isFormattedAs(formattedCode)
     }
 
+    @Nested
+    inner class `Given a range operator followed by a decimal without integer part` {
+        @Test
+        fun `Given a range operator followed by a decimal without integer part then do not change the spacing around the range operator`() {
+            val code =
+                """
+                val foo1 = 0.0 .. .5
+                val foo2 = 0f .. .5f
+                val foo3 = 0.0.. .5
+                """.trimIndent()
+            spacingAroundRangeOperatorRuleAssertThat(code).hasNoLintViolations()
+        }
+
+        @Test
+        fun `Given a range until operator followed by a decimal without integer part then remove the spacing around the range operator`() {
+            val code =
+                """
+                val foo = 0.0 ..< .5
+                """.trimIndent()
+            val formattedCode =
+                """
+                val foo = 0.0..<.5
+                """.trimIndent()
+            spacingAroundRangeOperatorRuleAssertThat(code)
+                .hasLintViolation(1, 15, "Unexpected spacing around '..<'")
+                .isFormattedAs(formattedCode)
+        }
+
+        @Test
+        fun `Given a range operator followed by a decimal without integer part and with multiple spaces then the spacing is left to the no-multi-spaces rule`() {
+            val code =
+                """
+                val foo = 0.0  ..  .5
+                """.trimIndent()
+            val formattedCode =
+                """
+                val foo = 0.0 .. .5
+                """.trimIndent()
+            @Suppress("ktlint")
+            spacingAroundRangeOperatorRuleAssertThat(code)
+                .hasLintViolations(
+                    LintViolation(1, 14, "Unexpected spacing before '..', replace with ' '"),
+                    LintViolation(1, 18, "Unexpected spacing after '..', replace with ' '"),
+                ).isFormattedAs(formattedCode)
+        }
+
+        @Test
+        fun `Given a range operator preceded by an EOL-comment, and followed by a decimal without integer part then report the comment without autocorrect`() {
+            val code =
+                """
+                val foo = (0.0 // some comment
+                    .. .5)
+                """.trimIndent()
+            @Suppress("ktlint")
+            spacingAroundRangeOperatorRuleAssertThat(code)
+                .hasLintViolationWithoutAutoCorrect(1, 16, "Unexpected EOL-comment before '..'")
+                .doesNotChangeOriginalCode()
+        }
+
+        @Test
+        fun `Given a range operator followed by an EOL-comment, followed by a decimal without integer part then report the comment without autocorrect`() {
+            val code =
+                """
+                val foo = 0.0 .. // some comment
+                     .5
+                """.trimIndent()
+            @Suppress("ktlint")
+            spacingAroundRangeOperatorRuleAssertThat(code)
+                .hasLintViolationWithoutAutoCorrect(1, 18, "Unexpected EOL-comment after '..'")
+                .doesNotChangeOriginalCode()
+        }
+    }
+
     @Test
-    fun `Given a range operator followed by a decimal without integer part then keep the space after the range operator`() {
+    fun `Given a range operator preceded by a decimal without integer part then remove the spacing around the range operator`() {
         val code =
             """
-            val foo1 = 0.0.. .5
-            val foo2 = 0.0 .. .5
-            val foo3 = 0f .. .5f
-            val foo4 = 0.0 ..< .5
-            val foo5 = .1 .. 0.5
+            val foo = .1 .. 0.5
             """.trimIndent()
         val formattedCode =
             """
-            val foo1 = 0.0.. .5
-            val foo2 = 0.0.. .5
-            val foo3 = 0f.. .5f
-            val foo4 = 0.0..<.5
-            val foo5 = .1..0.5
+            val foo = .1..0.5
             """.trimIndent()
         spacingAroundRangeOperatorRuleAssertThat(code)
-            .hasLintViolations(
-                LintViolation(2, 15, "Unexpected spacing before '..'"),
-                LintViolation(3, 14, "Unexpected spacing before '..'"),
-                LintViolation(4, 16, "Unexpected spacing around '..<'"),
-                LintViolation(5, 15, "Unexpected spacing around '..'"),
-            ).isFormattedAs(formattedCode)
+            .hasLintViolation(1, 14, "Unexpected spacing around '..'")
+            .isFormattedAs(formattedCode)
     }
 }
