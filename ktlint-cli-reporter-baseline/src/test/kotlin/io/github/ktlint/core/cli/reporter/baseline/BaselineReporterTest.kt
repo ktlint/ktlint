@@ -5,8 +5,14 @@ import io.github.ktlint.core.cli.reporter.core.api.KtlintCliError.Status.FORMAT_
 import io.github.ktlint.core.cli.reporter.core.api.KtlintCliError.Status.LINT_CAN_BE_AUTOCORRECTED
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.condition.DisabledOnOs
+import org.junit.jupiter.api.condition.OS
+import org.junit.jupiter.api.io.TempDir
 import java.io.ByteArrayOutputStream
 import java.io.PrintStream
+import java.nio.file.Path
+import kotlin.io.path.outputStream
+import kotlin.io.path.pathString
 
 class BaselineReporterTest {
     @Test
@@ -39,5 +45,24 @@ class BaselineReporterTest {
 
             """.trimIndent().replace("\n", System.lineSeparator()),
         )
+    }
+
+    @Test
+    @DisabledOnOs(OS.WINDOWS) // Filename can not contain newline, carriage return or tab
+    fun `Given a file name containing a newline, carriage return and tab then the baseline is loaded with the same file name`(
+        @TempDir
+        tempDir: Path,
+    ) {
+        val fileName = "new\nline-carriage\rreturn-and\ttab.kt"
+        val baselinePath = tempDir.resolve("baseline.xml")
+        PrintStream(baselinePath.outputStream()).use { out ->
+            val reporter = BaselineReporter(out)
+            reporter.onLintError(fileName, KtlintCliError(1, 1, "rule-1", "some error", LINT_CAN_BE_AUTOCORRECTED))
+            reporter.afterAll()
+        }
+
+        val baseline = loadBaseline(baselinePath.pathString)
+
+        assertThat(baseline.lintErrorsPerFile).containsOnlyKeys(fileName)
     }
 }
