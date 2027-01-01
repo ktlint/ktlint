@@ -1754,6 +1754,22 @@ class ClassSignatureRuleTest {
             .hasNoLintViolations()
     }
 
+    @Test
+    fun `Given a class nested in an expected declaration then the empty constructor may not be removed`() {
+        val code =
+            """
+            expect class Foo {
+                class Bar()
+
+                object Baz {
+                    class Qux()
+                }
+            }
+            """.trimIndent()
+        classSignatureWrappingRuleAssertThat(code)
+            .hasNoLintViolations()
+    }
+
     @Nested
     inner class `Issue 2630 - White space in super type call entry` {
         @Test
