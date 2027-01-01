@@ -36,9 +36,9 @@ import io.github.ktlint.core.rule.engine.core.api.nextSibling
 import io.github.ktlint.core.rule.engine.core.api.parent
 import io.github.ktlint.core.rule.engine.core.api.prevCodeLeaf
 import io.github.ktlint.core.rule.engine.core.api.prevLeaf
+import io.github.ktlint.core.rule.engine.core.api.rootOf
 import io.github.ktlint.core.rule.engine.core.api.upsertWhitespaceBeforeMe
 import io.github.ktlint.core.ruleset.standard.StandardRule
-import org.jetbrains.kotlin.psi.psiUtil.parents
 import org.jetbrains.kotlin.utils.addToStdlib.applyIf
 
 /**
@@ -70,7 +70,8 @@ public class IfElseWrappingRule :
     }
 
     private fun ASTNode.visitIf() {
-        val outerIf = outerIf()
+        require(elementType == IF)
+        val outerIf = rootOf { it in IF_THEN_ELSE_ELEMENT_TYPES }
         val multilineIf = outerIf.textContains('\n') || outerIf.shouldWrapBranches()
         val nestedIf = outerIf.isNestedIf()
         with(this) {
@@ -182,14 +183,6 @@ public class IfElseWrappingRule :
     private fun ASTNode.findAnnotatedBlock(): ASTNode? = findChildByType(ANNOTATED_EXPRESSION)?.findChildByType(BLOCK)
 
     private fun ASTNode.isWhitespaceBeforeComment() = isWhiteSpaceWithoutNewline && nextLeaf?.isPartOfComment == true
-
-    private fun ASTNode.outerIf(): ASTNode {
-        require(elementType == IF)
-        return parents()
-            .takeWhile { it.elementType in IF_THEN_ELSE_ELEMENT_TYPES }
-            .lastOrNull()
-            ?: this
-    }
 
     private fun ASTNode.isNestedIf(): Boolean {
         require(elementType == IF)
