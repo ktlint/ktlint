@@ -236,12 +236,17 @@ public class ClassSignatureRule :
         return whiteSpaceCorrection
     }
 
+    /**
+     * A class nested in an expected declaration is an expected declaration as well, although it has no `expect` modifier itself.
+     */
+    private fun ASTNode.isExpectDeclaration(): Boolean = hasModifier(EXPECT_KEYWORD) || parent { it.hasModifier(EXPECT_KEYWORD) } != null
+
     private fun ASTNode.fixWhiteSpacesInEmptyValueParameterList(dryRun: Boolean): Int {
         var whiteSpaceCorrection = 0
 
         takeUnless {
             // https://kotlinlang.org/docs/multiplatform-expect-actual.html#rules-for-expected-and-actual-declarations
-            it.hasModifier(EXPECT_KEYWORD)
+            it.isExpectDeclaration()
         }?.getPrimaryConstructorParameterListOrNull()
             ?.takeUnless { it.containsComment() }
             ?.takeUnless {
