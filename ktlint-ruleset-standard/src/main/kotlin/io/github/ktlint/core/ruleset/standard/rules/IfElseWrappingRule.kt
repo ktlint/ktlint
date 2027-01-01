@@ -86,10 +86,8 @@ public class IfElseWrappingRule :
         // Count only through the end of the if-expression. A trailing comment or enclosing call can exceed the limit on its own.
         return takeIf { column - 1 + textLength > maxLineLength && hasNoMaxLineLengthSuppression() }
             ?.findChildByType(RPAR)
-            ?.let { rpar ->
-                val endOfCondition = rpar.nextCodeLeaf?.takeIf { it.elementType == LBRACE } ?: rpar
-                endOfCondition.column <= maxLineLength
-            } ?: false
+            ?.let { rpar -> rpar.column <= maxLineLength }
+            ?: false
     }
 
     private fun ASTNode.visitElement(

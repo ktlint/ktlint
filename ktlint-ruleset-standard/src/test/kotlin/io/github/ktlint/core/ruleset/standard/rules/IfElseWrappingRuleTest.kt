@@ -18,7 +18,7 @@ class IfElseWrappingRuleTest {
     @Nested
     inner class `Given a single line if statement with a maximum line length` {
         @Test
-        fun `Wrap both branches when the condition fits`() {
+        fun `Given a then-branch not having braces, and the condition fits then wrap both branches`() {
             val code =
                 """
                 // $MAX_LINE_LENGTH_MARKER    $EOL_CHAR
@@ -47,32 +47,39 @@ class IfElseWrappingRuleTest {
         }
 
         @Test
-        fun `xxxx why report this`() {
+        fun `Given a then-branch having braces, but the LBRACE of the then-branch does not fit the line then both the condition and the branches have to be wrapped`() {
             val code =
                 """
-                // $MAX_LINE_LENGTH_MARKER    $EOL_CHAR
+                // $MAX_LINE_LENGTH_MARKER     $EOL_CHAR
                 fun foo(barrr: Int) {
-                    if (barrr > 0 && barrr < 2) positive(barrr) else other(a)
-                    if (barrr > 0 && barrr < 2) { positive(barrr) } else other(a)
                     if (barrr > 0 && barrr < 2) { positive(barrr) } else { other(a) }
                 }
                 """.trimIndent()
             val formattedCode =
                 """
-                // $MAX_LINE_LENGTH_MARKER    $EOL_CHAR
+                // $MAX_LINE_LENGTH_MARKER     $EOL_CHAR
                 fun foo(barrr: Int) {
-                    if (barrr > 0 && barrr < 2)
-                        positive(a)
-                    else
+                    if (barrr > 0 &&
+                        barrr < 2
+                    ) {
+                        positive(barrr)
+                    } else {
                         other(a)
+                    }
                 }
                 """.trimIndent()
             ifElseWrappingRuleAssertThat(code)
                 .setMaxLineLength()
-                .hasLintViolations(
-                    LintViolation(3, 35, "Expected a newline"),
-                    LintViolation(3, 37, "Expected a newline"),
-                    LintViolation(3, 42, "Expected a newline"),
+                .addAdditionalRuleProvider { BinaryExpressionWrappingRule() }
+                .addAdditionalRuleProvider { WrappingRule() }
+                .withRerunFormatAfterAutocorrect(
+                    """
+                    In the first format round the condition and branches are wrapped. But the RPAR of the condition will only be wrapped
+                    in the second format round.
+                    """.trimIndent(),
+                ).hasLintViolations(
+                    LintViolation(3, 34, "Expected a newline"),
+                    LintViolation(3, 59, "Expected a newline"),
                 ).isFormattedAs(formattedCode)
         }
 
