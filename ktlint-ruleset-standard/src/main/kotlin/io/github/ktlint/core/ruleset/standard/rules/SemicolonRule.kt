@@ -19,6 +19,7 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.IF
 import io.github.ktlint.core.rule.engine.core.api.ElementType.IMPORT_DIRECTIVE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.LAMBDA_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.LBRACE
+import io.github.ktlint.core.rule.engine.core.api.ElementType.OBJECT_DECLARATION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.OBJECT_KEYWORD
 import io.github.ktlint.core.rule.engine.core.api.ElementType.PRIMARY_CONSTRUCTOR
 import io.github.ktlint.core.rule.engine.core.api.ElementType.PROPERTY
@@ -247,7 +248,7 @@ public class SemicolonRule : StandardRule(id = "semicolon") {
     }
 
     /**
-     * A semicolon after a class or interface that can still take a primary constructor may not be removed when it is followed by a
+     * A semicolon after a class, interface or object that can still take a primary constructor may not be removed when it is followed by a
      * secondary constructor of the outer class, as that constructor would otherwise be parsed as the primary constructor of the inner
      * class:
      *     class Foo {
@@ -258,7 +259,7 @@ public class SemicolonRule : StandardRule(id = "semicolon") {
     private fun ASTNode.isClassWithoutBodyFollowedBySecondaryConstructor(): Boolean {
         require(elementType == SEMICOLON)
         return prevCodeSibling
-            ?.takeIf { it.elementType == CLASS }
+            ?.takeIf { it.elementType == CLASS || it.elementType == OBJECT_DECLARATION }
             ?.takeIf { it.findChildByType(CLASS_ELEMENTS_PREVENTING_PRIMARY_CONSTRUCTOR) == null }
             ?.let {
                 // Removal of semicolon before a secondary constructor would attach tne secondary constructor of the outer class to current
