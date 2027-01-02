@@ -358,15 +358,29 @@ internal class KtlintCommandLine : CliktCommand(name = "ktlint") {
         (this as? DelegatingKLogger<Logger>)
             ?.underlyingLogger
 
-    private fun readPatternsFromStdin(delimiter: String): Set<String> =
-        String(System.`in`.readBytes())
-            // The NUL byte (\u0000) is used as separator of file names, for example produced by the command "git diff --name-only  -z".
-            // The output looks like:
+    private fun readPatternsFromStdin(delimiter: String): Set<String> {
+        val delimiters =
+            // Any string can be used as a delimiter between filenames provided via stdin. The command "git diff --name-only  -z" uses the
+            // NUL byte (\u0000) as separator by default. The output looks like:
             //     src/main/kotlin/Foo.kt\u0000src/main/kotlin/FooComposable.kt\u0000
-            .split(delimiter.ifEmpty { "\u0000" })
+            when (delimiter) {
+                // No value provided for command line option "--patterns-from-stdin".
+                "" -> listOf("\u0000") // documented fallback
+
+                // Empty value provided for command line option "--patterns-from-stdin=". The intended behavior was that this would match
+                // with the "\n" character only. As of Ktlint 1.2.0 the actually used separator was "\u0000" only. With fix of
+                // https://github.com/ktlint/ktlint/pull/3674 now both "\n" and "\u0000" are accepted as separator. As the NUL character is
+                // not an allowed character in a filename, this has no further consequences.
+                "\n" -> listOf("\n", "\u0000")
+
+                else -> listOf(delimiter)
+            }
+        return String(System.`in`.readBytes())
+            .split(*delimiters.toTypedArray())
             .let { patterns: List<String> ->
                 patterns.filterTo(LinkedHashSet(patterns.size), String::isNotEmpty)
             }
+    }
 }
 
 // Do not convert to "val" as the function depends on PicoCli options which are not fully instantiated until the "run" method is started
