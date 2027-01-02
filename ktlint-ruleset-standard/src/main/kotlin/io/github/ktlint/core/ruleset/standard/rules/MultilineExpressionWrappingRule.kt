@@ -21,6 +21,8 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.OBJECT_LITERAL
 import io.github.ktlint.core.rule.engine.core.api.ElementType.OPERATION_REFERENCE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.POSTFIX_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.PREFIX_EXPRESSION
+import io.github.ktlint.core.rule.engine.core.api.ElementType.RANGE
+import io.github.ktlint.core.rule.engine.core.api.ElementType.RANGE_UNTIL
 import io.github.ktlint.core.rule.engine.core.api.ElementType.REFERENCE_EXPRESSION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.REGULAR_STRING_PART
 import io.github.ktlint.core.rule.engine.core.api.ElementType.RPAR
@@ -166,6 +168,9 @@ public class MultilineExpressionWrappingRule :
                 ?.takeUnless { functionBodyExpressionWrapping == DEFAULT && it.parent?.elementType == FUN }
                 ?.takeUnless { it.isElvisOperator() }
                 ?.takeUnless {
+                    // Wrapping after the range operator leads to violating the 'range-spacing' rule
+                    it.isRangeOperator()
+                }?.takeUnless {
                     it
                         .closingParenthesisOfFunctionOrNull()
                         ?.prevLeaf
@@ -176,6 +181,10 @@ public class MultilineExpressionWrappingRule :
         this != null &&
             elementType == OPERATION_REFERENCE &&
             firstChildNode.elementType == ELVIS
+
+    private fun ASTNode.isRangeOperator() =
+        elementType == OPERATION_REFERENCE &&
+            (firstChildNode.elementType == RANGE || firstChildNode.elementType == RANGE_UNTIL)
 
     private fun ASTNode.closingParenthesisOfFunctionOrNull() =
         takeIf { parent?.elementType == FUN }
