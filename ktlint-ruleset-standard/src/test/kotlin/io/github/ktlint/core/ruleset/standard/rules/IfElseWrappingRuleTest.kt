@@ -1,5 +1,7 @@
 package io.github.ktlint.core.ruleset.standard.rules
 
+import io.github.ktlint.core.test.KtLintAssertThat.Companion.EOL_CHAR
+import io.github.ktlint.core.test.KtLintAssertThat.Companion.MAX_LINE_LENGTH_MARKER
 import io.github.ktlint.core.test.KtLintAssertThat.Companion.assertThatRuleBuilder
 import io.github.ktlint.core.test.LintViolation
 import org.junit.jupiter.api.Nested
@@ -10,7 +12,148 @@ class IfElseWrappingRuleTest {
         assertThatRuleBuilder { IfElseWrappingRule() }
             // Keep formatted code readable
             .addAdditionalRuleProvider { IndentationRule() }
+            .addAdditionalRuleProvider { MaxLineLengthRule() }
             .assertThat()
+
+    @Nested
+    inner class `Given a single line if statement with a maximum line length` {
+        @Test
+        fun `Given a then-branch not having braces, and the condition fits then wrap both branches`() {
+            val code =
+                """
+                // $MAX_LINE_LENGTH_MARKER    $EOL_CHAR
+                fun foo(barrr: Int) {
+                    if (barrr > 0 && barrr < 2) positive(barrr) else other(barrr)
+                }
+                """.trimIndent()
+            val formattedCode =
+                """
+                // $MAX_LINE_LENGTH_MARKER    $EOL_CHAR
+                fun foo(barrr: Int) {
+                    if (barrr > 0 && barrr < 2)
+                        positive(barrr)
+                    else
+                        other(barrr)
+                }
+                """.trimIndent()
+            ifElseWrappingRuleAssertThat(code)
+                .setMaxLineLength()
+                .hasLintViolations(
+                    LintViolation(3, 33, "Expected a newline"),
+                    LintViolation(3, 49, "Expected a newline"),
+                    LintViolation(3, 54, "Expected a newline"),
+                ).hasLintViolationForAdditionalRule(3, 32, "Exceeded max line length (31)", canBeAutoCorrected = false)
+                .isFormattedAs(formattedCode)
+        }
+
+        @Test
+        fun `Given a then-branch having braces, but the LBRACE of the then-branch does not fit the line then both the condition and the branches have to be wrapped`() {
+            val code =
+                """
+                // $MAX_LINE_LENGTH_MARKER     $EOL_CHAR
+                fun foo(barrr: Int) {
+                    if (barrr > 0 && barrr < 2) { positive(barrr) } else { other(a) }
+                }
+                """.trimIndent()
+            val formattedCode =
+                """
+                // $MAX_LINE_LENGTH_MARKER     $EOL_CHAR
+                fun foo(barrr: Int) {
+                    if (barrr > 0 &&
+                        barrr < 2
+                    ) {
+                        positive(barrr)
+                    } else {
+                        other(a)
+                    }
+                }
+                """.trimIndent()
+            @Suppress("ktlint")
+            ifElseWrappingRuleAssertThat(code)
+                .setMaxLineLength()
+                .addAdditionalRuleProvider { BinaryExpressionWrappingRule() }
+                .addAdditionalRuleProvider { WrappingRule() }
+                .withRerunFormatAfterAutocorrect(
+                    """
+                    In the first format round the condition and branches are wrapped. But the RPAR of the condition will only be wrapped
+                    in the second format round.
+                    """.trimIndent(),
+                ).hasLintViolations(
+                    LintViolation(3, 34, "Expected a newline"),
+                    LintViolation(3, 59, "Expected a newline"),
+                ).isFormattedAs(formattedCode)
+        }
+
+        @Test
+        fun `Keep the braces when wrapping blocks`() {
+            val code =
+                """
+                // $MAX_LINE_LENGTH_MARKER                                             $EOL_CHAR
+                fun foo(barrr: Int) {
+                    if (barrr > 0 && barrr < 2) { positive(barrr) } else { other(barrr) }
+                }
+                """.trimIndent()
+            val formattedCode =
+                """
+                // $MAX_LINE_LENGTH_MARKER                                             $EOL_CHAR
+                fun foo(barrr: Int) {
+                    if (barrr > 0 && barrr < 2) {
+                        positive(barrr)
+                    } else {
+                        other(barrr)
+                    }
+                }
+                """.trimIndent()
+            @Suppress("ktlint")
+            ifElseWrappingRuleAssertThat(code)
+                .setMaxLineLength()
+                .addAdditionalRuleProvider { StatementWrappingRule() }
+                .hasLintViolations(
+                    LintViolation(3, 34, "Expected a newline"),
+                    LintViolation(3, 59, "Expected a newline"),
+                ).hasLintViolationsForAdditionalRules(
+                    LintViolation(3,35, "Missing newline after '{'"),
+                    LintViolation(3, 51, "Missing newline before '}'", canBeAutoCorrected=true),
+                    LintViolation(3, 60, "Missing newline after '{'", canBeAutoCorrected=true),
+                    LintViolation(3, 73, "Missing newline before '}'", canBeAutoCorrected=true),
+                    LintViolation(3, 73, "Exceeded max line length (72)", canBeAutoCorrected=false),
+                ).isFormattedAs(formattedCode)
+        }
+
+        @Test
+        fun `Ignore trailing code when the if expression fits exactly`() {
+            val code =
+                """
+                // $MAX_LINE_LENGTH_MARKER              $EOL_CHAR
+                fun example(a: Int) {
+                    print(if (a > 0) first() else other()) // comment
+                }
+                """.trimIndent()
+            ifElseWrappingRuleAssertThat(code)
+                .setMaxLineLength()
+                .hasLintViolationForAdditionalRule(3, 42, "Exceeded max line length (41)", false)
+                .hasNoLintViolationsExceptInAdditionalRules()
+        }
+
+        @Test
+        fun `Do not wrap a suppressed statement or one with a condition that is too long`() {
+            val code =
+                """
+                // $MAX_LINE_LENGTH_MARKER             $EOL_CHAR
+                @Suppress("ktlint:standard:max-line-length")
+                fun example(a: Int) {
+                    if (a > 0) printPositive(a) else printOther(a)
+                }
+                fun other(a: Int) {
+                    if (someReallyLongConditionThatDoesNotFit(a)) first() else other()
+                }
+                """.trimIndent()
+            ifElseWrappingRuleAssertThat(code)
+                .setMaxLineLength()
+                .hasLintViolationForAdditionalRule(7, 41, "Exceeded max line length (40)", false)
+                .hasNoLintViolationsExceptInAdditionalRules()
+        }
+    }
 
     @Test
     fun `Given a single line if statement without else then do not report a violation`() {
@@ -29,6 +172,19 @@ class IfElseWrappingRuleTest {
             """
             fun foobar() {
                 if (true) foo() else bar()
+            }
+            """.trimIndent()
+        ifElseWrappingRuleAssertThat(code).hasNoLintViolations()
+    }
+
+    @Test
+    fun `Given a single line if inside a multiline if block then do not wrap the inner branches`() {
+        val code =
+            """
+            fun foobar() {
+                if (ready) {
+                    if (enabled) foo() else bar()
+                }
             }
             """.trimIndent()
         ifElseWrappingRuleAssertThat(code).hasNoLintViolations()
