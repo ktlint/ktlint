@@ -15,6 +15,8 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.LBRACE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.LONG_STRING_TEMPLATE_ENTRY
 import io.github.ktlint.core.rule.engine.core.api.ElementType.OPERATION_REFERENCE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.PROPERTY
+import io.github.ktlint.core.rule.engine.core.api.ElementType.RANGE
+import io.github.ktlint.core.rule.engine.core.api.ElementType.RANGE_UNTIL
 import io.github.ktlint.core.rule.engine.core.api.ElementType.RBRACE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.RPAR
 import io.github.ktlint.core.rule.engine.core.api.ElementType.VALUE_ARGUMENT
@@ -186,6 +188,10 @@ public class BinaryExpressionWrappingRule :
                 // Ignore binary expression inside raw string literals. Raw string literals are allowed to exceed max-line-length. Wrapping
                 // (each) binary expression inside such a literal seems to create more chaos than it resolves.
                 binaryExpression.parent { it.elementType == LONG_STRING_TEMPLATE_ENTRY } == null
+            }?.takeUnless {
+                // Wrapping after the range operator leads to violating the 'range-spacing' rule, and the range operator can not be wrapped
+                // itself. So the line is left to be reported by the 'max-line-length' rule.
+                it.firstChildNode.elementType.anyOf(RANGE, RANGE_UNTIL)
             }?.let { operationReference ->
                 if (operationReference.firstChildNode.elementType == ELVIS) {
                     operationReference
