@@ -363,8 +363,7 @@ internal class KtlintCommandLine : CliktCommand(name = "ktlint") {
             // The NUL byte (\u0000) is used as separator of file names, for example produced by the command "git diff --name-only  -z".
             // The output looks like:
             //     src/main/kotlin/Foo.kt\u0000src/main/kotlin/FooComposable.kt\u0000
-            // As a path never contains a NUL byte, it is accepted as separator regardless of the given delimiter.
-            .split(delimiter.ifEmpty { "\u0000" }, "\u0000")
+            .split(delimiter.ifEmpty { "\u0000" })
             .let { patterns: List<String> ->
                 patterns.filterTo(LinkedHashSet(patterns.size), String::isNotEmpty)
             }

@@ -181,53 +181,140 @@ class SimpleCLITest {
             }
     }
 
-    @ParameterizedTest(name = "Option: {0}")
-    @ValueSource(
-        strings = [
-            "--patterns-from-stdin",
-            "--patterns-from-stdin=",
-            "--patterns-from-stdin=,",
-        ],
-    )
-    fun `Given some code with an error and a pattern which is read in from stdin which does not select the file then return the no files matched warning`(
-        patternsFromStdin: String,
-        @TempDir
-        tempDir: Path,
-    ) {
-        val pathToFile1 = "path/to/file/1.kt"
-        val pathToFile2 = "path/to/file/2.kts"
-        val somePatternProvidedViaStdin = "$pathToFile1\u0000$pathToFile2\u0000"
-        CommandLineTestRunner(tempDir)
-            .run(
-                "too-many-empty-lines",
-                listOf(patternsFromStdin),
-                stdin = ByteArrayInputStream(somePatternProvidedViaStdin.toByteArray()),
-            ) {
-                SoftAssertions()
-                    .apply {
-                        assertNormalExitCode()
-                        assertThat(normalOutput).containsLineMatching("No files matched [$pathToFile1, $pathToFile2]")
-                    }.assertAll()
-            }
-    }
+    @Nested
+    inner class `Option --patterns-from-stdin` {
+        val pathToNonExistingFile = "path/to/non/existing/file/1.kt"
+        val pathToExistingFile = "Main.kt.test"
 
-    @Test
-    fun `Given some code with an error and newline separated patterns which are read in from stdin without delimiter then return from lint with the error exit code and error output`(
-        @TempDir
-        tempDir: Path,
-    ) {
-        CommandLineTestRunner(tempDir)
-            .run(
-                "too-many-empty-lines",
-                listOf("--patterns-from-stdin"),
-                stdin = ByteArrayInputStream("path/to/file/1.kt\nMain.kt.test\n".toByteArray()),
-            ) {
-                SoftAssertions()
-                    .apply {
-                        assertErrorExitCode()
-                        assertThat(normalOutput).containsLineMatching("Needless blank line(s)")
-                    }.assertAll()
-            }
+        private fun stdinPatternByteArrayInputStreamWithDelimiter(delimiter: String) =
+            ByteArrayInputStream("$pathToNonExistingFile$delimiter$pathToExistingFile$delimiter".toByteArray())
+
+        @ParameterizedTest(name = "Option: {0}")
+        @ValueSource(
+            strings = [
+                "--patterns-from-stdin", // Expects delimiter "\n" in stdin
+                "--patterns-from-stdin=,", // Expects delimiter "," in stdin
+            ],
+        )
+        fun `Given some code with an error, and --patterns-from-stdin specified, and and patterns on stdin are separated with NUL character then return from lint with normal exit code as the expected separator was not used to separate the patterns on stdin`(
+            patternsFromStdin: String,
+            @TempDir
+            tempDir: Path,
+        ) {
+            val stdinDelimiter = "\u0000"
+            CommandLineTestRunner(tempDir)
+                .run(
+                    "too-many-empty-lines",
+                    listOf(patternsFromStdin),
+                    stdin = stdinPatternByteArrayInputStreamWithDelimiter(stdinDelimiter),
+                ) {
+                    SoftAssertions()
+                        .apply {
+                            // No files matched results in normal exit code!
+                            assertNormalExitCode()
+                            assertThat(normalOutput).doesNotContainLineMatching("Finished with processing file '$pathToNonExistingFile'")
+                            assertThat(normalOutput).doesNotContainLineMatching("Finished with processing file '$pathToExistingFile'")
+                            assertThat(normalOutput).doesNotContainLineMatching("Needless blank line(s)")
+                            assertThat(normalOutput)
+                                .containsLineMatching(
+                                    "No files matched [$pathToNonExistingFile$stdinDelimiter$pathToExistingFile$stdinDelimiter]",
+                                )
+                        }.assertAll()
+                }
+        }
+
+        @Test
+        fun `Given some code with an error, and --patterns-from-stdin specified without value, and and patterns on stdin are separated with non-NUL character then return from lint with normal exit code as the expected separator was not used to separate the patterns on stdin`(
+            @TempDir
+            tempDir: Path,
+        ) {
+            // Use another delimiter than specified at the command line, also it may not be equal to \u0000 which is used a fallback
+            // delimiter
+            val stdinDelimiter = "----"
+            CommandLineTestRunner(tempDir)
+                .run(
+                    "too-many-empty-lines",
+                    listOf("--patterns-from-stdin="),
+                    stdin = stdinPatternByteArrayInputStreamWithDelimiter(stdinDelimiter),
+                ) {
+                    SoftAssertions()
+                        .apply {
+                            // No files matched results in normal exit code!
+                            assertNormalExitCode()
+                            assertThat(normalOutput).doesNotContainLineMatching("Finished with processing file '$pathToNonExistingFile'")
+                            assertThat(normalOutput).doesNotContainLineMatching("Finished with processing file '$pathToExistingFile'")
+                            assertThat(normalOutput).doesNotContainLineMatching("Needless blank line(s)")
+                            assertThat(normalOutput)
+                                .containsLineMatching(
+                                    "No files matched [$pathToNonExistingFile$stdinDelimiter$pathToExistingFile$stdinDelimiter]",
+                                )
+                        }.assertAll()
+                }
+        }
+
+        @Test
+        fun `Given some code with an error, and --patterns-from-stdin without value, and patterns on stdin are separated with newline then return from lint with the error exit code and error output as violations are found in the files`(
+            @TempDir
+            tempDir: Path,
+        ) {
+            val defaultDelimiter = "\n"
+            val stdinFilenames = "path/to/file/1.kt${defaultDelimiter}Main.kt.test$defaultDelimiter"
+            CommandLineTestRunner(tempDir)
+                .run(
+                    "too-many-empty-lines",
+                    listOf("--patterns-from-stdin"),
+                    stdin = ByteArrayInputStream(stdinFilenames.toByteArray()),
+                ) {
+                    SoftAssertions()
+                        .apply {
+                            assertErrorExitCode()
+                            assertThat(normalOutput).containsLineMatching("Needless blank line(s)")
+                        }.assertAll()
+                }
+        }
+
+        @Test
+        fun `Given some code with an error, and --patterns-from-stdin with empty value, and patterns on stdin are separated with NUL character then return from lint with the error exit code and error output as violations are found in the files`(
+            @TempDir
+            tempDir: Path,
+        ) {
+            val delimiter = "\u0000"
+            val stdinFilenames = "path/to/file/1.kt${delimiter}Main.kt.test$delimiter"
+            CommandLineTestRunner(tempDir)
+                .run(
+                    "too-many-empty-lines",
+                    listOf("--patterns-from-stdin="),
+                    // Empty value specified for --patterns-from-stdin so use NUL (\u0000) as delimiter
+                    stdin = ByteArrayInputStream(stdinFilenames.toByteArray()),
+                ) {
+                    SoftAssertions()
+                        .apply {
+                            assertErrorExitCode()
+                            assertThat(normalOutput).containsLineMatching("Needless blank line(s)")
+                        }.assertAll()
+                }
+        }
+
+        @Test
+        fun `Given some code with an error, and --patterns-from-stdin with non-empty value #-#, and patterns on stdin are separated with #-# then return from lint with the error exit code and error output as violations are found in the files`(
+            @TempDir
+            tempDir: Path,
+        ) {
+            val delimiter = "#-#"
+            val stdinFilenames = "path/to/file/1.kt${delimiter}Main.kt.test$delimiter"
+            CommandLineTestRunner(tempDir)
+                .run(
+                    "too-many-empty-lines",
+                    listOf("--patterns-from-stdin=$delimiter"),
+                    stdin = ByteArrayInputStream(stdinFilenames.toByteArray()),
+                ) {
+                    SoftAssertions()
+                        .apply {
+                            assertErrorExitCode()
+                            assertThat(normalOutput).containsLineMatching("Needless blank line(s)")
+                        }.assertAll()
+                }
+        }
     }
 
     @Test
