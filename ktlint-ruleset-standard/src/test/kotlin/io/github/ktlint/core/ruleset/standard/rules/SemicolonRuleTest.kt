@@ -1552,6 +1552,9 @@ class SemicolonRuleTest {
                 "class Bar",
                 "class Bar<T>",
                 "interface Bar",
+                "object Bar",
+                "data object Bar",
+                "companion object Bar",
             ],
         )
         fun `Given a class without body followed by a semicolon and a secondary constructor then keep the semicolon`(clazz: String) {
@@ -1642,7 +1645,7 @@ class SemicolonRuleTest {
 
                     constructor(foo: Long)
 
-                    object NestedObject;
+                    object ObjectWithSuperType : Runnable;
 
                     constructor(foo: Double)
 
@@ -1667,7 +1670,7 @@ class SemicolonRuleTest {
 
                     constructor(foo: Long)
 
-                    object NestedObject
+                    object ObjectWithSuperType : Runnable
 
                     constructor(foo: Double)
 
@@ -1682,7 +1685,7 @@ class SemicolonRuleTest {
                     LintViolation(2, 27, "Unnecessary semicolon"),
                     LintViolation(6, 47, "Unnecessary semicolon"),
                     LintViolation(10, 35, "Unnecessary semicolon"),
-                    LintViolation(14, 24, "Unnecessary semicolon"),
+                    LintViolation(14, 42, "Unnecessary semicolon"),
                     LintViolation(18, 29, "Unnecessary semicolon"),
                 ).isFormattedAs(formattedCode)
         }

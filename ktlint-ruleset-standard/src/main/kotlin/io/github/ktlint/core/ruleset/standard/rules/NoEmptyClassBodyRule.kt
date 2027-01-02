@@ -5,6 +5,7 @@ import io.github.ktlint.core.rule.engine.core.api.ElementType.CLASS
 import io.github.ktlint.core.rule.engine.core.api.ElementType.CLASS_BODY
 import io.github.ktlint.core.rule.engine.core.api.ElementType.COMPANION_KEYWORD
 import io.github.ktlint.core.rule.engine.core.api.ElementType.LBRACE
+import io.github.ktlint.core.rule.engine.core.api.ElementType.OBJECT_DECLARATION
 import io.github.ktlint.core.rule.engine.core.api.ElementType.OBJECT_LITERAL
 import io.github.ktlint.core.rule.engine.core.api.ElementType.RBRACE
 import io.github.ktlint.core.rule.engine.core.api.ElementType.SECONDARY_CONSTRUCTOR
@@ -53,7 +54,7 @@ public class NoEmptyClassBodyRule : StandardRule("no-empty-class-body") {
     private fun ASTNode.isNotCompanion(): Boolean = parent?.hasModifier(COMPANION_KEYWORD) != true
 
     /**
-     * An empty class body on an inner class may not be removed when it is followed by a secondary constructor of the outer class.
+     * An empty class body on an inner class or object may not be removed when it is followed by a secondary constructor of the outer class.
      *     class Foo {
      *         class Bar {}
      *         constructor(foo: String)
@@ -63,7 +64,7 @@ public class NoEmptyClassBodyRule : StandardRule("no-empty-class-body") {
     private fun ASTNode.isClassBodyFollowedBySecondaryConstructor(): Boolean =
         SECONDARY_CONSTRUCTOR ==
             parent
-                ?.takeIf { it.elementType == CLASS }
+                ?.takeIf { it.elementType == CLASS || it.elementType == OBJECT_DECLARATION }
                 ?.nextSibling { it.isCode && it.elementType != SEMICOLON }
                 ?.elementType
 }

@@ -153,7 +153,7 @@ class NoEmptyClassBodyRuleTest {
     }
 
     @Test
-    fun `Given an object with empty body followed by a secondary constructor then remove the empty body`() {
+    fun `Given an object with empty body followed by a secondary constructor then do not return lint errors`() {
         val code =
             """
             class Foo {
@@ -162,17 +162,7 @@ class NoEmptyClassBodyRuleTest {
                 constructor(foo: String)
             }
             """.trimIndent()
-        val formattedCode =
-            """
-            class Foo {
-                object Bar
-
-                constructor(foo: String)
-            }
-            """.trimIndent()
-        noEmptyClassBodyRuleAssertThat(code)
-            .hasLintViolation(2, 16, "Unnecessary block ('{}')")
-            .isFormattedAs(formattedCode)
+        noEmptyClassBodyRuleAssertThat(code).hasNoLintViolations()
     }
 
     @Test
