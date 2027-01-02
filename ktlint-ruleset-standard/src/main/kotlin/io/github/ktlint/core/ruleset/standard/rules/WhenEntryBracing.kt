@@ -106,11 +106,12 @@ public class WhenEntryBracing :
         require(elementType == ARROW)
         val whenEntryIndent = indentConfig.parentIndentOf(this).removePrefix("\n")
         val whenEntry = parent!!
+        // The condition itself can contain arrows as well, for example in a lambda or a nested when
         val textBeforeArrow =
             whenEntry
                 .firstChildLeafOrSelf
                 .leavesForwardsIncludingSelf
-                .takeWhile { it.elementType != ARROW }
+                .takeWhile { it != this }
                 .joinToString(separator = "") { it.text }
                 .trimEnd(' ')
         // Move the next when-entry on the same line to a new line, so that it is not enclosed within the braces
