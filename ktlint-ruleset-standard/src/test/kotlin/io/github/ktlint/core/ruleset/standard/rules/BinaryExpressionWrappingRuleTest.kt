@@ -574,4 +574,135 @@ class BinaryExpressionWrappingRuleTest {
             .setMaxLineLength()
             .hasNoLintViolationsExceptInAdditionalRules()
     }
+
+    @Test
+    fun `Given a range expression on the same line as the assignment, and it exceeds the max line length then wrap before the expression but not after the range operator`() {
+        val code =
+            """
+            // $MAX_LINE_LENGTH_MARKER            $EOL_CHAR
+            val foo1 = 1900..barrrrrrrrrrrrrrrrrrrrrr().baz
+            val foo2 = 1900..<barrrrrrrrrrrrrrrrrrrrr().baz
+            """.trimIndent()
+        val formattedCode =
+            """
+            // $MAX_LINE_LENGTH_MARKER            $EOL_CHAR
+            val foo1 =
+                1900..barrrrrrrrrrrrrrrrrrrrrr().baz
+            val foo2 =
+                1900..<barrrrrrrrrrrrrrrrrrrrr().baz
+            """.trimIndent()
+        binaryExpressionWrappingRuleAssertThat(code)
+            .setMaxLineLength()
+            .hasLintViolations(
+                LintViolation(2, 12, "Line is exceeding max line length. Break line between assignment and expression"),
+                LintViolation(3, 12, "Line is exceeding max line length. Break line between assignment and expression"),
+            ).isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Given a range expression with an EOL comment after the range operator, and the right hand side exceeds the max line length then do not wrap after the range operator`() {
+        val code =
+            """
+            // $MAX_LINE_LENGTH_MARKER               $EOL_CHAR
+            val foo =
+                1900.. // some comment
+                    barrrrrrrrrrrrrrrrrrrrrrrrrrr().baz
+            """.trimIndent()
+        binaryExpressionWrappingRuleAssertThat(code)
+            .setMaxLineLength()
+            .hasLintViolationForAdditionalRule(4, 43, "Exceeded max line length (42)", false)
+            .hasNoLintViolationsExceptInAdditionalRules()
+    }
+
+    @Test
+    fun `Given a range expression in a for loop or a when condition, and it exceeds the max line length then do not wrap after the range operator`() {
+        val code =
+            """
+            // $MAX_LINE_LENGTH_MARKER                $EOL_CHAR
+            fun foo(i: Int) {
+                for (j in 0..barrrrrrrrrrrrrrrrrrrrrrrrr) {}
+                when (i) {
+                    in 0..barrrrrrrrrrrrrrrrrrrrrrrrrrrr -> {}
+                }
+            }
+            """.trimIndent()
+        binaryExpressionWrappingRuleAssertThat(code)
+            .setMaxLineLength()
+            .hasLintViolationsForAdditionalRule(
+                LintViolation(3, 44, "Exceeded max line length (43)", false),
+                LintViolation(5, 44, "Exceeded max line length (43)", false),
+            ).hasNoLintViolationsExceptInAdditionalRules()
+    }
+
+    @Test
+    fun `Given a binary expression containing a range operator and a plus operator, and it exceeds the max line length then only wrap after the plus operator`() {
+        val code =
+            """
+            // $MAX_LINE_LENGTH_MARKER                        $EOL_CHAR
+            val foo =
+                aaaaaaaaaa + bbbbbbbbbb..cccccccccc + dddddddddd
+            """.trimIndent()
+        val formattedCode =
+            """
+            // $MAX_LINE_LENGTH_MARKER                        $EOL_CHAR
+            val foo =
+                aaaaaaaaaa + bbbbbbbbbb..cccccccccc +
+                    dddddddddd
+            """.trimIndent()
+        binaryExpressionWrappingRuleAssertThat(code)
+            .setMaxLineLength()
+            .hasLintViolation(3, 42, "Line is exceeding max line length. Break line after '+' in binary expression")
+            .isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Given an infix function call to until or downTo which exceeds the max line length then wrap after the function name`() {
+        val code =
+            """
+            // $MAX_LINE_LENGTH_MARKER          $EOL_CHAR
+            val foo1 =
+                0 until barrrrrrrrrrrrrrrrrrrrrrrr
+            val foo2 =
+                9 downTo barrrrrrrrrrrrrrrrrrrrrrr
+            """.trimIndent()
+        val formattedCode =
+            """
+            // $MAX_LINE_LENGTH_MARKER          $EOL_CHAR
+            val foo1 =
+                0 until
+                    barrrrrrrrrrrrrrrrrrrrrrrr
+            val foo2 =
+                9 downTo
+                    barrrrrrrrrrrrrrrrrrrrrrr
+            """.trimIndent()
+        binaryExpressionWrappingRuleAssertThat(code)
+            .setMaxLineLength()
+            .hasLintViolations(
+                LintViolation(3, 12, "Line is exceeding max line length. Break line after 'until' in binary expression"),
+                LintViolation(5, 13, "Line is exceeding max line length. Break line after 'downTo' in binary expression"),
+            ).isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Given a range expression which is wrapped after the range operator then do not wrap it again after the range-spacing rule has joined the lines`() {
+        val code =
+            """
+            // $MAX_LINE_LENGTH_MARKER                  $EOL_CHAR
+            val foo =
+                1900..
+                    barrrrrrrrrrrrrrrrrrrrrrrrrrrr().baz
+            """.trimIndent()
+        val formattedCode =
+            """
+            // $MAX_LINE_LENGTH_MARKER                  $EOL_CHAR
+            val foo =
+                1900..barrrrrrrrrrrrrrrrrrrrrrrrrrrr().baz
+            """.trimIndent()
+        binaryExpressionWrappingRuleAssertThat(code)
+            .setMaxLineLength()
+            .addAdditionalRuleProvider { SpacingAroundRangeOperatorRule() }
+            .hasNoLintViolationsExceptInAdditionalRules()
+            .hasLintViolationForAdditionalRule(3, 11, "Unexpected spacing after '..'")
+            .isFormattedAs(formattedCode)
+    }
 }

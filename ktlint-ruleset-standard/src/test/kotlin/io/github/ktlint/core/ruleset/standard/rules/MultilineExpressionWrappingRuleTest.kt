@@ -830,6 +830,22 @@ class MultilineExpressionWrappingRuleTest {
     }
 
     @Test
+    fun `Given a range operator followed by a multiline expression then do not reformat`() {
+        val code =
+            """
+            val foo1 =
+                1900..Clock.System
+                    .now()
+                    .year
+            val foo2 =
+                1900..<Clock.System
+                    .now()
+                    .year
+            """.trimIndent()
+        multilineExpressionWrappingRuleAssertThat(code).hasNoLintViolations()
+    }
+
+    @Test
     fun `Issue 2183 - Given a multiline postfix expression then reformat`() {
         val code =
             """
