@@ -68,6 +68,7 @@ class IfElseWrappingRuleTest {
                     }
                 }
                 """.trimIndent()
+            @Suppress("ktlint")
             ifElseWrappingRuleAssertThat(code)
                 .setMaxLineLength()
                 .addAdditionalRuleProvider { BinaryExpressionWrappingRule() }
@@ -77,8 +78,10 @@ class IfElseWrappingRuleTest {
                     In the first format round the condition and branches are wrapped. But the RPAR of the condition will only be wrapped
                     in the second format round.
                     """.trimIndent(),
-                ).hasLintViolations(LintViolation(3, 34, "Expected a newline"), LintViolation(3, 59, "Expected a newline"))
-                .isFormattedAs(formattedCode)
+                ).hasLintViolations(
+                    LintViolation(3, 34, "Expected a newline"),
+                    LintViolation(3, 59, "Expected a newline"),
+                ).isFormattedAs(formattedCode)
         }
 
         @Test
