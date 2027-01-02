@@ -566,4 +566,79 @@ class WhenEntryBracingTest {
             .hasLintViolation(3, 14, "Body of when entry should be surrounded by braces if any when entry body is surrounded by braces or has a multiline body")
             .isFormattedAs(formattedCode)
     }
+
+    @Test
+    fun `Given a when-entry having a condition with a lambda parameter then do not remove the body of the lambda`() {
+        val code =
+            """
+            fun foobar(foos: List<Int>): String =
+                when {
+                    foos.any { foo -> foo > 1 } -> "a"
+                    foos.any { it > 2 } -> foos.joinToString { foo -> "b" }
+                    else -> { "c" }
+                }
+            """.trimIndent()
+        val formattedCode =
+            """
+            fun foobar(foos: List<Int>): String =
+                when {
+                    foos.any { foo -> foo > 1 } -> {
+                        "a"
+                    }
+                    foos.any { it > 2 } -> {
+                        foos.joinToString { foo -> "b" }
+                    }
+                    else -> { "c" }
+                }
+            """.trimIndent()
+        @Suppress("ktlint:standard:max-line-length")
+        whenEntryBracingRuleAssertThat(code)
+            .hasLintViolations(
+                LintViolation(3, 40, "Body of when entry should be surrounded by braces if any when entry body is surrounded by braces or has a multiline body"),
+                LintViolation(4, 32, "Body of when entry should be surrounded by braces if any when entry body is surrounded by braces or has a multiline body"),
+            ).isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `Given a when-statement with a subject, and when-entries having an arrow in the condition then keep the entire condition`() {
+        val code =
+            """
+            fun foobar(value: Any, bar: Int): String =
+                when (value) {
+                    when (bar) {
+                        1 -> 2
+                        else -> 3
+                    } -> "a"
+                    in listOf(1, 2).filter { foo -> foo > 1 } -> "b"
+                    is (Int) -> Int -> "c"
+                    else -> { "d" }
+                }
+            """.trimIndent()
+        val formattedCode =
+            """
+            fun foobar(value: Any, bar: Int): String =
+                when (value) {
+                    when (bar) {
+                        1 -> 2
+                        else -> 3
+                    } -> {
+                        "a"
+                    }
+                    in listOf(1, 2).filter { foo -> foo > 1 } -> {
+                        "b"
+                    }
+                    is (Int) -> Int -> {
+                        "c"
+                    }
+                    else -> { "d" }
+                }
+            """.trimIndent()
+        @Suppress("ktlint:standard:max-line-length")
+        whenEntryBracingRuleAssertThat(code)
+            .hasLintViolations(
+                LintViolation(6, 14, "Body of when entry should be surrounded by braces if any when entry body is surrounded by braces or has a multiline body"),
+                LintViolation(7, 54, "Body of when entry should be surrounded by braces if any when entry body is surrounded by braces or has a multiline body"),
+                LintViolation(8, 28, "Body of when entry should be surrounded by braces if any when entry body is surrounded by braces or has a multiline body"),
+            ).isFormattedAs(formattedCode)
+    }
 }
