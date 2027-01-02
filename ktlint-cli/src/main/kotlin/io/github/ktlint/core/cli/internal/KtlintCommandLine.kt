@@ -364,11 +364,11 @@ internal class KtlintCommandLine : CliktCommand(name = "ktlint") {
             // NUL byte (\u0000) as separator by default. The output looks like:
             //     src/main/kotlin/Foo.kt\u0000src/main/kotlin/FooComposable.kt\u0000
             when (delimiter) {
-                // No value provided for command line option "--patterns-from-stdin".
+                // Empty value provided for command line option "--patterns-from-stdin=".
                 "" -> listOf("\u0000") // documented fallback
 
-                // Empty value provided for command line option "--patterns-from-stdin=". The intended behavior was that this would match
-                // with the "\n" character only. As of Ktlint 1.2.0 the actually used separator was "\u0000" only. With fix of
+                // No value provided for command line option "--patterns-from-stdin". The intended behavior was that this would match
+                // with the "\n" character only. As of Ktlint 1.2.1 the actually used separator was "\u0000" only. With fix of
                 // https://github.com/ktlint/ktlint/pull/3674 now both "\n" and "\u0000" are accepted as separator. As the NUL character is
                 // not an allowed character in a filename, this has no further consequences.
                 "\n" -> listOf("\n", "\u0000")
